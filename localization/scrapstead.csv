@@ -730,3 +730,6 @@ staff.juri.takes_hoist.1,Hoist time. Let us see what is stuck.,"Flaschenzugzeit.
 staff.juri.takes_hoist.2,I will fetch the hoist. Heavy lifting ahead.,Ich hol den Flaschenzug. Gleich wird schwer gehoben.
 ui.staff.missing_tool,Needs: {tool},Braucht: {tool}
 ui.staff.using_tool,Tool: {tool},Werkzeug: {tool}
+ui.staff.search_stashes_rule,Search yard stashes when idle,Fundstellen im Leerlauf durchsuchen
+ui.staff.search_stashes_on,{name} will search yard stashes when idle.,{name} durchsucht im Leerlauf Fundstellen.
+ui.staff.search_stashes_off,{name} will leave yard stashes alone.,{name} lässt Fundstellen in Ruhe.

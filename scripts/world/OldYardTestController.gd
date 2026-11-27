@@ -904,6 +904,7 @@ func _setup_worker(saved: Dictionary) -> void:
 	if worker == null:
 		return
 	worker.setup(_wallet, _objects, deliveries)
+	worker.stashes = yard_stashes
 	worker.rest_provider = _bench_rest_spot
 	worker.machines_provider = _chain_machines
 	worker.outputs_provider = _chain_outputs

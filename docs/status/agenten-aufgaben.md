@@ -91,7 +91,7 @@ Legende Größe: S (bis ½ Tag), M (1 Tag), L (mehrere Tage).
 | F2 | Auftragstafel: Bedienung und Panel | M | F1 | in Arbeit (`agent/F2-auftragstafel-panel`) |
 | F3 | Erste Auftragsinhalte (Nachbarn) | M | F1 | in Arbeit (`agent/F3-auftragsinhalte`) |
 | F4 | Juri nutzt den Flaschenzug | M | – | in Arbeit (`agent/F4-juri-flaschenzug`) |
-| F5 | Juri durchsucht Fundstellen | M | – | frei |
+| F5 | Juri durchsucht Fundstellen | M | – | in Arbeit (`agent/F5-juri-fundstellen`) |
 | F6 | Verkaufspalette für Ballen | M | – | frei |
 | F7 | Walts zweite Liste: die Verarbeitungskette | S | – | frei |
 | F8 | Notizzettel-Hinweise für Maschinen und Bänder | S | – | frei |

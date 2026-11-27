@@ -33,10 +33,15 @@ func build_shapes(fixture: Node3D) -> void:
 func get_interaction_point() -> Vector3:
 	if player == null or _boxes.is_empty():
 		return global_position
+	return get_interaction_point_near(player.global_position)
+
+
+func get_interaction_point_near(from: Vector3) -> Vector3:
+	if _boxes.is_empty():
+		return global_position
 	_refresh_boxes()
 	var best: Vector3 = global_position
 	var best_distance: float = INF
-	var from: Vector3 = player.global_position
 	for box: Array in _boxes:
 		var xform: Transform3D = box[0]
 		var half: Vector3 = box[1]

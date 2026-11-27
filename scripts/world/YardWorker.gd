@@ -21,6 +21,8 @@ signal sold(count: int, total: int, wage: int)
 signal pried_open(crate: ScrapItem)
 ## He freed a stuck salvageable object with the hoist.
 signal salvaged(item: SalvageableScrap)
+## He searched a yard stash for scrap.
+signal searched_stash(stash_id: String, items: Array)
 ## He took a device apart at the station (presentation, story).
 signal dismantled(input: ScrapItem, outputs: Array)
 ## He put pieces into a machine of the processing chain.
@@ -30,7 +32,7 @@ signal remark(line_key: String)
 
 enum Presence { ABSENT, AVAILABLE, HIRED }
 enum Task { IDLE, TO_ITEM, PICKING, TO_COUNTER, SELLING, TO_REST, TO_STATION, DISMANTLING, TO_TOOL, TO_TOOL_RETURN,
-	PRYING, HOISTING, TO_MACHINE, FEEDING }
+	PRYING, HOISTING, TO_MACHINE, FEEDING, TO_STASH, SEARCHING }
 
 ## Tools he can fetch: the handcart (pushed), the crowbar and the hoist (in hand).
 const TOOL_CART := "cart"
@@ -46,6 +48,8 @@ const STATUS_PAUSED := "paused"
 const BLOCKED_AFTER := 0.9
 ## Seconds without progress before he squeezes past to his next waypoint.
 const SQUEEZE_AFTER := 2.4
+## Radius around the drop-off spot within which Juri searches yard stashes.
+const STASH_SEARCH_RADIUS := 45.0
 const STATUS_COLORS: Dictionary = {"working": Color(0.62, 0.85, 0.5), "waiting": Color(0.949, 0.902, 0.812),
 	"blocked": Color(0.95, 0.45, 0.35), "paused": Color(0.88, 0.66, 0.23)}
 ## Event -> number of authored variants ("<line_prefix>.<event>.<n>").
@@ -112,6 +116,10 @@ var _presence: Presence = Presence.ABSENT
 var _paused: bool = false
 ## Player's rule: take broken devices to the station before selling them.
 var _dismantle_devices: bool = true
+## Player's rule: search yard stashes when idle.
+var _search_stashes: bool = false
+var stashes: YardStashes
+var _stash_target: YardStash
 var _upgrades: UpgradeProgress
 ## Tool in use ("", TOOL_CART or TOOL_CROWBAR); one at a time.
 var _tool: String = ""
@@ -192,9 +200,9 @@ func is_missing_cart() -> bool:
 	return get_missing_tool() == TOOL_CART
 
 
-## Presentation: working pose while pushing, prying, hoisting, picking or dismantling.
+## Presentation: working pose while pushing, prying, hoisting, searching, picking or dismantling.
 func is_holding() -> bool:
-	return _tool == TOOL_CART or _task in [Task.PICKING, Task.DISMANTLING, Task.PRYING, Task.HOISTING]
+	return _tool == TOOL_CART or _task in [Task.PICKING, Task.DISMANTLING, Task.PRYING, Task.HOISTING, Task.SEARCHING]
 
 
 ## Tool an item needs before he can handle it ("" = none).
@@ -257,7 +265,7 @@ func get_status() -> String:
 	if _blocked:
 		return STATUS_BLOCKED
 	if _task in [Task.TO_ITEM, Task.PICKING, Task.TO_COUNTER, Task.SELLING, Task.TO_STATION, Task.DISMANTLING,
-			Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.PRYING, Task.HOISTING]:
+			Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.PRYING, Task.HOISTING, Task.TO_STASH, Task.SEARCHING]:
 		return STATUS_WORKING
 	return STATUS_WAITING
 
@@ -297,6 +305,24 @@ func can_dismantle() -> bool:
 func toggle_dismantling() -> Dictionary:
 	_dismantle_devices = not _dismantle_devices
 	return Interactable.make_result(true, "ui.staff.dismantle_on" if _dismantle_devices else "ui.staff.dismantle_off",
+		{"name": get_display_name()})
+
+
+## Whether Juri searches yard stashes when idle.
+func is_searching_stashes() -> bool:
+	return _search_stashes
+
+
+func can_search_stashes() -> bool:
+	return stashes != null
+
+
+## Toggles the stash-searching rule. Returns a result for the panel.
+func toggle_search_stashes() -> Dictionary:
+	_search_stashes = not _search_stashes
+	if _search_stashes and _task in [Task.IDLE, Task.TO_REST] and not _paused and _presence == Presence.HIRED:
+		_next_task()
+	return Interactable.make_result(true, "ui.staff.search_stashes_on" if _search_stashes else "ui.staff.search_stashes_off",
 		{"name": get_display_name()})
 
 
@@ -368,7 +394,7 @@ func on_delivery_arrived() -> void:
 
 func get_save_state() -> Dictionary:
 	var data: Dictionary = {"presence": PRESENCE_NAMES[_presence], "seen": _seen, "paused": _paused,
-		"dismantle": _dismantle_devices, "tool": _tool, "stats": _stats.duplicate()}
+		"dismantle": _dismantle_devices, "search_stashes": _search_stashes, "tool": _tool, "stats": _stats.duplicate()}
 	if _presence != Presence.ABSENT:
 		data["position"] = [snappedf(global_position.x, 0.001), snappedf(global_position.y, 0.001),
 			snappedf(global_position.z, 0.001)]
@@ -397,6 +423,7 @@ func apply_save_state(data: Dictionary) -> void:
 	_presence = presence as Presence
 	_paused = bool(data.get("paused", false)) and _presence == Presence.HIRED
 	_dismantle_devices = bool(data.get("dismantle", true))
+	_search_stashes = bool(data.get("search_stashes", false))
 	var saved_tool: String = str(data.get("tool", TOOL_CART if bool(data.get("cart", false)) else ""))
 	_set_tool(saved_tool if _presence == Presence.HIRED and saved_tool in [TOOL_CART, TOOL_CROWBAR, TOOL_HOIST] else "")
 	var saved_position: Variant = data.get("position")
@@ -426,7 +453,7 @@ func _physics_process(delta: float) -> void:
 	if _task == Task.TO_REST and _presence == Presence.HIRED and not _paused and _find_item() != null:
 		_next_task()
 	match _task:
-		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE:
+		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE, Task.TO_STASH:
 			target_velocity = _follow_path(delta)
 			if _path.is_empty():
 				_arrived()
@@ -454,6 +481,10 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_finish_feeding()
+		Task.SEARCHING:
+			_timer -= delta
+			if _timer <= 0.0:
+				_finish_searching()
 		Task.IDLE:
 			_idle(delta)
 	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(target_velocity, 12.0 * delta)
@@ -476,6 +507,7 @@ func _next_task() -> void:
 	_blocked = false
 	_stuck_timer = 0.0
 	_target = null
+	_stash_target = null
 	if _presence == Presence.AVAILABLE:
 		_walk_to(_marker_position(wait_spot), Task.TO_REST)
 		return
@@ -520,6 +552,24 @@ func _next_task() -> void:
 		_arrive_distance = 0.2
 		_path = _path_to(_marker_position(counter_spot))
 		_task = Task.TO_COUNTER
+		return
+	var stash: YardStash = _find_stash()
+	if stash != null:
+		var stash_tool: String = stash.definition.required_tool
+		if stash_tool != _tool:
+			if _tool != "":
+				_go_return_tool()
+				return
+			_tool_target = stash_tool
+			_arrive_distance = 0.25
+			_path = _path_to(_tool_spot(stash_tool).global_position)
+			_task = Task.TO_TOOL
+			_say("takes_" + stash_tool)
+			return
+		_stash_target = stash
+		_arrive_distance = 1.1
+		_path = _path_to(stash.get_interaction_point_near(global_position))
+		_task = Task.TO_STASH
 		return
 	if _tool != "":
 		_go_return_tool()
@@ -573,6 +623,13 @@ func _arrived() -> void:
 		Task.TO_MACHINE:
 			_task = Task.FEEDING
 			_timer = profile.pick_seconds
+		Task.TO_STASH:
+			if _stash_target != null and is_instance_valid(_stash_target) and _stash_target.definition != null \
+					and stashes != null and stashes.get_charges(_stash_target.definition.id) > 0:
+				_task = Task.SEARCHING
+				_timer = _stash_target.definition.search_seconds * profile.tool_time_factor
+			else:
+				_next_task()
 		Task.TO_TOOL:
 			_set_tool(_tool_target)
 			_next_task()
@@ -857,7 +914,7 @@ func _idle(delta: float) -> void:
 	if _presence != Presence.HIRED:
 		return
 	if not _paused:
-		if _find_item() != null:
+		if _find_item() != null or _find_stash() != null:
 			_next_task()
 			return
 	_idle_timer += delta
@@ -926,7 +983,43 @@ func _is_workable(target: Variant) -> bool:
 		return true
 	var offset: Vector3 = item.global_position - _drop_off.global_position
 	offset.y = 0.0
+	if _search_stashes and item.object_id.begins_with(YardStashes.OBJECT_PREFIX):
+		return offset.length() <= STASH_SEARCH_RADIUS
 	return offset.length() <= profile.work_radius
+
+
+func _find_stash() -> YardStash:
+	if not _search_stashes or stashes == null or stashes.table == null or _drop_off == null:
+		return null
+	var best: YardStash
+	var best_distance: float = INF
+	for definition: StashDefinition in stashes.table.stashes:
+		if definition == null or stashes.get_charges(definition.id) <= 0:
+			continue
+		if not definition.required_tool.is_empty() and not _owns_tool(definition.required_tool):
+			continue
+		var body: YardStash = stashes.get_body(definition.id)
+		if body == null or not is_instance_valid(body):
+			continue
+		var point: Vector3 = body.get_interaction_point_near(global_position)
+		var offset: Vector3 = point - _drop_off.global_position
+		offset.y = 0.0
+		if offset.length() > STASH_SEARCH_RADIUS:
+			continue
+		var distance: float = point.distance_to(global_position)
+		if distance < best_distance:
+			best = body
+			best_distance = distance
+	return best
+
+
+func _finish_searching() -> void:
+	if _stash_target != null and is_instance_valid(_stash_target) and _stash_target.definition != null \
+			and stashes != null and stashes.get_charges(_stash_target.definition.id) > 0:
+		var found: Array[ScrapItem] = stashes.search(_stash_target.definition.id,
+			_stash_target.get_interaction_point_near(global_position))
+		searched_stash.emit(_stash_target.definition.id, found)
+	_next_task()
 
 
 func _return_carried_items() -> void:
