@@ -687,3 +687,11 @@ scrappy.built_sorter.2,"Tip: build mode, tool Connect (L). Click the sorter next
 scrappy.first_link.1,A conveyor! Now the scrap walks by itself. Finally someone else doing the carrying.,Ein Förderband! Jetzt läuft der Schrott von allein. Endlich trägt mal jemand anders.
 scrappy.first_bale.1,Our first bale! Look at it. So square. So proud.,Unser erster Ballen! Sieh ihn dir an. So eckig. So stolz.
 scrappy.first_bale.2,"Juri fetches bales from the press by himself - and gets one wage per bale, not per screw. Everybody wins.","Juri holt Ballen selbst an der Presse ab - und bekommt einen Lohn pro Ballen, nicht pro Schraube. Alle gewinnen."
+ui.ledger.order,Order completed,Auftrag erfüllt
+ui.order.completed,Order completed: {title} (+{credits} Cr),Auftrag erfüllt: {title} (+{credits} Cr)
+ui.order.expired,Order expired: {title},Auftrag abgelaufen: {title}
+ui.order.delivered_partial,Delivered {count} piece(s) toward your order.,{count} Teil(e) für deinen Auftrag abgegeben.
+order.pohl_wood_01.title,Wood offcuts for Mrs Pohl,Holzreste für Frau Pohl
+order.pohl_wood_01.desc,My garden fence has seen better days. Could you spare 4 wood offcuts?,Mein Gartenzaun hat schon bessere Tage gesehen. Hast du 4 Holzreste übrig?
+order.krull_steel_bale_01.title,Steel bales for Benno,Stahlballen für Benno
+order.krull_steel_bale_01.desc,I need 2 pressed steel bales for a bumper frame.,Ich brauche 2 gepresste Stahlballen für einen Stoßstangen-Rahmen.

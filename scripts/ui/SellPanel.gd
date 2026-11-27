@@ -34,7 +34,7 @@ func open(station: SellStation) -> void:
 		_add_cell(tr("ui.credits_amount").format({"credits": line["total"]}), HORIZONTAL_ALIGNMENT_RIGHT)
 	_total_value.text = tr("ui.credits_amount").format({"credits": _quote["total"]})
 	_confirm_button.text = tr("ui.sell.confirm").format({"credits": _quote["total"]})
-	_confirm_button.disabled = _quote["total"] <= 0
+	_confirm_button.disabled = _quote["object_ids"].is_empty()
 	show()
 	_confirm_button.grab_focus()
 

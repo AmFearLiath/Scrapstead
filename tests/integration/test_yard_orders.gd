@@ -1,0 +1,159 @@
+extends TestSuite
+## Neighbor orders (F1, docs/quest-mission-event-system.md):
+## offering, acceptance, partial delivery, SellStation priority, deadlines,
+## repeatability with cooldown, save/load, and loading legacy saves without "orders".
+
+const YARD: String = "res://scenes/world/OldYardTest.tscn"
+
+var _session: Node
+
+
+func before_each() -> void:
+	_session = tree.root.get_node("GameSession")
+	_session.intro_enabled = false
+	tree.root.get_node("SaveService").delete_save()
+
+
+func after_each() -> void:
+	tree.root.get_tree().paused = false
+	tree.root.get_node("SaveService").delete_save()
+
+
+func _new_game() -> Node:
+	_session.start_new_game()
+	var scene: Node = await wait_for_scene(YARD)
+	await wait_physics_frames(3)
+	scene.get_deliveries()._timer = 100000.0
+	return scene
+
+
+func _make_item(scene: Node, item_id: String, obj_id: String) -> ScrapItem:
+	var item: ScrapItem = scene.deliveries.item_scene.instantiate()
+	item.object_id = obj_id
+	item.definition = scene.item_catalog.get_definition(item_id)
+	scene.world_objects_root.add_child(item)
+	scene._objects[obj_id] = item
+	return item
+
+
+func test_order_table_valid_and_translated() -> void:
+	var table: OrderTable = load("res://data/orders/yard_orders.tres")
+	var catalog: ItemCatalog = load("res://data/items/item_catalog.tres")
+	check(table != null and table.orders.size() >= 2, "yard_orders.tres loaded")
+	check(table.validate(catalog).is_empty(), "order table valid: %s" % ", ".join(table.validate(catalog)))
+	for def: OrderDefinition in table.orders:
+		for locale: String in ["de", "en"]:
+			TranslationServer.set_locale(locale)
+			for key: String in [def.client_key, def.title_key, def.description_key]:
+				if not key.is_empty():
+					check(tr(key) != key, "%s translated (%s)" % [key, locale])
+	TranslationServer.set_locale("de")
+
+
+func test_accept_partial_delivery_and_sell_station_priority() -> void:
+	var scene: Node = await _new_game()
+	var orders: YardOrders = scene.yard_orders
+	check(orders != null, "YardOrders node present")
+	var offered: Array[OrderDefinition] = orders.get_offered_orders()
+	check(offered.size() >= 1, "at least one order offered initially")
+	check_eq(offered[0].id, "order_pohl_wood_01", "unlocked wood order offered")
+	check(orders.accept_order("order_pohl_wood_01"), "accept offered order")
+	check_eq(orders.get_active_orders().size(), 1, "one active order")
+
+	# Carry 2 wood offcuts + 1 empty can -> SellStation gives wood to order (partial) and sells can.
+	var inv: CarryInventory = scene.get_inventory()
+	var w1: ScrapItem = _make_item(scene, "scrap_wood_offcut", "test_wood_1")
+	var w2: ScrapItem = _make_item(scene, "scrap_wood_offcut", "test_wood_2")
+	var c1: ScrapItem = _make_item(scene, "scrap_empty_can", "test_can_1")
+	check(inv.add(w1.object_id, w1.definition.id), "add wood 1")
+	check(inv.add(w2.object_id, w2.definition.id), "add wood 2")
+	check(inv.add(c1.object_id, c1.definition.id), "add can 1")
+
+	var counter: SellStation = scene._first_of_type("SellStation") as SellStation
+	var start_credits: int = scene.get_wallet().get_balance()
+	counter.interact(scene._context)
+	var quote: Dictionary = counter.create_quote()
+	var can_value: int = scene.item_catalog.get_definition("scrap_empty_can").sell_value
+	check_eq(quote["total"], can_value, "only non-order can counted in credits on partial delivery")
+	var res: Dictionary = counter.confirm_sale(quote)
+	check(res["success"], "partial delivery + sale confirmed")
+	check_eq(scene.get_wallet().get_balance(), start_credits + can_value, "can value paid")
+	check(inv.is_empty(), "inventory emptied")
+	var active: Array[Dictionary] = orders.get_active_orders()
+	check_eq(active.size(), 1, "order still active after partial delivery")
+	check_eq(int(active[0]["delivered"]["scrap_wood_offcut"]), 2, "2 of 4 wood delivered")
+
+	# Deliver remaining 2 wood offcuts -> completes order and pays 12 Cr reward.
+	var w3: ScrapItem = _make_item(scene, "scrap_wood_offcut", "test_wood_3")
+	var w4: ScrapItem = _make_item(scene, "scrap_wood_offcut", "test_wood_4")
+	inv.add(w3.object_id, w3.definition.id)
+	inv.add(w4.object_id, w4.definition.id)
+	counter.interact(scene._context)
+	var quote2: Dictionary = counter.create_quote()
+	check_eq(quote2["total"], 12, "order reward quoted on completion")
+	var res2: Dictionary = counter.confirm_sale(quote2)
+	check(res2["success"], "order completion confirmed")
+	check_eq(scene.get_wallet().get_balance(), start_credits + can_value + 12, "reward credited")
+	check_eq(orders.get_active_orders().size(), 0, "order removed from active")
+	check_eq(orders.get_completion_count("order_pohl_wood_01"), 1, "completion counted")
+
+
+func test_deadline_expiry_and_repeatability() -> void:
+	var scene: Node = await _new_game()
+	var orders: YardOrders = scene.yard_orders
+	# Build a custom short-lived order in a fresh table to test deadline + repeat cooldown.
+	var timed := OrderDefinition.new()
+	timed.id = "test_timed_01"
+	timed.client_key = "neighbor.pohl"
+	timed.title_key = "order.pohl_wood_01.title"
+	timed.targets = [{"item": "scrap_rusted_bolt", "count": 2}]
+	timed.reward_credits = 15
+	timed.time_limit_minutes = 1.0
+	timed.repeatable = true
+	timed.cooldown_minutes = 0.5
+	var custom_table := OrderTable.new()
+	custom_table.orders = [timed]
+	custom_table.offer_interval_seconds = 10.0
+	orders.table = custom_table
+	orders.apply_save_state({})
+	orders.setup(scene._story, scene._upgrades, scene.placed)
+
+	check(orders.accept_order("test_timed_01"), "timed order accepted")
+	var expired_ids: Array[String] = []
+	orders.order_expired.connect(func(id: String) -> void: expired_ids.append(id))
+	orders.advance(61.0)
+	check_eq(expired_ids.size(), 1, "order expired after 60s")
+	check_eq(orders.get_active_orders().size(), 0, "no active order after expiry")
+	check(orders.get_offered_orders().is_empty(), "on cooldown immediately after expiry")
+	orders.advance(35.0)
+	check_eq(orders.get_offered_orders().size(), 1, "repeatable order offered again after cooldown")
+
+
+func test_save_load_and_legacy_save_without_orders() -> void:
+	var scene: Node = await _new_game()
+	var orders: YardOrders = scene.yard_orders
+	orders.accept_order("order_pohl_wood_01")
+	var w1: ScrapItem = _make_item(scene, "scrap_wood_offcut", "save_wood_1")
+	scene.get_inventory().add(w1.object_id, w1.definition.id)
+	orders.deliver_from_inventory(scene.get_inventory(), scene.item_catalog, scene.get_wallet())
+	check(_session.request_save(scene.create_snapshot()), "save with orders succeeds")
+
+	# Continue and verify partial order progress restored.
+	check(_session.continue_game(), "continue_game succeeds")
+	var reloaded: Node = await wait_for_scene(YARD)
+	await wait_physics_frames(3)
+	var active: Array[Dictionary] = reloaded.yard_orders.get_active_orders()
+	check_eq(active.size(), 1, "active order restored")
+	check_eq(int(active[0]["delivered"]["scrap_wood_offcut"]), 1, "partial progress restored")
+
+	# Legacy save without "orders" key must load cleanly without error.
+	var save_svc: Node = tree.root.get_node("SaveService")
+	var legacy: Dictionary = save_svc.load_game()["data"]
+	legacy.erase("orders")
+	check(save_svc.validate_save_data(legacy), "legacy save without orders validates")
+	check(save_svc.save_game(legacy)["ok"], "legacy save written")
+	check(_session.continue_game(), "continue_game loads legacy save without orders")
+	var legacy_scene: Node = await wait_for_scene(YARD)
+	await wait_physics_frames(3)
+	check_eq(legacy_scene.yard_orders.get_active_orders().size(), 0, "legacy save starts with no active orders")
+	check(legacy_scene.yard_orders.get_offered_orders().size() >= 1, "legacy save offers unlocked orders")

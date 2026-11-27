@@ -149,7 +149,38 @@ func validate_save_data(data: Dictionary) -> bool:
 			if typeof(entry) != TYPE_DICTIONARY or typeof(entry.get("id")) != TYPE_STRING \
 					or typeof(entry.get("item")) != TYPE_STRING:
 				return false
+	if data.has("orders") and not _is_valid_orders(data["orders"]):
+		return false
 	return _is_valid_employee(data.get("employee")) and _is_valid_placed(data.get("placed"))
+
+
+## Optional neighbor orders block: {"offered": [String], "active": [{id, delivered, remaining_seconds}], "completed": {id: int}, "cooldowns": {id: float}, "offer_timer": float}.
+func _is_valid_orders(value: Variant) -> bool:
+	if typeof(value) != TYPE_DICTIONARY:
+		return false
+	var orders: Dictionary = value
+	if orders.has("offered") and not _is_string_array(orders["offered"]):
+		return false
+	if orders.has("offer_timer") and not _is_number(orders["offer_timer"]):
+		return false
+	if orders.has("active"):
+		if typeof(orders["active"]) != TYPE_ARRAY:
+			return false
+		for entry: Variant in orders["active"]:
+			if typeof(entry) != TYPE_DICTIONARY or typeof(entry.get("id")) != TYPE_STRING:
+				return false
+			if entry.has("remaining_seconds") and not _is_number(entry["remaining_seconds"]):
+				return false
+			if entry.has("delivered") and typeof(entry["delivered"]) != TYPE_DICTIONARY:
+				return false
+	for dict_key: String in ["completed", "cooldowns"]:
+		if orders.has(dict_key):
+			if typeof(orders[dict_key]) != TYPE_DICTIONARY:
+				return false
+			for val: Variant in orders[dict_key].values():
+				if not _is_number(val):
+					return false
+	return true
 
 
 ## Placed objects: {"counter", "objects": [{uid, def, cell: [x, y], rot, state}], "stored": {id: count}}.

@@ -16,6 +16,8 @@ extends Node3D
 @export var deliveries: ScrapDeliveries
 ## Searchable yard fixtures with slow refill (block 4); optional.
 @export var yard_stashes: YardStashes
+## Neighbor orders (F1, scripts/world/YardOrders.gd); optional.
+@export var yard_orders: YardOrders
 ## The first employee (scripts/world/YardWorker.gd, P3a); optional.
 @export var worker: YardWorker
 ## Objects the player placed in build mode (scripts/build/PlacedObjects.gd); optional.
@@ -95,6 +97,7 @@ func _ready() -> void:
 	_setup_deliveries(state.get("deliveries", {}))
 	_setup_placed(state.get("placed", {}))
 	_setup_stashes(state.get("stashes", {}))
+	_setup_orders(state.get("orders", {}))
 	# Steps 3-4: player, object states and carried items.
 	_restore_player(state.get("player", {}))
 	_restore_world_objects(state.get("world_objects", {}))
@@ -218,6 +221,7 @@ func create_snapshot() -> Dictionary:
 		"scrappy": scrappy.get_save_state() if scrappy != null else {"state": "dormant", "follow": true},
 		"deliveries": deliveries.get_save_state() if deliveries != null else {},
 		"stashes": yard_stashes.get_save_state() if yard_stashes != null else {},
+		"orders": yard_orders.get_save_state() if yard_orders != null else {},
 		"employee": worker.get_save_state() if worker != null else {},
 		"placed": placed.get_save_state() if placed != null else {},
 	}
@@ -307,6 +311,7 @@ func _carry_capacity() -> int:
 func _connect_stations() -> void:
 	for target: Interactable in _objects.values():
 		if target is SellStation:
+			(target as SellStation).orders = yard_orders
 			(target as SellStation).sale_completed.connect(_on_sale_completed)
 		elif target is DismantleStation:
 			(target as DismantleStation).set_world_objects(_objects)
@@ -842,6 +847,35 @@ func _on_stash_searched(_stash_id: String, items: Array) -> void:
 	_sound("clink", -8.0)
 	if story_director != null:
 		story_director.refresh_notes()
+
+
+# --- Neighbor orders (F1) -----------------------------------------------------
+
+func _setup_orders(saved: Dictionary) -> void:
+	if yard_orders == null:
+		return
+	yard_orders.apply_save_state(saved)
+	yard_orders.setup(_story, _upgrades, placed)
+	yard_orders.order_completed.connect(_on_order_completed)
+	yard_orders.order_expired.connect(_on_order_expired)
+
+
+func _on_order_completed(order_id: String, reward: int) -> void:
+	var title: String = order_id
+	if yard_orders.table != null:
+		var definition: OrderDefinition = yard_orders.table.get_definition(order_id)
+		if definition != null:
+			title = tr(definition.title_key)
+	feedback_toast.show_message(tr("ui.order.completed").format({"title": title, "credits": reward}), true)
+
+
+func _on_order_expired(order_id: String) -> void:
+	var title: String = order_id
+	if yard_orders.table != null:
+		var definition: OrderDefinition = yard_orders.table.get_definition(order_id)
+		if definition != null:
+			title = tr(definition.title_key)
+	feedback_toast.show_message(tr("ui.order.expired").format({"title": title}), false)
 
 
 # --- The first employee (P3a) ------------------------------------------------

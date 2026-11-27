@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="OrderTable" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/OrderTable.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/data/OrderDefinition.gd" id="2_def"]
+
+[sub_resource type="Resource" id="order_pohl_wood_01"]
+script = ExtResource("2_def")
+id = "order_pohl_wood_01"
+client_key = "neighbor.pohl"
+title_key = "order.pohl_wood_01.title"
+description_key = "order.pohl_wood_01.desc"
+targets = Array[Dictionary]([{
+"count": 4,
+"item": "scrap_wood_offcut"
+}])
+reward_credits = 12
+time_limit_minutes = 0.0
+repeatable = true
+cooldown_minutes = 2.0
+unlock_conditions = PackedStringArray()
+
+[sub_resource type="Resource" id="order_krull_steel_bale_01"]
+script = ExtResource("2_def")
+id = "order_krull_steel_bale_01"
+client_key = "neighbor.krull"
+title_key = "order.krull_steel_bale_01.title"
+description_key = "order.krull_steel_bale_01.desc"
+targets = Array[Dictionary]([{
+"count": 2,
+"item": "bale_steel"
+}])
+reward_credits = 54
+time_limit_minutes = 12.0
+repeatable = true
+cooldown_minutes = 3.0
+unlock_conditions = PackedStringArray("placed:scrap_press")
+
+[resource]
+script = ExtResource("1_table")
+max_offered = 3
+max_active = 3
+offer_interval_seconds = 45.0
+orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_krull_steel_bale_01")])

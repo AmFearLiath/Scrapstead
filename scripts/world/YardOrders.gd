@@ -1,0 +1,350 @@
+class_name YardOrders
+extends Node
+## Scene-local manager for neighbor orders (F1, docs/quest-mission-event-system.md):
+## tracks offered, active, completed and expired orders, partial delivery
+## progress, play-time deadlines and optional save state ("orders").
+
+signal order_offered(order_id: String)
+signal order_accepted(order_id: String)
+signal order_progressed(order_id: String, delivered: Dictionary)
+signal order_completed(order_id: String, reward: int)
+signal order_expired(order_id: String)
+signal orders_changed
+
+@export var table: OrderTable
+@export var item_catalog: ItemCatalog
+
+var _story: StoryState
+var _upgrades: UpgradeProgress
+var _placed: PlacedObjects
+var _offered: Array[String] = []
+var _active: Array[Dictionary] = []
+var _completed: Dictionary = {}
+var _cooldowns: Dictionary = {}
+var _offer_timer: float = 0.0
+
+
+func setup(story: StoryState, upgrades: UpgradeProgress, placed: PlacedObjects = null) -> void:
+	_story = story
+	_upgrades = upgrades
+	_placed = placed
+	if table != null:
+		for problem: String in table.validate(item_catalog):
+			push_error("YardOrders: " + problem)
+		if _offer_timer <= 0.0:
+			_offer_timer = table.offer_interval_seconds
+		refresh_offers()
+
+
+func _process(delta: float) -> void:
+	advance(delta)
+
+
+## Advances play-time deadlines, cooldowns and offer replenishment (also used by tests).
+func advance(seconds: float) -> void:
+	if seconds <= 0.0 or table == null:
+		return
+	var changed: bool = false
+	var expired_cooldowns: Array[String] = []
+	for order_id: String in _cooldowns:
+		var cd: float = float(_cooldowns[order_id]) - seconds
+		if cd <= 0.0:
+			expired_cooldowns.append(order_id)
+		else:
+			_cooldowns[order_id] = cd
+	for order_id: String in expired_cooldowns:
+		_cooldowns.erase(order_id)
+
+	var remaining_active: Array[Dictionary] = []
+	for entry: Dictionary in _active:
+		var rem: float = float(entry.get("remaining_seconds", -1.0))
+		if rem >= 0.0:
+			rem -= seconds
+			entry["remaining_seconds"] = rem
+			if rem <= 0.0:
+				var order_id: String = str(entry["id"])
+				_start_cooldown(order_id)
+				order_expired.emit(order_id)
+				changed = true
+				continue
+		remaining_active.append(entry)
+	_active = remaining_active
+
+	_offer_timer -= seconds
+	if _offer_timer <= 0.0:
+		_offer_timer = table.offer_interval_seconds
+		if refresh_offers():
+			changed = true
+	if changed:
+		orders_changed.emit()
+
+
+## Fills free offer slots with unlocked, eligible orders. Returns true if any were added.
+func refresh_offers() -> bool:
+	if table == null:
+		return false
+	var added: bool = false
+	for definition: OrderDefinition in table.orders:
+		if _offered.size() >= table.max_offered:
+			break
+		if definition == null or not _is_eligible_for_offer(definition):
+			continue
+		_offered.append(definition.id)
+		order_offered.emit(definition.id)
+		added = true
+	if added:
+		orders_changed.emit()
+	return added
+
+
+## Accepts an offered order. Returns false if not offered or active limit reached.
+func accept_order(order_id: String) -> bool:
+	if table == null or not _offered.has(order_id):
+		return false
+	if _active.size() >= table.max_active:
+		return false
+	var definition: OrderDefinition = table.get_definition(order_id)
+	if definition == null:
+		return false
+	_offered.erase(order_id)
+	var delivered: Dictionary = {}
+	for item_id: String in definition.get_target_counts():
+		delivered[item_id] = 0
+	var limit: float = definition.time_limit_minutes * 60.0 if definition.time_limit_minutes > 0.0 else -1.0
+	_active.append({
+		"id": order_id,
+		"delivered": delivered,
+		"remaining_seconds": limit,
+	})
+	order_accepted.emit(order_id)
+	orders_changed.emit()
+	return true
+
+
+func get_offered_orders() -> Array[OrderDefinition]:
+	var result: Array[OrderDefinition] = []
+	if table == null:
+		return result
+	for order_id: String in _offered:
+		var definition: OrderDefinition = table.get_definition(order_id)
+		if definition != null:
+			result.append(definition)
+	return result
+
+
+## Returns active order views: [{"definition", "delivered", "remaining_seconds", "targets"}].
+func get_active_orders() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if table == null:
+		return result
+	for entry: Dictionary in _active:
+		var definition: OrderDefinition = table.get_definition(str(entry["id"]))
+		if definition == null:
+			continue
+		result.append({
+			"definition": definition,
+			"delivered": (entry["delivered"] as Dictionary).duplicate(),
+			"remaining_seconds": float(entry.get("remaining_seconds", -1.0)),
+			"targets": definition.get_target_counts(),
+		})
+	return result
+
+
+func get_completion_count(order_id: String) -> int:
+	return int(_completed.get(order_id, 0))
+
+
+## Previews which carried items would go toward active orders (priority over regular sale).
+func preview_delivery(inventory: CarryInventory, catalog: ItemCatalog) -> Dictionary:
+	var consumed_ids: Array[String] = []
+	var claimed: Dictionary = {}
+	var consumed_by_order: Array[Dictionary] = []
+	var order_credits: int = 0
+	if table != null and inventory != null:
+		var entries: Array = inventory.get_entries()
+		for active_entry: Dictionary in _active:
+			var order_id: String = str(active_entry["id"])
+			var definition: OrderDefinition = table.get_definition(order_id)
+			if definition == null:
+				continue
+			var targets: Dictionary = definition.get_target_counts()
+			var already: Dictionary = active_entry.get("delivered", {})
+			var needed: Dictionary = {}
+			for item_id: String in targets:
+				var rem: int = int(targets[item_id]) - int(already.get(item_id, 0))
+				if rem > 0:
+					needed[item_id] = rem
+			if needed.is_empty():
+				continue
+			var taken_counts: Dictionary = {}
+			var taken_ids: Array[String] = []
+			for inv_entry: Dictionary in entries:
+				var obj_id: String = str(inv_entry["object_id"])
+				if claimed.has(obj_id):
+					continue
+				var item_id: String = str(inv_entry["item_id"])
+				if int(needed.get(item_id, 0)) > 0:
+					claimed[obj_id] = true
+					taken_ids.append(obj_id)
+					consumed_ids.append(obj_id)
+					needed[item_id] = int(needed[item_id]) - 1
+					taken_counts[item_id] = int(taken_counts.get(item_id, 0)) + 1
+			if not taken_ids.is_empty():
+				var completes: bool = true
+				for item_id: String in needed:
+					if int(needed[item_id]) > 0:
+						completes = false
+						break
+				var reward: int = definition.reward_credits if completes else 0
+				order_credits += reward
+				consumed_by_order.append({
+					"order_id": order_id,
+					"client_key": definition.client_key,
+					"title_key": definition.title_key,
+					"items": taken_counts,
+					"object_ids": taken_ids,
+					"completes": completes,
+					"reward": reward,
+				})
+	var remaining_ids: Array[String] = []
+	if inventory != null:
+		for inv_entry: Dictionary in inventory.get_entries():
+			var obj_id: String = str(inv_entry["object_id"])
+			if claimed.has(obj_id):
+				continue
+			if catalog == null or catalog.get_definition(str(inv_entry["item_id"])) != null:
+				remaining_ids.append(obj_id)
+	return {
+		"consumed_object_ids": consumed_ids,
+		"consumed_by_order": consumed_by_order,
+		"order_credits": order_credits,
+		"remaining_object_ids": remaining_ids,
+	}
+
+
+## Delivers matching carried items to active orders, pays completed rewards and updates state.
+func deliver_from_inventory(inventory: CarryInventory, catalog: ItemCatalog, wallet: Wallet) -> Dictionary:
+	var preview: Dictionary = preview_delivery(inventory, catalog)
+	var consumed_ids: Array = preview["consumed_object_ids"]
+	if consumed_ids.is_empty():
+		return preview
+	for obj_id: String in consumed_ids:
+		inventory.remove(obj_id)
+	var completed_ids: Array[String] = []
+	var progressed_ids: Array[String] = []
+	for order_summary: Dictionary in preview["consumed_by_order"]:
+		var order_id: String = str(order_summary["order_id"])
+		var active_entry: Dictionary = _find_active(order_id)
+		if active_entry.is_empty():
+			continue
+		var delivered: Dictionary = active_entry["delivered"]
+		for item_id: String in order_summary["items"]:
+			delivered[item_id] = int(delivered.get(item_id, 0)) + int(order_summary["items"][item_id])
+		if order_summary["completes"]:
+			var reward: int = int(order_summary["reward"])
+			if wallet != null and reward > 0:
+				wallet.credit(reward, wallet.next_transaction_id("order"), "ui.ledger.order")
+			_completed[order_id] = int(_completed.get(order_id, 0)) + 1
+			_remove_active(order_id)
+			_start_cooldown(order_id)
+			completed_ids.append(order_id)
+			order_completed.emit(order_id, reward)
+		else:
+			progressed_ids.append(order_id)
+			order_progressed.emit(order_id, delivered.duplicate())
+	orders_changed.emit()
+	preview["completed_orders"] = completed_ids
+	preview["progressed_orders"] = progressed_ids
+	return preview
+
+
+func get_save_state() -> Dictionary:
+	var active_saved: Array = []
+	for entry: Dictionary in _active:
+		active_saved.append({
+			"id": str(entry["id"]),
+			"delivered": (entry["delivered"] as Dictionary).duplicate(),
+			"remaining_seconds": snappedf(float(entry.get("remaining_seconds", -1.0)), 0.01),
+		})
+	var cooldowns_saved: Dictionary = {}
+	for order_id: String in _cooldowns:
+		cooldowns_saved[order_id] = snappedf(float(_cooldowns[order_id]), 0.01)
+	return {
+		"offered": _offered.duplicate(),
+		"active": active_saved,
+		"completed": _completed.duplicate(),
+		"cooldowns": cooldowns_saved,
+		"offer_timer": snappedf(_offer_timer, 0.01),
+	}
+
+
+func apply_save_state(saved: Dictionary) -> void:
+	_offered.clear()
+	_active.clear()
+	_completed.clear()
+	_cooldowns.clear()
+	if saved.is_empty():
+		return
+	for order_id: Variant in saved.get("offered", []):
+		if typeof(order_id) == TYPE_STRING and (table == null or table.get_definition(order_id) != null):
+			_offered.append(order_id)
+	for entry: Variant in saved.get("active", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var order_id: String = str(entry.get("id", ""))
+		if order_id.is_empty() or (table != null and table.get_definition(order_id) == null):
+			continue
+		var delivered: Dictionary = {}
+		var raw_delivered: Variant = entry.get("delivered", {})
+		if typeof(raw_delivered) == TYPE_DICTIONARY:
+			for item_id: Variant in raw_delivered:
+				if typeof(item_id) == TYPE_STRING:
+					delivered[item_id] = maxi(int(raw_delivered[item_id]), 0)
+		_active.append({
+			"id": order_id,
+			"delivered": delivered,
+			"remaining_seconds": float(entry.get("remaining_seconds", -1.0)),
+		})
+	var raw_completed: Variant = saved.get("completed", {})
+	if typeof(raw_completed) == TYPE_DICTIONARY:
+		for order_id: Variant in raw_completed:
+			if typeof(order_id) == TYPE_STRING:
+				_completed[order_id] = maxi(int(raw_completed[order_id]), 0)
+	var raw_cooldowns: Variant = saved.get("cooldowns", {})
+	if typeof(raw_cooldowns) == TYPE_DICTIONARY:
+		for order_id: Variant in raw_cooldowns:
+			if typeof(order_id) == TYPE_STRING and float(raw_cooldowns[order_id]) > 0.0:
+				_cooldowns[order_id] = float(raw_cooldowns[order_id])
+	_offer_timer = maxf(float(saved.get("offer_timer", 0.0)), 0.0)
+
+
+func _is_eligible_for_offer(definition: OrderDefinition) -> bool:
+	if definition.id.is_empty() or _offered.has(definition.id) or not _find_active(definition.id).is_empty():
+		return false
+	if _cooldowns.has(definition.id):
+		return false
+	if not definition.repeatable and int(_completed.get(definition.id, 0)) > 0:
+		return false
+	return definition.is_unlocked(_story, _upgrades, _placed)
+
+
+func _start_cooldown(order_id: String) -> void:
+	if table == null:
+		return
+	var definition: OrderDefinition = table.get_definition(order_id)
+	if definition != null and definition.repeatable and definition.cooldown_minutes > 0.0:
+		_cooldowns[order_id] = definition.cooldown_minutes * 60.0
+
+
+func _find_active(order_id: String) -> Dictionary:
+	for entry: Dictionary in _active:
+		if str(entry["id"]) == order_id:
+			return entry
+	return {}
+
+
+func _remove_active(order_id: String) -> void:
+	for index: int in _active.size():
+		if str(_active[index]["id"]) == order_id:
+			_active.remove_at(index)
+			return
