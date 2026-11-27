@@ -75,6 +75,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/TaskListPanel.tscn" id="74_task_list"]
 [ext_resource type="Resource" path="res://data/story/walts_list.tres" id="75_walts_list"]
 [ext_resource type="PackedScene" path="res://ui/hud/SettingsPanel.tscn" id="76_settings"]
+[ext_resource type="PackedScene" path="res://ui/hud/OrderBoardPanel.tscn" id="77_order_board"]
 
 [sub_resource type="BoxMesh" id="reserved_post"]
 size = Vector3(0.07, 1.1, 0.07)
@@ -87,7 +88,7 @@ roughness = 0.9
 material = SubResource("reserved_material")
 size = Vector3(1.2, 0.42, 0.04)
 
-[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "yard_orders", "worker", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "settings_panel")]
+[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "yard_orders", "worker", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "order_board_panel", "settings_panel")]
 script = ExtResource("1_controller")
 player = NodePath("Player")
 player_start = NodePath("PlayerStart")
@@ -121,6 +122,7 @@ speech_bubble = NodePath("HUD/SpeechBubble")
 staff_panel = NodePath("HUD/StaffPanel")
 staff_bubble = NodePath("HUD/StaffBubble")
 task_list_panel = NodePath("HUD/TaskListPanel")
+order_board_panel = NodePath("HUD/OrderBoardPanel")
 settings_panel = NodePath("HUD/SettingsPanel")
 item_catalog = ExtResource("21_items")
 upgrade_catalog = ExtResource("22_upgrades")
@@ -574,6 +576,8 @@ script = ExtResource("81_build_menu")
 [node name="LetterPanel" parent="HUD" instance=ExtResource("66_letter")]
 
 [node name="TaskListPanel" parent="HUD" instance=ExtResource("74_task_list")]
+
+[node name="OrderBoardPanel" parent="HUD" instance=ExtResource("77_order_board")]
 
 [node name="SettingsPanel" parent="HUD" instance=ExtResource("76_settings")]
 

@@ -54,6 +54,8 @@ extends Node3D
 @export var speech_bubble: Control
 ## Walt's list (ui/hud/TaskListPanel.tscn); optional.
 @export var task_list_panel: Control
+## Neighbor order board (ui/hud/OrderBoardPanel.tscn, F2); optional.
+@export var order_board_panel: Control
 ## Settings during play (ui/hud/SettingsPanel.tscn); optional.
 @export var settings_panel: Control
 ## Speech bubble above the employee.
@@ -131,6 +133,8 @@ func _ready() -> void:
 	if staff_panel != null:
 		staff_panel.action_result.connect(_on_staff_result)
 		staff_panel.closed.connect(_close_modal)
+	if order_board_panel != null:
+		order_board_panel.closed.connect(_close_modal)
 	pause_menu.resume_requested.connect(_close_pause_menu)
 	pause_menu.save_requested.connect(func() -> void: save_game())
 	pause_menu.save_and_exit_requested.connect(_on_save_and_exit)
@@ -321,6 +325,8 @@ func _connect_stations() -> void:
 		elif target is RepairBench:
 			(target as RepairBench).bind_context(_context)
 			(target as RepairBench).scrappy_restored.connect(_on_scrappy_restored)
+		elif target.object_id == "p0_inspect_board_01" and yard_orders != null:
+			target.set("orders", yard_orders)
 
 
 func _register_world_objects() -> void:
@@ -409,6 +415,10 @@ func _on_interaction_finished(target_id: String, result: Dictionary) -> void:
 			if staff_panel != null:
 				_open_modal()
 				staff_panel.open(data["worker"])
+		"orders":
+			if order_board_panel != null:
+				_open_modal()
+				order_board_panel.open(data["orders"], item_catalog)
 
 
 func _show_result(result: Dictionary) -> void:
@@ -856,8 +866,18 @@ func _setup_orders(saved: Dictionary) -> void:
 		return
 	yard_orders.apply_save_state(saved)
 	yard_orders.setup(_story, _upgrades, placed)
+	yard_orders.order_offered.connect(_on_order_offered)
 	yard_orders.order_completed.connect(_on_order_completed)
 	yard_orders.order_expired.connect(_on_order_expired)
+
+
+func _on_order_offered(order_id: String) -> void:
+	var title: String = order_id
+	if yard_orders.table != null:
+		var definition: OrderDefinition = yard_orders.table.get_definition(order_id)
+		if definition != null:
+			title = tr(definition.title_key)
+	feedback_toast.show_message(tr("ui.order.new_offer").format({"title": title}), true)
 
 
 func _on_order_completed(order_id: String, reward: int) -> void:

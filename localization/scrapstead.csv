@@ -695,3 +695,16 @@ order.pohl_wood_01.title,Wood offcuts for Mrs Pohl,Holzreste für Frau Pohl
 order.pohl_wood_01.desc,My garden fence has seen better days. Could you spare 4 wood offcuts?,Mein Gartenzaun hat schon bessere Tage gesehen. Hast du 4 Holzreste übrig?
 order.krull_steel_bale_01.title,Steel bales for Benno,Stahlballen für Benno
 order.krull_steel_bale_01.desc,I need 2 pressed steel bales for a bumper frame.,Ich brauche 2 gepresste Stahlballen für einen Stoßstangen-Rahmen.
+ui.action.view_orders,View orders,Aufträge ansehen
+ui.orders.board_detail,{offered} available · {active} active,{offered} verfügbar · {active} aktiv
+ui.orders.title,Neighbor Orders,Nachbar-Aufträge
+ui.orders.subtitle,Accept orders from neighbors and deliver the requested scrap at the sales counter.,Nimm Aufträge von Nachbarn an und gib die gewünschten Teile am Verkaufstresen ab.
+ui.orders.section.active,Active Orders,Aktive Aufträge
+ui.orders.section.offered,Available Orders,Verfügbare Aufträge
+ui.orders.none_active,No active orders right now.,Gerade keine aktiven Aufträge.
+ui.orders.none_offered,No new orders on the board.,Gerade keine neuen Aufträge an der Tafel.
+ui.orders.accept,Accept,Annehmen
+ui.orders.no_deadline,No deadline,Ohne Frist
+ui.orders.time_left,{minutes} min left,noch {minutes} Min.
+ui.orders.active_count,Active: {active} / {max},Aktiv: {active} / {max}
+ui.order.new_offer,New order available: {title},Neuer Auftrag verfügbar: {title}

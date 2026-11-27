@@ -88,7 +88,7 @@ Legende Größe: S (bis ½ Tag), M (1 Tag), L (mehrere Tage).
 | ID | Aufgabe | Größe | Hängt ab von | Bearbeitung |
 |---|---|---|---|---|
 | F1 | Auftragssystem: Daten und Logik | L | – | in Arbeit (`agent/F1-auftraege-daten`) |
-| F2 | Auftragstafel: Bedienung und Panel | M | F1 | frei |
+| F2 | Auftragstafel: Bedienung und Panel | M | F1 | in Arbeit (`agent/F2-auftragstafel-panel`) |
 | F3 | Erste Auftragsinhalte (Nachbarn) | M | F1 | frei |
 | F4 | Juri nutzt den Flaschenzug | M | – | frei |
 | F5 | Juri durchsucht Fundstellen | M | – | frei |

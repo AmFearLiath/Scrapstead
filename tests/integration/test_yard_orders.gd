@@ -157,3 +157,42 @@ func test_save_load_and_legacy_save_without_orders() -> void:
 	await wait_physics_frames(3)
 	check_eq(legacy_scene.yard_orders.get_active_orders().size(), 0, "legacy save starts with no active orders")
 	check(legacy_scene.yard_orders.get_offered_orders().size() >= 1, "legacy save offers unlocked orders")
+
+
+func test_order_board_panel_opens_accepts_and_fulfills() -> void:
+	var scene: Node = await _new_game()
+	var board: Interactable = scene.get_world_object("p0_inspect_board_01")
+	check(board != null, "notice board present")
+	var player: Node3D = scene.get_node("Player")
+	player.place(board.get_interaction_point() + Vector3(-0.4, 0.1, 0.4), PI * 0.75)
+	await wait_physics_frames(2)
+
+	for locale: String in ["de", "en"]:
+		TranslationServer.set_locale(locale)
+		check(tr(board.get_action_key()) != board.get_action_key(), "board action translated (%s)" % locale)
+	TranslationServer.set_locale("de")
+
+	send_action("interact")
+	await wait_physics_frames(2)
+	var panel: Control = scene.get_node("HUD/OrderBoardPanel")
+	check(panel.visible, "order board panel opens on interact")
+	var accept_btn: Button = panel.find_child("Accept_order_pohl_wood_01", true, false) as Button
+	check(accept_btn != null and not accept_btn.disabled, "accept button present and enabled")
+	accept_btn.pressed.emit()
+	await wait_physics_frames(2)
+	check_eq(scene.yard_orders.get_active_orders().size(), 1, "order accepted via panel")
+
+	send_action("pause_menu")
+	await wait_physics_frames(2)
+	check(not panel.visible, "order board panel closes on Esc")
+
+	var start_credits: int = scene.get_wallet().get_balance()
+	for i: int in 4:
+		var w: ScrapItem = _make_item(scene, "scrap_wood_offcut", "panel_wood_%d" % i)
+		scene.get_inventory().add(w.object_id, w.definition.id)
+	var counter: SellStation = scene._first_of_type("SellStation") as SellStation
+	counter.interact(scene._context)
+	var res: Dictionary = counter.confirm_sale(counter.create_quote())
+	check(res["success"], "order fulfilled at sell counter")
+	check_eq(scene.get_wallet().get_balance(), start_credits + 12, "reward credited after panel accept")
+	check_eq(scene.yard_orders.get_completion_count("order_pohl_wood_01"), 1, "completion recorded")
