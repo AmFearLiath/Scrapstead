@@ -905,6 +905,7 @@ func _setup_worker(saved: Dictionary) -> void:
 		return
 	worker.setup(_wallet, _objects, deliveries)
 	worker.stashes = yard_stashes
+	worker.orders = yard_orders
 	worker.rest_provider = _bench_rest_spot
 	worker.machines_provider = _chain_machines
 	worker.outputs_provider = _chain_outputs
@@ -1153,6 +1154,8 @@ func _on_object_placed(uid: String, node: Node3D) -> void:
 		_setup_press(node as ScrapPress, uid)
 	elif node is SortingMachine:
 		_setup_sorter(node as SortingMachine, uid)
+	elif node is BalePallet:
+		_setup_bale_pallet(node as BalePallet, uid)
 	for storage: Node in node.find_children("*", "PlacedStorage", true, false):
 		(storage as PlacedStorage).objects = _objects
 		(storage as PlacedStorage).context = _context
@@ -1207,7 +1210,10 @@ func _chain_outputs() -> Array[ScrapItem]:
 	if placed == null:
 		return items
 	for press: Node3D in placed.get_nodes_of("scrap_press"):
-		items.append_array((press as ScrapPress).get_output_items())
+		if _linked_channels(press).is_empty():
+			items.append_array((press as ScrapPress).get_output_items())
+	for pallet: Node3D in placed.get_nodes_of("bale_pallet"):
+		items.append_array((pallet as BalePallet).get_output_items())
 	for sorter: Node3D in placed.get_nodes_of("sorter"):
 		var linked: PackedStringArray = _linked_channels(sorter)
 		for group: MaterialGroup in (sorter as SortingMachine).profile.groups:
@@ -1287,6 +1293,13 @@ func _setup_sorter(sorter: SortingMachine, uid: String) -> void:
 	sorter.setup(_objects, uid)
 	sorter.piece_fed.connect(func(_item_id: String) -> void: _sound("clink", -14.0))
 	sorter.piece_sorted.connect(func(_item: ScrapItem, _channel: String) -> void: _sound("clink", -16.0))
+
+
+func _setup_bale_pallet(pallet: BalePallet, uid: String) -> void:
+	pallet.item_spawned.connect(_on_runtime_item_spawned)
+	pallet.item_removed.connect(func(object_id: String) -> void: _objects.erase(object_id))
+	pallet.setup(_objects, uid)
+	pallet.bale_received.connect(func(_item_id: String) -> void: _sound("thud", -12.0))
 
 
 func _on_magnet_item_spawned(item: ScrapItem) -> void:

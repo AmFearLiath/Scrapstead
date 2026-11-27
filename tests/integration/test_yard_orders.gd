@@ -215,3 +215,47 @@ func test_order_board_panel_opens_accepts_and_fulfills() -> void:
 	check(res["success"], "order fulfilled at sell counter")
 	check_eq(scene.get_wallet().get_balance(), start_credits + 11, "reward credited after panel accept")
 	check_eq(scene.yard_orders.get_completion_count("order_pohl_wood_01"), 1, "completion recorded")
+
+
+func test_juri_fulfills_active_orders_before_selling_or_processing() -> void:
+	var scene: Node = await _new_game()
+	var orders: YardOrders = scene.yard_orders
+	check(orders.accept_order("order_pohl_wood_01"), "accepted wood order")
+
+	# Place a scrap press so Juri would normally feed wood into it instead of selling.
+	var placed: PlacedObjects = scene.placed
+	var press_def: PlaceableDefinition = placed.catalog.get_definition("scrap_press")
+	scene.get_wallet().credit(300, "test-setup", "test")
+	for dx: int in range(-6, 8):
+		var cell := Vector2i(60 + dx, -45)
+		if placed.check_placement(press_def, cell, 0)["ok"]:
+			placed.place("scrap_press", cell, 0)
+			break
+
+	# Prepare Juri and spawn 4 wood offcuts at the drop-off spot.
+	var up_def: UpgradeDefinition = scene.get_upgrades().get_catalog().get_definition("yard_entrance")
+	scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
+	var deliveries: ScrapDeliveries = scene.get_deliveries()
+	deliveries.deliver_next()
+	deliveries.deliver_next()
+	for item: ScrapItem in deliveries.get_live_items():
+		item.set_state(ScrapItem.State.SOLD)
+	deliveries._timer = 100000.0
+	var worker: YardWorker = scene.get_worker()
+	worker.hire()
+
+	var drop_pos: Vector3 = deliveries.global_position
+	for i: int in 4:
+		var w: ScrapItem = _make_item(scene, "scrap_wood_offcut", "juri_order_wood_%d" % i)
+		w.drop_at(drop_pos + Vector3((i - 1.5) * 0.35, 0.13, 0.0), 0.0)
+	var credits_before: int = scene.get_wallet().get_balance()
+
+	Engine.time_scale = 4.0
+	var waited: float = 0.0
+	while waited < 90.0 and orders.get_completion_count("order_pohl_wood_01") == 0:
+		await tree.physics_frame
+		waited += 4.0 / Engine.physics_ticks_per_second
+	Engine.time_scale = 1.0
+
+	check_eq(orders.get_completion_count("order_pohl_wood_01"), 1, "Juri completed active wood order")
+	check_eq(scene.get_wallet().get_balance(), credits_before + 11, "order reward credited instead of regular sale/press")

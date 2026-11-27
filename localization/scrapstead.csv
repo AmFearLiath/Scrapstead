@@ -733,3 +733,5 @@ ui.staff.using_tool,Tool: {tool},Werkzeug: {tool}
 ui.staff.search_stashes_rule,Search yard stashes when idle,Fundstellen im Leerlauf durchsuchen
 ui.staff.search_stashes_on,{name} will search yard stashes when idle.,{name} durchsucht im Leerlauf Fundstellen.
 ui.staff.search_stashes_off,{name} will leave yard stashes alone.,{name} lässt Fundstellen in Ruhe.
+placeable.bale_pallet.name,Bale Pallet,Verkaufspalette
+placeable.bale_pallet.description,Receives pressed bales by conveyor belt so Juri can take them to the counter.,"Nimmt gepresste Ballen per Förderband entgegen, damit Juri sie zum Verkaufstresen bringt."

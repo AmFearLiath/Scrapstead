@@ -119,6 +119,7 @@ var _dismantle_devices: bool = true
 ## Player's rule: search yard stashes when idle.
 var _search_stashes: bool = false
 var stashes: YardStashes
+var orders: YardOrders
 var _stash_target: YardStash
 var _upgrades: UpgradeProgress
 ## Tool in use ("", TOOL_CART or TOOL_CROWBAR); one at a time.
@@ -541,14 +542,16 @@ func _next_task() -> void:
 			_task = Task.TO_ITEM
 			return
 	if not _carrying.is_empty():
-		# Processing pays more than selling: feed a machine that takes some of it.
-		var machine: Node3D = _feed_target()
-		if machine != null:
-			_machine_target = machine
-			_arrive_distance = 0.3
-			_path = _path_to(_feed_point(machine))
-			_task = Task.TO_MACHINE
-			return
+		# Active neighbor orders have priority over feeding machines or regular sales.
+		if not _carries_order_item():
+			# Processing pays more than selling: feed a machine that takes some of it.
+			var machine: Node3D = _feed_target()
+			if machine != null:
+				_machine_target = machine
+				_arrive_distance = 0.3
+				_path = _path_to(_feed_point(machine))
+				_task = Task.TO_MACHINE
+				return
 		_arrive_distance = 0.2
 		_path = _path_to(_marker_position(counter_spot))
 		_task = Task.TO_COUNTER
@@ -879,34 +882,57 @@ func _carried_device() -> ScrapItem:
 
 
 func _wants_dismantling(device: ScrapItem) -> bool:
+	if orders != null and is_instance_valid(device) and orders.needs_item(device.get_item_id()):
+		return false
 	return _dismantle_devices and can_dismantle() and dismantle_station.accepts(device)
+
+
+func _carries_order_item() -> bool:
+	if orders == null:
+		return false
+	for item: ScrapItem in _carrying:
+		if is_instance_valid(item) and orders.needs_item(item.get_item_id()):
+			return true
+	return false
 
 
 func _finish_sale() -> void:
 	var count: int = 0
-	var total: int = 0
 	var items: Array[ScrapItem] = []
 	for item: ScrapItem in _carrying:
 		if is_instance_valid(item) and item.get_state() == ScrapItem.State.CARRIED:
 			items.append(item)
-			total += item.definition.sell_value
 			count += 1
 	_carrying.clear()
 	_update_cart_load()
-	if count > 0 and total > 0 and _wallet != null:
-		var wage: int = mini(profile.wage_per_item * count, total)
-		_wallet.credit(total, _wallet.next_transaction_id("staff_sale"), "ui.ledger.staff_sale")
+	if count > 0 and _wallet != null:
+		var order_credits: int = 0
+		var regular_items: Array[ScrapItem] = items
+		if orders != null:
+			var order_res: Dictionary = orders.deliver_items(items, _wallet)
+			order_credits = int(order_res["order_credits"])
+			for delivered_item: ScrapItem in order_res["consumed_items"]:
+				delivered_item.set_state(ScrapItem.State.SOLD)
+			regular_items = []
+			regular_items.assign(order_res["remaining_items"])
+		var regular_total: int = 0
+		for item: ScrapItem in regular_items:
+			regular_total += item.definition.sell_value
+		var wage: int = mini(profile.wage_per_item * regular_items.size(), regular_total)
+		if regular_total > 0:
+			_wallet.credit(regular_total, _wallet.next_transaction_id("staff_sale"), "ui.ledger.staff_sale")
 		if wage > 0:
 			_wallet.debit(wage, _wallet.next_transaction_id("staff_wage"), "ui.ledger.staff_wage")
-		for item: ScrapItem in items:
+		for item: ScrapItem in regular_items:
 			item.set_state(ScrapItem.State.SOLD)
+		var revenue: int = regular_total + order_credits
 		_stats["trips"] += 1
 		_stats["items"] += count
-		_stats["revenue"] += total
+		_stats["revenue"] += revenue
 		_stats["wages"] += wage
 		if _stats["trips"] == 1:
 			_say("first_sale")
-		sold.emit(count, total, wage)
+		sold.emit(count, revenue, wage)
 	_next_task()
 
 

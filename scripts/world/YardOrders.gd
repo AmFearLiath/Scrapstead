@@ -154,6 +154,77 @@ func get_completion_count(order_id: String) -> int:
 	return int(_completed.get(order_id, 0))
 
 
+## True if any active order still needs `item_id`.
+func needs_item(item_id: String) -> bool:
+	if table == null or item_id.is_empty():
+		return false
+	for active_entry: Dictionary in _active:
+		var definition: OrderDefinition = table.get_definition(str(active_entry["id"]))
+		if definition == null:
+			continue
+		var targets: Dictionary = definition.get_target_counts()
+		if int(targets.get(item_id, 0)) > int((active_entry.get("delivered", {}) as Dictionary).get(item_id, 0)):
+			return true
+	return false
+
+
+## Delivers matching ScrapItems (e.g. carried by an employee) to active orders.
+func deliver_items(items: Array[ScrapItem], wallet: Wallet) -> Dictionary:
+	var consumed: Array[ScrapItem] = []
+	var remaining: Array[ScrapItem] = []
+	var order_credits: int = 0
+	var completed_ids: Array[String] = []
+	if table == null or _active.is_empty():
+		remaining.assign(items)
+		return {"consumed_items": consumed, "remaining_items": remaining, "order_credits": 0, "completed_orders": completed_ids}
+	var claimed: Dictionary = {}
+	var progressed: bool = false
+	for active_entry: Dictionary in _active.duplicate():
+		var order_id: String = str(active_entry["id"])
+		var definition: OrderDefinition = table.get_definition(order_id)
+		if definition == null:
+			continue
+		var targets: Dictionary = definition.get_target_counts()
+		var delivered: Dictionary = active_entry["delivered"]
+		var took_any: bool = false
+		for item: ScrapItem in items:
+			if not is_instance_valid(item) or claimed.has(item):
+				continue
+			var item_id: String = item.get_item_id()
+			var target_count: int = int(targets.get(item_id, 0))
+			if target_count > int(delivered.get(item_id, 0)):
+				claimed[item] = true
+				consumed.append(item)
+				delivered[item_id] = int(delivered.get(item_id, 0)) + 1
+				took_any = true
+		if took_any:
+			progressed = true
+			var completes: bool = true
+			for item_id: String in targets:
+				if int(delivered.get(item_id, 0)) < int(targets[item_id]):
+					completes = false
+					break
+			if completes:
+				var reward: int = definition.reward_credits
+				order_credits += reward
+				if wallet != null and reward > 0:
+					wallet.credit(reward, wallet.next_transaction_id("order"), "ui.ledger.order")
+				_completed[order_id] = int(_completed.get(order_id, 0)) + 1
+				_remove_active(order_id)
+				_start_cooldown(order_id)
+				completed_ids.append(order_id)
+				order_completed.emit(order_id, reward)
+			else:
+				order_progressed.emit(order_id, delivered.duplicate())
+	for item: ScrapItem in items:
+		if not claimed.has(item):
+			remaining.append(item)
+	if progressed:
+		orders_changed.emit()
+	return {"consumed_items": consumed, "remaining_items": remaining, "order_credits": order_credits,
+		"completed_orders": completed_ids}
+
+
 ## Previews which carried items would go toward active orders (priority over regular sale).
 func preview_delivery(inventory: CarryInventory, catalog: ItemCatalog) -> Dictionary:
 	var consumed_ids: Array[String] = []
