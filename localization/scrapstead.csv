@@ -708,3 +708,19 @@ ui.orders.no_deadline,No deadline,Ohne Frist
 ui.orders.time_left,{minutes} min left,noch {minutes} Min.
 ui.orders.active_count,Active: {active} / {max},Aktiv: {active} / {max}
 ui.order.new_offer,New order available: {title},Neuer Auftrag verfügbar: {title}
+order.lotte_bolts_01.title,Rusted bolts for Lotte,Rostige Schrauben für Lotte
+order.lotte_bolts_01.desc,"My treehouse needs reinforcement. Four bolts should do, unless the wind wins.","Mein Baumhaus braucht Verstärkung. Vier Schrauben müssten reichen, wenn der Wind nicht gewinnt."
+order.krull_cans_01.title,Empty cans for Benno,Leere Dosen für Benno
+order.krull_cans_01.desc,"I need six tin cans for sorting washers. No soup left inside, please.",Ich brauche sechs Blechdosen zum Unterlegscheiben-Sortieren. Bitte ohne Suppenrest.
+order.pohl_copper_pipe_01.title,Copper pipes for Mrs Pohl,Kupferrohre für Frau Pohl
+order.pohl_copper_pipe_01.desc,"The greenhouse sprinkler leaks again. Three copper pipes, nothing fancy.","Die Gießanlage im Gewächshaus tropft schon wieder. Drei Kupferrohre, nichts Besonderes."
+order.anon_parts_01.title,Wire and electronics,Kabel und Elektronik
+order.anon_parts_01.desc,An unsigned note: Need copper wire and electronic parts for a quiet project.,Ein Zettel ohne Namen: Brauche Kupferkabel und Elektronikteile für ein ruhiges Projekt.
+order.pohl_wood_bale_01.title,Wood bundles for Mrs Pohl,Holzbündel für Frau Pohl
+order.pohl_wood_bale_01.desc,"Two neat wood bundles for the stove, please. Loose splinters ruin my carpet.","Zwei ordentliche Holzbündel für den Ofen, bitte. Lose Splitter ruinieren mir den Teppich."
+order.lotte_copper_bale_01.title,A copper bale for Lotte,Ein Kupferballen für Lotte
+order.lotte_copper_bale_01.desc,We are building a giant lightning rod for the shed. Just one shiny bale!,Wir bauen einen riesigen Blitzableiter für den Schuppen. Nur ein glänzender Ballen!
+order.anon_mixed_bales_01.title,Steel and wood bales,Stahl- und Holzbündel
+order.anon_mixed_bales_01.desc,Leave one steel bale and one wood bundle at the counter. Cash is waiting.,Einen Stahlballen und ein Holzbündel am Tresen abgeben. Geld liegt bereit.
+order.krull_workshop_mix_01.title,Workshop restock for Benno,Werkstatt-Nachschub für Benno
+order.krull_workshop_mix_01.desc,Two wire coils and a copper bale. My welder ate the last spool.,Zwei Kabelknäuel und ein Kupferballen. Mein Schweißgerät hat die letzte Rolle gefressen.

@@ -154,3 +154,16 @@ func test_moved_fixture_takes_its_stash_along() -> void:
 	var before: Vector3 = body.global_position
 	fixture.global_position += Vector3(2.0, 0, 0)
 	check(body.global_position.distance_to(before + Vector3(2.0, 0, 0)) < 0.01, "stash body moves with the fixture")
+
+
+func test_loose_stash_items_win_selection_over_stash_and_scrappy() -> void:
+	var scene: Node = await _new_game()
+	var body: YardStash = await _stand_at(scene, "tyres")
+	var found: Array[ScrapItem] = scene.yard_stashes.search("tyres", body.get_interaction_point())
+	check(not found.is_empty(), "stash spawned loose items")
+	var player: Node3D = scene.get_node("Player")
+	player.place(found[0].global_position + Vector3(0.0, 0.1, 0.5), PI)
+	await wait_physics_frames(3)
+	var interactor: Node = player.get_node("PlayerInteractor")
+	check(interactor.get_current_target() is ScrapItem,
+		"loose item selected before stash fixture (got %s)" % str(interactor.get_current_target()))

@@ -92,3 +92,7 @@ func on_relocated(old_transform: Transform3D, new_transform: Transform3D) -> voi
 	for item: ScrapItem in contents:
 		if item != null and item.get_state() == ScrapItem.State.PENDING:
 			item.global_transform = delta * item.global_transform
+
+
+func get_selection_priority() -> int:
+	return -1

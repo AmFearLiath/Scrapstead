@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OrderTable" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="OrderTable" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/OrderTable.gd" id="1_table"]
 [ext_resource type="Script" path="res://scripts/data/OrderDefinition.gd" id="2_def"]
@@ -13,11 +13,78 @@ targets = Array[Dictionary]([{
 "count": 4,
 "item": "scrap_wood_offcut"
 }])
-reward_credits = 12
+reward_credits = 11
 time_limit_minutes = 0.0
 repeatable = true
 cooldown_minutes = 2.0
 unlock_conditions = PackedStringArray()
+
+[sub_resource type="Resource" id="order_lotte_bolts_01"]
+script = ExtResource("2_def")
+id = "order_lotte_bolts_01"
+client_key = "neighbor.lotte"
+title_key = "order.lotte_bolts_01.title"
+description_key = "order.lotte_bolts_01.desc"
+targets = Array[Dictionary]([{
+"count": 4,
+"item": "scrap_rusted_bolt"
+}])
+reward_credits = 16
+time_limit_minutes = 0.0
+repeatable = true
+cooldown_minutes = 2.0
+unlock_conditions = PackedStringArray()
+
+[sub_resource type="Resource" id="order_krull_cans_01"]
+script = ExtResource("2_def")
+id = "order_krull_cans_01"
+client_key = "neighbor.krull"
+title_key = "order.krull_cans_01.title"
+description_key = "order.krull_cans_01.desc"
+targets = Array[Dictionary]([{
+"count": 6,
+"item": "scrap_empty_can"
+}])
+reward_credits = 15
+time_limit_minutes = 10.0
+repeatable = true
+cooldown_minutes = 2.0
+unlock_conditions = PackedStringArray()
+
+[sub_resource type="Resource" id="order_pohl_copper_pipe_01"]
+script = ExtResource("2_def")
+id = "order_pohl_copper_pipe_01"
+client_key = "neighbor.pohl"
+title_key = "order.pohl_copper_pipe_01.title"
+description_key = "order.pohl_copper_pipe_01.desc"
+targets = Array[Dictionary]([{
+"count": 3,
+"item": "scrap_copper_pipe"
+}])
+reward_credits = 24
+time_limit_minutes = 0.0
+repeatable = true
+cooldown_minutes = 3.0
+unlock_conditions = PackedStringArray()
+
+[sub_resource type="Resource" id="order_anon_parts_01"]
+script = ExtResource("2_def")
+id = "order_anon_parts_01"
+client_key = "neighbor.anonymous"
+title_key = "order.anon_parts_01.title"
+description_key = "order.anon_parts_01.desc"
+targets = Array[Dictionary]([{
+"count": 2,
+"item": "mat_copper_wire"
+}, {
+"count": 2,
+"item": "mat_electronic_parts"
+}])
+reward_credits = 42
+time_limit_minutes = 15.0
+repeatable = true
+cooldown_minutes = 4.0
+unlock_conditions = PackedStringArray("owns:yard_entrance")
 
 [sub_resource type="Resource" id="order_krull_steel_bale_01"]
 script = ExtResource("2_def")
@@ -29,15 +96,85 @@ targets = Array[Dictionary]([{
 "count": 2,
 "item": "bale_steel"
 }])
-reward_credits = 54
+reward_credits = 55
 time_limit_minutes = 12.0
 repeatable = true
 cooldown_minutes = 3.0
 unlock_conditions = PackedStringArray("placed:scrap_press")
+
+[sub_resource type="Resource" id="order_pohl_wood_bale_01"]
+script = ExtResource("2_def")
+id = "order_pohl_wood_bale_01"
+client_key = "neighbor.pohl"
+title_key = "order.pohl_wood_bale_01.title"
+description_key = "order.pohl_wood_bale_01.desc"
+targets = Array[Dictionary]([{
+"count": 2,
+"item": "bale_wood"
+}])
+reward_credits = 44
+time_limit_minutes = 0.0
+repeatable = true
+cooldown_minutes = 3.0
+unlock_conditions = PackedStringArray("placed:scrap_press")
+
+[sub_resource type="Resource" id="order_lotte_copper_bale_01"]
+script = ExtResource("2_def")
+id = "order_lotte_copper_bale_01"
+client_key = "neighbor.lotte"
+title_key = "order.lotte_copper_bale_01.title"
+description_key = "order.lotte_copper_bale_01.desc"
+targets = Array[Dictionary]([{
+"count": 1,
+"item": "bale_copper"
+}])
+reward_credits = 52
+time_limit_minutes = 15.0
+repeatable = true
+cooldown_minutes = 4.0
+unlock_conditions = PackedStringArray("placed:scrap_press")
+
+[sub_resource type="Resource" id="order_anon_mixed_bales_01"]
+script = ExtResource("2_def")
+id = "order_anon_mixed_bales_01"
+client_key = "neighbor.anonymous"
+title_key = "order.anon_mixed_bales_01.title"
+description_key = "order.anon_mixed_bales_01.desc"
+targets = Array[Dictionary]([{
+"count": 1,
+"item": "bale_steel"
+}, {
+"count": 1,
+"item": "bale_wood"
+}])
+reward_credits = 50
+time_limit_minutes = 18.0
+repeatable = true
+cooldown_minutes = 5.0
+unlock_conditions = PackedStringArray("placed:scrap_press")
+
+[sub_resource type="Resource" id="order_krull_workshop_mix_01"]
+script = ExtResource("2_def")
+id = "order_krull_workshop_mix_01"
+client_key = "neighbor.krull"
+title_key = "order.krull_workshop_mix_01.title"
+description_key = "order.krull_workshop_mix_01.desc"
+targets = Array[Dictionary]([{
+"count": 2,
+"item": "scrap_wire_coil"
+}, {
+"count": 1,
+"item": "bale_copper"
+}])
+reward_credits = 70
+time_limit_minutes = 20.0
+repeatable = true
+cooldown_minutes = 5.0
+unlock_conditions = PackedStringArray("placed:sorter")
 
 [resource]
 script = ExtResource("1_table")
 max_offered = 3
 max_active = 3
 offer_interval_seconds = 45.0
-orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_krull_steel_bale_01")])
+orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01")])

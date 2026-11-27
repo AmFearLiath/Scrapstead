@@ -36,3 +36,7 @@ func interact(_context: InteractionContext) -> Dictionary:
 	follow_toggled.emit(following)
 	interaction_state_changed.emit(self)
 	return make_result(true)
+
+
+func get_selection_priority() -> int:
+	return -1

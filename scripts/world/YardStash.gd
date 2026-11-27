@@ -57,6 +57,10 @@ func get_display_name() -> String:
 	return tr(definition.name_key) if definition != null else super()
 
 
+func get_selection_priority() -> int:
+	return -1
+
+
 func get_action_key() -> String:
 	return definition.action_key if definition != null else super()
 

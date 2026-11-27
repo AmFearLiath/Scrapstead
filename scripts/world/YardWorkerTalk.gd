@@ -37,3 +37,7 @@ func interact(_context: InteractionContext) -> Dictionary:
 	result["panel"] = "staff"
 	result["panel_data"] = {"worker": worker}
 	return result
+
+
+func get_selection_priority() -> int:
+	return -1

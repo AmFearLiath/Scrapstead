@@ -47,6 +47,12 @@ func is_interaction_available() -> bool:
 	return visible and not object_id.is_empty()
 
 
+## Higher priority tiers win before distance/facing are compared (e.g. -1 for
+## background fixtures and wandering companions so loose items are picked up first).
+func get_selection_priority() -> int:
+	return 0
+
+
 ## Point used for range and selection measurements.
 func get_interaction_point() -> Vector3:
 	var marker: Node3D = get_node_or_null("InteractionPoint")

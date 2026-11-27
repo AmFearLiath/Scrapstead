@@ -159,6 +159,7 @@ func _on_target_state_changed(_target: Interactable) -> void:
 func _refresh_selection(force_prompt_update: bool = false) -> void:
 	_prune_invalid_candidates()
 	var best: Interactable
+	var best_priority: int = -999999
 	var best_score: float = INF
 	var facing: Vector3 = _facing_provider.call() if _facing_provider.is_valid() else Vector3.ZERO
 	for target: Interactable in _candidates:
@@ -174,10 +175,12 @@ func _refresh_selection(force_prompt_update: bool = false) -> void:
 			score -= facing_weight * maxf(0.0, facing.dot(to_target.normalized()))
 		if target == _current:
 			score -= selection_hysteresis
-		if score < best_score - 0.0001 or (absf(score - best_score) <= 0.0001 and best != null
-				and target.object_id < best.object_id):
+		var priority: int = target.get_selection_priority()
+		if priority > best_priority or (priority == best_priority and (score < best_score - 0.0001
+				or (absf(score - best_score) <= 0.0001 and best != null and target.object_id < best.object_id))):
 			best = target
 			best_score = score
+			best_priority = priority
 	if best != null:
 		_last_score_reason = "score=%.2f of %d" % [best_score, _candidates.size()]
 	if best != _current:
