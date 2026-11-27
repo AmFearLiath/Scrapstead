@@ -69,7 +69,16 @@ func _rebuild() -> void:
 	_stats.visible = hired
 	_dismiss_button.visible = hired
 	if hired:
-		_status.text = tr("ui.staff.status_line").format({"status": tr("ui.staff.status." + _worker.get_status())})
+		var status_text: String = tr("ui.staff.status_line").format({"status": tr("ui.staff.status." + _worker.get_status())})
+		if not _worker.get_missing_tool().is_empty():
+			status_text += "  ·  " + tr("ui.staff.missing_tool").format({
+				"tool": tr(_tool_name_key(_worker.get_missing_tool())),
+			})
+		elif not _worker.get_tool().is_empty():
+			status_text += "  ·  " + tr("ui.staff.using_tool").format({
+				"tool": tr(_tool_name_key(_worker.get_tool())),
+			})
+		_status.text = status_text
 		var stats: Dictionary = _worker.get_stats()
 		_stats.text = tr("ui.staff.stats").format({"trips": stats["trips"], "items": stats["items"],
 			"revenue": stats["revenue"], "wages": stats["wages"], "net": stats["revenue"] - stats["wages"],
@@ -111,3 +120,9 @@ func _on_dismantle_toggled(pressed: bool) -> void:
 func _on_status_changed(_status_name: String) -> void:
 	if visible and _worker != null:
 		_rebuild()
+
+
+func _tool_name_key(tool: String) -> String:
+	if tool == YardWorker.TOOL_CART:
+		return "upgrade.upgrade_handcart.name"
+	return UpgradeProgress.tool_name_key(tool)

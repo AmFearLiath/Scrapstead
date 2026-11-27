@@ -1102,7 +1102,7 @@ func _adopt_yard() -> void:
 		return
 	var links: Array = [[worker.counter_spot, "TestObjects/SellStation"], [worker.station_spot, "TestObjects/DismantleStation"],
 		[worker.rest_spot, "DropOffSpot"], [worker.cart_spot, "DeliveryArea/upgrade_handcart"],
-		[worker.crowbar_spot, "DeliveryArea/tool_crowbar"]]
+		[worker.crowbar_spot, "DeliveryArea/tool_crowbar"], [worker.hoist_spot, "DeliveryArea/tool_hoist"]]
 	for link: Array in links:
 		var spot: Node3D = link[0]
 		var owner_node: Node3D = get_node_or_null(str(link[1])) as Node3D
@@ -1316,7 +1316,7 @@ func _build_protected() -> Array:
 	var owners: Dictionary = {}
 	_protect_rect(cells, Rect2(5.4, -1.6, 5.2, 1.6), "gate")
 	if worker != null:
-		for spot: Node3D in [worker.wait_spot, worker.rest_spot, worker.crowbar_spot, worker.cart_spot,
+		for spot: Node3D in [worker.wait_spot, worker.rest_spot, worker.crowbar_spot, worker.hoist_spot, worker.cart_spot,
 				worker.counter_spot, worker.station_spot]:
 			if spot != null:
 				_protect_circle(cells, spot.global_position, 0.5, "route", owners, _fixture_uid_near(spot))

@@ -85,6 +85,12 @@ func on_hold_cancelled() -> void:
 	_stop_shake()
 
 
+## Frees the object where it lies without picking it up (used by employees).
+func salvage_in_place() -> void:
+	_stop_shake()
+	_set_salvaged(true)
+
+
 func get_save_state() -> Dictionary:
 	var data: Dictionary = super()
 	if _salvaged:

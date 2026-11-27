@@ -19,6 +19,8 @@ signal picked_up(item: ScrapItem)
 signal sold(count: int, total: int, wage: int)
 ## He pried a crate open with the crowbar (presentation).
 signal pried_open(crate: ScrapItem)
+## He freed a stuck salvageable object with the hoist.
+signal salvaged(item: SalvageableScrap)
 ## He took a device apart at the station (presentation, story).
 signal dismantled(input: ScrapItem, outputs: Array)
 ## He put pieces into a machine of the processing chain.
@@ -28,11 +30,12 @@ signal remark(line_key: String)
 
 enum Presence { ABSENT, AVAILABLE, HIRED }
 enum Task { IDLE, TO_ITEM, PICKING, TO_COUNTER, SELLING, TO_REST, TO_STATION, DISMANTLING, TO_TOOL, TO_TOOL_RETURN,
-	PRYING, TO_MACHINE, FEEDING }
+	PRYING, HOISTING, TO_MACHINE, FEEDING }
 
-## Tools he can fetch: the handcart (pushed) and the crowbar (in hand).
+## Tools he can fetch: the handcart (pushed), the crowbar and the hoist (in hand).
 const TOOL_CART := "cart"
 const TOOL_CROWBAR := "crowbar"
+const TOOL_HOIST := "hoist"
 
 const PRESENCE_NAMES: PackedStringArray = ["absent", "available", "hired"]
 const STATUS_WORKING := "working"
@@ -48,7 +51,7 @@ const STATUS_COLORS: Dictionary = {"working": Color(0.62, 0.85, 0.5), "waiting":
 ## Event -> number of authored variants ("<line_prefix>.<event>.<n>").
 const LINE_COUNTS: Dictionary = {"appear": 1, "hired": 1, "idle": 4, "first_sale": 1, "paused": 2,
 	"resumed": 2, "dismissed": 1, "refuses": 1, "dismantles": 2, "needs_cart": 1, "takes_cart": 2,
-	"needs_crowbar": 1, "takes_crowbar": 2}
+	"needs_crowbar": 1, "takes_crowbar": 2, "needs_hoist": 1, "takes_hoist": 2}
 
 @export var profile: EmployeeProfile
 ## Where he waits to be hired, by the gate.
@@ -80,6 +83,11 @@ const LINE_COUNTS: Dictionary = {"appear": 1, "hired": 1, "idle": 4, "first_sale
 @export var crowbar_spot: Marker3D
 ## The bought crowbar on its rack (hidden while he uses it).
 @export var crowbar_display: Node3D
+@export_group("Hoist")
+## Where he takes and returns the hoist.
+@export var hoist_spot: Marker3D
+## The bought hoist on its rack (hidden while he uses it).
+@export var hoist_display: Node3D
 
 ## Read by the presentation-only PlayerAnimator.
 var move_speed: float = 2.4
@@ -111,6 +119,7 @@ var _tool: String = ""
 var _tool_target: String = ""
 var _cart_visual: Node3D
 var _crowbar_visual: Node3D
+var _hoist_visual: Node3D
 ## A waiting item needs a tool the yard does not own ("" = nothing missing).
 var _missing_tool: String = ""
 ## Waypoint graph: positions and neighbour lists (built on first use).
@@ -175,7 +184,7 @@ func get_tool() -> String:
 
 ## Tool a waiting item needs but the yard does not own ("" if none).
 func get_missing_tool() -> String:
-	return _missing_tool if _presence == Presence.HIRED else ""
+	return _missing_tool if _presence == Presence.HIRED and not _paused else ""
 
 
 ## True while a heavy item waits that he could only move with a cart.
@@ -183,13 +192,15 @@ func is_missing_cart() -> bool:
 	return get_missing_tool() == TOOL_CART
 
 
-## Presentation: working pose while pushing, prying, picking or dismantling.
+## Presentation: working pose while pushing, prying, hoisting, picking or dismantling.
 func is_holding() -> bool:
-	return _tool == TOOL_CART or _task in [Task.PICKING, Task.DISMANTLING, Task.PRYING]
+	return _tool == TOOL_CART or _task in [Task.PICKING, Task.DISMANTLING, Task.PRYING, Task.HOISTING]
 
 
 ## Tool an item needs before he can handle it ("" = none).
 func tool_needed_for(item: ScrapItem) -> String:
+	if item is SalvageableScrap and not (item as SalvageableScrap).is_salvaged():
+		return (item as SalvageableScrap).required_tool
 	if item != null and item.is_openable():
 		return TOOL_CROWBAR
 	if is_heavy(item):
@@ -206,11 +217,23 @@ func _owns_tool(tool: String) -> bool:
 
 
 func _tool_spot(tool: String) -> Marker3D:
-	return cart_spot if tool == TOOL_CART else crowbar_spot if tool == TOOL_CROWBAR else null
+	if tool == TOOL_CART:
+		return cart_spot
+	if tool == TOOL_CROWBAR:
+		return crowbar_spot
+	if tool == TOOL_HOIST:
+		return hoist_spot
+	return null
 
 
 func _tool_display(tool: String) -> Node3D:
-	return cart_display if tool == TOOL_CART else crowbar_display if tool == TOOL_CROWBAR else null
+	if tool == TOOL_CART:
+		return cart_display
+	if tool == TOOL_CROWBAR:
+		return crowbar_display
+	if tool == TOOL_HOIST:
+		return hoist_display
+	return null
 
 
 func is_heavy(item: ScrapItem) -> bool:
@@ -234,7 +257,7 @@ func get_status() -> String:
 	if _blocked:
 		return STATUS_BLOCKED
 	if _task in [Task.TO_ITEM, Task.PICKING, Task.TO_COUNTER, Task.SELLING, Task.TO_STATION, Task.DISMANTLING,
-			Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.PRYING]:
+			Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.PRYING, Task.HOISTING]:
 		return STATUS_WORKING
 	return STATUS_WAITING
 
@@ -375,7 +398,7 @@ func apply_save_state(data: Dictionary) -> void:
 	_paused = bool(data.get("paused", false)) and _presence == Presence.HIRED
 	_dismantle_devices = bool(data.get("dismantle", true))
 	var saved_tool: String = str(data.get("tool", TOOL_CART if bool(data.get("cart", false)) else ""))
-	_set_tool(saved_tool if _presence == Presence.HIRED and saved_tool in [TOOL_CART, TOOL_CROWBAR] else "")
+	_set_tool(saved_tool if _presence == Presence.HIRED and saved_tool in [TOOL_CART, TOOL_CROWBAR, TOOL_HOIST] else "")
 	var saved_position: Variant = data.get("position")
 	if typeof(saved_position) == TYPE_ARRAY and saved_position.size() == 3:
 		global_position = Vector3(saved_position[0], saved_position[1], saved_position[2])
@@ -423,6 +446,10 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_finish_prying()
+		Task.HOISTING:
+			_timer -= delta
+			if _timer <= 0.0:
+				_finish_hoisting()
 		Task.FEEDING:
 			_timer -= delta
 			if _timer <= 0.0:
@@ -523,7 +550,12 @@ func _walk_to(point: Vector3, task: Task) -> void:
 func _arrived() -> void:
 	match _task:
 		Task.TO_ITEM:
-			if _target != null and is_instance_valid(_target) and _is_takeable(_target) and not _is_workable(_target) \
+			if _is_workable(_target) and _target is SalvageableScrap and not (_target as SalvageableScrap).is_salvaged() \
+					and _tool == (_target as SalvageableScrap).required_tool:
+				_task = Task.HOISTING
+				_timer = (_target as SalvageableScrap).salvage_seconds * profile.tool_time_factor
+				(_target as SalvageableScrap).on_hold_started()
+			elif _target != null and is_instance_valid(_target) and _is_takeable(_target) and not _is_workable(_target) \
 					and not _target.is_openable():
 				_task = Task.PICKING
 				_timer = profile.pick_seconds
@@ -669,6 +701,17 @@ func _finish_prying() -> void:
 	_next_task()
 
 
+## Frees a stuck salvageable object; he then fetches the cart if it is heavy.
+func _finish_hoisting() -> void:
+	if _is_workable(_target) and _target is SalvageableScrap and not (_target as SalvageableScrap).is_salvaged() \
+			and _tool == (_target as SalvageableScrap).required_tool:
+		var salvage: SalvageableScrap = _target as SalvageableScrap
+		salvage.salvage_in_place()
+		_stats["opened"] += 1
+		salvaged.emit(salvage)
+	_next_task()
+
+
 func _set_missing_tool(missing: String) -> void:
 	if missing == _missing_tool:
 		return
@@ -688,7 +731,7 @@ func _carries_heavy() -> bool:
 ## Takes or parks a tool (state and the visible models).
 func _set_tool(tool: String) -> void:
 	_tool = tool
-	for other: String in [TOOL_CART, TOOL_CROWBAR]:
+	for other: String in [TOOL_CART, TOOL_CROWBAR, TOOL_HOIST]:
 		var display: Node3D = _tool_display(other)
 		if display != null:
 			display.visible = other != tool and _owns_tool(other)
@@ -705,7 +748,28 @@ func _set_tool(tool: String) -> void:
 		_crowbar_visual = _make_crowbar_visual()
 	if _crowbar_visual != null:
 		_crowbar_visual.visible = tool == TOOL_CROWBAR
+	if tool == TOOL_HOIST and _hoist_visual == null:
+		_hoist_visual = _make_hoist_visual()
+	if _hoist_visual != null:
+		_hoist_visual.visible = tool == TOOL_HOIST
 	_update_cart_load()
+
+
+## A compact pulley block in his right glove (presentation only).
+func _make_hoist_visual() -> Node3D:
+	var hand: Node3D = get_node_or_null("VisualRoot/PlaceholderModel/Torso/ArmR") as Node3D
+	var parent: Node3D = hand if hand != null else _visual_root
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.78, 0.56, 0.16)
+	var pulley := MeshInstance3D.new()
+	pulley.name = "HeldHoist"
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.16, 0.24, 0.12)
+	mesh.material = material
+	pulley.mesh = mesh
+	parent.add_child(pulley)
+	pulley.position = Vector3(0, -0.52, 0.12) if hand != null else Vector3(0.3, 0.9, 0.2)
+	return pulley
 
 
 ## A red crowbar in his right glove (presentation only).
@@ -858,6 +922,8 @@ func _is_workable(target: Variant) -> bool:
 		return false
 	if item.get_state() != ScrapItem.State.IN_WORLD or _drop_off == null:
 		return false
+	if item is SalvageableScrap:
+		return true
 	var offset: Vector3 = item.global_position - _drop_off.global_position
 	offset.y = 0.0
 	return offset.length() <= profile.work_radius

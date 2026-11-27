@@ -724,3 +724,9 @@ order.anon_mixed_bales_01.title,Steel and wood bales,Stahl- und Holzbündel
 order.anon_mixed_bales_01.desc,Leave one steel bale and one wood bundle at the counter. Cash is waiting.,Einen Stahlballen und ein Holzbündel am Tresen abgeben. Geld liegt bereit.
 order.krull_workshop_mix_01.title,Workshop restock for Benno,Werkstatt-Nachschub für Benno
 order.krull_workshop_mix_01.desc,Two wire coils and a copper bale. My welder ate the last spool.,Zwei Kabelknäuel und ein Kupferballen. Mein Schweißgerät hat die letzte Rolle gefressen.
+note.staff_needs_hoist,Juri needs a hoist for the stuck beam in the yard.,Juri braucht einen Flaschenzug für den festsitzenden Träger im Hof.
+staff.juri.needs_hoist.1,That beam is wedged in tight. Get me a hoist and I will lift it right out.,"Der Träger sitzt bombenfest. Besorg mir einen Flaschenzug, dann heb ich ihn raus."
+staff.juri.takes_hoist.1,Hoist time. Let us see what is stuck.,"Flaschenzugzeit. Mal sehen, was da klemmt."
+staff.juri.takes_hoist.2,I will fetch the hoist. Heavy lifting ahead.,Ich hol den Flaschenzug. Gleich wird schwer gehoben.
+ui.staff.missing_tool,Needs: {tool},Braucht: {tool}
+ui.staff.using_tool,Tool: {tool},Werkzeug: {tool}
