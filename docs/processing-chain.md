@@ -58,6 +58,14 @@ Messingfigur, verschlossene Kisten und Träger werden direkt verkauft.
 - Lohn: weiter pro verkauftem Stück. Ein Ballen ist ein Stück, also zahlt die
   Verarbeitung auch beim Lohn.
 
+## Verkaufspalette (Agentenaufgabe F6)
+
+Platzierbare Palette (3 × 2 Felder, 25 Cr, vorhandenes Palettenmodell) mit
+einem Eingang: Pressen legen ihre Ballen per Band darauf ab (bis zu 6). Juri
+holt sie dort ab und verkauft sie. Technik: `scripts/world/BalePallet.gd`,
+`scenes/machines/BalePallet.tscn`, Platzierbar `bale_pallet`; Tests:
+`test_bale_pallet.gd`.
+
 ## Technik
 
 - `scripts/data/MaterialGroup.gd`, `SorterProfile.gd`, `PressProfile.gd` (Gruppen statt Einzelteile).
@@ -81,7 +89,5 @@ und verkauft Ballen), `test_press_links.gd`.
 
 ## Offen
 
-- Eine Verkaufspalette am Tresen, auf die Bänder Ballen legen (Juri holt sie
-  derzeit direkt an den Pressen ab).
 - Kein Spielertext erklärt die Kette bisher im Spiel (Scrappy-Hinweis oder
   Walts Liste wären passend).

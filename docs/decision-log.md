@@ -926,3 +926,9 @@ Referenz: [Verarbeitungskette](processing-chain.md).
 ## 27.11.2026 — Förderband-Timing und Schrottautos aus CC0-Modellen
 
 **Beschluss:** Ein Teil auf dem Förderband kommt erst an, wenn es sichtbar in den Trichter fällt; vorher wird nur der Platz reserviert (Befund des Nutzers: Bei langen Bändern kam ein anderes Teil aus der Sortiermaschine, als gerade hineinfiel). Die Autos aus dem CC0-City-Pack von Quaternius werden per Blender-Skript zu Schrottautos umgebaut (Rost, Dellen, fehlende Räder, Flicken) und ersetzen das Autowrack im Hof; fremde Assets werden in `docs/asset-credits.md` geführt.
+
+## 28.11.2026 — Erste Agentenarbeit geprüft und übernommen (F1–F6)
+
+**Beschluss (Prüfung durch den Hauptentwickler):** Die Aufgaben F1–F6 (Auftragssystem mit Tafel und zehn Nachbarsaufträgen, Juri mit Flaschenzug und Fundstellen, Verkaufspalette) sind funktional korrekt, verwenden nur vorhandene Grafik und lassen die Spielstandversion unverändert; 165 Tests und die Neustart-Abnahme sind grün. Übernommen werden auch die beiden Nebenänderungen: lose Teile haben bei der Interaktionsauswahl Vorrang vor Requisiten und Begleitern, und Juri hält Teile für angenommene Aufträge zurück. Nachgezogen vom Hauptentwickler: Fachdoku ([Aufträge](orders.md), Ergänzungen in Mitarbeiter- und Kettendoku). Die Regeln für Agenten werden präzisiert (eigenes Arbeitsverzeichnis, Fachdoku Pflicht, Nebenänderungen nur als Vorschlag).
+
+Referenz: [Aufträge](orders.md), [Agentenaufgaben](status/agenten-aufgaben.md).

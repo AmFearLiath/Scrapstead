@@ -60,6 +60,20 @@ Sortiermaschine, und holt fertige Ballen von den Pressen ab, um sie zu
 verkaufen. Nur was keine Maschine nimmt, geht direkt an die Theke. Details:
 [Verarbeitungskette](processing-chain.md).
 
+## 4a++. Flaschenzug und Fundstellen (Agentenaufgaben F4, F5)
+
+- **Flaschenzug:** Bergungsobjekte, die den Flaschenzug brauchen (z. B. der
+  Träger im Hof), legt Juri selbst frei, sobald der Hof einen Flaschenzug
+  besitzt: Er holt ihn, legt frei, bringt das Teil weiter und den Flaschenzug
+  zurück. Ohne Flaschenzug sagt er, dass er einen braucht. Tests:
+  `test_staff_hoist.gd`.
+- **Fundstellen:** Hat Juri nichts zu tun, durchsucht er Fundstellen mit
+  Ladung ([Hof-Requisiten](yard-stashes.md)); Werkzeugpflicht gilt auch für
+  ihn. Abschaltbar im Personalfenster („Fundstellen im Leerlauf
+  durchsuchen“). Tests: `test_staff_stashes.gd`.
+- **Aufträge:** Teile, die ein angenommener Auftrag braucht, behält er für die
+  Abgabe am Tresen ([Aufträge](orders.md)).
+
 ## 4b. Schwere Teile und der Handkarren (Erweiterung)
 
 - Benno liefert gelegentlich einen Stahlträger („Aus den Knien heben.“, 20 Cr, Tragegröße 3).

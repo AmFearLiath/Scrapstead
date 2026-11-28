@@ -1,7 +1,7 @@
 # Was bisher erreicht ist
 
-**Stand:** 27.11.2026 · Godot 4.7.2 (GDScript, Forward+) · Branch `main`
-**Prüfung:** 151 automatische Tests und die Neustart-Abnahme (zwei Prozesse:
+**Stand:** 28.11.2026 · Godot 4.7.2 (GDScript, Forward+) · Branch `main`
+**Prüfung:** 165 automatische Tests und die Neustart-Abnahme (zwei Prozesse:
 spielen, beenden, fortsetzen) laufen grün, ebenso die CI auf GitHub
 (`.github/workflows/tests.yml`). Spielstand-Version 7.
 
@@ -23,7 +23,7 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 | P3a | Erster Mitarbeiter Juri (anstellen, pausieren, entlassen, Lohn pro Stück) | fertig | [first-employee](../first-employee.md) |
 | P3b | Erste Maschine: Magnetsammler am Nagelhaufen | fertig | [first-machine](../first-machine.md) |
 | P4 | Vertical Slice: Walts Liste, Einstellungen im Spiel, Klang, Leistungsmessung | fertig | [p4-vertical-slice](../p4-vertical-slice.md) |
-| Phase 4 (Produktion) | Bausystem, Fundstellen, Presse, Förderbänder, Sortiermaschine, Verarbeitungskette | in Arbeit | siehe unten |
+| Phase 4 (Produktion) | Bausystem, Fundstellen, Presse, Förderbänder, Sortiermaschine, Verarbeitungskette, Aufträge | in Arbeit | siehe unten |
 
 ## 2. Spielsysteme im Detail
 
@@ -50,12 +50,20 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   die sich langsam wieder auffüllen; manche brauchen Brechstange oder
   Flaschenzug. [yard-stashes](../yard-stashes.md)
 
+### Aufträge (Agentenaufgaben F1–F3)
+- Notiztafel am Eingang mit bis zu 3 Angeboten der Nachbarn, bis zu 3 aktiven
+  Aufträgen, Fristen in Spielzeit, Teillieferungen, Abgabe am Tresen vor dem
+  normalen Verkauf, zehn wiederholbare Aufträge vom Holzrest bis zum
+  Ballen-Mix. [orders](../orders.md)
+
 ### Mitarbeiter Juri
 - Erscheint nach den ersten Lieferungen, wird angestellt, arbeitet die Palette ab.
 - Holt Handkarren und Brechstange selbst, zerlegt Geräte (abschaltbar).
 - Läuft per A* auf dem Bauraster, umgeht alles, was gebaut wurde.
 - Verarbeitungskette: bringt Ladung zur Sortiermaschine (wenn verbunden), sonst
   zur Presse, holt fertige Ballen ab und verkauft sie.
+- Legt mit dem Flaschenzug Bergungsobjekte frei, durchsucht im Leerlauf
+  Fundstellen (abschaltbar), hält Teile für angenommene Aufträge zurück.
 
 ### Bausystem
 - 0,5-m-Raster, Drehen, Platzieren, Verschieben, Entfernen ins Lager,
@@ -73,6 +81,7 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   sortenrein zu Ballen mit Aufpreis. [scrap-press](../scrap-press.md)
 - **Sortiermaschine:** ein Trichter, drei Kisten als drei Ausgänge.
   [processing-chain](../processing-chain.md)
+- **Verkaufspalette:** nimmt Ballen per Band an, Juri verkauft sie von dort.
 - **Förderbänder:** Verbinden-Werkzeug (Taste L), Route automatisch, begehbar,
   folgen verschobenen Maschinen, blockieren keine Anschlüsse, Teile kommen
   sichtbar an. [machine-links](../machine-links.md)
@@ -98,12 +107,10 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 
 | Thema | Wo geplant |
 |---|---|
-| Aufträge (wiederkehrend, mit Fristen) und Wirtschaftsbalance über die ganze Kette | Phase 4, [quest-mission-event-system](../quest-mission-event-system.md) |
+| Wirtschaftsbalance über Kette und Aufträge | Phase 4, [gameplay-economy](../gameplay-economy.md) |
 | Grundstückserweiterung | Phase 4, [production-scope-and-roadmap](../production-scope-and-roadmap.md) |
 | Weitere Mitarbeiterrollen | Phase 4, [progression-business-growth](../progression-business-growth.md) |
 | Region, Figuren, Betriebe, Geschichten | Phase 5, [regional-businesses-and-services](../regional-businesses-and-services.md) |
-| Verkaufspalette für Ballen (Juri holt sie derzeit an den Pressen ab) | [processing-chain](../processing-chain.md) |
-| Juri nutzt den Flaschenzug und durchsucht Fundstellen | [first-employee](../first-employee.md), [yard-stashes](../yard-stashes.md) |
 | Natur-Assets (CC0) für die Umgebung | [asset-credits](../asset-credits.md) |
 
 ## 4. So prüft man den Stand
