@@ -93,8 +93,8 @@ func test_workshop_speeds_up_machines_in_reach() -> void:
 	check(placed.remove(workshop_uid)["ok"], "workshop into storage")
 	await wait_process_frames(2)
 	check(is_equal_approx(press.get_cycle_seconds(), base), "back to normal speed")
-	var far: String = YardBuilding.effect_line(YardBuilding.Kind.WORKSHOP, [], 6.0, 0.8)
-	check(far.contains("6"), "without machines it says how close it must be")
+	var far: String = YardBuilding.effect_line(YardBuilding.Kind.WORKSHOP, [], 15.0, 0.8)
+	check(far.contains("15"), "without machines it says how close it must be")
 
 
 func test_break_container_speeds_up_the_staff_in_reach() -> void:
@@ -107,10 +107,10 @@ func test_break_container_speeds_up_the_staff_in_reach() -> void:
 	var container: YardBuilding = placed.get_node_for(uid) as YardBuilding
 	check(is_equal_approx(scene._work_factor_at(container.global_position + Vector3(3, 0, 3)),
 		container.time_factor), "faster in reach")
-	check(is_equal_approx(scene._work_factor_at(container.global_position + Vector3(30, 0, 0)), 1.0),
+	check(is_equal_approx(scene._work_factor_at(container.global_position + Vector3(40, 0, 0)), 1.0),
 		"normal far away")
 	var sign: YardBuildingSign = container.get_node("Door") as YardBuildingSign
-	check(sign.get_prompt_detail(scene._context).contains("8"), "the sign gives the reach")
+	check(sign.get_prompt_detail(scene._context).contains("20"), "the sign gives the reach")
 	juri.global_position = container.global_position + Vector3(2, 0, 3)
 	check(is_equal_approx(juri._work_factor(), container.time_factor), "Juri uses it")
 

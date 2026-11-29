@@ -119,8 +119,8 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   Arbeit sie nicht braucht.
 
 ### Betriebsgebäude
-- Pausencontainer (Mitarbeiter im Umkreis von 8 m schneller), Werkstatt
-  (Maschinen im Umkreis von 6 m schneller) und Bürocontainer (ein Auftrag mehr,
+- Pausencontainer (Mitarbeiter im Umkreis von 20 m schneller), Werkstatt
+  (Maschinen im Umkreis von 15 m schneller) und Bürocontainer (ein Auftrag mehr,
   Angebote schneller); Ring, Vorschauzeile und Schild erklären die Wirkung.
   [yard-buildings](../yard-buildings.md)
 

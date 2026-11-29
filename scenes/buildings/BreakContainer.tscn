@@ -10,7 +10,7 @@ size = Vector3(1.0, 2.0, 0.3)
 [node name="BreakContainer" type="Node3D"]
 script = ExtResource("1_building")
 kind = 0
-radius = 8.0
+radius = 20.0
 time_factor = 0.8
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
