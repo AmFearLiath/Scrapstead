@@ -53,7 +53,7 @@ text = "+0"
 layout_mode = 0
 offset_left = 24.0
 offset_top = 86.0
-offset_right = 310.0
+offset_right = 440.0
 offset_bottom = 118.0
 theme_override_constants/separation = 8
 
@@ -70,6 +70,13 @@ layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 14
 text = "ui.hud.walts_letter"
+
+[node name="BusinessButton" type="Button" parent="WaltBar"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "ui.hud.business"
 
 [node name="CarryPanel" type="PanelContainer" parent="."]
 layout_mode = 1

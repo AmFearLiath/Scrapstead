@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="BusinessLevels" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/BusinessLevels.gd" id="1_levels"]
+
+[resource]
+script = ExtResource("1_levels")
+levels = Array[Dictionary]([{
+"name": "business.level.0.name"
+}, {
+"fee": 50,
+"goals": [{
+"condition": "earned:250",
+"title": "business.goal.earned"
+}, {
+"condition": "owns:yard_entrance",
+"title": "business.goal.entrance"
+}, {
+"condition": "hired:juri",
+"title": "business.goal.hire_juri"
+}],
+"name": "business.level.1.name",
+"unlocks": ["business.unlock.sign_1", "business.unlock.scale"]
+}, {
+"fee": 200,
+"goals": [{
+"condition": "earned:1200",
+"title": "business.goal.earned"
+}, {
+"condition": "placed:scrap_press",
+"title": "business.goal.press"
+}, {
+"condition": "bales:10",
+"title": "business.goal.bales"
+}, {
+"condition": "orders:3",
+"title": "business.goal.orders"
+}],
+"name": "business.level.2.name",
+"unlocks": ["business.unlock.sign_2"]
+}, {
+"fee": 600,
+"goals": [{
+"condition": "earned:4000",
+"title": "business.goal.earned"
+}, {
+"condition": "placed:sorter",
+"title": "business.goal.sorter"
+}, {
+"condition": "owns:yard_expansion_east",
+"title": "business.goal.expansion"
+}, {
+"condition": "hired:hanna",
+"title": "business.goal.hire_hanna"
+}, {
+"condition": "orders:10",
+"title": "business.goal.orders"
+}],
+"name": "business.level.3.name",
+"unlocks": ["business.unlock.sign_3"]
+}])

@@ -961,3 +961,11 @@ Referenz: [Zweite Mitarbeiterin](second-employee.md).
 - **Unverändert:** Brechstange 12 Cr (schnelle Amortisation ist im ersten Spielabschnitt gewollt), Ballenaufschläge (38–47 %), Maschinenpreise (Presse amortisiert sich in rund 9 min), Erweiterung 350 Cr (Sparziel; drei Fundstellen plus Platz).
 
 Referenz: [Wirtschaftsbericht](balance-report.md).
+
+## 29.11.2026 — Block „Der Betrieb wächst“ und Betriebsstufen
+
+**Beschluss (mit dem Nutzer abgestimmt):** Nach dem ersten Spieltest (die ersten 30 Minuten tragen) bekommt der eigene Hof mehr Inhalt, bevor die Region kommt. Reihenfolge: Betriebsstufen, Annahmestelle mit Waage, Autowracks und neues Material, neue Maschinen, zweite Erweiterung mit dritter Rolle.
+
+Betriebsstufen: drei Stufen über dem Start, jede mit wenigen Zustandszielen und einer Gebühr (50/200/600 Cr). Der Aufstieg ist eine bewusste Handlung des Spielers, kein Automatismus. Stufen schalten nur **neuen** Inhalt frei; nichts Bestehendes wird nachträglich gesperrt, damit der getestete Spielverlauf erhalten bleibt. Freischaltungen hängen über die Story-Markierung `business_level_<n>` am vorhandenen `requires_flag`. „Verdient“ zählt alle Einnahmen; alte Spielstände starten mit dem Kontostand als Ersatzwert.
+
+Referenz: [Betriebsstufen](business-levels.md).

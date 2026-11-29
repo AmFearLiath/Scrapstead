@@ -825,3 +825,40 @@ staff.hanna.takes_crowbar.2,I'll open that one.,Die mach ich auf.
 staff.hanna.needs_hoist.1,Too heavy to lift by hand. A hoist would do it.,Zu schwer für Handarbeit. Ein Flaschenzug würde es schaffen.
 staff.hanna.takes_hoist.1,"Hoist. Proper lifting, proper back.","Flaschenzug. Richtig heben, ganzer Rücken."
 staff.hanna.takes_hoist.2,I'll do the lifting.,Ich übernehm das Heben.
+business.level.0.name,Walt's Scrapyard,Walts Schrottplatz
+business.level.1.name,Scrapstead Scrap Trading,Schrotthandel Scrapstead
+business.level.2.name,Scrapstead Recycling Yard,Recyclinghof Scrapstead
+business.level.3.name,Scrapstead Recycling Co.,Scrapstead Recycling
+business.goal.earned,Earn {target} Cr in total,Insgesamt {target} Cr verdient
+business.goal.entrance,Spruce up the entrance,Eingang hergerichtet
+business.goal.hire_juri,Hire Juri,Juri angestellt
+business.goal.press,A scrap press stands in the yard,Eine Schrottpresse steht im Hof
+business.goal.bales,Press {target} bales,{target} Ballen gepresst
+business.goal.orders,Complete {target} neighbour orders,{target} Nachbarsaufträge erledigt
+business.goal.sorter,The sorting machine stands,Die Sortiermaschine steht
+business.goal.expansion,Buy Krull's wasteland,Krulls Brache gekauft
+business.goal.hire_hanna,Hire Hanna,Hanna angestellt
+business.unlock.sign_1,A proper sign at the gate. Two posts!,Ein richtiges Schild am Tor. Mit zwei Pfosten!
+business.unlock.scale,Intake with a scale: buy scrap from the neighbours,Annahmestelle mit Waage: Schrott von den Nachbarn ankaufen
+business.unlock.sign_2,A painted sign with its own little roof,Ein gestrichenes Schild mit eigenem Dach
+business.unlock.sign_3,A steel sign with lamps. The whole street will see it at night.,Ein Blechschild mit Lampen. Nachts sieht es die ganze Straße.
+ui.business.kicker,Business licence,Gewerbeschein
+ui.business.level_line,Level {level} of {max} · earned so far: {earned} Cr,Stufe {level} von {max} · bisher verdient: {earned} Cr
+ui.business.next,Next level: {name},Nächste Stufe: {name}
+ui.business.unlocks,What the next level brings:,Das bringt die nächste Stufe:
+ui.business.level_up,Re-register the business ({fee} Cr),Gewerbe ummelden ({fee} Cr)
+ui.business.level_up_locked,Not all goals reached yet,Noch nicht alle Ziele erreicht
+ui.business.max_level,Highest level reached. The next one is coming soon.,Höchste Stufe erreicht. Die nächste Stufe kommt bald.
+ui.business.goals_open,Some goals are still open.,Es fehlen noch Ziele.
+ui.business.too_expensive,Not enough money for the fee.,Für die Gebühr reicht das Geld nicht.
+ui.business.levelled_up,Re-registered! From now on: {name},Umgemeldet! Ab jetzt: {name}
+ui.business.ready_hint,"All goals reached: you can now register as ""{name}"" (button ""Business"").",Alle Ziele erreicht: Du kannst jetzt als „{name}“ ummelden (Knopf „Betrieb“).
+ui.hud.business,Business,Betrieb
+ui.hud.business_ready,Business!,Betrieb!
+ui.ledger.business_fee,Business fee,Gewerbegebühr
+scrappy.business_level_1.1,Scrap trading! Sounds like a tie.,Schrotthandel! Klingt nach Krawatte.
+scrappy.business_level_1.2,Walt would have said: as long as the sign holds.,"Walt hätte gesagt: Hauptsache, das Schild hält."
+scrappy.business_level_2.1,Recycling yard. I have updated my CV.,Recyclinghof. Ich habe meinen Lebenslauf aktualisiert.
+scrappy.business_level_2.2,Under experience it now says: bales.,Unter Erfahrung steht jetzt: Ballen.
+scrappy.business_level_3.1,Scrapstead Recycling. With lamps! The whole street sees us at night now.,Scrapstead Recycling. Mit Lampen! Nachts sieht uns jetzt die ganze Straße.
+scrappy.business_level_3.2,Walt would be proud. And a little jealous of the lamps.,Walt wäre stolz. Und ein bisschen neidisch auf die Lampen.

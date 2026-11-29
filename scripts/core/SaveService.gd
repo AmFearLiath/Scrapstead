@@ -153,7 +153,19 @@ func validate_save_data(data: Dictionary) -> bool:
 		return false
 	if data.has("employee2") and not _is_valid_employee(data["employee2"]):
 		return false
+	if data.has("business") and not _is_valid_business(data["business"]):
+		return false
 	return _is_valid_employee(data.get("employee")) and _is_valid_placed(data.get("placed"))
+
+
+## Optional business block (docs/business-levels.md): {level, earned, bales, orders, hinted}, all numbers.
+func _is_valid_business(value: Variant) -> bool:
+	if typeof(value) != TYPE_DICTIONARY:
+		return false
+	for key: String in ["level", "earned", "bales", "orders", "hinted"]:
+		if value.has(key) and not _is_number(value[key]):
+			return false
+	return true
 
 
 ## Optional neighbor orders block: {"offered": [String], "active": [{id, delivered, remaining_seconds}], "completed": {id: int}, "cooldowns": {id: float}, "offer_timer": float}.

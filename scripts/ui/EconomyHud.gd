@@ -4,11 +4,14 @@ extends Control
 
 signal tasks_requested
 signal letter_requested
+## The business sheet (docs/business-levels.md).
+signal business_requested
 
 @onready var _credits_value: Label = %CreditsValue
 @onready var _credits_delta: Label = %CreditsDelta
 @onready var _tasks_button: Button = %TasksButton
 @onready var _letter_button: Button = %LetterButton
+@onready var _business_button: Button = %BusinessButton
 @onready var _carry_value: Label = %CarryValue
 @onready var _carry_slots: HBoxContainer = %CarrySlots
 @onready var _carry_list: VBoxContainer = %CarryList
@@ -21,12 +24,27 @@ var _upgrades: UpgradeProgress
 var _displayed_credits: int = 0
 var _delta_tween: Tween
 var _count_tween: Tween
+var _business_pulse: Tween
 
 
 func _ready() -> void:
 	_credits_delta.modulate.a = 0.0
 	_tasks_button.pressed.connect(func() -> void: tasks_requested.emit())
 	_letter_button.pressed.connect(func() -> void: letter_requested.emit())
+	_business_button.pressed.connect(func() -> void: business_requested.emit())
+
+
+## Lights up the business button while the next level can be registered.
+func set_business_ready(ready: bool) -> void:
+	if _business_pulse != null:
+		_business_pulse.kill()
+		_business_pulse = null
+	_business_button.modulate = Color.WHITE
+	_business_button.text = tr("ui.hud.business_ready") if ready else tr("ui.hud.business")
+	if ready:
+		_business_pulse = create_tween().set_loops()
+		_business_pulse.tween_property(_business_button, "modulate", Color(1.25, 1.1, 0.7), 0.6)
+		_business_pulse.tween_property(_business_button, "modulate", Color.WHITE, 0.6)
 
 
 ## Connects the display sources.

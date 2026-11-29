@@ -75,6 +75,13 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   dasselbe Werkzeug. Juri bevorzugt die Palette, Hanna Ballen und Maschinen.
   [second-employee](../second-employee.md)
 
+### Betriebsstufen
+- Vom „Walts Schrottplatz“ über Schrotthandel und Recyclinghof bis
+  „Scrapstead Recycling“: je Stufe 3–5 Ziele (verdient, Maschinen, Ballen,
+  Aufträge, Mitarbeiter), Gewerbe ummelden gegen Gebühr, Knopf „Betrieb“ im
+  HUD, neues Schild am Tor je Stufe, Scrappy-Sprüche.
+  [business-levels](../business-levels.md)
+
 ### Bausystem
 - 0,5-m-Raster, Drehen, Platzieren, Verschieben, Entfernen ins Lager,
   Rückgängig/Wiederholen (50 Schritte), Vorschau mit Begründung in einem Satz.

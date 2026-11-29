@@ -318,6 +318,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _press_shots(scene, player, placed, mode)
 	await _chain_shots(scene, player, placed)
 	await _hanna_shots(scene, player)
+	await _business_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -446,6 +447,28 @@ func _hanna_shots(scene: Node, player: Node3D) -> void:
 	scene.get_node("GameplayCamera")._target_zoom = 14.0
 	await _wait_for(func() -> bool: return false, 4.0)
 	await _shot("62c_two_workers")
+
+
+## The business sheet and the gate sign at every level (docs/business-levels.md).
+func _business_shots(scene: Node, player: Node3D) -> void:
+	var business: YardBusiness = scene.get_node_or_null("Business") as YardBusiness
+	if business == null:
+		return
+	scene.get_node("HUD/EconomyHud").get_node("%BusinessButton").pressed.emit()
+	await _frames(30)
+	await _shot("62d_business_sheet")
+	business.panel.close()
+	await _frames(5)
+	var sign: YardSign = business.sign
+	player.place(Vector3(10.6, 0.1, -1.2), PI * 0.85)
+	scene.get_node("GameplayCamera")._target_zoom = 6.0
+	for level: int in range(business.levels.levels.size()):
+		business.progress._level = level
+		business._update_sign()
+		await _wait_for(func() -> bool: return false, 1.0)
+		await _shot("62e_sign_level_%d" % level)
+	business.progress._level = 0
+	business._update_sign()
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

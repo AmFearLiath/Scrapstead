@@ -62,6 +62,8 @@ extends Node3D
 @export var order_board_panel: Control
 ## Settings during play (ui/hud/SettingsPanel.tscn); optional.
 @export var settings_panel: Control
+## Business levels, gate sign and business sheet (docs/business-levels.md); optional.
+@export var business: YardBusiness
 ## Speech bubble above the employee.
 @export var staff_bubble: Control
 @export_group("Data")
@@ -114,6 +116,7 @@ func _ready() -> void:
 	_restore_world_objects(state.get("world_objects", {}))
 	# The employee claims the items he carries before the basket is checked.
 	_setup_worker(state.get("employee", {}), state.get("employee2", {}))
+	_setup_business(state.get("business", {}))
 	_restore_inventory(state.get("inventory", []))
 	_verify_storages()
 	# Steps 5-7: camera snaps to the anchor, player gets its movement reference.
@@ -138,6 +141,7 @@ func _ready() -> void:
 		economy_hud.tasks_requested.connect(_on_hud_tasks_requested)
 	if economy_hud.has_signal("letter_requested") and letter_panel != null:
 		economy_hud.letter_requested.connect(_on_hud_letter_requested)
+	_connect_business()
 	_setup_presentation()
 	inspect_panel.closed.connect(_close_modal)
 	sell_panel.closed.connect(_on_sell_panel_closed)
@@ -243,6 +247,7 @@ func create_snapshot() -> Dictionary:
 		"employee": worker.get_save_state() if worker != null else {},
 		"employee2": worker2.get_save_state() if worker2 != null else {},
 		"placed": placed.get_save_state() if placed != null else {},
+		"business": business.get_save_state() if business != null else {},
 	}
 
 
@@ -1430,7 +1435,9 @@ func _setup_press(press: ScrapPress, uid: String) -> void:
 		_dust(bale.global_position, 10, 0.18)
 		_sound("thud", -4.0)
 		if story_director != null:
-			story_director.on_bale_pressed())
+			story_director.on_bale_pressed()
+		if business != null:
+			business.on_bale_pressed())
 	press.piece_fed.connect(func(_item_id: String) -> void: _sound("clink", -14.0))
 
 
@@ -1604,6 +1611,48 @@ func _on_worker_dismantled(_input: ScrapItem, _outputs: Array, member: YardWorke
 	_sound("clink", -8.0)
 	if sound_fx != null:
 		sound_fx.play_burst("pop", 2, 0.12, -8.0)
+
+
+# --- Business levels (docs/business-levels.md) -----------------------------------
+
+func _setup_business(saved: Dictionary) -> void:
+	if business == null:
+		return
+	business.setup(_wallet, _story, _upgrades, placed, func() -> Array: return get_staff(), yard_orders, saved)
+
+
+func _connect_business() -> void:
+	if business == null or business.progress == null:
+		return
+	if economy_hud.has_signal("business_requested"):
+		economy_hud.business_requested.connect(func() -> void:
+			_open_modal()
+			_sound("paper")
+			business.open_panel())
+		economy_hud.set_business_ready(business.progress.goals_met())
+		business.ready_changed.connect(economy_hud.set_business_ready)
+	if business.panel != null:
+		business.panel.closed.connect(_close_modal)
+	business.ready_hint.connect(func() -> void:
+		_sound("bell", -6.0)
+		feedback_toast.show_message(tr("ui.business.ready_hint").format(
+			{"name": tr(business.progress.get_name_key(business.progress.get_level() + 1))}), true))
+	business.refused.connect(func(message_key: String) -> void:
+		feedback_toast.show_message(tr(message_key), false))
+	business.levelled_up.connect(_on_business_levelled_up)
+
+
+func _on_business_levelled_up(level: int) -> void:
+	_sound("kaching", -4.0)
+	if sound_fx != null:
+		sound_fx.play_burst("pop", 4, 0.12, -6.0)
+	if business.sign != null:
+		_dust(business.sign.global_position + Vector3(0, 1.2, 0), 18, 0.3)
+	feedback_toast.show_message(tr("ui.business.levelled_up").format(
+		{"name": tr(business.progress.get_name_key())}), true)
+	if story_director != null:
+		story_director.say_event("business_level_%d" % level, true)
+		story_director.refresh_notes()
 
 
 # --- Walt's list (P4) ----------------------------------------------------------

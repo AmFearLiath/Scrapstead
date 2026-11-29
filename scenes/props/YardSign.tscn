@@ -1,0 +1,21 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/YardSign.gd" id="1_sign"]
+[ext_resource type="PackedScene" path="res://assets/models/yard_sign_0.glb" id="2_s0"]
+[ext_resource type="PackedScene" path="res://assets/models/yard_sign_1.glb" id="3_s1"]
+[ext_resource type="PackedScene" path="res://assets/models/yard_sign_2.glb" id="4_s2"]
+[ext_resource type="PackedScene" path="res://assets/models/yard_sign_3.glb" id="5_s3"]
+
+[node name="YardSign" type="Node3D"]
+script = ExtResource("1_sign")
+models = Array[PackedScene]([ExtResource("2_s0"), ExtResource("3_s1"), ExtResource("4_s2"), ExtResource("5_s3")])
+
+[node name="Label" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.05)
+pixel_size = 0.0035
+modulate = Color(0.22, 0.14, 0.08, 1)
+outline_size = 0
+text = "business.level.0.name"
+font_size = 44
+autowrap_mode = 3
+width = 430.0

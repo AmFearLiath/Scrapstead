@@ -16,7 +16,21 @@ visuelle Entwicklung des Betriebs. Die Reihenfolge:
 | 4 | ✅ **Zweite Mitarbeiterrolle: Hanna, Maschinenwartin** (29.11., [second-employee](../second-employee.md); teilt sich die Arbeit mit Juri) | Hauptentwicklung | Phase-4-Punkt „kleine Auswahl an Mitarbeiterrollen“; entlastet Juri, macht die Kette ohne Spieler stabil. |
 | 5 | **Abschluss Phase 4**: Abnahme gegen die Prüffragen, Spielanleitung, Leistungsmessung | Hauptentwicklung + Agenten (Q4, Q5) | Grundlage, um Phase 5 (Region) zu beginnen. |
 
-Agenten arbeiten parallel an F10–F18 und Q1–Q6 (ohne Grafik).
+Agenten arbeiten parallel an F11–F18 und Q1–Q6 (ohne Grafik).
+
+## Nächster Block: „Der Betrieb wächst“ (beschlossen 29.11.)
+
+Mehr Inhalt für die Stunden 1–10, noch auf dem eigenen Gelände
+(Stufe 5 in [progression-business-growth](../progression-business-growth.md)).
+Danach folgt Phase 5 (Region).
+
+| # | Schritt | Stand |
+|---|---|---|
+| B1 | **Betriebsstufen** als roter Faden: Ziele, Gewerbe ummelden, Schild am Tor ([business-levels](../business-levels.md)) | ✅ 29.11. |
+| B2 | **Annahmestelle mit Waage**: Schrott von Nachbarn und Händlern ankaufen (ab Stufe 1) | als Nächstes |
+| B3 | **Autowracks** und eine wertvollere Materialgruppe (z. B. Aluminium) | offen |
+| B4 | **Neue Maschinen**: Kabelschäler, Schredder, ggf. Transportwagen | offen |
+| B5 | **Zweite Erweiterung** und dritte Rolle (Fahrer) als Brücke zur Region | offen |
 
 ---
 
