@@ -735,3 +735,7 @@ ui.staff.search_stashes_on,{name} will search yard stashes when idle.,{name} dur
 ui.staff.search_stashes_off,{name} will leave yard stashes alone.,{name} lässt Fundstellen in Ruhe.
 placeable.bale_pallet.name,Bale Pallet,Verkaufspalette
 placeable.bale_pallet.description,Receives pressed bales by conveyor belt so Juri can take them to the counter.,"Nimmt gepresste Ballen per Förderband entgegen, damit Juri sie zum Verkaufstresen bringt."
+delivery.note.pohl_4,Found old fence slats and a bit of copper behind the shed.,Hab alte Zaunlatten und etwas Kupfer hinterm Schuppen gefunden.
+delivery.note.lotte_4,Leftovers from building a raft. It floated! Mostly.,Reste vom Floßbauen. Es ist geschwommen! Größtenteils.
+delivery.note.krull_5,"Swept the workshop floor. Wood, bolts, a pipe — all yours.","Werkstatt gefegt. Holz, Schrauben, ein Rohr – gehört alles dir."
+delivery.note.anonymous_4,A toaster that only browns one side and some scrap wood.,"Ein Toaster, der nur eine Seite bräunt, plus etwas Restholz."

@@ -31,6 +31,13 @@ Die Fundstücke im Old Yard sind einmalig (P1-Regel: keine Regeneration). Nach r
 
 Alle Werte stehen in `data/deliveries/neighbor_deliveries.tres` und lassen sich ohne Codeänderung anpassen.
 
+## 3a. Mehr Abwechslung (Agentenaufgabe F9, 29.11.2026)
+
+Vier weitere Lieferungen (Frau Pohl, Lotte, Krull, „Anonym“) mit Holz, Kupfer
+und einem einseitig bräunenden Toaster, damit alle drei Materialgruppen der
+Verarbeitungskette regelmäßig ankommen. Test:
+`test_twenty_deliveries_cover_all_three_material_groups`.
+
 ## 4. Absender
 
 Drei wiederkehrende Nachbarn und ein Unbekannter, jeweils mit einer Eigenheit (vgl. [Bewohner, 3.2](characters-residents-relationships.md)):
