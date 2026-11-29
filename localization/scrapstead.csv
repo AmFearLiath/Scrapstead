@@ -311,6 +311,25 @@ no questions asked","ABLADEN
 keine Fragen"
 ui.action.talk,Talk to him,Ansprechen
 ui.action.staff_manage,Check on him,Nach ihm sehen
+ui.sorter.bins_label,Bins,Ausgabefächer
+ui.sorter.bin_full_detail,Output bin is full ({bin})! Empty the bin or connect a conveyor belt.,Ausgabefach ist voll ({bin})! Leere das Fach oder verbinde ein Förderband.
+ui.staff.activity.waiting,waiting for scrap,wartet auf Schrott
+ui.staff.activity.to_rest,heading to break,geht zur Pause
+ui.staff.activity.to_item,fetching scrap,holt Schrott
+ui.staff.activity.to_salvage,heading to salvage,geht zum Bergungsgut
+ui.staff.activity.picking,picking up scrap,sammelt Schrott auf
+ui.staff.activity.prying,prying open crate,bricht Kiste auf
+ui.staff.activity.hoisting,hoisting salvage,hebt Bergungsgut an
+ui.staff.activity.to_counter,carrying scrap to counter,bringt Schrott zum Tresen
+ui.staff.activity.selling,selling scrap,verkauft Schrott
+ui.staff.activity.to_station,carrying device to workbench,bringt Gerät zur Werkbank
+ui.staff.activity.dismantling,dismantling device,zerlegt Gerät
+ui.staff.activity.to_tool,fetching tool,holt Werkzeug
+ui.staff.activity.to_tool_return,returning tool,bringt Werkzeug zurück
+ui.staff.activity.to_machine,carrying scrap to machine,bringt Schrott zur Maschine
+ui.staff.activity.feeding,feeding machine,befüllt Maschine
+ui.staff.activity.to_stash,heading to stash,geht zur Fundstelle
+ui.staff.activity.searching,searching stash,sucht Fundstelle ab
 ui.staff.prompt_available,Looking for work · {fee} Cr to hire,Sucht Arbeit · {fee} Cr Handgeld
 ui.staff.label_available,looking for work,sucht Arbeit
 ui.staff.status.working,working,arbeitet
@@ -377,6 +396,7 @@ ui.machine.status.working,working,arbeitet
 ui.machine.status.off,switched off,ausgeschaltet
 ui.machine.status.bin_full,crate full,Kiste voll
 ui.machine.status.empty,nothing left to lift,nichts mehr zu holen
+ui.machine.status.out_of_reach,nail heap out of reach,Nagelhaufen außer Reichweite
 ui.machine.rules,"One piece every {seconds} s. Stops when the crate holds {capacity} pieces. Pieces in the heap: {heap}. Kowalski the scrap dealer tips a load of small scrap onto it every few minutes. Copper, wood and anything valuable stay where they are.","Ein Teil alle {seconds} s. Hält an, wenn {capacity} Teile in der Kiste liegen. Im Haufen: {heap} Teile. Schrotthändler Kowalski kippt alle paar Minuten eine Fuhre Kleinschrott nach. Kupfer, Holz und alles Wertvolle bleiben liegen."
 ui.machine.switched_on,{name} rattles back to life.,{name} rattert wieder los.
 ui.machine.switched_off,{name} switched off.,{name} ausgeschaltet.
@@ -735,30 +755,24 @@ ui.staff.search_stashes_on,{name} will search yard stashes when idle.,{name} dur
 ui.staff.search_stashes_off,{name} will leave yard stashes alone.,{name} lässt Fundstellen in Ruhe.
 placeable.bale_pallet.name,Bale Pallet,Verkaufspalette
 placeable.bale_pallet.description,Receives pressed bales by conveyor belt so Juri can take them to the counter.,"Nimmt gepresste Ballen per Förderband entgegen, damit Juri sie zum Verkaufstresen bringt."
+ui.hud.walts_list,Walt's List,Walts Liste
+ui.hud.walts_letter,Walt's Letter,Walts Brief
+tasks.chain.press.title,Set up a scrap press,Eine Presse aufstellen
+tasks.chain.press.comment,Sorted bales pay noticeably better than loose scrap.,Sortenreine Ballen zahlen deutlich besser als loses Zeug.
+tasks.chain.link.title,Connect two machines,Zwei Maschinen verbinden
+tasks.chain.link.comment,Press L in build mode to run a belt from output to hopper.,Im Baumodus mit L ein Band vom Ausgang zum Trichter legen.
+tasks.chain.bale.title,Press your first bale,Den ersten Ballen pressen
+tasks.chain.bale.comment,"Feed steel, copper or wood into the press and collect the bale.","Stahl, Kupfer oder Holz einfüllen und den Ballen abholen."
+tasks.chain.sorter.title,Put the sorting machine to work,Die Sortiermaschine in Betrieb nehmen
+tasks.chain.sorter.comment,"One hopper in, three material chutes out.","Ein Trichter rein, drei sortenreine Ausgänge raus."
+note.chain.press_unlinked,Your press has no conveyor belt yet (L in build mode).,Deine Presse hat noch kein Förderband (L im Baumodus).
+note.chain.sorter_unlinked,Connect the sorting machine's chutes to presses with belts.,Verbinde die Ausgänge der Sortiermaschine per Band mit Pressen.
+note.chain.tray_full,A machine output or pallet is full — clear it out.,Eine Maschinen-Ablage oder Palette ist voll – einmal leeren.
+note.chain.belt_blocked,A conveyor belt is backed up because its target is full.,"Ein Förderband stockt, weil das Ziel voll ist."
 delivery.note.pohl_4,Found old fence slats and a bit of copper behind the shed.,Hab alte Zaunlatten und etwas Kupfer hinterm Schuppen gefunden.
 delivery.note.lotte_4,Leftovers from building a raft. It floated! Mostly.,Reste vom Floßbauen. Es ist geschwommen! Größtenteils.
 delivery.note.krull_5,"Swept the workshop floor. Wood, bolts, a pipe — all yours.","Werkstatt gefegt. Holz, Schrauben, ein Rohr – gehört alles dir."
 delivery.note.anonymous_4,A toaster that only browns one side and some scrap wood.,"Ein Toaster, der nur eine Seite bräunt, plus etwas Restholz."
-ui.sorter.bins_label,Bins,Ausgabefächer
-ui.sorter.bin_full_detail,Output bin is full ({bin})! Empty the bin or connect a conveyor belt.,Ausgabefach ist voll ({bin})! Leere das Fach oder verbinde ein Förderband.
-ui.staff.activity.waiting,waiting for scrap,wartet auf Schrott
-ui.staff.activity.to_rest,heading to break,geht zur Pause
-ui.staff.activity.to_item,fetching scrap,holt Schrott
-ui.staff.activity.to_salvage,heading to salvage,geht zum Bergungsgut
-ui.staff.activity.picking,picking up scrap,sammelt Schrott auf
-ui.staff.activity.prying,prying open crate,bricht Kiste auf
-ui.staff.activity.hoisting,hoisting salvage,hebt Bergungsgut an
-ui.staff.activity.to_counter,carrying scrap to counter,bringt Schrott zum Tresen
-ui.staff.activity.selling,selling scrap,verkauft Schrott
-ui.staff.activity.to_station,carrying device to workbench,bringt Gerät zur Werkbank
-ui.staff.activity.dismantling,dismantling device,zerlegt Gerät
-ui.staff.activity.to_tool,fetching tool,holt Werkzeug
-ui.staff.activity.to_tool_return,returning tool,bringt Werkzeug zurück
-ui.staff.activity.to_machine,carrying scrap to machine,bringt Schrott zur Maschine
-ui.staff.activity.feeding,feeding machine,befüllt Maschine
-ui.staff.activity.to_stash,heading to stash,geht zur Fundstelle
-ui.staff.activity.searching,searching stash,sucht Fundstelle ab
-ui.machine.status.out_of_reach,nail heap out of reach,Nagelhaufen außer Reichweite
 upgrade.yard_entrance.bought,The yard entrance looks tidy and welcoming now. Neighbors will take notice.,Der Hofeingang ist nun hergerichtet und einladend. Die Nachbarn werden es bemerken.
 upgrade.machine_sorter.bought,The sorting machine is now available in the build catalog.,Die Sortieranlage ist jetzt im Baukatalog verfügbar.
 ui.machine.hopper_count,Hopper: {count},Trichter: {count}

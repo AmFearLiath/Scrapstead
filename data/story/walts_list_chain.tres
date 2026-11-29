@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="TaskList" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/TaskList.gd" id="1_list"]
+
+[resource]
+script = ExtResource("1_list")
+entries = Array[Dictionary]([{
+"comment": "tasks.chain.press.comment",
+"condition": "placed:scrap_press",
+"id": "chain_press",
+"title": "tasks.chain.press.title"
+}, {
+"comment": "tasks.chain.link.comment",
+"condition": "flag:first_link",
+"id": "chain_link",
+"title": "tasks.chain.link.title"
+}, {
+"comment": "tasks.chain.bale.comment",
+"condition": "flag:first_bale",
+"id": "chain_bale",
+"title": "tasks.chain.bale.title"
+}, {
+"comment": "tasks.chain.sorter.comment",
+"condition": "placed:sorter",
+"id": "chain_sorter",
+"title": "tasks.chain.sorter.title"
+}])

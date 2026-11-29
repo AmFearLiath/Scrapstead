@@ -8,6 +8,8 @@ extends Resource
 ##         "condition": "flag:<story flag>", "owns:<catalog ware>" or "placed:<placeable>"}
 
 @export var entries: Array[Dictionary] = []
+## Optional follow-up list shown once all entries in this list are done (F7).
+@export var next_list: TaskList
 
 
 ## Whether an entry's condition holds for the given state.
@@ -37,4 +39,6 @@ func validate() -> PackedStringArray:
 		for key: String in ["title", "comment"]:
 			if str(entry.get(key, "")).is_empty():
 				problems.append("%s: missing %s" % [id, key])
+	if next_list != null:
+		problems.append_array(next_list.validate())
 	return problems

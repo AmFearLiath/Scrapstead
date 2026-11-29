@@ -52,6 +52,23 @@ Qualitätskriterium „Der Spieler versteht die wichtigsten Aktionen ohne extern
 - Die Liste leitet sich aus Storyflags und gekauften Waren ab. Sie braucht keinen eigenen Spielstand und meldet nach dem Laden nichts erneut.
 - Daten: `data/story/walts_list.tres` (`TaskList`), Auswertung im `StoryDirector`, Anzeige `ui/hud/TaskListPanel.tscn`.
 
+### P4.1a Walts zweite Liste und Schnellzugriff (Agentenaufgabe F7, 29.11.2026)
+
+- Ist die erste Liste erledigt, zeigt das Spiel automatisch Walts zweite Liste
+  zur Verarbeitungskette: eine Presse aufstellen, zwei Maschinen verbinden, den
+  ersten Ballen pressen, die Sortiermaschine in Betrieb nehmen.
+- Technik: `TaskList.next_list` verkettet Listen
+  (`data/story/walts_list.tres` → `walts_list_chain.tres`); neue Story-Flags
+  `first_link` und `first_bale` setzt der `StoryDirector`, wenn das erste Band
+  gebaut bzw. der erste Ballen gepresst wird. Meldungen „abgehakt“ gelten für
+  beide Listen; „alles erledigt“ kommt pro Liste.
+- Walts Liste und Walts Brief sind jetzt über zwei Knöpfe unter der
+  Credit-Anzeige erreichbar statt im Pausenmenü; der Notizzettel rückt dafür
+  etwas nach unten.
+- Hinweis: Ein vor dem 29.11. gebautes Band setzt das Flag nicht nachträglich;
+  der Punkt „Zwei Maschinen verbinden“ wird mit dem nächsten Band abgehakt.
+- Tests: `test_walts_list.gd` (`test_follow_up_chain_list_and_hud_buttons`).
+
 ### P4.2 Einstellungen im Spiel
 - Das Pausenmenü hat jetzt „Einstellungen“: Sprache, Anzeige, Musik und Geräusche, dieselben wie im Hauptmenü. Änderungen wirken sofort und werden gespeichert. Bei der Geräuschlautstärke klingt ein kurzes Probe-Klicken.
 - Papier- und Einstellungsfenster liegen jetzt über den Meldungen.

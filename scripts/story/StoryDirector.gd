@@ -20,6 +20,8 @@ const FLAG_FOUND_HEAD := "found_head"
 const FLAG_FOUND_CORE := "found_core"
 const FLAG_RESTORED := "scrappy_restored"
 const FLAG_FIRST_HIRE := "first_hire"
+const FLAG_FIRST_LINK := "first_link"
+const FLAG_FIRST_BALE := "first_bale"
 const ENTRANCE_WARE := "yard_entrance"
 const MAGNET_WARE := "machine_magnet_collector"
 const MAX_NOTES := 2
@@ -53,6 +55,7 @@ var _speaking: bool = false
 var _idle_timer: float = 0.0
 var _memory_check: float = 0.0
 var _last_line: String = ""
+var _note_refresh_timer: float = 0.0
 ## Task IDs known to be done; null until the first check (no announcements then).
 var _done_tasks: Variant = null
 
@@ -108,6 +111,10 @@ func bind_placed(placed: PlacedObjects) -> void:
 	_placed = placed
 	if _placed != null:
 		_placed.changed.connect(refresh_notes)
+		if _placed.links != null:
+			_placed.links.changed.connect(refresh_notes)
+			_placed.links.piece_sent.connect(func(_id: int, _item: String) -> void: refresh_notes())
+			_placed.links.link_blocked.connect(func(_id: int, _blocked: bool) -> void: refresh_notes())
 	refresh_notes()
 
 
@@ -161,17 +168,101 @@ func compute_note_keys() -> PackedStringArray:
 		keys.append("note.staff_needs_" + _worker.get_missing_tool())
 	if _deliveries != null and _deliveries.get_waiting_count() > 0 and not staff_on_it:
 		keys.append("note.delivery_waiting")
+	var machine_note: String = _compute_machine_note()
+	if not machine_note.is_empty():
+		keys.append(machine_note)
 	while keys.size() > MAX_NOTES:
 		keys.remove_at(keys.size() - 1)
 	return keys
 
 
-## Walt's list with completion: [{"entry": Dictionary, "done": bool}].
+## Returns at most one machine/conveyor hint for the pinned note (F8).
+func _compute_machine_note() -> String:
+	if _placed == null:
+		return ""
+	# 1. Conveyor belt blocked (output item waiting, target cannot accept).
+	if _placed.links != null:
+		for link: Dictionary in _placed.links.get_links():
+			if link.get("blocked", false):
+				continue
+			var source: Object = PlacedObjects.hook(_placed.get_node_for(str(link["from"])), "get_output_items")
+			var target: Object = PlacedObjects.hook(_placed.get_node_for(str(link["to"])), "can_accept")
+			if source == null or target == null:
+				continue
+			var items: Array[ScrapItem] = source.get_output_items(str(link.get("channel", "")))
+			if items.is_empty():
+				continue
+			var any_acceptable: bool = false
+			for item: ScrapItem in items:
+				if target.can_accept(item.get_item_id()):
+					any_acceptable = true
+					break
+			if not any_acceptable:
+				return "note.chain.belt_blocked"
+	# 2. Output tray / bin / pallet full.
+	for press_node: Node3D in _placed.get_nodes_of("scrap_press"):
+		var press: ScrapPress = press_node as ScrapPress
+		if press != null and press.profile != null and press.get_output_items().size() >= press.profile.tray_capacity:
+			return "note.chain.tray_full"
+	for pallet_node: Node3D in _placed.get_nodes_of("bale_pallet"):
+		var pallet: BalePallet = pallet_node as BalePallet
+		if pallet != null and pallet.get_output_items().size() >= pallet.capacity:
+			return "note.chain.tray_full"
+	for sorter_node: Node3D in _placed.get_nodes_of("sorter"):
+		var sorter: SortingMachine = sorter_node as SortingMachine
+		if sorter != null and sorter.get_status() == SortingMachine.STATUS_BIN_FULL:
+			return "note.chain.tray_full"
+	# 3. Sorting machine placed without any conveyor link.
+	for sorter_node: Node3D in _placed.get_nodes_of("sorter"):
+		if _placed.links == null or not _has_outgoing_link(sorter_node.name):
+			return "note.chain.sorter_unlinked"
+	# 4. Scrap press placed without any conveyor link (neither input nor output).
+	for press_node: Node3D in _placed.get_nodes_of("scrap_press"):
+		if _placed.links == null or _node_unlinked(press_node.name):
+			return "note.chain.press_unlinked"
+	return ""
+
+
+func _has_outgoing_link(uid: String) -> bool:
+	for link: Dictionary in _placed.links.get_links():
+		if str(link.get("from", "")) == uid:
+			return true
+	return false
+
+
+func _node_unlinked(uid: String) -> bool:
+	for link: Dictionary in _placed.links.get_links():
+		if str(link.get("from", "")) == uid or str(link.get("to", "")) == uid:
+			return false
+	return true
+
+
+## Walt's active list with completion: [{"entry": Dictionary, "done": bool}].
 func get_task_states() -> Array:
+	var list: TaskList = _active_task_list()
+	if list == null:
+		return []
+	return _states_for(list)
+
+
+func _active_task_list() -> TaskList:
+	var list: TaskList = task_list
+	while list != null and list.next_list != null:
+		var states: Array = _states_for(list)
+		var all_done: bool = not states.is_empty()
+		for state: Dictionary in states:
+			if not state["done"]:
+				all_done = false
+				break
+		if not all_done:
+			break
+		list = list.next_list
+	return list
+
+
+func _states_for(list: TaskList) -> Array:
 	var states: Array = []
-	if task_list == null:
-		return states
-	for entry: Dictionary in task_list.entries:
+	for entry: Dictionary in list.entries:
 		states.append({"entry": entry, "done": TaskList.is_done(entry, _story, _upgrades, _placed)})
 	return states
 
@@ -181,14 +272,21 @@ func _check_tasks() -> void:
 	if task_list == null or _story == null:
 		return
 	var done: Dictionary = {}
-	for state: Dictionary in get_task_states():
-		if state["done"]:
-			done[state["entry"]["id"]] = true
-	if _done_tasks != null:
-		for state: Dictionary in get_task_states():
-			var id: String = state["entry"]["id"]
-			if state["done"] and not (_done_tasks as Dictionary).has(id):
-				task_completed.emit(state["entry"], done.size() == task_list.entries.size())
+	var list: TaskList = task_list
+	while list != null:
+		var states: Array = _states_for(list)
+		var list_done_count: int = 0
+		for state: Dictionary in states:
+			if state["done"]:
+				done[state["entry"]["id"]] = true
+				list_done_count += 1
+		if _done_tasks != null:
+			var list_all_done: bool = list_done_count == list.entries.size()
+			for state: Dictionary in states:
+				var id: String = state["entry"]["id"]
+				if state["done"] and not (_done_tasks as Dictionary).has(id):
+					task_completed.emit(state["entry"], list_all_done)
+		list = list.next_list
 	_done_tasks = done
 
 
@@ -264,12 +362,16 @@ func on_placed(placeable_id: String) -> void:
 
 ## A conveyor connects two machines for the first time (docs/machine-links.md).
 func on_linked() -> void:
+	_story.set_flag(FLAG_FIRST_LINK)
 	say_event("first_link", true)
+	refresh_notes()
 
 
 ## A press finished its first bale (docs/processing-chain.md).
 func on_bale_pressed() -> void:
+	_story.set_flag(FLAG_FIRST_BALE)
 	say_event("first_bale", true)
+	refresh_notes()
 
 
 ## The first machine was delivered and set up.
@@ -395,6 +497,10 @@ func _on_line_finished() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_note_refresh_timer -= delta
+	if _note_refresh_timer <= 0.0:
+		_note_refresh_timer = 1.0
+		refresh_notes()
 	if lines == null or _scrappy == null or not _scrappy.is_active() or _player == null:
 		return
 	_idle_timer += delta
