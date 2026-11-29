@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WreckTable" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WreckTable.gd" id="1_table"]
+[ext_resource type="PackedScene" path="res://assets/models/wreck_car_a.glb" id="2_car_a"]
+[ext_resource type="PackedScene" path="res://assets/models/wreck_car_b.glb" id="3_car_b"]
+[ext_resource type="PackedScene" path="res://assets/models/wreck_car_c.glb" id="4_car_c"]
+
+[resource]
+script = ExtResource("1_table")
+first_delay_seconds = 20.0
+interval_seconds = 300.0
+part_seconds = 2.0
+parts = PackedStringArray("scrap_alu_rim", "scrap_alu_rim", "scrap_alu_rim", "scrap_alu_rim", "car_battery", "scrap_wire_coil", "scrap_wire_coil", "scrap_copper_pipe")
+body_tow_credits = 12
+body_bale_item = "bale_car"
+tow_name_key = "seller.kowalski"
+models = Array[PackedScene]([ExtResource("2_car_a"), ExtResource("3_car_b"), ExtResource("4_car_c")])

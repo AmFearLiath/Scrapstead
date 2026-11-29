@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/CarPress.gd" id="1_press"]
+[ext_resource type="Resource" path="res://data/wrecks/wreck_table.tres" id="2_table"]
+[ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="3_items"]
+[ext_resource type="PackedScene" path="res://scenes/interaction/ScrapItem.tscn" id="4_item"]
+[ext_resource type="PackedScene" path="res://assets/models/car_press.glb" id="5_model"]
+[ext_resource type="Script" path="res://scripts/world/CarPressControls.gd" id="6_controls"]
+
+[sub_resource type="BoxShape3D" id="controls_shape"]
+size = Vector3(0.35, 0.5, 0.45)
+
+[node name="CarPress" type="Node3D" node_paths=PackedStringArray("tray", "model", "body_slot")]
+script = ExtResource("1_press")
+item_catalog = ExtResource("3_items")
+item_scene = ExtResource("4_item")
+wrecks = ExtResource("2_table")
+tray = NodePath("Tray")
+model = NodePath("Model")
+body_slot = NodePath("BodySlot")
+
+[node name="Model" parent="." instance=ExtResource("5_model")]
+
+[node name="BodySlot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -0.6)
+
+[node name="Controls" type="StaticBody3D" parent="." node_paths=PackedStringArray("machine")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("6_controls")
+machine = NodePath("..")
+object_id = "machine_car_press_controls"
+name_key = "machine.car_press.name"
+action_key = "ui.action.machine_off"
+description_key = "machine.car_press.description"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Controls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0.95, 1.3)
+shape = SubResource("controls_shape")
+
+[node name="InteractionPoint" type="Marker3D" parent="Controls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0, 1.3)
+
+[node name="Tray" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.45)
+
+[node name="Slot0" type="Marker3D" parent="Tray"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.1, 0)
+
+[node name="Slot1" type="Marker3D" parent="Tray"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.1, 0)

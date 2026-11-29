@@ -951,3 +951,48 @@ intake.note.kessler.2,"We pull it down, you make it worth something. Deal?","Wir
 business.unlock.more_sellers,Sellers come more often - and Brandt the caretaker brings cellar scrap,Verkäufer kommen öfter - und Hausmeister Brandt bringt Kellerschrott
 business.unlock.machines_3,"Up to five presses, two sorting machines and two cable strippers: whole lines per material","Bis zu fünf Pressen, zwei Sortiermaschinen und zwei Kabelschäler: ganze Linien je Material"
 business.unlock.intake_2,A second intake - and Kessler demolition delivers steel beams,Eine zweite Annahmestelle - und die Abrissfirma Kessler liefert Stahlträger
+item.scrap_alu_rim.name,Aluminium rim,Alufelge
+item.scrap_alu_rim.description,"Light, shiny and a bit scratched. Four of them make an aluminium bale.","Leicht, glänzend und etwas zerkratzt. Vier davon ergeben einen Aluballen."
+item.car_battery.name,Car battery,Autobatterie
+item.car_battery.description,"Heavy, flat and full of lead. The recycler pays well for it.","Schwer, leer und voller Blei. Der Verwerter zahlt gut dafür."
+item.bale_aluminium.name,Aluminium bale,Aluballen
+item.bale_aluminium.description,Pressed rims. Light for its size and worth a lot.,Gepresste Felgen. Leicht für seine Größe und viel wert.
+item.bale_car.name,Car bale,Autopaket
+item.bale_car.description,"What is left of a whole car, pressed into a block. Somewhere in there is a glovebox.","Was von einem ganzen Auto übrig ist, zu einem Block gepresst. Irgendwo da drin steckt ein Handschuhfach."
+material.aluminium,Aluminium,Aluminium
+placeable.wreck_bay.name,Wreck bay,Wrackstellplatz
+placeable.wreck_bay.description,"Kowalski's tow truck drops a car wreck here every few minutes. Hold E at the wreck to take it apart: rims, battery, wiring, radiator. The parts land on the mat at the front for Juri and Hanna. A car press next to it takes the bare body.","Der Abschleppdienst Kowalski stellt hier alle paar Minuten ein Autowrack ab. Halte E am Wrack, um es auszuschlachten: Felgen, Batterie, Kabelbaum, Kühler. Die Teile landen vorn auf der Matte, Juri und Hanna holen sie ab. Eine Autopresse daneben nimmt die leere Karosserie."
+machine.car_press.name,Car press,Autopresse
+machine.car_press.description,"Two walls close in, the lid comes down, and a whole car becomes a block you can lift with two hands. Well, almost.","Zwei Wände fahren zusammen, der Deckel kommt runter, und aus einem ganzen Auto wird ein Block, den man mit zwei Händen hebt. Na ja, fast."
+placeable.car_press.description,Pulls the bare body from a wreck bay within 6 m and presses it into a car bale (55 Cr). Put it right next to your wreck bays.,Zieht die leere Karosserie von einem Wrackstellplatz im Umkreis von 6 m und presst sie zu einem Autopaket (55 Cr). Stell sie direkt neben deine Stellplätze.
+yard.wreck,Car wreck,Autowrack
+seller.kowalski,Kowalski towing,Abschleppdienst Kowalski
+ui.action.take_part,Take a part off (hold),Teil abschrauben (halten)
+ui.action.tow_body,Have the body towed,Karosserie abholen lassen
+ui.action.wait,Wait,Warten
+ui.wreck.detail,{left} parts left · next: {next},Noch {left} Teile · als Nächstes: {next}
+ui.wreck.body_press,Only the body is left - the car press will pull it in.,Nur noch die Karosserie – die Autopresse holt sie gleich.
+ui.wreck.body_tow,"Only the body is left. Without a car press in reach, Kowalski takes it back for {credits} Cr.",Nur noch die Karosserie. Ohne Autopresse in Reichweite nimmt Kowalski sie für {credits} Cr zurück.
+ui.wreck.rules,"Hold E for {seconds} s per part: four rims, battery, wiring and radiator. Rims make aluminium bales in the press. A car press within 6 m turns the bare body into a car bale; without one, Kowalski takes it back for {credits} Cr.","Pro Teil {seconds} s E halten: vier Felgen, Batterie, Kabelbaum und Kühler. Aus Felgen presst die Schrottpresse Aluballen. Eine Autopresse im Umkreis von 6 m macht aus der leeren Karosserie ein Autopaket; ohne sie nimmt Kowalski sie für {credits} Cr zurück."
+ui.wreck.mat_full,The parts mat is full - take something away first.,Die Teilematte ist voll – erst etwas wegräumen.
+ui.wreck.towed,Kowalski hooks up the body and pays {credits} Cr.,Kowalski hängt die Karosserie an und zahlt {credits} Cr.
+ui.wreck.part_off,{part} is off ({left} left).,{part} ist ab (noch {left}).
+ui.wreck.arrived,{tow} drops off a car wreck.,{tow} stellt ein Autowrack ab.
+ui.ledger.wreck_body,Car body towed,Karosserie abgeholt
+ui.car_press.detail,{status} · tray {tray}/{tray_capacity},{status} · Ablage {tray}/{tray_capacity}
+ui.car_press.status.working,Pressing,Presst
+ui.car_press.status.off,Off,Aus
+ui.car_press.status.waiting,Waiting for a bare body,Wartet auf eine Karosserie
+ui.car_press.status.tray_full,Tray full,Ablage voll
+ui.car_press.no_bay,No wreck bay within {m} m - build one right next to it.,Kein Wrackstellplatz im Umkreis von {m} m – bau einen direkt daneben.
+ui.car_press.rules,Takes the bare body from a stripped wreck on a bay within {m} m by itself. One car bale every {seconds} s.,Holt sich die leere Karosserie eines ausgeschlachteten Wracks auf einem Stellplatz im Umkreis von {m} m selbst. Ein Autopaket alle {seconds} s.
+build.problem.wreck_bay_not_empty,There is still a wreck or parts on the bay.,Auf dem Stellplatz steht noch ein Wrack oder liegen Teile.
+build.problem.car_press_not_empty,Empty the car press first.,Erst die Autopresse leeren.
+business.unlock.wrecks,"Car wrecks: wreck bays, the car press and aluminium","Autowracks: Wrackstellplätze, Autopresse und Aluminium"
+order.kessler_alu_01.title,Rims for the scrap dealer,Felgen für den Händler
+order.kessler_alu_01.desc,"Kessler knows a metal dealer who wants aluminium. Two bales, pressed clean.","Kessler kennt einen Metallhändler, der Aluminium sucht. Zwei Ballen, sauber gepresst."
+order.anon_car_bale_01.title,Car bales for the steelworks,Autopakete fürs Stahlwerk
+order.anon_car_bale_01.desc,"The steelworks takes whole cars, as long as they are pressed. Three bales.","Das Stahlwerk nimmt ganze Autos, solange sie gepresst sind. Drei Pakete."
+order.krull_battery_01.title,"Batteries, please","Batterien, bitte"
+order.krull_battery_01.desc,Krull wants to build a solar shed. Don't ask. Three old car batteries.,Krull will einen Solarschuppen bauen. Frag nicht. Drei alte Autobatterien.
+neighbor.kessler,Kessler demolition,Abrissfirma Kessler

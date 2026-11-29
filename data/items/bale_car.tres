@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemDefinition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/models/bale_car.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = "bale_car"
+name_key = "item.bale_car.name"
+description_key = "item.bale_car.description"
+category = "bulk_scrap"
+handling_class = 0
+sell_value = 55
+carry_size = 3
+pickup_sound = "thud"
+model = ExtResource("2_model")

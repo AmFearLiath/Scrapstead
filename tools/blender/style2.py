@@ -28,6 +28,7 @@ PALETTE = {
     "wreck_teal": ("wreck", "2f9d96"), "wreck_orange": ("wreck", "c8602c"), "wreck_mustard": ("wreck", "f0b52e"),
     "wreck_red": ("wreck", "c63f2a"), "window": ("fabric", "34434a"),
     "dead_wood": ("wood", "8f7f6c"), "sandstone": ("concrete", "9a7657"),
+    "alu": ("clean_metal", "c9d0d4"), "concrete": ("concrete", "a8a29a"),
 }
 
 RUST = (0.29, 0.13, 0.06, 1.0)

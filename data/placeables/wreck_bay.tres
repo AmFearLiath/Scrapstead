@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlaceableDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/build/PlaceableDefinition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://scenes/machines/WreckBay.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_def")
+id = "wreck_bay"
+name_key = "placeable.wreck_bay.name"
+description_key = "placeable.wreck_bay.description"
+category = "machines"
+price = 250
+scene = ExtResource("2_scene")
+size = Vector2i(6, 11)
+clearance = Array[Rect2i]([Rect2i(0, 11, 6, 1)])
+solid = true
+height = 1.3
+level_limits = PackedInt32Array(0, 0, 0, 2)

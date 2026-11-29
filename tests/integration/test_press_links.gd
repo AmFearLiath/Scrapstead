@@ -65,7 +65,7 @@ func test_data_is_valid_and_translated() -> void:
 	var profile: PressProfile = load("res://data/machines/scrap_press.tres")
 	var catalog: ItemCatalog = load("res://data/items/item_catalog.tres")
 	check(profile.validate(catalog).is_empty(), "profile valid: %s" % ", ".join(profile.validate(catalog)))
-	check_eq(profile.groups.size(), 3, "steel, copper & electronics, wood")
+	check_eq(profile.groups.size(), 4, "steel, copper & electronics, wood, aluminium")
 	for group: MaterialGroup in profile.groups:
 		var bale: ItemDefinition = catalog.get_definition(group.bale_item)
 		var average: float = 0.0

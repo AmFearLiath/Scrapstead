@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/WreckBay.gd" id="1_bay"]
+[ext_resource type="Resource" path="res://data/wrecks/wreck_table.tres" id="2_table"]
+[ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="3_items"]
+[ext_resource type="PackedScene" path="res://scenes/interaction/ScrapItem.tscn" id="4_item"]
+[ext_resource type="PackedScene" path="res://assets/models/wreck_bay.glb" id="5_model"]
+[ext_resource type="Script" path="res://scripts/world/WreckControls.gd" id="6_controls"]
+
+[sub_resource type="BoxShape3D" id="wreck_shape"]
+size = Vector3(2.0, 1.4, 4.2)
+
+[node name="WreckBay" type="Node3D" node_paths=PackedStringArray("wreck_slot", "parts_mat")]
+script = ExtResource("1_bay")
+table = ExtResource("2_table")
+item_catalog = ExtResource("3_items")
+item_scene = ExtResource("4_item")
+wreck_slot = NodePath("WreckSlot")
+parts_mat = NodePath("PartsMat")
+
+[node name="Model" parent="." instance=ExtResource("5_model")]
+
+[node name="WreckSlot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.08, -0.3)
+
+[node name="Wreck" type="StaticBody3D" parent="." node_paths=PackedStringArray("bay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("6_controls")
+bay = NodePath("..")
+object_id = "wreck_bay_wreck"
+name_key = "yard.wreck"
+action_key = "ui.action.take_part"
+description_key = "placeable.wreck_bay.description"
+highlight_radius = 1.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wreck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("wreck_shape")
+
+[node name="PartsMat" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 2.35)
+
+[node name="Slot0" type="Marker3D" parent="PartsMat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, -0.1)
+
+[node name="Slot1" type="Marker3D" parent="PartsMat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0.1)
+
+[node name="Slot2" type="Marker3D" parent="PartsMat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0, -0.1)
+
+[node name="Slot3" type="Marker3D" parent="PartsMat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, 0.1)
+
+[node name="Slot4" type="Marker3D" parent="PartsMat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0, -0.1)
+
+[node name="Slot5" type="Marker3D" parent="PartsMat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0, 0.15)
+
+[node name="Slot6" type="Marker3D" parent="PartsMat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0, 0.18)
+
+[node name="Slot7" type="Marker3D" parent="PartsMat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0, 0.15)

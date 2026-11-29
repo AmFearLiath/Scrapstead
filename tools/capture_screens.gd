@@ -5,12 +5,16 @@ extends SceneTree
 ## Uses an isolated save directory; never touches the player's save game.
 
 var _out: String = "res://tests/_output/screens"
+## --only=wrecks: start a new game and take only that group of shots.
+var _only: String = ""
 
 
 func _initialize() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--out="):
 			_out = argument.trim_prefix("--out=")
+		if argument.begins_with("--only="):
+			_only = argument.trim_prefix("--only=")
 	_run.call_deferred()
 
 
@@ -28,6 +32,12 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
+	if _only == "wrecks":
+		scene.get_node("HUD/LetterPanel").close()
+		await _frames(10)
+		await _wreck_shots(scene, scene.get_node("Player"))
+		quit()
+		return
 	await _shot("03a_walts_letter")
 	scene.get_node("HUD/LetterPanel").close()
 	await _frames(30)
@@ -322,6 +332,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _intake_shots(scene, player)
 	await _stripper_shots(scene, player)
 	await _storage_supply_shots(scene, player)
+	await _wreck_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -543,6 +554,71 @@ func _storage_supply_shots(scene: Node, player: Node3D) -> void:
 	print("capture: storage preview ok=", mode.get_last_check().get("ok", false), " ", definition.id)
 	await _frames(20)
 	await _shot("62i_storage_supply_preview")
+	scene.exit_build_mode()
+	await _frames(10)
+
+
+## Wreck bay and car press (docs/car-wrecks.md): a fresh wreck, one half
+## stripped with parts on the mat, the body in the press, the build preview.
+func _wreck_shots(scene: Node, player: Node3D) -> void:
+	var placed: PlacedObjects = scene.get_placed()
+	for level: int in [1, 2, 3]:
+		scene._story.set_flag("business_level_%d" % level)
+	scene.get_wallet().credit(3000, "capture-wrecks", "test")
+	var bay_def: PlaceableDefinition = placed.catalog.get_definition("wreck_bay")
+	var press_def: PlaceableDefinition = placed.catalog.get_definition("car_press")
+	var bay: WreckBay
+	var press: CarPress
+	var second: WreckBay
+	for y: int in range(-60, 0):
+		for x: int in range(0, 60):
+			var anchor := Vector2i(x, y)
+			if not placed.check_placement(bay_def, anchor, 0)["ok"] 					or not placed.check_placement(press_def, anchor + Vector2i(7, 0), 0)["ok"]:
+				continue
+			bay = placed.get_node_for(placed.place("wreck_bay", anchor, 0)["uid"]) as WreckBay
+			press = placed.get_node_for(placed.place("car_press", anchor + Vector2i(7, 0), 0)["uid"]) as CarPress
+			if placed.check_placement(bay_def, anchor + Vector2i(16, 0), 0)["ok"]:
+				second = placed.get_node_for(placed.place("wreck_bay", anchor + Vector2i(16, 0), 0)["uid"]) as WreckBay
+			break
+		if bay != null:
+			break
+	if bay == null:
+		print("capture: no place for the wreck bay")
+		return
+	bay.bring_wreck(0)
+	player.place(bay.global_position + Vector3(2.6, 0.1, 3.4), PI * 0.8)
+	scene.get_node("GameplayCamera")._target_zoom = 12.0
+	await _wait_for(func() -> bool: return false, 1.6)
+	await _shot("62j_wreck_arrived")
+	for index: int in 5:
+		bay.take_part()
+	player.place(bay.global_position + Vector3(1.4, 0.1, 0.2), -PI * 0.5)
+	scene.get_node("GameplayCamera")._target_zoom = 8.0
+	await _wait_for(func() -> bool: return false, 1.4)
+	await _shot("62k_wreck_stripping")
+	if second != null:
+		second.bring_wreck(2)
+		for index: int in second.table.parts.size():
+			second.take_part()
+	while bay.take_part() != null:
+		pass
+	press._process(0.016)
+	press._pressing = press.cycle_seconds * 0.4
+	player.place(press.global_position + Vector3(3.2, 0.1, 3.0), PI * 0.8)
+	scene.get_node("GameplayCamera")._target_zoom = 13.0
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("62l_car_press_pressing")
+	press._pressing = 0.0
+	await _frames(5)
+	await _wait_for(func() -> bool: return false, 0.8)
+	await _shot("62m_car_bale")
+	var mode: BuildMode = scene.get_node("BuildMode")
+	scene.enter_build_mode()
+	scene.build_menu.open_catalog()
+	scene.build_menu.set_category("machines")
+	await _frames(20)
+	await _shot("62n_catalog_machines")
+	scene.build_menu.close_catalog()
 	scene.exit_build_mode()
 	await _frames(10)
 

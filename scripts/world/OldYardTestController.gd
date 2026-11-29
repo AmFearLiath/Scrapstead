@@ -1319,6 +1319,10 @@ func _on_object_placed(uid: String, node: Node3D) -> void:
 		_setup_intake(node as ScrapIntake, uid)
 	elif node is CableStripper:
 		_setup_stripper(node as CableStripper, uid)
+	elif node is WreckBay:
+		_setup_wreck_bay(node as WreckBay, uid)
+	elif node is CarPress:
+		_setup_car_press(node as CarPress, uid)
 	for storage: Node in node.find_children("*", "PlacedStorage", true, false):
 		(storage as PlacedStorage).objects = _objects
 		(storage as PlacedStorage).context = _context
@@ -1386,6 +1390,9 @@ func _chain_outputs() -> Array[ScrapItem]:
 			items.append_array((stripper as CableStripper).get_output_items())
 		else:
 			items.append_array((stripper as CableStripper).get_stripped_items())
+	for car_press: Node3D in placed.get_nodes_of("car_press"):
+		if _linked_channels(car_press).is_empty():
+			items.append_array((car_press as CarPress).get_output_items())
 	for sorter: Node3D in placed.get_nodes_of("sorter"):
 		var linked: PackedStringArray = _linked_channels(sorter)
 		for group: MaterialGroup in (sorter as SortingMachine).profile.groups:
@@ -1505,6 +1512,40 @@ func _setup_stripper(stripper: CableStripper, uid: String) -> void:
 		_sound("wire" if stripped else "clink", -10.0)
 		if stripped:
 			_dust(item.global_position, 4, 0.1))
+
+
+## Wreck bay (docs/car-wrecks.md): the tow truck brings wrecks, parts join the registry.
+func _setup_wreck_bay(bay: WreckBay, uid: String) -> void:
+	bay.item_spawned.connect(_on_runtime_item_spawned)
+	bay.item_removed.connect(func(object_id: String) -> void: _objects.erase(object_id))
+	bay.placed = placed
+	bay.setup(_objects, _wallet, uid)
+	bay.wreck_arrived.connect(func() -> void:
+		_dust(bay.global_position, 18, 0.35)
+		_sound("van_horn", -8.0)
+		feedback_toast.show_message(tr("ui.wreck.arrived").format({"tow": tr(bay.table.tow_name_key)})))
+	bay.part_removed.connect(func(item: ScrapItem) -> void:
+		_sound("clink", -8.0)
+		_dust(item.global_position, 5, 0.12))
+	bay.body_left.connect(func(by_press: bool, _credits: int) -> void:
+		if not by_press:
+			_sound("van_horn", -10.0))
+
+
+## Car press (docs/car-wrecks.md): bodies from wreck bays in reach become car bales.
+func _setup_car_press(press: CarPress, uid: String) -> void:
+	press.item_spawned.connect(_on_runtime_item_spawned)
+	press.item_removed.connect(func(object_id: String) -> void: _objects.erase(object_id))
+	press.placed = placed
+	press.setup(_objects, uid)
+	press.body_pulled.connect(func(bay: WreckBay) -> void:
+		_dust(bay.global_position, 14, 0.3)
+		_sound("thud", -4.0))
+	press.bale_done.connect(func(bale: ScrapItem) -> void:
+		_dust(bale.global_position, 12, 0.22)
+		_sound("thud", -2.0)
+		if business != null:
+			business.on_bale_pressed())
 
 
 ## The sorting machine (docs/processing-chain.md): sorted pieces join the registry.

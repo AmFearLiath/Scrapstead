@@ -103,6 +103,12 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   60 s), neu sind Hausmeister Brandt (Stufe 2) und die Abrissfirma Kessler
   (Stufe 3). [business-levels](../business-levels.md)
 
+### Autowracks (Stufe 3)
+- Wrackstellplätze bekommen alle 5 Minuten ein Wrack; der Spieler schraubt
+  Felgen, Batterie, Kabel und Kühler ab, die Mitarbeiter tragen die Teile weg.
+  Die Autopresse holt sich die leere Karosserie und macht ein Autopaket;
+  Felgen werden zu Aluballen. [car-wrecks](../car-wrecks.md)
+
 ### Bausystem
 - 0,5-m-Raster, Drehen, Platzieren, Verschieben, Entfernen ins Lager,
   Rückgängig/Wiederholen (50 Schritte), Vorschau mit Begründung in einem Satz.

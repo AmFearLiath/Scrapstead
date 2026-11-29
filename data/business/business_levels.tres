@@ -74,5 +74,5 @@ levels = Array[Dictionary]([{
 "title": "business.goal.intake"
 }],
 "name": "business.level.3.name",
-"unlocks": ["business.unlock.machines_3", "business.unlock.intake_2", "business.unlock.sign_3"]
+"unlocks": ["business.unlock.wrecks", "business.unlock.machines_3", "business.unlock.intake_2", "business.unlock.sign_3"]
 }])

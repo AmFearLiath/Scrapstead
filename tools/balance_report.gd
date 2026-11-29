@@ -16,6 +16,7 @@ const PLACEABLES: String = "res://data/placeables/placeable_catalog.tres"
 const PROCESSING: Array[String] = ["res://data/processing/dismantle_broken_radio.tres",
 	"res://data/processing/dismantle_broken_toaster.tres"]
 const YARD: String = "res://scenes/world/OldYardTest.tscn"
+const WRECKS: String = "res://data/wrecks/wreck_table.tres"
 const JURI: String = "res://data/employees/juri.tres"
 const HANNA: String = "res://data/employees/hanna.tres"
 
@@ -154,6 +155,19 @@ func _sources() -> Dictionary:
 			" (" + definition.required_tool + ")")
 		sources[key] = [charges * count * loot_raw / weight_sum, charges * count * loot_pressed / weight_sum,
 			charges * count]
+	# Wreck bay (docs/car-wrecks.md): one wreck per interval and bay; the body
+	# towed away or pressed into a car bale.
+	var wrecks: WreckTable = load(WRECKS)
+	var parts_raw: float = 0.0
+	var parts_pressed: float = 0.0
+	for item_id: String in wrecks.parts:
+		parts_raw += _value(item_id)
+		parts_pressed += _pressed_value(item_id)
+	var per_wreck: float = 60.0 / wrecks.interval_seconds
+	sources["wreck_bay (towed)"] = [per_wreck * (parts_raw + wrecks.body_tow_credits),
+		per_wreck * (parts_pressed + wrecks.body_tow_credits), per_wreck * wrecks.parts.size()]
+	sources["wreck_bay + car_press"] = [per_wreck * (parts_raw + _value(wrecks.body_bale_item)),
+		per_wreck * (parts_pressed + _value(wrecks.body_bale_item)), per_wreck * (wrecks.parts.size() + 1)]
 	return sources
 
 

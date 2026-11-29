@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MaterialGroup" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/MaterialGroup.gd" id="1_group"]
+
+[resource]
+script = ExtResource("1_group")
+id = "aluminium"
+name_key = "material.aluminium"
+items = PackedStringArray("scrap_alu_rim")
+bale_item = "bale_aluminium"
+pieces_per_bale = 4

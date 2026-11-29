@@ -1236,6 +1236,9 @@ func _is_workable(target: Variant) -> bool:
 		return false
 	if item is SalvageableScrap:
 		return true
+	# Parts on a wreck bay's mat (docs/car-wrecks.md).
+	if owner_machine != null and owner_machine.has_method("offers_pickup") and owner_machine.offers_pickup(item):
+		return true
 	var offset: Vector3 = item.global_position - _drop_off.global_position
 	offset.y = 0.0
 	if _search_stashes and item.object_id.begins_with(YardStashes.OBJECT_PREFIX):

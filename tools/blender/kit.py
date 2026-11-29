@@ -22,6 +22,7 @@ PALETTE = {
     "soil": "8c7a5b", "ink": "2b211b", "plum": "5b4560", "red": "b8402f", "tyre": "2e2b29",
     "brass": "c9a248", "copper": "b8693a", "wreck_teal": "2f9d96", "wreck_orange": "c8602c",
     "wreck_mustard": "f0b52e", "wreck_red": "c63f2a", "window": "34434a", "dead_wood": "8f7f6c", "sandstone": "9a7657", "paper": "efe2c4", "glass": "a9cfd2", "green": "5c8a4e", "skin": "e3a77e", "copper_bright": "e58a4c", "rubber": "3a3330",
+    "alu": "c9d0d4", "concrete": "a8a29a",
 }
 
 _rng = random.Random(1974)

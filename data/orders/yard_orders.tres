@@ -204,9 +204,57 @@ repeatable = true
 cooldown_minutes = 8.0
 unlock_conditions = PackedStringArray("placed:cable_stripper")
 
+[sub_resource type="Resource" id="order_kessler_alu_01"]
+script = ExtResource("2_def")
+id = "order_kessler_alu_01"
+client_key = "neighbor.kessler"
+title_key = "order.kessler_alu_01.title"
+description_key = "order.kessler_alu_01.desc"
+targets = Array[Dictionary]([{
+"count": 2,
+"item": "bale_aluminium"
+}])
+reward_credits = 90
+time_limit_minutes = 25.0
+repeatable = true
+cooldown_minutes = 5.0
+unlock_conditions = PackedStringArray("placed:wreck_bay")
+
+[sub_resource type="Resource" id="order_anon_car_bale_01"]
+script = ExtResource("2_def")
+id = "order_anon_car_bale_01"
+client_key = "neighbor.anonymous"
+title_key = "order.anon_car_bale_01.title"
+description_key = "order.anon_car_bale_01.desc"
+targets = Array[Dictionary]([{
+"count": 3,
+"item": "bale_car"
+}])
+reward_credits = 210
+time_limit_minutes = 40.0
+repeatable = true
+cooldown_minutes = 8.0
+unlock_conditions = PackedStringArray("placed:car_press")
+
+[sub_resource type="Resource" id="order_krull_battery_01"]
+script = ExtResource("2_def")
+id = "order_krull_battery_01"
+client_key = "neighbor.krull"
+title_key = "order.krull_battery_01.title"
+description_key = "order.krull_battery_01.desc"
+targets = Array[Dictionary]([{
+"count": 3,
+"item": "car_battery"
+}])
+reward_credits = 36
+time_limit_minutes = 25.0
+repeatable = true
+cooldown_minutes = 5.0
+unlock_conditions = PackedStringArray("placed:wreck_bay")
+
 [resource]
 script = ExtResource("1_table")
 max_offered = 3
 max_active = 3
 offer_interval_seconds = 45.0
-orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01"), SubResource("order_pohl_bright_copper_01"), SubResource("order_anon_bright_copper_02")])
+orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01"), SubResource("order_pohl_bright_copper_01"), SubResource("order_anon_bright_copper_02"), SubResource("order_kessler_alu_01"), SubResource("order_anon_car_bale_01"), SubResource("order_krull_battery_01")])

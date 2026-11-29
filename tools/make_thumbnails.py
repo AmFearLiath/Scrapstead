@@ -25,6 +25,8 @@ MODELS = {
     "sorter": "sorter",
     "scrap_intake": "scrap_intake",
     "cable_stripper": "cable_stripper",
+    "wreck_bay": "wreck_bay_preview",
+    "car_press": "car_press",
     "storage_pallets": "pallet_stack",
     "storage_crates": "crate_stack",
     "storage_barrels": "barrel_group",

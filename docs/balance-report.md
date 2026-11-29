@@ -12,6 +12,7 @@ Entscheidungen dazu stehen im [Entscheidungsprotokoll](decision-log.md).
 | bale_steel | 6 | 2.5 | 15.0 | 22 | +47 % |
 | bale_copper | 4 | 7.3 | 29.0 | 40 | +38 % |
 | bale_wood | 6 | 2.0 | 12.0 | 17 | +42 % |
+| bale_aluminium | 4 | 6.0 | 24.0 | 34 | +42 % |
 
 ## Einmalig: Startgelände
 
@@ -41,6 +42,8 @@ Entscheidungen dazu stehen im [Entscheidungsprotokoll](decision-log.md).
 | stash:krulls_wreck (crowbar) | 0.25 | 2.00 | 2.61 |
 | stash:krulls_heap | 0.63 | 2.54 | 3.67 |
 | stash:tyre_tower | 0.30 | 1.45 | 2.01 |
+| wreck_bay (towed) | 1.60 | 13.00 | 17.00 |
+| wreck_bay + car_press | 1.80 | 21.60 | 25.60 |
 | **alle Fundstellen** | | 25.20 | 34.70 |
 
 ## Typische Aufbauten
@@ -70,6 +73,11 @@ Juri bekommt 1 Cr Lohn pro verkauftem Stück (ein Ballen zählt als ein Stück).
 | order_lotte_copper_bale_01 | 1× bale_copper | 40 | 40 | 52 | 4 |
 | order_anon_mixed_bales_01 | 1× bale_steel, 1× bale_wood | 39 | 39 | 50 | 5 |
 | order_krull_workshop_mix_01 | 2× scrap_wire_coil, 1× bale_copper | 54 | 60 | 70 | 5 |
+| order_pohl_bright_copper_01 | 3× mat_bright_copper | 39 | 39 | 48 | 4 |
+| order_anon_bright_copper_02 | 6× mat_bright_copper | 78 | 78 | 95 | 8 |
+| order_kessler_alu_01 | 2× bale_aluminium | 68 | 68 | 90 | 5 |
+| order_anon_car_bale_01 | 3× bale_car | 165 | 165 | 210 | 8 |
+| order_krull_battery_01 | 3× car_battery | 27 | 27 | 36 | 5 |
 
 ## Käufe und Amortisation
 

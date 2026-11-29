@@ -33,7 +33,7 @@ Mehrwert, und die letzte Stufe war zu schnell erreicht. Darum gilt jetzt:
 | 0 | Walts Schrottplatz | Handarbeit | (Start) | – | Werkzeuge, Korb, Karren, Eingang, Magnet, Juri |
 | 1 | Schrotthandel Scrapstead | Handel | 600 Cr verdient · Eingang · Juri · 8× Fundstellen durchsucht · 2 Aufträge | 100 Cr | 1 Presse · Ballenpaletten (2) · Annahmestelle · Schild |
 | 2 | Recyclinghof Scrapstead | Verarbeitung | 3 000 Cr · Presse steht · 25 Ballen · 8 Aufträge · 5 Ladungen angekauft · 5 Geräte zerlegt | 400 Cr | Sortiermaschine · bis zu 3 Pressen · 4 Ballenpaletten · [Kabelschäler](cable-stripper.md) · Verkäufer öfter, Hausmeister Brandt · Schild |
-| 3 | Scrapstead Recycling | Industrie | 10 000 Cr · Sortiermaschine · Krulls Brache · Hanna · 100 Ballen · 20 Aufträge · 20 Ladungen | 1 200 Cr | bis zu 5 Pressen, 2 Sortiermaschinen, 2 Kabelschäler, 6 Ballenpaletten · zweite Annahmestelle, Abrissfirma Kessler · Schild · (geplant: Autowrack-Platz, Schredder, Transportwagen) |
+| 3 | Scrapstead Recycling | Industrie | 10 000 Cr · Sortiermaschine · Krulls Brache · Hanna · 100 Ballen · 20 Aufträge · 20 Ladungen | 1 200 Cr | bis zu 5 Pressen, 2 Sortiermaschinen, 2 Kabelschäler, 6 Ballenpaletten · zweite Annahmestelle, Abrissfirma Kessler · [Autowracks](car-wrecks.md): 2 Wrackstellplätze, Autopresse, Aluminium · Schild · (geplant: Schredder, Transportwagen) |
 
 Richtzeiten nach dem [Wirtschaftsbericht](balance-report.md): Stufe 1 nach
 etwa 30–45 Minuten, Stufe 2 nach etwa 1,5–2 Stunden, Stufe 3 nach etwa
@@ -45,7 +45,7 @@ etwa 30–45 Minuten, Stufe 2 nach etwa 1,5–2 Stunden, Stufe 3 nach etwa
 |---|---|
 | 1 Handel | Lagercontainer (sammelt Teile, bis sich ein Verkauf lohnt) |
 | 2 Verarbeitung | ✅ Kabelschäler (Kabel → blankes Kupfer, [cable-stripper](cable-stripper.md)) |
-| 3 Industrie | Autowrack-Platz mit Autopresse, Aluminium, Schredder, Transportwagen |
+| 3 Industrie | ✅ Autowrack-Platz mit Autopresse, Aluminium ([car-wrecks](car-wrecks.md)); Schredder, Transportwagen |
 | 4 Imperium | LKW, Großaufträge aus dem Industriegebiet, zweite Erweiterung, Fahrer |
 
 **Erst die Fläche nutzen (29.11.):** Bevor eine zweite Erweiterungsfläche

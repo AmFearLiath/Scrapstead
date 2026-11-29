@@ -12,7 +12,7 @@ func before_each() -> void:
 
 func test_catalog_data_is_valid() -> void:
 	check(_items.validate().is_empty(), "item catalog valid: %s" % ", ".join(_items.validate()))
-	check_eq(_items.items.size(), 16, "P1, P1b, deepening, P3 item definitions (toaster, nailed crate), three bales, bright copper")
+	check_eq(_items.items.size(), 20, "P1, P1b, deepening, P3 item definitions (toaster, nailed crate), bales, bright copper, car parts")
 	var loose: int = 0
 	for definition: ItemDefinition in _items.items:
 		check(definition.sell_value > 0, "%s has a value" % definition.id)
