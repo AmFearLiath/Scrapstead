@@ -1007,3 +1007,9 @@ Referenz: [Autowracks](car-wrecks.md).
 **Beschluss (Vorschlag des Nutzers):** Mit Aluminium hätte eine Presse ohne Sortierband vier Materialien gemischt. Holz bekommt deshalb eine eigene Maschine, den Holzbündler. Presse und Sortiermaschine arbeiten mit Stahl, Kupfer & Elektronik und Aluminium; die Holzkiste der Sortiermaschine wird zur Alukiste. An jeder Presse wählt der Spieler das Material (alle, Stahl, Kupfer, Aluminium); ein Band aus der Sortiermaschine legt es fest. Der Holzbündler nutzt dieselbe Pressen-Logik (Bänder, Mitarbeiter, Lager, Spielstand) mit einem eigenen Profil.
 
 **Dazu:** Am Tresen wählt der Spieler, was er abgibt oder verkauft (Häkchen pro Auftrag und Teilesorte). Juri und Hanna bringen Brechstange und Flaschenzug zurück, sobald die nächste Arbeit sie nicht braucht. Presse und Sortiermaschine hatten noch alte feste Höchstzahlen (3 und 1), die die Stufengrenzen still deckelten; sie sind entfernt.
+
+## 30.11.2026 — Betriebsgebäude mit Reichweite
+
+**Beschluss (mit dem Nutzer abgestimmt, Reihenfolge vom 29.11.):** Drei Gebäude in einem eigenen Katalog-Reiter: Pausencontainer (Stufe 1, Mitarbeiter im Umkreis von 8 m 25 % schneller), Werkstatt (Stufe 2, Maschinen im Umkreis von 6 m 25 % schneller) und Bürocontainer (Stufe 2, ein Auftrag mehr gleichzeitig, Angebote im 0,7-fachen Abstand). Die Wirkung ergibt sich nur aus der Aufstellung und wird nicht gespeichert. Gleiche Gebäude addieren sich nicht, damit sich ein zweites nur für einen zweiten Hofteil lohnt.
+
+Referenz: [Betriebsgebäude](yard-buildings.md).

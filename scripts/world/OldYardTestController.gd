@@ -972,6 +972,7 @@ func _setup_one_worker(member: YardWorker, saved: Dictionary) -> void:
 	member.outputs_provider = _chain_outputs
 	member.machine_channel_provider = _incoming_channel
 	member.storages_provider = _placed_storages
+	member.work_factor_provider = _work_factor_at
 	member.fed_machine.connect(func(machine: Node3D, _count: int) -> void:
 		_dust(machine.global_position + Vector3(0, 1.0, 0), 5, 0.12)
 		_sound("clink", -10.0))
@@ -1144,6 +1145,8 @@ func _setup_placed(saved: Dictionary) -> void:
 	_upgrades.upgrade_purchased.connect(_on_upgrade_for_expansion)
 	placed.links.changed.connect(_sync_press_channels)
 	_sync_press_channels()
+	placed.changed.connect(_apply_building_effects)
+	_apply_building_effects()
 	placed.links.linked.connect(func(_link_id: int) -> void:
 		if story_director != null and not _restoring:
 			story_director.on_linked())
@@ -1323,6 +1326,8 @@ func _on_object_placed(uid: String, node: Node3D) -> void:
 		_setup_wreck_bay(node as WreckBay, uid)
 	elif node is CarPress:
 		_setup_car_press(node as CarPress, uid)
+	elif node is YardBuilding:
+		_setup_building(node as YardBuilding, uid)
 	for storage: Node in node.find_children("*", "PlacedStorage", true, false):
 		(storage as PlacedStorage).objects = _objects
 		(storage as PlacedStorage).context = _context
@@ -1512,6 +1517,58 @@ func _setup_stripper(stripper: CableStripper, uid: String) -> void:
 		_sound("wire" if stripped else "clink", -10.0)
 		if stripped:
 			_dust(item.global_position, 4, 0.1))
+
+
+## Business buildings (docs/yard-buildings.md): effects follow the layout.
+func _setup_building(building: YardBuilding, uid: String) -> void:
+	building.placed = placed
+	for node: Node in building.find_children("*", "Interactable", true, false):
+		(node as Interactable).object_id += "_" + uid
+	_apply_building_effects.call_deferred()
+
+
+func _buildings() -> Array[YardBuilding]:
+	var result: Array[YardBuilding] = []
+	if placed == null:
+		return result
+	for entry: Dictionary in placed.get_entries():
+		if entry["node"] is YardBuilding:
+			result.append(entry["node"] as YardBuilding)
+	return result
+
+
+## Workshops speed up machines in reach, offices add order slots.
+func _apply_building_effects() -> void:
+	if placed == null:
+		return
+	var buildings: Array[YardBuilding] = _buildings()
+	for entry: Dictionary in placed.get_entries():
+		var node: Node3D = entry["node"]
+		if not YardBuilding.is_workshop_machine(node):
+			continue
+		var factor: float = 1.0
+		for building: YardBuilding in buildings:
+			if building.kind == YardBuilding.Kind.WORKSHOP and building.covers(node.global_position):
+				factor = minf(factor, building.time_factor)
+		node.set("speed_factor", factor)
+	if yard_orders != null:
+		var slots: int = 0
+		var offers: float = 1.0
+		for building: YardBuilding in buildings:
+			if building.kind == YardBuilding.Kind.OFFICE:
+				slots = maxi(slots, building.extra_orders)
+				offers = minf(offers, building.offer_factor)
+		yard_orders.extra_slots = slots
+		yard_orders.offer_factor = offers
+
+
+## Work time factor for a worker standing at `point` (break container in reach).
+func _work_factor_at(point: Vector3) -> float:
+	var factor: float = 1.0
+	for building: YardBuilding in _buildings():
+		if building.kind == YardBuilding.Kind.BREAK_ROOM and building.covers(point):
+			factor = minf(factor, building.time_factor)
+	return factor
 
 
 ## Wreck bay (docs/car-wrecks.md): the tow truck brings wrecks, parts join the registry.

@@ -7,7 +7,8 @@ extends Control
 
 signal done_requested
 
-const CATEGORY_KEYS: Dictionary = {"machines": "build.category.machines", "storage": "build.category.storage",
+const CATEGORY_KEYS: Dictionary = {"machines": "build.category.machines", "buildings": "build.category.buildings",
+	"storage": "build.category.storage",
 	"paths": "build.category.paths", "decor": "build.category.decor"}
 const TOOLS: Array = [["catalog", "build.tool.build", "build_catalog"], ["move", "build.tool.move", "build_tool_move"],
 	["remove", "build.tool.remove", "build_tool_remove"], ["connect", "build.tool.connect", "build_tool_connect"],
@@ -37,6 +38,8 @@ var _controls: Label
 # Catalog window
 var _catalog: Control
 var _category_buttons: Dictionary = {}
+## Placeable id -> [kind, radius, time factor] of business buildings (preview line).
+var _building_data: Dictionary = {}
 var _grid: GridContainer
 var _detail_image: TextureRect
 var _detail_name: Label
@@ -490,9 +493,24 @@ func _on_place_pressed() -> void:
 
 ## Storages (docs/storage-supply.md): which machines the spot would supply.
 func _supply_suffix(definition: PlaceableDefinition) -> String:
+	if definition != null and definition.category == "buildings":
+		return " · " + _building_line(definition)
 	if definition == null or definition.category != "storage":
 		return ""
 	return " · " + PlacedStorage.supply_line(PlacedStorage.machines_near(_placed, _mode.get_preview_center()))
+
+
+## What a business building would do at the preview spot (docs/yard-buildings.md).
+func _building_line(definition: PlaceableDefinition) -> String:
+	if not _building_data.has(definition.id):
+		var sample: YardBuilding = definition.scene.instantiate() as YardBuilding
+		if sample == null:
+			return ""
+		_building_data[definition.id] = [sample.kind, sample.radius, sample.time_factor]
+		sample.free()
+	var data: Array = _building_data[definition.id]
+	return YardBuilding.effect_line(data[0], YardBuilding.machines_near(_placed, _mode.get_preview_center(),
+		data[1]), data[1], data[2])
 
 
 func _hover_def(uid: String) -> PlaceableDefinition:

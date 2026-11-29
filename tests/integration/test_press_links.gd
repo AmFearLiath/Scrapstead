@@ -297,6 +297,7 @@ func test_material_dial() -> void:
 	check_eq(press.get_material_filter(), "aluminium", "aluminium only")
 	check(press.can_accept("scrap_alu_rim") and not press.can_accept("scrap_rusted_bolt"), "rims yes, bolts no")
 	check_eq(press.material_sign.text, tr("material.aluminium"), "the sign says it")
+	check(press.material_sign.visible, "and shows it")
 	var juri: YardWorker = scene.get_worker()
 	juri._carrying.assign(scene.get_deliveries().deliver_items(PackedStringArray(["scrap_rusted_bolt"])))
 	check(juri._feed_target() != press, "Juri does not bring bolts to the aluminium press")

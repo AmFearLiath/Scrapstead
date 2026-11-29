@@ -109,6 +109,9 @@ var machines_provider: Callable
 ## Optional: machine outputs he may fetch, `func() -> Array[ScrapItem]`
 ## (bales on press trays, pieces in sorter bins no belt takes away).
 var outputs_provider: Callable
+## Callable(position: Vector3) -> float: work time factor at that spot (a
+## break container nearby makes work quicker, docs/yard-buildings.md).
+var work_factor_provider: Callable
 ## Optional: incoming sorter channel of a machine, `func(machine: Node3D) -> String`.
 var machine_channel_provider: Callable
 ## Optional: placed storages, `func() -> Array` of PlacedStorage
@@ -647,6 +650,12 @@ func _next_task() -> void:
 	_walk_to(_rest_point(), Task.TO_REST)
 
 
+func _work_factor() -> float:
+	if work_factor_provider.is_valid():
+		return float(work_factor_provider.call(global_position))
+	return 1.0
+
+
 ## Whether the job the worker would do next needs this tool: the next item
 ## to pick (if he can pick any) or, with empty hands and nothing to pick, the
 ## next stash.
@@ -687,34 +696,34 @@ func _arrived() -> void:
 			if _is_workable(_target) and _target is SalvageableScrap and not (_target as SalvageableScrap).is_salvaged() \
 					and _tool == (_target as SalvageableScrap).required_tool:
 				_task = Task.HOISTING
-				_timer = (_target as SalvageableScrap).salvage_seconds * profile.tool_time_factor
+				_timer = (_target as SalvageableScrap).salvage_seconds * profile.tool_time_factor * _work_factor()
 				(_target as SalvageableScrap).on_hold_started()
 			elif _target != null and is_instance_valid(_target) and _is_takeable(_target) and not _is_workable(_target) \
 					and not _target.is_openable():
 				_task = Task.PICKING
-				_timer = profile.pick_seconds
+				_timer = profile.pick_seconds * _work_factor()
 			elif _is_workable(_target) and _target.is_openable():
 				_task = Task.PRYING
-				_timer = _target.definition.open_seconds * profile.tool_time_factor
+				_timer = _target.definition.open_seconds * profile.tool_time_factor * _work_factor()
 			elif _is_workable(_target):
 				_task = Task.PICKING
-				_timer = profile.pick_seconds
+				_timer = profile.pick_seconds * _work_factor()
 			else:
 				_next_task()
 		Task.TO_COUNTER:
 			_task = Task.SELLING
-			_timer = profile.sell_seconds
+			_timer = profile.sell_seconds * _work_factor()
 		Task.TO_MACHINE:
 			_task = Task.FEEDING
-			_timer = profile.pick_seconds
+			_timer = profile.pick_seconds * _work_factor()
 		Task.TO_STORAGE:
 			_task = Task.TAKING if _storage_take else Task.STORING
-			_timer = profile.pick_seconds
+			_timer = profile.pick_seconds * _work_factor()
 		Task.TO_STASH:
 			if _stash_target != null and is_instance_valid(_stash_target) and _stash_target.definition != null \
 					and stashes != null and stashes.get_charges(_stash_target.definition.id) > 0:
 				_task = Task.SEARCHING
-				_timer = _stash_target.definition.search_seconds * profile.tool_time_factor
+				_timer = _stash_target.definition.search_seconds * profile.tool_time_factor * _work_factor()
 			else:
 				_next_task()
 		Task.TO_TOOL:
@@ -726,7 +735,7 @@ func _arrived() -> void:
 		Task.TO_STATION:
 			_task = Task.DISMANTLING
 			var device: ScrapItem = _carried_device()
-			_timer = dismantle_station.get_seconds_for(device) * profile.tool_time_factor
+			_timer = dismantle_station.get_seconds_for(device) * profile.tool_time_factor * _work_factor()
 			_say("dismantles")
 		Task.TO_REST:
 			_task = Task.IDLE

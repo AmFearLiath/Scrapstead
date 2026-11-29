@@ -9,7 +9,8 @@ const CATEGORY_MACHINES := "machines"
 const CATEGORY_STORAGE := "storage"
 const CATEGORY_PATHS := "paths"
 const CATEGORY_DECOR := "decor"
-const CATEGORIES: PackedStringArray = ["machines", "storage", "paths", "decor"]
+const CATEGORY_BUILDINGS := "buildings"
+const CATEGORIES: PackedStringArray = ["machines", "buildings", "storage", "paths", "decor"]
 
 @export var id: String = ""
 @export var name_key: String = ""

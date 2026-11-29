@@ -60,8 +60,12 @@ func is_installed() -> bool:
 	return _installed and profile != null
 
 
+## Time factor from a workshop in range (docs/yard-buildings.md); 1 = normal.
+var speed_factor: float = 1.0
+
+
 func get_cycle_seconds() -> float:
-	return profile.cycle_seconds if profile != null else 1.0
+	return (profile.cycle_seconds if profile != null else 1.0) * speed_factor
 
 
 func is_switched_on() -> bool:

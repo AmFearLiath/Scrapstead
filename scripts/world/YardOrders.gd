@@ -14,6 +14,11 @@ signal orders_changed
 @export var table: OrderTable
 @export var item_catalog: ItemCatalog
 
+## Office container (docs/yard-buildings.md): more orders at once, new
+## offers sooner. Set by the scene.
+var extra_slots: int = 0
+var offer_factor: float = 1.0
+
 var _story: StoryState
 var _upgrades: UpgradeProgress
 var _placed: PlacedObjects
@@ -32,7 +37,7 @@ func setup(story: StoryState, upgrades: UpgradeProgress, placed: PlacedObjects =
 		for problem: String in table.validate(item_catalog):
 			push_error("YardOrders: " + problem)
 		if _offer_timer <= 0.0:
-			_offer_timer = table.offer_interval_seconds
+			_offer_timer = table.offer_interval_seconds * offer_factor
 		refresh_offers()
 
 
@@ -72,7 +77,7 @@ func advance(seconds: float) -> void:
 
 	_offer_timer -= seconds
 	if _offer_timer <= 0.0:
-		_offer_timer = table.offer_interval_seconds
+		_offer_timer = table.offer_interval_seconds * offer_factor
 		if refresh_offers():
 			changed = true
 	if changed:
@@ -101,7 +106,7 @@ func refresh_offers() -> bool:
 func accept_order(order_id: String) -> bool:
 	if table == null or not _offered.has(order_id):
 		return false
-	if _active.size() >= table.max_active:
+	if _active.size() >= table.max_active + extra_slots:
 		return false
 	var definition: OrderDefinition = table.get_definition(order_id)
 	if definition == null:
@@ -119,6 +124,10 @@ func accept_order(order_id: String) -> bool:
 	order_accepted.emit(order_id)
 	orders_changed.emit()
 	return true
+
+
+func get_max_active() -> int:
+	return (table.max_active if table != null else 0) + extra_slots
 
 
 func get_offered_orders() -> Array[OrderDefinition]:

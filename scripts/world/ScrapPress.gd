@@ -83,8 +83,12 @@ func is_installed() -> bool:
 	return _installed and profile != null
 
 
+## Time factor from a workshop in range (docs/yard-buildings.md); 1 = normal.
+var speed_factor: float = 1.0
+
+
 func get_cycle_seconds() -> float:
-	return profile.cycle_seconds if profile != null else 1.0
+	return (profile.cycle_seconds if profile != null else 1.0) * speed_factor
 
 
 func is_switched_on() -> bool:
@@ -190,7 +194,8 @@ func get_material_name() -> String:
 func update_material_sign() -> void:
 	if material_sign != null:
 		material_sign.text = get_material_name()
-		material_sign.visible = profile != null and profile.groups.size() > 1
+		# Only a chosen material is worth a floating sign (feedback 29.11.).
+		material_sign.visible = profile != null and profile.groups.size() > 1 and not get_material_filter().is_empty()
 
 
 func get_output_item_ids(_channel: String = "") -> PackedStringArray:

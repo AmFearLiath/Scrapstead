@@ -61,7 +61,7 @@ func _refresh() -> void:
 		return
 	var active: Array[Dictionary] = _orders.get_active_orders()
 	var offered: Array[OrderDefinition] = _orders.get_offered_orders()
-	var can_accept: bool = active.size() < _orders.table.max_active
+	var can_accept: bool = active.size() < _orders.get_max_active()
 
 	_add_section_header(tr("ui.orders.section.active"))
 	if active.is_empty():
@@ -79,7 +79,7 @@ func _refresh() -> void:
 
 	_footer.text = tr("ui.orders.active_count").format({
 		"active": active.size(),
-		"max": _orders.table.max_active,
+		"max": _orders.get_max_active(),
 	})
 
 

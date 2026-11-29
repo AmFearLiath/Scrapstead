@@ -25,7 +25,7 @@ levels = Array[Dictionary]([{
 "title": "business.goal.orders"
 }],
 "name": "business.level.1.name",
-"unlocks": ["business.unlock.press_1", "business.unlock.wood_bundler", "business.unlock.pallet", "business.unlock.scale", "business.unlock.sign_1"]
+"unlocks": ["business.unlock.press_1", "business.unlock.wood_bundler", "business.unlock.break_container", "business.unlock.pallet", "business.unlock.scale", "business.unlock.sign_1"]
 }, {
 "fee": 400,
 "goals": [{
@@ -48,7 +48,7 @@ levels = Array[Dictionary]([{
 "title": "business.goal.dismantled"
 }],
 "name": "business.level.2.name",
-"unlocks": ["business.unlock.sorter", "business.unlock.press_3", "business.unlock.stripper", "business.unlock.more_sellers", "business.unlock.sign_2"]
+"unlocks": ["business.unlock.sorter", "business.unlock.press_3", "business.unlock.stripper", "business.unlock.more_sellers", "business.unlock.buildings_2", "business.unlock.sign_2"]
 }, {
 "fee": 1200,
 "goals": [{

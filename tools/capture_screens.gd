@@ -32,11 +32,13 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only == "wrecks" or _only == "materials":
+	if _only in ["wrecks", "materials", "buildings"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
 			await _wreck_shots(scene, scene.get_node("Player"))
+		elif _only == "buildings":
+			await _building_shots(scene, scene.get_node("Player"))
 		else:
 			await _material_shots(scene, scene.get_node("Player"))
 		quit()
@@ -337,6 +339,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _storage_supply_shots(scene, player)
 	await _wreck_shots(scene, player)
 	await _material_shots(scene, player)
+	await _building_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -675,6 +678,49 @@ func _material_shots(scene: Node, player: Node3D) -> void:
 	await _shot("62r_counter_selection")
 	scene.sell_panel._close({})
 	await _frames(5)
+
+
+## Business buildings (docs/yard-buildings.md): the catalog tab, the workshop
+## preview next to a press with its line, and the buildings in the yard.
+func _building_shots(scene: Node, player: Node3D) -> void:
+	var placed: PlacedObjects = scene.get_placed()
+	for level: int in [1, 2]:
+		scene._story.set_flag("business_level_%d" % level)
+	scene.get_wallet().credit(2000, "capture-buildings", "test")
+	var mode: BuildMode = scene.get_node("BuildMode")
+	scene.enter_build_mode()
+	scene.build_menu.open_catalog()
+	scene.build_menu.set_category("buildings")
+	await _frames(20)
+	await _shot("62s_catalog_buildings")
+	scene.build_menu.close_catalog()
+	var presses: Array[Node3D] = placed.get_nodes_of("scrap_press")
+	var press_uid: String = str(presses[0].name) if not presses.is_empty() 		else _place_free(placed, "scrap_press", Vector2i(14, -26), Callable())
+	var press: Node3D = placed.get_node_for(press_uid)
+	var workshop_def: PlaceableDefinition = placed.catalog.get_definition("workshop")
+	mode.select(workshop_def)
+	for offset: Vector3 in [Vector3(4.5, 0, 0), Vector3(-4.5, 0, 0), Vector3(0, 0, 5.0), Vector3(0, 0, -5.0),
+			Vector3(4.5, 0, 3.0), Vector3(-4.5, 0, 3.0)]:
+		mode.aim_at(press.global_position + offset)
+		await _frames(3)
+		if mode.get_last_check().get("ok", false):
+			break
+	player.place(press.global_position + Vector3(2.0, 0.1, 5.0), PI * 0.8)
+	scene.get_node("GameplayCamera")._target_zoom = 13.0
+	await _frames(30)
+	await _shot("62t_workshop_preview")
+	scene.exit_build_mode()
+	await _frames(5)
+	_place_free(placed, "workshop", BuildGrid.world_to_cell(press.global_position) + Vector2i(9, 0),
+		func(uid: String) -> bool: return (placed.get_node_for(uid) as YardBuilding).covers(press.global_position))
+	var break_uid: String = _place_free(placed, "break_container", Vector2i(10, -14), Callable())
+	_place_free(placed, "office_container", Vector2i(4, -20), Callable())
+	if not break_uid.is_empty():
+		var container: Node3D = placed.get_node_for(break_uid)
+		player.place(container.global_position + Vector3(1.5, 0.1, 3.0), PI * 0.85)
+		scene.get_node("GameplayCamera")._target_zoom = 13.0
+		await _wait_for(func() -> bool: return false, 1.4)
+		await _shot("62u_buildings_in_yard")
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

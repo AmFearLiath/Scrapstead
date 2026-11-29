@@ -118,6 +118,12 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 - Juri und Hanna bringen Brechstange und Flaschenzug zurück, sobald die nächste
   Arbeit sie nicht braucht.
 
+### Betriebsgebäude
+- Pausencontainer (Mitarbeiter im Umkreis von 8 m schneller), Werkstatt
+  (Maschinen im Umkreis von 6 m schneller) und Bürocontainer (ein Auftrag mehr,
+  Angebote schneller); Ring, Vorschauzeile und Schild erklären die Wirkung.
+  [yard-buildings](../yard-buildings.md)
+
 ### Bausystem
 - 0,5-m-Raster, Drehen, Platzieren, Verschieben, Entfernen ins Lager,
   Rückgängig/Wiederholen (50 Schritte), Vorschau mit Begründung in einem Satz.

@@ -49,6 +49,8 @@ var _status: String = ""
 var _live: Array[Dictionary] = []
 var _stats: int = 0
 var _body_model: Node3D
+## Time factor from a workshop in range (docs/yard-buildings.md); 1 = normal.
+var speed_factor: float = 1.0
 
 
 func setup(objects: Dictionary, uid: String = "") -> void:
@@ -64,6 +66,10 @@ func setup(objects: Dictionary, uid: String = "") -> void:
 
 func is_installed() -> bool:
 	return _installed and wrecks != null
+
+
+func get_cycle_seconds() -> float:
+	return cycle_seconds * speed_factor
 
 
 func is_switched_on() -> bool:
@@ -91,7 +97,7 @@ func get_pressed_count() -> int:
 func get_cycle_progress() -> float:
 	if not is_pressing():
 		return 0.0
-	return clampf(1.0 - _pressing / cycle_seconds, 0.0, 1.0)
+	return clampf(1.0 - _pressing / get_cycle_seconds(), 0.0, 1.0)
 
 
 func get_status() -> String:
@@ -190,7 +196,7 @@ func pull_body() -> WreckBay:
 		return null
 	for bay: WreckBay in get_bays_in_reach():
 		if bay.has_body() and bay.take_body():
-			_pressing = cycle_seconds
+			_pressing = get_cycle_seconds()
 			_show_body(true)
 			body_pulled.emit(bay)
 			_update_status()
@@ -224,7 +230,7 @@ func get_save_state() -> Dictionary:
 
 func apply_save_state(state: Dictionary) -> void:
 	_switched_on = bool(state.get("on", true))
-	_pressing = minf(float(state.get("pressing", -1.0)), cycle_seconds)
+	_pressing = minf(float(state.get("pressing", -1.0)), get_cycle_seconds())
 	_counter = maxi(int(state.get("counter", 0)), 0)
 	_stats = maxi(int(state.get("stats", 0)), 0)
 	for saved: Variant in state.get("items", []):
