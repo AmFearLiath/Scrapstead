@@ -245,3 +245,33 @@ func test_links_follow_moves_undo_and_survive_loading() -> void:
 	check(placed.remove(magnet_uid)["ok"], "magnet stored")
 	await wait_process_frames(2)
 	check_eq(placed.links.get_links().size(), 0, "link gone with the machine")
+
+
+func test_mixed_hopper_never_deadlocks() -> void:
+	var scene: Node = await _new_game()
+	var uid: String = _place(scene, "scrap_press", Vector2i(30, -40))
+	var press: ScrapPress = _press(scene, uid)
+	check(press.profile.hopper_capacity >= 18, "hopper holds 3x6 so 5+5+2 from older saves can finish")
+	for i: int in 5:
+		press._hopper.append("scrap_rusted_bolt")
+		press._hopper.append("scrap_wood_offcut")
+	for i: int in 2:
+		press._hopper.append("scrap_wire_coil")
+	check(press.can_accept("scrap_rusted_bolt"), "5+5+2 can still accept steel to finish a bale")
+	check(press.can_accept("scrap_wood_offcut"), "5+5+2 can still accept wood to finish a bale")
+	# Even if capacity is tight, accepting a piece that would leave too few slots to finish any bale is refused.
+	press._hopper.clear()
+	for i: int in 5:
+		press._hopper.append("scrap_rusted_bolt")
+		press._hopper.append("scrap_wood_offcut")
+	for i: int in 7:
+		press._hopper.append("scrap_wire_coil") # 17/18 (wait: copper would already press; test with 5+5+1 at cap 12)
+	press._hopper.clear()
+	press.profile = press.profile.duplicate()
+	press.profile.hopper_capacity = 12
+	for i: int in 5:
+		press._hopper.append("scrap_rusted_bolt")
+		press._hopper.append("scrap_wood_offcut")
+	press._hopper.append("scrap_wire_coil") # 11/12: 5 steel, 5 wood, 1 copper, 1 free slot
+	check(press.can_accept("scrap_rusted_bolt"), "last slot accepts steel to complete 6/6")
+	check(not press.can_accept("scrap_wire_coil"), "last slot refuses copper that would deadlock at 5/5/2")

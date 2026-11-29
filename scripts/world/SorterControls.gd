@@ -23,20 +23,47 @@ func get_action_key() -> String:
 func get_prompt_detail(_context: InteractionContext) -> String:
 	var bins: PackedStringArray = []
 	for group: MaterialGroup in machine.profile.groups:
-		bins.append("%s %d" % [tr(group.name_key), machine.get_bin_count(group.id)])
+		var count: int = machine.get_bin_count(group.id)
+		var cap: int = machine.profile.bin_capacity
+		if count >= cap:
+			bins.append("%s %d/%d (!)" % [tr(group.name_key), count, cap])
+		else:
+			bins.append("%s %d/%d" % [tr(group.name_key), count, cap])
 	return tr("ui.sorter.detail").format({"status": tr("ui.sorter.status." + machine.get_status()),
 		"hopper": machine.get_hopper_count(), "capacity": machine.profile.hopper_capacity,
 		"bins": " · ".join(bins)})
 
 
 func get_inspection(_context: InteractionContext) -> Dictionary:
-	return {"title": tr(machine.profile.name_key), "body": tr(machine.profile.description_key)}
+	var full_bins: PackedStringArray = []
+	var bin_info: PackedStringArray = []
+	for group: MaterialGroup in machine.profile.groups:
+		var count: int = machine.get_bin_count(group.id)
+		var cap: int = machine.profile.bin_capacity
+		if count >= cap:
+			full_bins.append(tr(group.name_key))
+			bin_info.append("%s: %d/%d (!)" % [tr(group.name_key), count, cap])
+		else:
+			bin_info.append("%s: %d/%d" % [tr(group.name_key), count, cap])
+	var body: String = tr(machine.profile.description_key)
+	var hopper_text: String = "%d/%d" % [machine.get_hopper_count(), machine.profile.hopper_capacity]
+	body += "\n\n" + tr("ui.machine.hopper_count").format({"count": hopper_text})
+	body += "\n" + tr("ui.sorter.bins_label") + ": " + " · ".join(bin_info)
+	if not full_bins.is_empty():
+		body += "\n\n" + tr("ui.sorter.bin_full_detail").format({"bin": ", ".join(full_bins)})
+	return {"title": tr(machine.profile.name_key), "body": body}
 
 
 func check_requirements(context: InteractionContext) -> Dictionary:
 	if role != Role.HOPPER:
 		return {"ok": true, "message_key": "", "message_args": {}}
 	if machine.get_hopper_count() >= machine.profile.hopper_capacity:
+		if machine.get_status() == SortingMachine.STATUS_BIN_FULL:
+			var full_groups: PackedStringArray = []
+			for group: MaterialGroup in machine.profile.groups:
+				if machine.get_bin_count(group.id) >= machine.profile.bin_capacity:
+					full_groups.append(tr(group.name_key))
+			return {"ok": false, "message_key": "ui.sorter.bin_full_detail", "message_args": {"bin": ", ".join(full_groups)}}
 		return {"ok": false, "message_key": "ui.sorter.hopper_full", "message_args": {}}
 	if context == null or context.inventory == null or _fitting_count(context) == 0:
 		return {"ok": false, "message_key": "ui.sorter.nothing_to_feed", "message_args": {}}
@@ -47,7 +74,7 @@ func interact(context: InteractionContext) -> Dictionary:
 	if role == Role.HOPPER:
 		var requirements: Dictionary = check_requirements(context)
 		if not requirements["ok"]:
-			return make_result(false, requirements["message_key"])
+			return make_result(false, requirements["message_key"], requirements.get("message_args", {}))
 		var fed: int = machine.feed_from_inventory(context.inventory)
 		interaction_state_changed.emit(self)
 		return make_result(fed > 0, "ui.sorter.fed", {"count": fed, "hopper": machine.get_hopper_count()})

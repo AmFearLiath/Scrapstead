@@ -13,5 +13,5 @@ name_key = "machine.scrap_press.name"
 description_key = "machine.scrap_press.description"
 groups = Array[ExtResource("2_group")]([ExtResource("3_steel"), ExtResource("4_copper"), ExtResource("5_wood")])
 cycle_seconds = 8.0
-hopper_capacity = 12
+hopper_capacity = 18
 tray_capacity = 3

@@ -67,7 +67,7 @@ func test_profile_is_valid_translated_and_pays_off_modestly() -> void:
 		check(not profile.magnetic_items.has(item_id), "%s is not magnetic" % item_id)
 	var keys: PackedStringArray = [profile.name_key, profile.description_key, "machine.reserved_sign",
 		"machine.heap_sign", "note.magnet_full", "scrappy.machine_installed.1"]
-	for status: String in ["working", "off", "bin_full", "empty"]:
+	for status: String in ["working", "off", "bin_full", "empty", "out_of_reach"]:
 		keys.append("ui.machine.status." + status)
 	for ware_id: String in [WARE, "upgrade_strong_magnet"]:
 		for suffix: String in ["name", "description", "effect", "bought"]:

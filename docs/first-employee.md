@@ -60,6 +60,16 @@ Sortiermaschine, und holt fertige Ballen von den Pressen ab, um sie zu
 verkaufen. Nur was keine Maschine nimmt, geht direkt an die Theke. Details:
 [Verarbeitungskette](processing-chain.md).
 
+## 4a+++. Anzeige und Kette (29.11.2026)
+
+- Über Juris Kopf stehen Name und seine aktuelle Tätigkeit („holt Schrott“,
+  „befüllt Maschine“, „sucht Fundstelle ab“ …) statt nur eines Statusworts.
+- Er darf auch Material (Kupferkabel, Elektronikteile) tragen, damit die
+  Ausbeute vom Zerlegetisch in die Kette kommt.
+- Fertige Ballen holt er bevorzugt ab; Pressen mit fester Materialzuweisung
+  bekommen von ihm nur ihr Material.
+- Tests: `test_staff.gd` (`test_juri_status_label_displays_two_lines_name_and_activity`).
+
 ## 4b. Schwere Teile und der Handkarren (Erweiterung)
 
 - Benno liefert gelegentlich einen Stahlträger („Aus den Knien heben.“, 20 Cr, Tragegröße 3).

@@ -278,3 +278,27 @@ func test_staff_panel_hires_pauses_and_asks_before_dismissing() -> void:
 	check_eq(worker.get_presence(), YardWorker.Presence.AVAILABLE, "second press dismisses")
 	check(not panel.visible, "panel closed")
 	check(not scene._modal_open, "gameplay input back")
+
+
+func test_juri_status_label_displays_two_lines_name_and_activity() -> void:
+	var scene: Node = await _new_game()
+	var worker: YardWorker = _yard_with_juri(scene)
+	var label: Label3D = worker.get_node("StatusLabel") as Label3D
+	check(label != null, "status label exists")
+	var lines: PackedStringArray = label.text.split("\n")
+	check_eq(lines.size(), 2, "label has two lines when available: %s" % label.text)
+	check_eq(lines[0], worker.get_display_name(), "line 1 is his name")
+	check_eq(lines[1], tr("ui.staff.label_available"), "line 2 is available status")
+	worker.hire()
+	lines = label.text.split("\n")
+	check_eq(lines.size(), 2, "label has two lines when hired")
+	check_eq(lines[0], worker.get_display_name(), "line 1 is his name")
+	check(not lines[1].is_empty(), "line 2 shows activity")
+	worker.toggle_pause()
+	lines = label.text.split("\n")
+	check_eq(lines.size(), 2, "label has two lines when paused")
+	check_eq(lines[0], worker.get_display_name(), "line 1 is his name")
+	check_eq(lines[1], tr("ui.staff.status.paused"), "line 2 shows paused")
+	worker.toggle_pause()
+	lines = label.text.split("\n")
+	check_eq(lines[0], worker.get_display_name(), "line 1 is still his name after resume")

@@ -26,11 +26,22 @@ der Spieler (oder Juri) verkauft nur noch Ballen.
 ## Daten
 
 `data/machines/scrap_press.tres` (`PressProfile`): Materialgruppen aus
-`data/materials/`, 8 s pro Ballen, Trichter 12, Ablage 3. Ballen:
+`data/materials/`, 8 s pro Ballen, Trichter 18, Ablage 3. Ballen:
 `bale_steel`, `bale_copper`, `bale_wood` (Größe 2, Kategorie `bulk_scrap`,
 Juri darf sie tragen und verkaufen). Kauf im Baumenü als Stückware (140 Cr,
 höchstens 3), Platzierbar `scrap_press` (4 × 6 Felder, Eingang hinten,
 Ausgang vorne, Bedienplatz vorne und rechts).
+
+## Feste Materialzuweisung und Verstopfungsschutz (29.11.2026)
+
+- Hängt eine Presse an einem Ausgang der Sortiermaschine, nimmt sie nur noch
+  dieses Material an, auch von Hand oder von Juri.
+- Der Trichter nimmt ein Teil nur an, wenn danach noch mindestens eine
+  Materialgruppe einen ganzen Ballen voll bekommen kann. So kann er nicht mit
+  lauter unvollständigen Mischungen volllaufen und stehen bleiben.
+- Eine Presse kann zwei Bänder empfangen (zwei Eingangsfelder), z. B. vom
+  Magnetsammler und vom Stahlausgang der Sortiermaschine.
+- Tests: `test_press_links.gd` (`test_mixed_hopper_never_deadlocks`).
 
 ## Technik
 

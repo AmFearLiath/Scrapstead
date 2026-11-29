@@ -17,7 +17,9 @@ Verbinden und Entfernen lassen sich rückgängig machen und wiederholen.
 
 ## Regeln
 
-- Jeder Ausgang speist höchstens ein Band, jeder Eingang bekommt höchstens
+- Jeder Ausgang speist höchstens ein Band. Eine Maschine empfängt höchstens so
+  viele Bänder, wie sie Eingangsfelder hat (Presse: 2, Sortiermaschine: 1);
+  ursprünglich war es höchstens
   eines. Eine Maschine kann sich nicht selbst beliefern.
 - Die Maschinen müssen zusammenpassen: Die Zielmaschine muss etwas annehmen,
   das die Quelle herstellt.

@@ -97,7 +97,7 @@ func test_sorter_data_is_valid_and_translated() -> void:
 		check(not profile.accepts(item_id), "%s is not sorted" % item_id)
 	var keys: PackedStringArray = [profile.name_key, profile.description_key, "machine.sorter.hopper",
 		"placeable.sorter.description", "ui.sorter.detail", "ui.sorter.fed", "ui.sorter.nothing_to_feed",
-		"ui.sorter.hopper_full", "build.problem.sorter_not_empty"]
+		"ui.sorter.hopper_full", "build.problem.sorter_not_empty", "ui.sorter.bins_label", "ui.sorter.bin_full_detail"]
 	for status: String in ["working", "waiting", "bin_full", "off"]:
 		keys.append("ui.sorter.status." + status)
 	for locale: String in ["de", "en"]:
@@ -269,12 +269,15 @@ func test_juri_starts_the_chain_at_a_connected_sorter() -> void:
 	var press: ScrapPress = placed.get_node_for(press_uid) as ScrapPress
 	var refed: Array = []
 	sorter.piece_fed.connect(func(item_id: String) -> void: refed.append(item_id))
-	# The steel can rides the belt; copper and wood lie in unconnected bins:
-	# Juri fetches them and brings them to the press, never back to the sorter.
+	# The steel can rides the belt into the steel-linked press; copper and wood
+	# lie in unconnected bins and are sold directly rather than contaminating the steel press.
+	var revenue_before: int = int(worker.get_stats()["revenue"])
 	check(await _work_until(func() -> bool:
 		var counts: Dictionary = press.get_group_counts()
-		return counts.has("steel") and counts.has("copper") and counts.has("wood"), 200.0),
-		"all three materials reach the press: %s" % press.get_group_counts())
+		return counts.has("steel") and int(worker.get_stats()["revenue"]) > revenue_before, 200.0),
+		"steel reaches the steel press and unconnected materials are sold: %s" % press.get_group_counts())
+	check(not press.get_group_counts().has("copper") and not press.get_group_counts().has("wood"),
+		"steel-linked press stays pure: %s" % press.get_group_counts())
 	check_eq(refed, [], "nothing went back into the sorter")
 	check_eq(sorter.get_hopper_count(), 0, "sorter hopper empty")
 

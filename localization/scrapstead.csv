@@ -739,3 +739,26 @@ delivery.note.pohl_4,Found old fence slats and a bit of copper behind the shed.,
 delivery.note.lotte_4,Leftovers from building a raft. It floated! Mostly.,Reste vom Floßbauen. Es ist geschwommen! Größtenteils.
 delivery.note.krull_5,"Swept the workshop floor. Wood, bolts, a pipe — all yours.","Werkstatt gefegt. Holz, Schrauben, ein Rohr – gehört alles dir."
 delivery.note.anonymous_4,A toaster that only browns one side and some scrap wood.,"Ein Toaster, der nur eine Seite bräunt, plus etwas Restholz."
+ui.sorter.bins_label,Bins,Ausgabefächer
+ui.sorter.bin_full_detail,Output bin is full ({bin})! Empty the bin or connect a conveyor belt.,Ausgabefach ist voll ({bin})! Leere das Fach oder verbinde ein Förderband.
+ui.staff.activity.waiting,waiting for scrap,wartet auf Schrott
+ui.staff.activity.to_rest,heading to break,geht zur Pause
+ui.staff.activity.to_item,fetching scrap,holt Schrott
+ui.staff.activity.to_salvage,heading to salvage,geht zum Bergungsgut
+ui.staff.activity.picking,picking up scrap,sammelt Schrott auf
+ui.staff.activity.prying,prying open crate,bricht Kiste auf
+ui.staff.activity.hoisting,hoisting salvage,hebt Bergungsgut an
+ui.staff.activity.to_counter,carrying scrap to counter,bringt Schrott zum Tresen
+ui.staff.activity.selling,selling scrap,verkauft Schrott
+ui.staff.activity.to_station,carrying device to workbench,bringt Gerät zur Werkbank
+ui.staff.activity.dismantling,dismantling device,zerlegt Gerät
+ui.staff.activity.to_tool,fetching tool,holt Werkzeug
+ui.staff.activity.to_tool_return,returning tool,bringt Werkzeug zurück
+ui.staff.activity.to_machine,carrying scrap to machine,bringt Schrott zur Maschine
+ui.staff.activity.feeding,feeding machine,befüllt Maschine
+ui.staff.activity.to_stash,heading to stash,geht zur Fundstelle
+ui.staff.activity.searching,searching stash,sucht Fundstelle ab
+ui.machine.status.out_of_reach,nail heap out of reach,Nagelhaufen außer Reichweite
+upgrade.yard_entrance.bought,The yard entrance looks tidy and welcoming now. Neighbors will take notice.,Der Hofeingang ist nun hergerichtet und einladend. Die Nachbarn werden es bemerken.
+upgrade.machine_sorter.bought,The sorting machine is now available in the build catalog.,Die Sortieranlage ist jetzt im Baukatalog verfügbar.
+ui.machine.hopper_count,Hopper: {count},Trichter: {count}

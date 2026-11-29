@@ -78,6 +78,6 @@ func _rules_line() -> String:
 func _fitting_count(context: InteractionContext) -> int:
 	var count: int = 0
 	for entry: Dictionary in context.inventory.get_entries():
-		if machine.profile.accepts(str(entry["item_id"])):
+		if machine.accepts_item_type(str(entry["item_id"])):
 			count += 1
 	return count

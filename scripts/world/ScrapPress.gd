@@ -55,6 +55,9 @@ var _installed: bool = false
 var _incoming: Array[Dictionary] = []
 ## Prefix of the items this machine creates; unique per placed machine.
 var _prefix: String = OBJECT_PREFIX
+## When linked to a sorter channel ("steel", "copper", "wood"), only that
+## material group may enter the hopper (by belt, Juri or hand).
+var dedicated_group: String = ""
 
 
 ## `objects` is the scene's live registry (object ID -> Interactable).
@@ -138,16 +141,42 @@ func get_port_position(kind: String) -> Vector3:
 
 ## Whether the press takes this kind of item at all (link compatibility).
 func accepts_item_type(item_id: String) -> bool:
-	return profile != null and profile.accepts(item_id)
+	if profile == null or not profile.accepts(item_id):
+		return false
+	if not dedicated_group.is_empty():
+		var group: MaterialGroup = profile.group_for(item_id)
+		return group != null and group.id == dedicated_group
+	return true
 
 
 func get_output_item_ids(_channel: String = "") -> PackedStringArray:
 	return profile.get_bale_items() if profile != null else PackedStringArray()
 
 
-## Whether the hopper takes this item now.
+## Whether the hopper takes this item now without deadlocking mixed materials.
 func can_accept(item_id: String) -> bool:
-	return is_installed() and profile.accepts(item_id) and get_hopper_count() < profile.hopper_capacity
+	return is_installed() and accepts_item_type(item_id) and get_hopper_count() < profile.hopper_capacity \
+		and _can_accept_without_deadlock(item_id)
+
+
+func _can_accept_without_deadlock(item_id: String) -> bool:
+	var target_group: MaterialGroup = profile.group_for(item_id)
+	if target_group == null:
+		return false
+	var free_after: int = profile.hopper_capacity - (get_hopper_count() + 1)
+	if free_after < 0:
+		return false
+	var counts: Dictionary = get_group_counts()
+	for entry: Dictionary in _incoming:
+		var inc_group: MaterialGroup = profile.group_for(str(entry["item"]))
+		if inc_group != null:
+			counts[inc_group.id] = int(counts.get(inc_group.id, 0)) + 1
+	counts[target_group.id] = int(counts.get(target_group.id, 0)) + 1
+	for group: MaterialGroup in profile.groups:
+		var needed: int = maxi(0, group.pieces_per_bale - int(counts.get(group.id, 0)))
+		if needed <= free_after:
+			return true
+	return false
 
 
 ## Takes a piece into the hopper: the item is consumed (state "processed").

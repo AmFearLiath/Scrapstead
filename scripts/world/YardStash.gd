@@ -98,6 +98,9 @@ func interact(context: InteractionContext) -> Dictionary:
 	if not requirements["ok"]:
 		return make_result(false, requirements["message_key"], requirements["message_args"])
 	var found: Array[ScrapItem] = stashes.search(definition.id, get_interaction_point())
+	if found.is_empty():
+		return make_result(false, definition.empty_key,
+			{"name": get_display_name(), "minutes": _minutes_left()})
 	var key: String = stashes.pick_result_key(definition)
 	return make_result(true, key, {"count": found.size(), "name": get_display_name()})
 
