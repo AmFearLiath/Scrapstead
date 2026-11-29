@@ -29,9 +29,11 @@ Danach folgt Phase 5 (Region).
 | B1 | **Betriebsstufen** als roter Faden: Ziele, Gewerbe ummelden, Schild am Tor ([business-levels](../business-levels.md)) | ✅ 29.11. |
 | B2 | **Annahmestelle mit Waage**: Schrott von Nachbarn und Händlern ankaufen (ab Stufe 1, [scrap-intake](../scrap-intake.md)) | ✅ 29.11. |
 | B2b | **Stufen als Phasen**: Maschinen an Stufen gebunden, breitere und längere Ziele ([business-levels](../business-levels.md)) | ✅ 29.11. |
+| B2c | **Erst die Fläche nutzen**: mehr Maschinen je Stufe, zweite Annahmestelle, Verkäufer kommen öfter, Stammkunden je Stufe ([business-levels](../business-levels.md)) | ✅ 29.11. |
 | B3 | **Autowracks** und eine wertvollere Materialgruppe (z. B. Aluminium) | offen |
 | B4 | **Neue Maschinen**: ✅ Kabelschäler (29.11., [cable-stripper](../cable-stripper.md)); Schredder, Lagercontainer, Transportwagen | teilweise |
-| B5 | **Zweite Erweiterung** und dritte Rolle (Fahrer) als Brücke zur Region | offen |
+| B4b | **Betriebsgebäude** mit Reichweite (Pausencontainer, Werkstatt, Büro) | offen |
+| B5 | **Zweite Erweiterung** und dritte Rolle (Fahrer) als Brücke zur Region – erst, wenn der Hof voll ist | offen |
 
 ---
 

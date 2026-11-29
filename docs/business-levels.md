@@ -32,8 +32,8 @@ Mehrwert, und die letzte Stufe war zu schnell erreicht. Darum gilt jetzt:
 |---|---|---|---|---|---|
 | 0 | Walts Schrottplatz | Handarbeit | (Start) | – | Werkzeuge, Korb, Karren, Eingang, Magnet, Juri |
 | 1 | Schrotthandel Scrapstead | Handel | 600 Cr verdient · Eingang · Juri · 8× Fundstellen durchsucht · 2 Aufträge | 100 Cr | 1 Presse · Ballenpaletten (2) · Annahmestelle · Schild |
-| 2 | Recyclinghof Scrapstead | Verarbeitung | 3 000 Cr · Presse steht · 25 Ballen · 8 Aufträge · 5 Ladungen angekauft · 5 Geräte zerlegt | 400 Cr | Sortiermaschine · bis zu 3 Pressen · 4 Ballenpaletten · [Kabelschäler](cable-stripper.md) · Schild |
-| 3 | Scrapstead Recycling | Industrie | 10 000 Cr · Sortiermaschine · Krulls Brache · Hanna · 100 Ballen · 20 Aufträge · 20 Ladungen | 1 200 Cr | Schild · (geplant: Autowrack-Platz, Schredder, Transportwagen) |
+| 2 | Recyclinghof Scrapstead | Verarbeitung | 3 000 Cr · Presse steht · 25 Ballen · 8 Aufträge · 5 Ladungen angekauft · 5 Geräte zerlegt | 400 Cr | Sortiermaschine · bis zu 3 Pressen · 4 Ballenpaletten · [Kabelschäler](cable-stripper.md) · Verkäufer öfter, Hausmeister Brandt · Schild |
+| 3 | Scrapstead Recycling | Industrie | 10 000 Cr · Sortiermaschine · Krulls Brache · Hanna · 100 Ballen · 20 Aufträge · 20 Ladungen | 1 200 Cr | bis zu 5 Pressen, 2 Sortiermaschinen, 2 Kabelschäler, 6 Ballenpaletten · zweite Annahmestelle, Abrissfirma Kessler · Schild · (geplant: Autowrack-Platz, Schredder, Transportwagen) |
 
 Richtzeiten nach dem [Wirtschaftsbericht](balance-report.md): Stufe 1 nach
 etwa 30–45 Minuten, Stufe 2 nach etwa 1,5–2 Stunden, Stufe 3 nach etwa
@@ -47,6 +47,22 @@ etwa 30–45 Minuten, Stufe 2 nach etwa 1,5–2 Stunden, Stufe 3 nach etwa
 | 2 Verarbeitung | ✅ Kabelschäler (Kabel → blankes Kupfer, [cable-stripper](cable-stripper.md)) |
 | 3 Industrie | Autowrack-Platz mit Autopresse, Aluminium, Schredder, Transportwagen |
 | 4 Imperium | LKW, Großaufträge aus dem Industriegebiet, zweite Erweiterung, Fahrer |
+
+**Erst die Fläche nutzen (29.11.):** Bevor eine zweite Erweiterungsfläche
+kommt, soll der vorhandene Hof voll werden. Eine Presse schafft rund 30 Teile
+pro Minute, sie ist also selten der Engpass. Mehr Maschinen lohnen sich für
+eigene Linien je Material (Sortiermaschine → Stahl-, Kupfer-, Holzpresse, Lager
+dazwischen). Den Nachschub dafür bringt die
+[Annahmestelle](scrap-intake.md), die mit der Stufe wächst. Danach folgen der
+Autowrack-Platz (braucht viel Fläche) und Betriebsgebäude mit Reichweite.
+
+| Bauteil | Stufe 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| Schrottpresse | – | 1 | 3 | 5 |
+| Sortiermaschine | – | – | 1 | 2 |
+| Kabelschäler | – | – | 1 | 2 |
+| Ballenpalette | – | 2 | 4 | 6 |
+| Annahmestelle | – | 1 | 1 | 2 |
 
 Bestehende Spielstände behalten ihre Maschinen. Was schon steht, bleibt
 stehen, und Maschinen aus dem Lager lassen sich immer wieder aufstellen.

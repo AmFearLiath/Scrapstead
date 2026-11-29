@@ -17,6 +17,9 @@ signal offer_bought(offer: Dictionary)
 @export var offer_sign: Node3D
 
 var rng := RandomNumberGenerator.new()
+## Callable() -> int: the current business level (set by the scene); more
+## sellers, more often, as the business grows.
+var level_provider: Callable
 
 var _wallet: Wallet
 var _deliveries: ScrapDeliveries
@@ -25,6 +28,8 @@ var _counter: int = 0
 ## {"seller", "note", "items": Array[String], "price", "value", "haggled", "remaining"} or empty.
 var _offer: Dictionary = {}
 var _installed: bool = false
+## Keeps two intakes from getting the very same sellers.
+var _salt: String = ""
 
 
 func _ready() -> void:
@@ -38,6 +43,7 @@ func setup(wallet: Wallet, deliveries: ScrapDeliveries, uid: String = "") -> voi
 	_deliveries = deliveries
 	_installed = true
 	if not uid.is_empty():
+		_salt = uid + "-"
 		for node: Node in find_children("*", "Interactable", true, false):
 			(node as Interactable).object_id += "_" + uid
 
@@ -52,6 +58,10 @@ func has_offer() -> bool:
 
 func get_offer() -> Dictionary:
 	return _offer.duplicate(true)
+
+
+func get_level() -> int:
+	return int(level_provider.call()) if level_provider.is_valid() else 0
 
 
 func get_seconds_until_next() -> float:
@@ -78,9 +88,12 @@ func make_offer(seller_id: String = "") -> Dictionary:
 	if table == null or table.sellers.is_empty():
 		return {}
 	_counter += 1
-	rng.seed = hash("intake-%d" % _counter)
+	rng.seed = hash("intake-%s%d" % [_salt, _counter])
+	var pool_sellers: Array[Dictionary] = table.get_sellers_for(get_level())
+	if pool_sellers.is_empty():
+		pool_sellers = table.sellers
 	var seller: Dictionary = table.get_seller(seller_id) if not seller_id.is_empty() \
-		else table.sellers[rng.randi_range(0, table.sellers.size() - 1)]
+		else pool_sellers[rng.randi_range(0, pool_sellers.size() - 1)]
 	var pool: PackedStringArray = seller["items"]
 	var items: Array = []
 	for index: int in rng.randi_range(int(seller["min"]), int(seller["max"])):
@@ -201,7 +214,7 @@ func _is_valid_offer(offer: Dictionary) -> bool:
 func _clear_offer() -> void:
 	_offer = {}
 	if table != null:
-		_timer = table.interval_seconds
+		_timer = table.get_interval(get_level())
 	_update_visuals()
 
 

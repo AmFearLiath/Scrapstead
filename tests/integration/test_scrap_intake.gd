@@ -201,3 +201,34 @@ func test_offer_survives_loading() -> void:
 	check(bool(restored.get_offer()["haggled"]), "haggling already used")
 	check(restored.goods.visible, "goods visible again")
 	check(scene.get_restore_notes().is_empty(), "no repairs: %s" % ", ".join(scene.get_restore_notes()))
+
+
+## Growing business (docs/scrap-intake.md): sellers come more often, new
+## sellers join at level 2 and 3, and level 3 allows a second intake.
+func test_intake_grows_with_the_business() -> void:
+	var scene: Node = await _new_game()
+	var intake: ScrapIntake = _place_intake(scene)
+	var table: IntakeTable = intake.table
+	check_eq(intake.get_level(), 1, "level from the yard")
+	check(table.get_interval(3) < table.get_interval(2) and table.get_interval(2) < table.get_interval(1),
+		"sellers come more often per level")
+	var ids_at: Callable = func(level: int) -> PackedStringArray:
+		var ids: PackedStringArray = []
+		for seller: Dictionary in table.get_sellers_for(level):
+			ids.append(str(seller["id"]))
+		return ids
+	check(not ids_at.call(1).has("brandt") and ids_at.call(2).has("brandt"), "Brandt from level 2")
+	check(not ids_at.call(2).has("kessler") and ids_at.call(3).has("kessler"), "Kessler from level 3")
+	for index: int in 12:
+		var offer: Dictionary = intake.make_offer()
+		check(ids_at.call(1).has(str(offer["seller"])), "only level-1 sellers at level 1")
+		intake.decline()
+	unlock_business_level(scene, 3)
+	intake.make_offer()
+	intake.decline()
+	check_eq(intake.get_seconds_until_next(), table.get_interval(3), "shorter wait at level 3")
+	var placed: PlacedObjects = scene.get_placed()
+	var definition: PlaceableDefinition = placed.catalog.get_definition("scrap_intake")
+	check_eq(placed.get_level_limit(definition), 2, "a second intake at level 3")
+	for seller: Dictionary in table.sellers:
+		check(int(seller["max"]) <= 6, "%s fits the drop-off pallet (6 places)" % seller["id"])

@@ -990,3 +990,8 @@ Referenz: [Kabelschäler](cable-stripper.md).
 
 Referenz: [Lager als Maschinenpuffer](storage-supply.md).
 
+## 29.11.2026 — Erst die vorhandene Fläche nutzen
+
+**Beschluss (mit dem Nutzer abgestimmt):** Vor einer zweiten Erweiterungsfläche soll der vorhandene Hof voll werden. Nur mehr Maschinen zu erlauben reicht nicht: Eine Presse schafft rund 30 Teile pro Minute, der Engpass ist der Nachschub. Deshalb wachsen beide zusammen. Stufe 3 erlaubt bis zu 5 Pressen, 2 Sortiermaschinen, 2 Kabelschäler, 6 Ballenpaletten und eine zweite Annahmestelle. Verkäufer kommen je Stufe öfter, und neue Stammkunden kommen dazu. Mehr Magnetkräne gibt es nicht, weil sie alle an Walts einzigem Nagelhaufen hängen. Kein Anbieter bringt mehr als 6 Teile, weil die Abladepalette 6 Plätze hat. Reihenfolge danach: Autowrack-Platz (Stufe 3), dann Betriebsgebäude mit Reichweite, erst dann die zweite Erweiterung.
+
+Referenz: [Betriebsstufen](business-levels.md), [Annahmestelle](scrap-intake.md).

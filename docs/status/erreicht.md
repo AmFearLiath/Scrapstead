@@ -97,6 +97,12 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   was gerade keine Maschine nimmt, und holen Teile für Aufträge. Ring und
   Hinweis beim Bauen. [storage-supply](../storage-supply.md)
 
+### Mehr Betrieb auf der vorhandenen Fläche
+- Stufe 3 erlaubt 5 Pressen, 2 Sortiermaschinen, 2 Kabelschäler, 6 Ballenpaletten
+  und eine zweite Annahmestelle. Verkäufer kommen je Stufe öfter (100 → 80 →
+  60 s), neu sind Hausmeister Brandt (Stufe 2) und die Abrissfirma Kessler
+  (Stufe 3). [business-levels](../business-levels.md)
+
 ### Bausystem
 - 0,5-m-Raster, Drehen, Platzieren, Verschieben, Entfernen ins Lager,
   Rückgängig/Wiederholen (50 Schritte), Vorschau mit Begründung in einem Satz.

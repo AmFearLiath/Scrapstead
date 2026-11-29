@@ -6,6 +6,7 @@
 script = ExtResource("1_table")
 first_delay_seconds = 30.0
 interval_seconds = 100.0
+level_intervals = PackedFloat32Array(100, 100, 80, 60)
 wait_seconds = 240.0
 haggle_discount = 0.15
 haggle_base_chance = 0.3
@@ -54,4 +55,24 @@ sellers = Array[Dictionary]([{
 "notes": ["intake.note.bodo.1", "intake.note.bodo.2"],
 "price_max": 1.1,
 "price_min": 0.75
+}, {
+"id": "brandt",
+"items": PackedStringArray("scrap_empty_can", "scrap_rusted_bolt", "scrap_copper_pipe", "device_broken_toaster", "device_broken_radio", "scrap_wood_offcut"),
+"level": 2,
+"max": 6,
+"min": 4,
+"name": "seller.brandt",
+"notes": ["intake.note.brandt.1", "intake.note.brandt.2"],
+"price_max": 0.95,
+"price_min": 0.65
+}, {
+"id": "kessler",
+"items": PackedStringArray("bulk_metal_beam", "bulk_metal_beam", "scrap_copper_pipe", "scrap_wire_coil", "scrap_wood_offcut", "scrap_wood_offcut"),
+"level": 3,
+"max": 6,
+"min": 5,
+"name": "seller.kessler",
+"notes": ["intake.note.kessler.1", "intake.note.kessler.2"],
+"price_max": 1.0,
+"price_min": 0.7
 }])

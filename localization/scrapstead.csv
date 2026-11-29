@@ -942,3 +942,12 @@ ui.staff.activity.to_storage,takes pieces to the storage,bringt Teile ins Lager
 ui.staff.activity.to_storage_take,fetches pieces for an order,holt Teile für einen Auftrag
 ui.staff.activity.storing,stores pieces,lagert ein
 ui.staff.activity.taking,takes from the storage,nimmt aus dem Lager
+seller.brandt,Brandt the caretaker,Hausmeister Brandt
+intake.note.brandt.1,The cellar of block C. Don't ask what else was down there.,"Der Keller von Block C. Frag nicht, was da sonst noch lag."
+intake.note.brandt.2,"The tenants put it out, I bring it to you. That's the service.","Die Mieter stellen's raus, ich bring's dir. So läuft der Service."
+seller.kessler,Kessler demolition,Abrissfirma Kessler
+intake.note.kessler.1,"Old warehouse, came down on Tuesday. Here's the good stuff.","Alte Lagerhalle, ist Dienstag gefallen. Hier ist das Gute davon."
+intake.note.kessler.2,"We pull it down, you make it worth something. Deal?","Wir reißen ab, du machst was draus. Abgemacht?"
+business.unlock.more_sellers,Sellers come more often - and Brandt the caretaker brings cellar scrap,Verkäufer kommen öfter - und Hausmeister Brandt bringt Kellerschrott
+business.unlock.machines_3,"Up to five presses, two sorting machines and two cable strippers: whole lines per material","Bis zu fünf Pressen, zwei Sortiermaschinen und zwei Kabelschäler: ganze Linien je Material"
+business.unlock.intake_2,A second intake - and Kessler demolition delivers steel beams,Eine zweite Annahmestelle - und die Abrissfirma Kessler liefert Stahlträger

@@ -1519,6 +1519,7 @@ func _setup_sorter(sorter: SortingMachine, uid: String) -> void:
 ## The scrap intake (docs/scrap-intake.md): sellers arrive, bought goods go to the pallet.
 func _setup_intake(intake: ScrapIntake, uid: String) -> void:
 	intake.setup(_wallet, deliveries, uid)
+	intake.level_provider = placed.get_business_level
 	intake.offer_arrived.connect(func(offer: Dictionary) -> void:
 		_sound("bell", -8.0)
 		_dust(intake.global_position + Vector3(0, 0.3, 0.2), 8, 0.16)
