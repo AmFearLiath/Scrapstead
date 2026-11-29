@@ -47,8 +47,8 @@ capacity = 3
 refill_seconds = 360.0
 min_items = 1
 max_items = 2
-loot_items = PackedStringArray("scrap_rusted_bolt", "scrap_wire_coil", "device_broken_toaster", "mat_electronic_parts")
-loot_weights = PackedFloat32Array(3.0, 2.0, 1.0, 1.0)
+loot_items = PackedStringArray("scrap_rusted_bolt", "scrap_wire_coil", "scrap_copper_pipe", "device_broken_toaster", "mat_electronic_parts")
+loot_weights = PackedFloat32Array(3.0, 2.0, 1.5, 1.0, 1.0)
 result_keys = PackedStringArray("ui.stash.result.shelf.1", "ui.stash.result.shelf.2", "ui.stash.result.shelf.3")
 
 [sub_resource type="Resource" id="crates_open"]
@@ -63,8 +63,8 @@ capacity = 2
 refill_seconds = 360.0
 min_items = 1
 max_items = 2
-loot_items = PackedStringArray("scrap_wood_offcut", "scrap_rusted_bolt", "scrap_empty_can")
-loot_weights = PackedFloat32Array(3.0, 2.0, 2.0)
+loot_items = PackedStringArray("scrap_wood_offcut", "scrap_rusted_bolt", "scrap_empty_can", "scrap_copper_pipe")
+loot_weights = PackedFloat32Array(3.0, 2.0, 2.0, 1.0)
 result_keys = PackedStringArray("ui.stash.result.crates_open.1", "ui.stash.result.crates_open.2", "ui.stash.result.crates_open.3")
 
 [sub_resource type="Resource" id="crates_nailed"]
@@ -95,8 +95,8 @@ capacity = 2
 refill_seconds = 300.0
 min_items = 1
 max_items = 2
-loot_items = PackedStringArray("scrap_empty_can", "scrap_copper_pipe", "scrap_rusted_bolt")
-loot_weights = PackedFloat32Array(3.0, 2.0, 1.0)
+loot_items = PackedStringArray("scrap_empty_can", "scrap_copper_pipe", "scrap_wood_offcut", "scrap_rusted_bolt")
+loot_weights = PackedFloat32Array(3.0, 2.0, 1.5, 1.0)
 result_keys = PackedStringArray("ui.stash.result.barrels.1", "ui.stash.result.barrels.2", "ui.stash.result.barrels.3")
 
 [sub_resource type="Resource" id="scrap_pile"]
@@ -111,8 +111,8 @@ capacity = 2
 refill_seconds = 240.0
 min_items = 1
 max_items = 2
-loot_items = PackedStringArray("scrap_rusted_bolt", "scrap_empty_can", "scrap_wire_coil")
-loot_weights = PackedFloat32Array(3.0, 2.0, 1.0)
+loot_items = PackedStringArray("scrap_rusted_bolt", "scrap_empty_can", "scrap_wire_coil", "scrap_wood_offcut")
+loot_weights = PackedFloat32Array(3.0, 2.0, 1.5, 1.5)
 result_keys = PackedStringArray("ui.stash.result.scrap_pile.1", "ui.stash.result.scrap_pile.2", "ui.stash.result.scrap_pile.3")
 
 [sub_resource type="Resource" id="scrap_heap_large"]

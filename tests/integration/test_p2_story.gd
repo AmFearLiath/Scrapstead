@@ -64,14 +64,12 @@ func test_letter_opens_on_new_game_and_from_pause_menu() -> void:
 	check(scene.get_story().has_flag("letter_read"), "reading is remembered")
 	check(scene.get_node("Player/PlayerInteractor").is_enabled(), "input released after the letter")
 	check(scene.get_node("HUD/TaskNotes").visible, "notes appear after the letter")
-	scene._open_pause_menu()
-	scene.get_node("HUD/PauseMenu").get_node("%LetterButton").pressed.emit()
+	scene.get_node("HUD/EconomyHud").get_node("%LetterButton").pressed.emit()
 	await wait_process_frames(2)
-	check(letter.visible and not scene.get_node("HUD/PauseMenu").visible, "letter re-readable from the pause menu")
+	check(letter.visible, "letter re-readable from the HUD")
 	letter.close()
 	await wait_process_frames(2)
-	check(scene.get_node("HUD/PauseMenu").visible, "closing returns to the pause menu")
-	scene._close_pause_menu()
+	check(not letter.visible, "closing hides the letter")
 
 
 func test_notes_follow_the_story_and_stay_at_two() -> void:

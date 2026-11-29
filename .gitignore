@@ -16,3 +16,6 @@ __pycache__/
 
 # Local asset downloads (licenses unchecked, never commit)
 /_downloads/
+
+# Builds
+/build/

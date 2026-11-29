@@ -10,7 +10,7 @@ extends Node
 const CABLE_UP := 0.55
 const CABLE_DOWN := 1.15
 const LAMP_COLORS: Dictionary = {"working": Color(0.45, 0.95, 0.4), "bin_full": Color(1.0, 0.75, 0.2),
-	"empty": Color(0.55, 0.55, 0.55), "off": Color(0.35, 0.12, 0.1)}
+	"empty": Color(0.55, 0.55, 0.55), "out_of_reach": Color(1.0, 0.55, 0.25), "off": Color(0.35, 0.12, 0.1)}
 
 ## Emitted when the magnet touches down (sound).
 signal touched_down

@@ -66,6 +66,17 @@ holt sie dort ab und verkauft sie. Technik: `scripts/world/BalePallet.gd`,
 `scenes/machines/BalePallet.tscn`, Platzierbar `bale_pallet`; Tests:
 `test_bale_pallet.gd`.
 
+## Hinweise auf dem Notizzettel (Agentenaufgabe F8)
+
+Der Notizzettel zeigt höchstens einen Maschinenhinweis, in dieser Reihenfolge:
+1. Ein Förderband stockt, weil das Ziel nichts mehr annimmt.
+2. Eine Pressen-Ablage, Verkaufspalette oder Sortierkiste ist voll.
+3. Die Sortiermaschine hat noch kein Band an ihren Ausgängen.
+4. Eine Presse ist mit keinem Band verbunden.
+
+Der Zettel aktualisiert sich jede Sekunde und bei jeder Änderung an Bändern.
+Tests: `test_walts_list.gd` (`test_machine_and_belt_notes`).
+
 ## Technik
 
 - `scripts/data/MaterialGroup.gd`, `SorterProfile.gd`, `PressProfile.gd` (Gruppen statt Einzelteile).
@@ -89,5 +100,5 @@ und verkauft Ballen), `test_press_links.gd`.
 
 ## Offen
 
-- Kein Spielertext erklärt die Kette bisher im Spiel (Scrappy-Hinweis oder
-  Walts Liste wären passend).
+- Gesamtabstimmung der Erlöse über Kette, Fundstellen und Aufträge
+  (Wirtschaftsbericht, Agentenaufgabe F10).

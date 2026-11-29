@@ -123,9 +123,9 @@ Legende Größe: S (bis ½ Tag), M (1 Tag), L (mehrere Tage).
 | F4 | Juri nutzt den Flaschenzug | M | – | erledigt (28.11., in `main`) |
 | F5 | Juri durchsucht Fundstellen | M | – | erledigt (28.11., in `main`) |
 | F6 | Verkaufspalette für Ballen | M | – | erledigt (28.11., in `main`) |
-| F7 | Walts zweite Liste: die Verarbeitungskette | S | – | in Arbeit (`agent/F7-walts-zweite-liste`) |
-| F8 | Notizzettel-Hinweise für Maschinen und Bänder | S | – | in Arbeit (`agent/F7-walts-zweite-liste`) |
-| F9 | Mehr Lieferungen und Fundinhalte | S | – | in Arbeit (`agent/F7-walts-zweite-liste`) |
+| F7 | Walts zweite Liste: die Verarbeitungskette | S | – | erledigt (29.11., in `main`) |
+| F8 | Notizzettel-Hinweise für Maschinen und Bänder | S | – | erledigt (29.11., in `main`) |
+| F9 | Mehr Lieferungen und Fundinhalte | S | – | erledigt (29.11., in `main`) |
 | F10 | Wirtschaftsbericht (Balance-Werkzeug) | M | – | frei |
 | F11 | Einnahmen-Übersicht im Pausenmenü | M | – | frei |
 | Q1 | Lokalisierungs-Prüfung als Test | S | – | frei |
@@ -387,7 +387,7 @@ Zwischenstand von F7–F9 auf `agent/F7-walts-zweite-liste`.
 - Englische Texte von Juri wirken stellenweise steif („Let us see“, „I will
   fetch“); bei Gelegenheit natürlicher formulieren.
 
-**Zwischenstand F7–F9: noch nicht übernommen.**
+**Zwischenstand F7–F9: am 29.11. vom Hauptentwickler übernommen** (siehe Nachtrag unten).
 - 170/170 Tests und die Neustart-Abnahme grün (Kopie getestet).
 - Drei Aufgaben in einem Branch und in der Hauptarbeitskopie statt in einem
   eigenen Worktree; nichts committet.
@@ -401,3 +401,20 @@ Zwischenstand von F7–F9 auf `agent/F7-walts-zweite-liste`.
 - Bitte vor Abgabe: in einen eigenen Worktree umziehen, F7, F8 und F9 als
   getrennte Commits, Nebenänderungen als eigene Commits mit Begründung oder als
   Vorschlag, Fachdoku ergänzen.
+
+### Nachtrag 29.11.2026 — F7–F9 übernommen
+
+Der Agent hat die Arbeit nicht abgeschlossen; der Hauptentwickler hat den
+Zwischenstand übernommen, in drei Commits aufgeteilt (F9; Kettenverbesserungen;
+F7+F8 mit HUD-Schnellzugriff) und nach `main` geführt. 170/170 Tests und die
+Neustart-Abnahme grün.
+- **Übernommen:** Pressentrichter 18 mit Verstopfungsschutz, feste
+  Materialzuweisung an Sortierausgängen, zwei Bänder pro Presse, Juri trägt
+  Material und zeigt seine Tätigkeit, neue Statusanzeigen, HUD-Knöpfe für Walts
+  Liste und Brief, Fehlerkorrektur bei leeren Fundstellen.
+- **Verworfen:** die von Hand verkürzten Nachfüllzeiten und erhöhten Ladungen
+  der Fundstellen (3,8 → 14,1 Teile pro Spielminute, rund 70 Cr/min nebenbei).
+  Die Daten werden immer aus `tools/make_stashes.py` erzeugt, nie von Hand.
+- **Nicht committet, bleibt lokal:** `export_presets.cfg`,
+  `scratch_pck_test.gd.uid`, die Exporteinstellung in `project.godot`.
+- Zwei Dateien waren mit Windows-Zeilenenden gespeichert; bitte LF verwenden.

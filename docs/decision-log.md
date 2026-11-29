@@ -932,3 +932,9 @@ Referenz: [Verarbeitungskette](processing-chain.md).
 **Beschluss (Prüfung durch den Hauptentwickler):** Die Aufgaben F1–F6 (Auftragssystem mit Tafel und zehn Nachbarsaufträgen, Juri mit Flaschenzug und Fundstellen, Verkaufspalette) sind funktional korrekt, verwenden nur vorhandene Grafik und lassen die Spielstandversion unverändert; 165 Tests und die Neustart-Abnahme sind grün. Übernommen werden auch die beiden Nebenänderungen: lose Teile haben bei der Interaktionsauswahl Vorrang vor Requisiten und Begleitern, und Juri hält Teile für angenommene Aufträge zurück. Nachgezogen vom Hauptentwickler: Fachdoku ([Aufträge](orders.md), Ergänzungen in Mitarbeiter- und Kettendoku). Die Regeln für Agenten werden präzisiert (eigenes Arbeitsverzeichnis, Fachdoku Pflicht, Nebenänderungen nur als Vorschlag).
 
 Referenz: [Aufträge](orders.md), [Agentenaufgaben](status/agenten-aufgaben.md).
+
+## 29.11.2026 — F7–F9 übernommen, Fundstellen-Tempo bleibt
+
+**Beschluss:** Den unfertigen Zwischenstand der Agentenaufgaben F7–F9 übernimmt der Hauptentwickler. Übernommen werden Walts zweite Liste, die Maschinenhinweise auf dem Notizzettel, mehr Lieferungen und Fundinhalte sowie die sinnvollen Nebenänderungen (Pressentrichter 18 mit Verstopfungsschutz, feste Materialzuweisung, zwei Bänder pro Presse, Juris Tätigkeitsanzeige, HUD-Knöpfe für Walts Liste und Brief). Verworfen wird das von Hand verkürzte Nachfülltempo der Fundstellen: Es hätte die Fundstellen zur weitaus größten Einnahmequelle gemacht und die Verarbeitungskette entwertet.
+
+Referenz: [Agentenaufgaben, Nachtrag](status/agenten-aufgaben.md).

@@ -1,7 +1,7 @@
 # Was bisher erreicht ist
 
-**Stand:** 28.11.2026 · Godot 4.7.2 (GDScript, Forward+) · Branch `main`
-**Prüfung:** 165 automatische Tests und die Neustart-Abnahme (zwei Prozesse:
+**Stand:** 29.11.2026 · Godot 4.7.2 (GDScript, Forward+) · Branch `main`
+**Prüfung:** 170 automatische Tests und die Neustart-Abnahme (zwei Prozesse:
 spielen, beenden, fortsetzen) laufen grün, ebenso die CI auf GitHub
 (`.github/workflows/tests.yml`). Spielstand-Version 7.
 
@@ -40,7 +40,10 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 - Scrappy: im Schrott gefunden, Kopf und Kern suchen, an der Werkbank
   reparieren; folgt dem Spieler, kommentiert Funde, Bauten, Maschinen und die
   Verarbeitungskette (77 Sprüche, DE/EN).
-- Walts Liste: sieben Hauptaufgaben, im Pausenmenü abrufbar.
+- Walts Liste: sieben Hauptaufgaben, danach eine zweite Liste zur
+  Verarbeitungskette; per Knopf unter der Credit-Anzeige erreichbar.
+- Der Notizzettel gibt zusätzlich genau einen Maschinenhinweis (Band stockt,
+  Ablage voll, Maschine ohne Band).
 
 ### Nachschub
 - Nachbarn liefern Schrott an die Palette am Tor, sobald der Eingang

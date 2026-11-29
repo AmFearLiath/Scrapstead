@@ -74,6 +74,7 @@ var _inventory: CarryInventory
 var _upgrades: UpgradeProgress
 var _story: StoryState
 var _letter_from_pause: bool = false
+var _tasks_from_pause: bool = false
 var _staging: bool = false
 ## Stable object ID -> Interactable placed in this scene.
 var _objects: Dictionary = {}
@@ -125,6 +126,10 @@ func _ready() -> void:
 	_setup_story(state.get("scrappy", {}))
 	# Step 9: HUD and diagnostics.
 	economy_hud.setup(_wallet, _inventory, _upgrades)
+	if economy_hud.has_signal("tasks_requested") and task_list_panel != null:
+		economy_hud.tasks_requested.connect(_on_hud_tasks_requested)
+	if economy_hud.has_signal("letter_requested") and letter_panel != null:
+		economy_hud.letter_requested.connect(_on_hud_letter_requested)
 	_setup_presentation()
 	inspect_panel.closed.connect(_close_modal)
 	sell_panel.closed.connect(_on_sell_panel_closed)
@@ -141,9 +146,10 @@ func _ready() -> void:
 	pause_menu.exit_without_saving_requested.connect(GameSession.return_to_main_menu)
 	if pause_menu.has_signal("letter_requested"):
 		pause_menu.letter_requested.connect(_on_letter_requested)
+	if task_list_panel != null:
+		task_list_panel.closed.connect(_on_tasks_closed)
 	if pause_menu.has_signal("tasks_requested") and task_list_panel != null:
 		pause_menu.tasks_requested.connect(_on_tasks_requested)
-		task_list_panel.closed.connect(func() -> void: pause_menu.open())
 	if pause_menu.has_signal("settings_requested") and settings_panel != null:
 		pause_menu.settings_requested.connect(_on_settings_requested)
 		settings_panel.setting_changed.connect(_on_setting_changed)
@@ -909,6 +915,7 @@ func _setup_worker(saved: Dictionary) -> void:
 	worker.rest_provider = _bench_rest_spot
 	worker.machines_provider = _chain_machines
 	worker.outputs_provider = _chain_outputs
+	worker.machine_channel_provider = _incoming_channel
 	worker.fed_machine.connect(func(machine: Node3D, _count: int) -> void:
 		_dust(machine.global_position + Vector3(0, 1.0, 0), 5, 0.12)
 		_sound("clink", -10.0))
@@ -1032,6 +1039,8 @@ func _setup_placed(saved: Dictionary) -> void:
 	for note: String in placed.links.apply_save_state(saved_links if typeof(saved_links) == TYPE_ARRAY else []):
 		_note(note)
 	placed.links.link_blocked.connect(_on_link_blocked)
+	placed.links.changed.connect(_sync_press_channels)
+	_sync_press_channels()
 	placed.links.linked.connect(func(_link_id: int) -> void:
 		if story_director != null and not _restoring:
 			story_director.on_linked())
@@ -1231,6 +1240,16 @@ func _linked_channels(machine: Node3D) -> PackedStringArray:
 	return channels
 
 
+func _incoming_channel(machine: Node3D) -> String:
+	if placed == null or machine == null:
+		return ""
+	var uid: String = str(machine.name)
+	for link: Dictionary in placed.links.get_links():
+		if link["to"] == uid and not link["blocked"]:
+			return str(link["channel"])
+	return ""
+
+
 ## Juri waits on a bench if there is one (the nearest to the pallet).
 func _bench_rest_spot() -> Dictionary:
 	if placed == null:
@@ -1353,8 +1372,18 @@ func _after_layout_change() -> void:
 	if placed == null:
 		return
 	_update_staff_spots()
+	_sync_press_channels()
 	var protected: Array = _build_protected()
 	placed.set_static_protected(protected[0], protected[1])
+
+
+func _sync_press_channels() -> void:
+	if placed == null:
+		return
+	for node: Node3D in placed.get_nodes_of("scrap_press"):
+		var press: ScrapPress = node as ScrapPress
+		if press != null:
+			press.dedicated_group = _incoming_channel(press)
 
 
 ## Non-blocking notes for the preview: e.g. whether the nail heap is in reach.
@@ -1448,9 +1477,33 @@ func _on_worker_dismantled(_input: ScrapItem, _outputs: Array) -> void:
 # --- Walt's list (P4) ----------------------------------------------------------
 
 func _on_tasks_requested() -> void:
+	_tasks_from_pause = true
 	pause_menu.close()
 	_sound("paper")
 	task_list_panel.open(story_director.get_task_states() if story_director != null else [])
+
+
+func _on_hud_tasks_requested() -> void:
+	_tasks_from_pause = false
+	_open_modal()
+	_sound("paper")
+	task_list_panel.open(story_director.get_task_states() if story_director != null else [])
+
+
+func _on_hud_letter_requested() -> void:
+	_letter_from_pause = false
+	_open_modal()
+	_sound("paper")
+	letter_panel.open()
+
+
+func _on_tasks_closed() -> void:
+	_sound("paper")
+	if _tasks_from_pause:
+		_tasks_from_pause = false
+		pause_menu.open()
+	else:
+		_close_modal()
 
 
 func _on_task_completed(entry: Dictionary, all_done: bool) -> void:

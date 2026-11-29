@@ -37,11 +37,11 @@ Spielzeit, nichts passiert, solange das Spiel zu ist). Wunsch des Nutzers:
 |---|---|---|---|---|---|---|
 | `tyres` | Tyres | – | 2 | 5 min | 1–2 | scrap_wire_coil, scrap_rusted_bolt, scrap_empty_can |
 | `car_wreck` | CarWreck | Brechstange | 2 | 8 min | 1–3 | device_broken_radio, mat_copper_wire, scrap_copper_pipe, scrap_rusted_bolt, find_brass_figurine |
-| `shelf` | Shelf | – | 3 | 6 min | 1–2 | scrap_rusted_bolt, scrap_wire_coil, device_broken_toaster, mat_electronic_parts |
-| `crates_open` | Crates1 | – | 2 | 6 min | 1–2 | scrap_wood_offcut, scrap_rusted_bolt, scrap_empty_can |
+| `shelf` | Shelf | – | 3 | 6 min | 1–2 | scrap_rusted_bolt, scrap_wire_coil, scrap_copper_pipe, device_broken_toaster, mat_electronic_parts |
+| `crates_open` | Crates1 | – | 2 | 6 min | 1–2 | scrap_wood_offcut, scrap_rusted_bolt, scrap_empty_can, scrap_copper_pipe |
 | `crates_nailed` | Crates2 | Brechstange | 2 | 7 min | 1–3 | mat_electronic_parts, scrap_wire_coil, scrap_wood_offcut, device_broken_radio |
-| `barrels` | Barrels | – | 2 | 5 min | 1–2 | scrap_empty_can, scrap_copper_pipe, scrap_rusted_bolt |
-| `scrap_pile` | SmallScrapPile | – | 2 | 4 min | 1–2 | scrap_rusted_bolt, scrap_empty_can, scrap_wire_coil |
+| `barrels` | Barrels | – | 2 | 5 min | 1–2 | scrap_empty_can, scrap_copper_pipe, scrap_wood_offcut, scrap_rusted_bolt |
+| `scrap_pile` | SmallScrapPile | – | 2 | 4 min | 1–2 | scrap_rusted_bolt, scrap_empty_can, scrap_wire_coil, scrap_wood_offcut |
 | `scrap_heap_large` | LargeScrapHeap | – | 4 | 4 min | 2–3 | scrap_rusted_bolt, scrap_empty_can, scrap_copper_pipe, scrap_wire_coil, device_broken_toaster, find_brass_figurine |
 | `scrap_heap_small` | SmallScrapHeap | – | 2 | 4 min | 1–2 | scrap_rusted_bolt, scrap_empty_can, scrap_wire_coil |
 | `engine_block` | EngineBlock | Flaschenzug | 1 | 10 min | 2–3 | mat_copper_wire, scrap_copper_pipe, scrap_rusted_bolt |
@@ -51,6 +51,11 @@ Spielzeit, nichts passiert, solange das Spiel zu ist). Wunsch des Nutzers:
 Seltene Funde: Die Messingfigur kann im Autowrack, im Container und im großen
 Schrotthaufen auftauchen. Verschlossene Kisten sind bewusst nicht in den
 Fundlisten (die gibt es nur bei Lieferungen).
+
+Seit dem 29.11.2026 (Agentenaufgabe F9) kommen Kupferrohre und Holzreste
+häufiger vor, damit alle drei Materialgruppen regelmäßig auftauchen. Tempo
+und Ladungen blieben bewusst unverändert (ein schnelleres Nachfüllen hätte
+rund 70 Cr pro Minute nebenbei gebracht).
 
 ## Tests
 

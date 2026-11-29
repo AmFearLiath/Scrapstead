@@ -26,6 +26,7 @@ const STATUS_WORKING := "working"
 const STATUS_OFF := "off"
 const STATUS_BIN_FULL := "bin_full"
 const STATUS_EMPTY := "empty"
+const STATUS_OUT_OF_REACH := "out_of_reach"
 ## Items closer than this to the crate count as lying in it.
 const BIN_RADIUS := 0.95
 ## Slewing column in machine space: the centre of reach and work area.
@@ -191,8 +192,11 @@ func get_status() -> String:
 		return STATUS_OFF
 	if get_bin_count() >= profile.bin_capacity:
 		return STATUS_BIN_FULL
-	if _find_loose_piece() == null and (get_heap_remaining() <= 0 or not heap_in_reach()):
-		return STATUS_EMPTY
+	if _find_loose_piece() == null:
+		if get_heap_remaining() <= 0:
+			return STATUS_EMPTY
+		if not heap_in_reach():
+			return STATUS_OUT_OF_REACH
 	return STATUS_WORKING
 
 

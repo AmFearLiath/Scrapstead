@@ -2,8 +2,13 @@ extends Control
 ## Always-visible compact HUD: credits (top left) and carry basket (top right).
 ## Pure presentation; updates through signals of Wallet and CarryInventory.
 
+signal tasks_requested
+signal letter_requested
+
 @onready var _credits_value: Label = %CreditsValue
 @onready var _credits_delta: Label = %CreditsDelta
+@onready var _tasks_button: Button = %TasksButton
+@onready var _letter_button: Button = %LetterButton
 @onready var _carry_value: Label = %CarryValue
 @onready var _carry_slots: HBoxContainer = %CarrySlots
 @onready var _carry_list: VBoxContainer = %CarryList
@@ -20,6 +25,8 @@ var _count_tween: Tween
 
 func _ready() -> void:
 	_credits_delta.modulate.a = 0.0
+	_tasks_button.pressed.connect(func() -> void: tasks_requested.emit())
+	_letter_button.pressed.connect(func() -> void: letter_requested.emit())
 
 
 ## Connects the display sources.

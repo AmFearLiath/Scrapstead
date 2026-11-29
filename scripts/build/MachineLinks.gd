@@ -146,9 +146,13 @@ func check_link(from_uid: String, to_uid: String, ignore_link: int = -1, channel
 			break
 	if not key.is_empty():
 		return {"ok": false, "key": key, "cells": [], "channel": ""}
+	var target_inputs: int = _ports(to_uid, "in").size()
+	var used_inputs: int = 0
 	for link_id: int in _links:
 		if link_id != ignore_link and _links[link_id]["to"] == to_uid:
-			return {"ok": false, "key": "link_input_used", "cells": [], "channel": ""}
+			used_inputs += 1
+	if used_inputs >= target_inputs:
+		return {"ok": false, "key": "link_input_used", "cells": [], "channel": ""}
 	var cells: Array[Vector2i] = _route(from_uid, to_uid, ignore_link, channels[0])
 	if cells.is_empty():
 		return {"ok": false, "key": "link_no_route", "cells": [], "channel": channels[0]}

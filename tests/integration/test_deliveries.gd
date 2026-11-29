@@ -209,3 +209,22 @@ func test_old_version_3_save_migrates_without_deliveries() -> void:
 	data["save_version"] = 4
 	data["deliveries"] = {"items": [{"id": 5}]}
 	check(not service.validate_save_data(data), "broken delivery entry rejected")
+
+
+func test_twenty_deliveries_cover_all_three_material_groups() -> void:
+	var table: DeliveryTable = load("res://data/deliveries/neighbor_deliveries.tres")
+	var steel_group: MaterialGroup = load("res://data/materials/steel.tres")
+	var copper_group: MaterialGroup = load("res://data/materials/copper.tres")
+	var wood_group: MaterialGroup = load("res://data/materials/wood.tres")
+	var counts: Dictionary = {"steel": 0, "copper": 0, "wood": 0}
+	for index: int in 20:
+		var entry: Dictionary = table.get_entry(index)
+		for item_id: String in entry.get("items", PackedStringArray()):
+			if steel_group.has_item(item_id):
+				counts["steel"] += 1
+			elif copper_group.has_item(item_id):
+				counts["copper"] += 1
+			elif wood_group.has_item(item_id):
+				counts["wood"] += 1
+	check(counts["steel"] >= 5 and counts["copper"] >= 5 and counts["wood"] >= 5,
+		"all three material groups appear regularly over 20 deliveries: %s" % str(counts))

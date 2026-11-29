@@ -109,6 +109,8 @@ var machines_provider: Callable
 ## Optional: machine outputs he may fetch, `func() -> Array[ScrapItem]`
 ## (bales on press trays, pieces in sorter bins no belt takes away).
 var outputs_provider: Callable
+## Optional: incoming sorter channel of a machine, `func(machine: Node3D) -> String`.
+var machine_channel_provider: Callable
 ## Machine he is walking to with his load.
 var _machine_target: Node3D
 
@@ -135,6 +137,7 @@ var _missing_tool: String = ""
 var _nodes: Array[Vector3] = []
 var _edges: Array = []
 var _task: Task = Task.IDLE
+var _last_task: Task = Task.IDLE
 var _wallet: Wallet
 var _objects: Dictionary = {}
 var _drop_off: Node3D
@@ -346,6 +349,7 @@ func hire() -> Dictionary:
 	_paused = false
 	_say("hired")
 	_next_task()
+	_refresh_label()
 	return Interactable.make_result(true, "ui.staff.hired", args)
 
 
@@ -361,6 +365,7 @@ func toggle_pause() -> Dictionary:
 		_next_task()
 	else:
 		_task = Task.IDLE
+	_refresh_label()
 	return Interactable.make_result(true, "ui.staff.paused" if _paused else "ui.staff.resumed",
 		{"name": get_display_name()})
 
@@ -450,6 +455,9 @@ func apply_save_state(data: Dictionary) -> void:
 func _physics_process(delta: float) -> void:
 	if _presence == Presence.ABSENT:
 		return
+	if _task != _last_task:
+		_last_task = _task
+		_refresh_label()
 	var target_velocity := Vector3.ZERO
 	if _task == Task.TO_REST and _presence == Presence.HIRED and not _paused and _find_item() != null:
 		_next_task()
@@ -698,11 +706,41 @@ func _finish_feeding() -> void:
 func _may_feed(machine: Node3D, item: ScrapItem) -> bool:
 	if not is_instance_valid(item) or not machine.can_accept(item.get_item_id()):
 		return false
-	return not (machine is SortingMachine and item.object_id.begins_with(SortingMachine.OBJECT_PREFIX))
+	if machine is SortingMachine and item.object_id.begins_with(SortingMachine.OBJECT_PREFIX):
+		return false
+	if machine is ScrapPress and machine_channel_provider.is_valid():
+		var channel: String = str(machine_channel_provider.call(machine))
+		if not channel.is_empty():
+			var group: MaterialGroup = (machine as ScrapPress).profile.group_for(item.get_item_id())
+			if group != null and group.id != channel and _press_count() > 1:
+				return false
+	return true
+
+
+func _press_count() -> int:
+	if not machines_provider.is_valid():
+		return 0
+	var count: int = 0
+	for machine: Node3D in machines_provider.call():
+		if is_instance_valid(machine) and machine is ScrapPress:
+			count += 1
+	return count
+
+
+func _carries_group(press: ScrapPress, group_id: String) -> bool:
+	if press == null or press.profile == null:
+		return false
+	for item: ScrapItem in _carrying:
+		if is_instance_valid(item):
+			var group: MaterialGroup = press.profile.group_for(item.get_item_id())
+			if group != null and group.id == group_id:
+				return true
+	return false
 
 
 ## The best machine for what he carries: the sorting machine if it is part of
-## a chain, otherwise a press. Null if none takes anything.
+## a chain, otherwise a press (preferring one dedicated to a carried material).
+## Null if none takes anything.
 func _feed_target() -> Node3D:
 	if not machines_provider.is_valid():
 		return null
@@ -721,7 +759,13 @@ func _feed_target() -> Node3D:
 			continue
 		# A sorting machine is only offered when its bins feed belts (the
 		# provider decides); then the chain starts there.
-		var rank: int = 0 if machine is SortingMachine else 1
+		var rank: int = 2
+		if machine is SortingMachine:
+			rank = 0
+		elif machine is ScrapPress and machine_channel_provider.is_valid():
+			var channel: String = str(machine_channel_provider.call(machine))
+			if not channel.is_empty():
+				rank = 1 if _carries_group(machine as ScrapPress, channel) else 3
 		var distance: float = machine.global_position.distance_to(global_position)
 		if rank < best_rank or rank == best_rank and distance < best_distance:
 			best = machine
@@ -957,6 +1001,7 @@ func _find_item(skip_devices: bool = false) -> ScrapItem:
 		return null
 	var best: ScrapItem
 	var best_distance: float = INF
+	var best_priority: int = -1
 	var missing_tool: String = ""
 	var bales: Array[ScrapItem] = _machine_outputs()
 	var candidates: Array = _objects.values()
@@ -978,9 +1023,12 @@ func _find_item(skip_devices: bool = false) -> ScrapItem:
 			continue
 		if skip_devices and (item.definition.category == profile.device_category or not needed.is_empty()):
 			continue
+		var is_output: bool = bales.has(item)
+		var priority: int = 1 if is_output else 0
 		var distance: float = item.global_position.distance_to(global_position)
-		if distance < best_distance:
+		if priority > best_priority or (priority == best_priority and distance < best_distance):
 			best = item
+			best_priority = priority
 			best_distance = distance
 	_set_missing_tool(missing_tool)
 	return best
@@ -1239,17 +1287,70 @@ func _notification(what: int) -> void:
 		_refresh_label()
 
 
+func _tool_name_key(tool: String) -> String:
+	if tool == TOOL_CART:
+		return "upgrade.upgrade_handcart.name"
+	return UpgradeProgress.tool_name_key(tool)
+
+
+func _get_activity_description() -> String:
+	if _paused:
+		return tr("ui.staff.status.paused")
+	if _blocked:
+		return tr("ui.staff.status.blocked")
+	if not _missing_tool.is_empty():
+		return tr("ui.staff.missing_tool").format({"tool": tr(_tool_name_key(_missing_tool))})
+	match _task:
+		Task.IDLE:
+			return tr("ui.staff.activity.waiting")
+		Task.TO_REST:
+			return tr("ui.staff.activity.to_rest")
+		Task.TO_ITEM:
+			if _target != null and is_instance_valid(_target) and _target is SalvageableScrap:
+				return tr("ui.staff.activity.to_salvage")
+			return tr("ui.staff.activity.to_item")
+		Task.PICKING:
+			return tr("ui.staff.activity.picking")
+		Task.PRYING:
+			return tr("ui.staff.activity.prying")
+		Task.HOISTING:
+			return tr("ui.staff.activity.hoisting")
+		Task.TO_COUNTER:
+			return tr("ui.staff.activity.to_counter")
+		Task.SELLING:
+			return tr("ui.staff.activity.selling")
+		Task.TO_STATION:
+			return tr("ui.staff.activity.to_station")
+		Task.DISMANTLING:
+			return tr("ui.staff.activity.dismantling")
+		Task.TO_TOOL:
+			return tr("ui.staff.activity.to_tool")
+		Task.TO_TOOL_RETURN:
+			return tr("ui.staff.activity.to_tool_return")
+		Task.TO_MACHINE:
+			return tr("ui.staff.activity.to_machine")
+		Task.FEEDING:
+			return tr("ui.staff.activity.feeding")
+		Task.TO_STASH:
+			return tr("ui.staff.activity.to_stash")
+		Task.SEARCHING:
+			return tr("ui.staff.activity.searching")
+		_:
+			return tr("ui.staff.status." + _status)
+
+
 ## Small status sign above his head (presentation only).
 func _refresh_label() -> void:
 	var label: Label3D = get_node_or_null("StatusLabel") as Label3D
 	if label == null:
 		return
+	var name_str: String = get_display_name()
 	match _presence:
 		Presence.AVAILABLE:
-			label.text = tr("ui.staff.label_available")
+			label.text = "%s\n%s" % [name_str, tr("ui.staff.label_available")]
 			label.modulate = Color(0.949, 0.902, 0.812)
 		Presence.HIRED:
-			label.text = tr("ui.staff.status." + _status)
+			label.text = "%s\n%s" % [name_str, _get_activity_description()]
 			label.modulate = STATUS_COLORS.get(_status, Color.WHITE)
 		_:
 			label.text = ""
