@@ -976,3 +976,11 @@ Referenz: [Betriebsstufen](business-levels.md).
 
 Referenz: [Betriebsstufen](business-levels.md).
 
+## 29.11.2026 — Kabelschäler und Lager von allen Seiten
+
+**Beschluss:** Die erste neue Maschine der Phase „Verarbeitung“ ist der Kabelschäler (ab Stufe 2). Er arbeitet als Durchlaufmaschine: Kabel und Draht werden zu blankem Kupfer (13 Cr, mehr als im Ballen), andere Kupferteile laufen unverändert weiter. Nur so passt er in die Kette „Sortiermaschine → Schäler → Kupferpresse“, ohne dass Rohre im Kupferausgang hängen bleiben.
+
+Lager (Paletten, Kisten, Fässer): Rückmeldung des Nutzers, man könne nichts einlagern. Technisch ging es, aber nur von der Vorderseite, und die Beschreibung erklärte die Funktion nicht. Jetzt sind Lager von allen Seiten nutzbar, und die Beschreibung nennt Platz und Bedienung. Ob Lager mehr Spielwert brauchen, entscheidet der Nutzer.
+
+Referenz: [Kabelschäler](cable-stripper.md).
+

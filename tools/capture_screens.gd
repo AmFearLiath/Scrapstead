@@ -320,6 +320,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _hanna_shots(scene, player)
 	await _business_shots(scene, player)
 	await _intake_shots(scene, player)
+	await _stripper_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -496,6 +497,26 @@ func _intake_shots(scene: Node, player: Node3D) -> void:
 	await _shot("62g_intake_sheet")
 	scene.get_node("HUD/IntakePanel").close()
 	await _frames(5)
+
+
+## The cable stripper with bright copper on its tray (docs/cable-stripper.md).
+func _stripper_shots(scene: Node, player: Node3D) -> void:
+	var placed: PlacedObjects = scene.get_placed()
+	scene.get_wallet().credit(500, "capture-stripper", "test")
+	var uid: String = _place_free(placed, "cable_stripper", Vector2i(20, -30), Callable())
+	if uid.is_empty():
+		print("capture: no place for the stripper")
+		return
+	var stripper: CableStripper = placed.get_node_for(uid) as CableStripper
+	for item_id: String in ["scrap_wire_coil", "mat_copper_wire", "scrap_wire_coil"]:
+		stripper.accept_item(scene.get_deliveries().deliver_items(PackedStringArray([item_id]))[0])
+	stripper.strip_once()
+	stripper.strip_once()
+	var controls: Interactable = stripper.get_node("Machine/Controls")
+	player.place(controls.get_interaction_point() + Vector3(0.3, 0.1, 0.6), PI * 0.7)
+	scene.get_node("GameplayCamera")._target_zoom = 8.0
+	await _wait_for(func() -> bool: return false, 1.4)
+	await _shot("62h_cable_stripper")
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

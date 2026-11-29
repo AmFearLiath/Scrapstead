@@ -739,6 +739,10 @@ func _may_feed(machine: Node3D, item: ScrapItem) -> bool:
 		return false
 	if machine is SortingMachine and item.object_id.begins_with(SortingMachine.OBJECT_PREFIX):
 		return false
+	# The cable stripper gets cables from him; pipes and electronics go to a
+	# press (docs/cable-stripper.md).
+	if machine is CableStripper and not (machine as CableStripper).strips(item.get_item_id()):
+		return false
 	if machine is ScrapPress and machine_channel_provider.is_valid():
 		var channel: String = str(machine_channel_provider.call(machine))
 		if not channel.is_empty():
@@ -793,6 +797,8 @@ func _feed_target() -> Node3D:
 		var rank: int = 2
 		if machine is SortingMachine:
 			rank = 0
+		elif machine is CableStripper:
+			rank = 1
 		elif machine is ScrapPress and machine_channel_provider.is_valid():
 			var channel: String = str(machine_channel_provider.call(machine))
 			if not channel.is_empty():

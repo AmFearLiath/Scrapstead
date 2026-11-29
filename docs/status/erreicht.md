@@ -87,6 +87,11 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   einmal Handeln oder Ablehnen; Direkt- und Presswert werden gezeigt; gekaufte
   Ware landet auf der Abladepalette. [scrap-intake](../scrap-intake.md)
 
+### Kabelschäler
+- Ab Stufe 2: Kabel und Draht werden zu blankem Kupfer (13 Cr), Rohre und
+  Elektronik laufen zur Presse durch; Mitarbeiter, Aufträge und Elektriker
+  Ewald an der Waage sind eingebunden. [cable-stripper](../cable-stripper.md)
+
 ### Bausystem
 - 0,5-m-Raster, Drehen, Platzieren, Verschieben, Entfernen ins Lager,
   Rückgängig/Wiederholen (50 Schritte), Vorschau mit Begründung in einem Satz.

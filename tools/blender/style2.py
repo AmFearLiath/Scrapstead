@@ -24,7 +24,7 @@ PALETTE = {
     "soil": ("concrete", "93704f"), "ink": ("paint", "2a2624"), "plum": ("fabric", "6b4a6b"),
     "red": ("paint", "c63f2a"), "tyre": ("rubber", "262422"), "brass": ("metal", "c9a24a"), "copper": ("metal", "b8693a"),
     "paper": ("paper", "f3e9d2"), "glass": ("glass", "5f8f9c"), "green": ("paint", "5c9a4a"),
-    "skin": ("skin", "e8a47c"),
+    "skin": ("skin", "e8a47c"), "copper_bright": ("clean_metal", "e8894a"), "rubber": ("rubber", "3a3330"),
     "wreck_teal": ("wreck", "2f9d96"), "wreck_orange": ("wreck", "c8602c"), "wreck_mustard": ("wreck", "f0b52e"),
     "wreck_red": ("wreck", "c63f2a"), "window": ("fabric", "34434a"),
     "dead_wood": ("wood", "8f7f6c"), "sandstone": ("concrete", "9a7657"),

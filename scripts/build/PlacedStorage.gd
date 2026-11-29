@@ -21,6 +21,12 @@ func _ready() -> void:
 	super()
 
 
+## Usable from every side, not only from the front (feedback 29.11.):
+## the interaction point is the middle of the storage.
+func get_interaction_point() -> Vector3:
+	return global_position
+
+
 func get_stored_ids() -> PackedStringArray:
 	return _stored
 

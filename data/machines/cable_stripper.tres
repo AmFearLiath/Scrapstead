@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StripperProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/StripperProfile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+id = "cable_stripper"
+name_key = "machine.cable_stripper.name"
+description_key = "machine.cable_stripper.description"
+cycle_seconds = 5.0
+hopper_capacity = 10
+tray_capacity = 4
+strip_items = PackedStringArray("scrap_wire_coil", "mat_copper_wire")
+pass_items = PackedStringArray("scrap_copper_pipe", "mat_electronic_parts")
+output_item = "mat_bright_copper"

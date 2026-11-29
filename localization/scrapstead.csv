@@ -476,11 +476,11 @@ build.hint.heap_out_of_reach,Walt's nail heap is out of reach - the magnet will 
 build.hint.heap_in_reach,Walt's nail heap is in reach.,Walts Nagelhaufen ist in Reichweite.
 placeable.magnet_collector.description,Swings its magnet over everything iron in reach and drops it into its crate. Works Walt's nail heap if you set it up next to it.,"Schwenkt seinen Magneten über alles Eiserne in Reichweite und lässt es in seine Kiste fallen. Bearbeitet Walts Nagelhaufen, wenn du ihn daneben aufstellst."
 placeable.storage_pallets.name,Pallet stack,Palettenstapel
-placeable.storage_pallets.description,Every yard needs one. Nobody knows why.,"Gehört auf jeden Hof. Keiner weiß, warum."
+placeable.storage_pallets.description,"Every yard needs one. Nobody knows why. Storage for 6 pieces: press E with a full basket to put everything away, with an empty basket to take it back.","Gehört auf jeden Hof. Keiner weiß, warum. Lager für 6 Teile: E mit vollem Korb lagert alles ein, mit leerem Korb holst du es zurück."
 placeable.storage_crates.name,Crate stack,Kistenstapel
-placeable.storage_crates.description,"Labelled ""Important"". All of them.",Beschriftet mit „Wichtig“. Alle.
+placeable.storage_crates.description,"Labelled ""Important"". All of them. Storage for 10 pieces: press E with a full basket to put everything away, with an empty basket to take it back.","Beschriftet mit „Wichtig“. Alle. Lager für 10 Teile: E mit vollem Korb lagert alles ein, mit leerem Korb holst du es zurück."
 placeable.storage_barrels.name,Barrels,Fässer
-placeable.storage_barrels.description,Empty. Probably. Don't shake them.,Leer. Vermutlich. Nicht schütteln.
+placeable.storage_barrels.description,"Empty. Probably. Don't shake them. Storage for 4 pieces: press E with a full basket to put everything away, with an empty basket to take it back.","Leer. Vermutlich. Nicht schütteln. Lager für 4 Teile: E mit vollem Korb lagert alles ein, mit leerem Korb holst du es zurück."
 placeable.paths_gravel.name,Gravel tile,Kiesplatte
 placeable.paths_gravel.description,1 m of tidy path. Walkable. Crunches pleasantly.,1 m ordentlicher Weg. Begehbar. Knirscht angenehm.
 placeable.paths_fence_low.name,Low fence,Niedriger Zaun
@@ -912,3 +912,26 @@ build.card.status.more_level,More from level {level},Mehr ab Stufe {level}
 build.status.level,"Available from business level {level} (button ""Business"").",Ab Betriebsstufe {level} verfügbar (Knopf „Betrieb“).
 tasks.chain.licence.title,Register as a scrap trader,Als Schrotthandel ummelden
 tasks.chain.licence.comment,"Button ""Business"". The press needs a proper licence.",Knopf „Betrieb“. Für die Presse brauchst du einen richtigen Gewerbeschein.
+machine.cable_stripper.name,Cable stripper,Kabelschäler
+machine.cable_stripper.description,"Rollers pull the cable through, a blade slits the insulation, and out comes bright copper. Pipes and electronics only pass through, so a belt behind it can take them on to a press.","Walzen ziehen das Kabel durch, eine Klinge schlitzt die Isolierung, und heraus kommt blankes Kupfer. Rohre und Elektronik laufen nur durch, ein Band dahinter bringt sie weiter zur Presse."
+placeable.cable_stripper.description,"Turns cables and wire into bright copper, worth more than in a copper bale. Fits between the sorter's copper chute and a copper press.","Macht aus Kabeln und Draht blankes Kupfer, mehr wert als im Kupferballen. Passt zwischen den Kupferausgang der Sortiermaschine und eine Kupferpresse."
+item.mat_bright_copper.name,Bright copper,Blankes Kupfer
+item.mat_bright_copper.description,"Stripped, shiny, honest. Dealers pay well for copper without anything around it.","Abisoliert, glänzend, ehrlich. Händler zahlen gut für Kupfer ohne alles drumherum."
+ui.stripper.detail,{status} · infeed {hopper}/{capacity} · tray {tray}/{tray_capacity},{status} · Einzug {hopper}/{capacity} · Ablage {tray}/{tray_capacity}
+ui.stripper.status.working,Stripping,Schält
+ui.stripper.status.off,Off,Aus
+ui.stripper.status.waiting,Waiting for cables,Wartet auf Kabel
+ui.stripper.status.tray_full,Tray full,Ablage voll
+ui.stripper.rules,Cable knots and copper wire become bright copper. Copper pipes and electronic parts pass through. One piece every {seconds} s.,Kabelknäuel und Kupferdraht werden zu blankem Kupfer. Kupferrohre und Elektronikteile laufen durch. Ein Teil alle {seconds} s.
+ui.stripper.hopper_full,The infeed is full.,Der Einzug ist voll.
+ui.stripper.nothing_to_feed,Nothing in your basket for the stripper.,Nichts im Korb für den Kabelschäler.
+ui.stripper.fed,{count} pieces into the stripper ({hopper} waiting).,{count} Teile in den Kabelschäler ({hopper} im Einzug).
+build.problem.stripper_not_empty,Empty the stripper first.,Erst den Kabelschäler leeren.
+business.unlock.stripper,The cable stripper: cables become bright copper,Der Kabelschäler: aus Kabeln wird blankes Kupfer
+order.pohl_bright_copper_01.title,Shiny copper for Mrs Pohl,Glänzendes Kupfer für Frau Pohl
+order.pohl_bright_copper_01.desc,"3 pieces of bright copper. ""For the bell in the garden. Don't ask.""",3 Stück blankes Kupfer. „Für das Glockenspiel im Garten. Frag nicht.“
+order.anon_bright_copper_02.title,A quiet copper deal,Ein stiller Kupferhandel
+order.anon_bright_copper_02.desc,"6 pieces of bright copper. Note under the door: ""Pays well. Asks nothing.""",6 Stück blankes Kupfer. Zettel unter der Tür: „Zahlt gut. Fragt nichts.“
+seller.ewald,Ewald the electrician,Elektriker Ewald
+intake.note.ewald.1,Rewired a whole house. The old cables have to go somewhere.,Ein ganzes Haus neu verkabelt. Die alten Kabel müssen ja wohin.
+intake.note.ewald.2,Live? No. Probably not. Definitely not.,Unter Strom? Nein. Wahrscheinlich nicht. Ganz sicher nicht.

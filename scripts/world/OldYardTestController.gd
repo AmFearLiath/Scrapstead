@@ -860,8 +860,9 @@ func _on_delivery_arrived(entry: Dictionary, items: Array) -> void:
 	for item: Variant in items:
 		if item is Node3D:
 			_dust((item as Node3D).global_position, 6, 0.14)
-	# Bought goods (docs/scrap-intake.md) were announced at the scale already.
-	if bool(entry.get("bought", false)):
+	# Bought goods (docs/scrap-intake.md) were announced at the scale already;
+	# deliveries without a sender (tools, tests) need no message either.
+	if bool(entry.get("bought", false)) or str(entry.get("sender", "")).is_empty():
 		_sound("thud", -6.0)
 		return
 	feedback_toast.show_message(tr("ui.delivery.arrived").format({
@@ -1315,6 +1316,8 @@ func _on_object_placed(uid: String, node: Node3D) -> void:
 		_setup_bale_pallet(node as BalePallet, uid)
 	elif node is ScrapIntake:
 		_setup_intake(node as ScrapIntake, uid)
+	elif node is CableStripper:
+		_setup_stripper(node as CableStripper, uid)
 	for storage: Node in node.find_children("*", "PlacedStorage", true, false):
 		(storage as PlacedStorage).objects = _objects
 		(storage as PlacedStorage).context = _context
@@ -1354,6 +1357,7 @@ func _chain_machines() -> Array[Node3D]:
 	if placed == null:
 		return machines
 	machines.append_array(placed.get_nodes_of("scrap_press"))
+	machines.append_array(placed.get_nodes_of("cable_stripper"))
 	# The sorting machine only makes sense for Juri when a belt takes something
 	# away from it; otherwise its bins would just fill up.
 	for sorter: Node3D in placed.get_nodes_of("sorter"):
@@ -1373,6 +1377,13 @@ func _chain_outputs() -> Array[ScrapItem]:
 			items.append_array((press as ScrapPress).get_output_items())
 	for pallet: Node3D in placed.get_nodes_of("bale_pallet"):
 		items.append_array((pallet as BalePallet).get_output_items())
+	# Cable stripper: bright copper always; pass-through pieces only when no
+	# belt takes them on (docs/cable-stripper.md).
+	for stripper: Node3D in placed.get_nodes_of("cable_stripper"):
+		if _linked_channels(stripper).is_empty():
+			items.append_array((stripper as CableStripper).get_output_items())
+		else:
+			items.append_array((stripper as CableStripper).get_stripped_items())
 	for sorter: Node3D in placed.get_nodes_of("sorter"):
 		var linked: PackedStringArray = _linked_channels(sorter)
 		for group: MaterialGroup in (sorter as SortingMachine).profile.groups:
@@ -1455,6 +1466,18 @@ func _setup_press(press: ScrapPress, uid: String) -> void:
 		if business != null:
 			business.on_bale_pressed())
 	press.piece_fed.connect(func(_item_id: String) -> void: _sound("clink", -14.0))
+
+
+## The cable stripper (docs/cable-stripper.md): its products join the registry.
+func _setup_stripper(stripper: CableStripper, uid: String) -> void:
+	stripper.item_spawned.connect(_on_runtime_item_spawned)
+	stripper.item_removed.connect(func(object_id: String) -> void: _objects.erase(object_id))
+	stripper.setup(_objects, uid)
+	stripper.piece_fed.connect(func(_item_id: String) -> void: _sound("clink", -14.0))
+	stripper.piece_done.connect(func(item: ScrapItem, stripped: bool) -> void:
+		_sound("wire" if stripped else "clink", -10.0)
+		if stripped:
+			_dust(item.global_position, 4, 0.1))
 
 
 ## The sorting machine (docs/processing-chain.md): sorted pieces join the registry.

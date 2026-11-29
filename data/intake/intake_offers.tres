@@ -37,6 +37,15 @@ sellers = Array[Dictionary]([{
 "price_max": 0.85,
 "price_min": 0.55
 }, {
+"id": "ewald",
+"items": PackedStringArray("scrap_wire_coil", "scrap_wire_coil", "mat_copper_wire", "mat_electronic_parts"),
+"max": 6,
+"min": 4,
+"name": "seller.ewald",
+"notes": ["intake.note.ewald.1", "intake.note.ewald.2"],
+"price_max": 1.15,
+"price_min": 0.8
+}, {
 "id": "bodo",
 "items": PackedStringArray("device_broken_radio", "device_broken_toaster", "bulk_metal_beam", "sealed_crate", "scrap_copper_pipe"),
 "max": 5,

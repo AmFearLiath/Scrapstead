@@ -30,7 +30,7 @@ Danach folgt Phase 5 (Region).
 | B2 | **Annahmestelle mit Waage**: Schrott von Nachbarn und Händlern ankaufen (ab Stufe 1, [scrap-intake](../scrap-intake.md)) | ✅ 29.11. |
 | B2b | **Stufen als Phasen**: Maschinen an Stufen gebunden, breitere und längere Ziele ([business-levels](../business-levels.md)) | ✅ 29.11. |
 | B3 | **Autowracks** und eine wertvollere Materialgruppe (z. B. Aluminium) | offen |
-| B4 | **Neue Maschinen**: Kabelschäler, Schredder, ggf. Transportwagen | offen |
+| B4 | **Neue Maschinen**: ✅ Kabelschäler (29.11., [cable-stripper](../cable-stripper.md)); Schredder, Lagercontainer, Transportwagen | teilweise |
 | B5 | **Zweite Erweiterung** und dritte Rolle (Fahrer) als Brücke zur Region | offen |
 
 ---

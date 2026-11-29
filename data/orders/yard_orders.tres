@@ -172,9 +172,41 @@ repeatable = true
 cooldown_minutes = 5.0
 unlock_conditions = PackedStringArray("placed:sorter")
 
+[sub_resource type="Resource" id="order_pohl_bright_copper_01"]
+script = ExtResource("2_def")
+id = "order_pohl_bright_copper_01"
+client_key = "neighbor.pohl"
+title_key = "order.pohl_bright_copper_01.title"
+description_key = "order.pohl_bright_copper_01.desc"
+targets = Array[Dictionary]([{
+"count": 3,
+"item": "mat_bright_copper"
+}])
+reward_credits = 48
+time_limit_minutes = 20.0
+repeatable = true
+cooldown_minutes = 4.0
+unlock_conditions = PackedStringArray("placed:cable_stripper")
+
+[sub_resource type="Resource" id="order_anon_bright_copper_02"]
+script = ExtResource("2_def")
+id = "order_anon_bright_copper_02"
+client_key = "neighbor.anonymous"
+title_key = "order.anon_bright_copper_02.title"
+description_key = "order.anon_bright_copper_02.desc"
+targets = Array[Dictionary]([{
+"count": 6,
+"item": "mat_bright_copper"
+}])
+reward_credits = 95
+time_limit_minutes = 25.0
+repeatable = true
+cooldown_minutes = 8.0
+unlock_conditions = PackedStringArray("placed:cable_stripper")
+
 [resource]
 script = ExtResource("1_table")
 max_offered = 3
 max_active = 3
 offer_interval_seconds = 45.0
-orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01")])
+orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01"), SubResource("order_pohl_bright_copper_01"), SubResource("order_anon_bright_copper_02")])

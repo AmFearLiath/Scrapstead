@@ -24,6 +24,7 @@ MODELS = {
     "scrap_press": "scrap_press",
     "sorter": "sorter",
     "scrap_intake": "scrap_intake",
+    "cable_stripper": "cable_stripper",
     "storage_pallets": "pallet_stack",
     "storage_crates": "crate_stack",
     "storage_barrels": "barrel_group",

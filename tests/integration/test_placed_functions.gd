@@ -61,6 +61,9 @@ func test_storage_stores_and_gives_back() -> void:
 	var uid: String = placed.place("storage_barrels", FREE, 0)["uid"]
 	var storage: PlacedStorage = placed.get_node_for(uid).get_node("Storage")
 	check_eq(storage.capacity, 4, "barrels hold four pieces")
+	check(storage.get_interaction_point().is_equal_approx(storage.global_position),
+		"usable from every side (interaction point in the middle)")
+	check(tr("placeable.storage_barrels.description").contains("4"), "the description explains the storage")
 	scene.get_upgrades().purchase("upgrade_carry_basket", scene.get_wallet())
 	var ids: Array = []
 	for object_id: String in ["scrap_rusted_bolt_01", "scrap_empty_can_01", "scrap_wire_coil_01",
