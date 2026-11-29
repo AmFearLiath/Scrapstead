@@ -164,10 +164,14 @@ func test_follow_up_chain_list_and_hud_buttons() -> void:
 	scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
 	check(scene.get_placed().place("magnet_collector", Vector2i(69, -27), 0)["ok"], "machine set up")
 
-	# Follow-up list is now active with 4 entries.
+	# Follow-up list is now active with 5 entries: the licence comes first,
+	# because the press needs business level 1 (docs/business-levels.md).
 	var states: Array = director.get_task_states()
-	check_eq(states.size(), 4, "follow-up chain list has 4 entries")
-	check_eq(states[0]["entry"]["id"], "chain_press", "first chain entry")
+	check_eq(states.size(), 5, "follow-up chain list has 5 entries")
+	check_eq(states[0]["entry"]["id"], "chain_licence", "first chain entry")
+	check_eq(states[1]["entry"]["id"], "chain_press", "then the press")
+	story.set_flag("business_level_1")
+	check(_done_ids(director).has("chain_licence"), "licence ticked off with the business level")
 
 	# HUD buttons open TaskListPanel and LetterPanel directly during play.
 	var hud: Control = scene.get_node("HUD/EconomyHud")
@@ -175,7 +179,7 @@ func test_follow_up_chain_list_and_hud_buttons() -> void:
 	await wait_process_frames(2)
 	var list_panel: Control = scene.get_node("HUD/TaskListPanel")
 	check(list_panel.visible, "HUD button opens Walt's list directly")
-	check_eq(list_panel.get_node("%TaskRows").get_child_count(), 4, "shows 4 chain tasks")
+	check_eq(list_panel.get_node("%TaskRows").get_child_count(), 5, "shows 5 chain tasks")
 	list_panel.close()
 	check(not scene.get_node("HUD/PauseMenu").visible, "closing HUD-opened list returns to play")
 
@@ -203,6 +207,7 @@ func test_machine_and_belt_notes() -> void:
 	scene.get_wallet().credit(entrance.price + 800, "test", "test")
 	scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
 	var placed: PlacedObjects = scene.get_placed()
+	unlock_business_level(scene, 2)
 
 	# 1. Unlinked press.
 	var press_uid: String = ""

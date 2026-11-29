@@ -15,7 +15,7 @@ var levels: BusinessLevels
 var state_checker: Callable
 
 var _level: int = 0
-var _counters: Dictionary = {"earned": 0, "bales": 0, "orders": 0}
+var _counters: Dictionary = {"earned": 0, "bales": 0, "orders": 0, "intake": 0, "searches": 0, "dismantled": 0}
 ## Highest level whose "ready" hint was already shown (shown once per level).
 var _hinted: int = 0
 
@@ -117,8 +117,10 @@ func level_up(wallet: Wallet, story: StoryState) -> Dictionary:
 
 
 func get_save_state() -> Dictionary:
-	return {"level": _level, "earned": get_counter("earned"), "bales": get_counter("bales"),
-		"orders": get_counter("orders"), "hinted": _hinted}
+	var state: Dictionary = {"level": _level, "hinted": _hinted}
+	for counter: String in BusinessLevels.COUNTERS:
+		state[counter] = get_counter(counter)
+	return state
 
 
 ## `fallback_earned`: start value for "earned" in saves made before this block
@@ -126,9 +128,8 @@ func get_save_state() -> Dictionary:
 func apply_save_state(state: Dictionary, story: StoryState = null, fallback_earned: int = 0) -> void:
 	var top: int = levels.get_max_level() if levels != null else 0
 	_level = clampi(int(state.get("level", 0)), 0, top)
-	_counters["earned"] = maxi(int(state.get("earned", fallback_earned)), 0)
-	_counters["bales"] = maxi(int(state.get("bales", 0)), 0)
-	_counters["orders"] = maxi(int(state.get("orders", 0)), 0)
+	for counter: String in BusinessLevels.COUNTERS:
+		_counters[counter] = maxi(int(state.get(counter, fallback_earned if counter == "earned" else 0)), 0)
 	_hinted = clampi(int(state.get("hinted", _level)), _level, top)
 	# The flags follow the level (also repairs a save edited by hand).
 	if story != null:

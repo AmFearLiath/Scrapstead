@@ -17,27 +17,45 @@ der Spieler das Gewerbe im Büro um und zahlt eine Gebühr. Danach:
 Die Stufen ersetzen Walts Liste nicht. Die Liste führt durch die ersten
 Schritte, die Stufen sind das langfristige Ziel.
 
-## Stufen (erste Fassung)
+## Stufen als Spielphasen (zweite Fassung, 29.11.)
 
-| Stufe | Name | Ziele für den Aufstieg | Gebühr | Neu |
-|---|---|---|---|---|
-| 0 | Walts Schrottplatz | (Start) | – | – |
-| 1 | Schrotthandel Scrapstead | 250 Cr verdient · Eingang hergerichtet · Juri angestellt | 50 Cr | Schild aus Brettern · Annahmestelle mit Waage (Ankauf) |
-| 2 | Recyclinghof Scrapstead | 1 200 Cr verdient · Presse steht · 10 Ballen gepresst · 3 Aufträge erledigt | 200 Cr | Gestrichenes Schild · (nächste Maschinen) |
-| 3 | Scrapstead Recycling | 4 000 Cr verdient · Sortiermaschine steht · Krulls Brache gekauft · Hanna angestellt · 10 Aufträge erledigt | 600 Cr | Blechschild mit Lampen · (Autowracks, Region) |
+Rückmeldung aus dem Spieltest: Die erste Fassung brachte keinen spürbaren
+Mehrwert, und die letzte Stufe war zu schnell erreicht. Darum gilt jetzt:
 
-„Verdient“ zählt alle Einnahmen seit Spielbeginn (Verkäufe, Aufträge,
-Juris Verkäufe vor Lohn), nicht den Kontostand. Ausgaben ziehen nichts ab.
+- **Jede Stufe ist eine Phase mit eigenem Thema.** Sie schaltet Anlagen und
+  Maschinen frei, auch bestehende (Presse, Sortiermaschine, Ballenpalette).
+- **Die Ziele verlangen alle Spielweisen:** Geld, Fundstellen, Aufträge,
+  Ankauf, Zerlegen und Ballen. Geld allein reicht nicht.
+- **Weitere Stufen** (4 und 5) kommen mit neuem Inhalt hinzu (siehe unten).
+
+| Stufe | Name | Thema | Ziele für den Aufstieg | Gebühr | Schaltet frei |
+|---|---|---|---|---|---|
+| 0 | Walts Schrottplatz | Handarbeit | (Start) | – | Werkzeuge, Korb, Karren, Eingang, Magnet, Juri |
+| 1 | Schrotthandel Scrapstead | Handel | 600 Cr verdient · Eingang · Juri · 8× Fundstellen durchsucht · 2 Aufträge | 100 Cr | 1 Presse · Ballenpaletten (2) · Annahmestelle · Schild |
+| 2 | Recyclinghof Scrapstead | Verarbeitung | 3 000 Cr · Presse steht · 25 Ballen · 8 Aufträge · 5 Ladungen angekauft · 5 Geräte zerlegt | 400 Cr | Sortiermaschine · bis zu 3 Pressen · 4 Ballenpaletten · Schild |
+| 3 | Scrapstead Recycling | Industrie | 10 000 Cr · Sortiermaschine · Krulls Brache · Hanna · 100 Ballen · 20 Aufträge · 20 Ladungen | 1 200 Cr | Schild · (geplant: Autowrack-Platz, Schredder, Transportwagen) |
 
 Richtzeiten nach dem [Wirtschaftsbericht](balance-report.md): Stufe 1 nach
-etwa 15–25 Minuten, Stufe 2 nach etwa 1 Stunde, Stufe 3 nach etwa 2–3 Stunden.
-Weitere Stufen folgen mit neuem Inhalt; bis dahin sagt die höchste Stufe
-ehrlich „Die nächste Stufe kommt bald“.
+etwa 30–45 Minuten, Stufe 2 nach etwa 1,5–2 Stunden, Stufe 3 nach etwa
+4–5 Stunden. Das muss der nächste Spieltest bestätigen.
+
+**Geplante Inhalte je Phase** (Block „Der Betrieb wächst“):
+
+| Phase | Neue Anlagen |
+|---|---|
+| 1 Handel | Lagercontainer (sammelt Teile, bis sich ein Verkauf lohnt) |
+| 2 Verarbeitung | Kabelschäler (Kabel → blankes Kupfer) |
+| 3 Industrie | Autowrack-Platz mit Autopresse, Aluminium, Schredder, Transportwagen |
+| 4 Imperium | LKW, Großaufträge aus dem Industriegebiet, zweite Erweiterung, Fahrer |
+
+Bestehende Spielstände behalten ihre Maschinen. Was schon steht, bleibt
+stehen, und Maschinen aus dem Lager lassen sich immer wieder aufstellen.
 
 ## Regeln
 
-- **Nichts wird weggenommen.** Was heute ohne Stufe geht, bleibt ohne Stufe
-  möglich. Stufen schalten nur **neuen** Inhalt frei.
+- **Stufen schalten Maschinen frei** (seit 29.11. auch Presse, Sortiermaschine
+  und Ballenpalette). Was in einem Spielstand schon steht oder im Lager liegt,
+  bleibt nutzbar.
 - **Ziele sind Zustände, keine Aufgabenketten.** Wer etwas schon hat, hat das
   Ziel schon erreicht, auch rückwirkend nach dem Laden eines alten Spielstands.
   Ausnahme: Zähler (verdient, Ballen, Aufträge) beginnen bei alten
@@ -54,7 +72,10 @@ ehrlich „Die nächste Stufe kommt bald“.
 - Daten: `data/business/business_levels.tres` (`BusinessLevels` mit Einträgen
   je Stufe: Name, Gebühr, Ziele, Freischaltungen als Textschlüssel).
 - Ziele in derselben Schreibweise wie Walts Liste (`flag:`, `owns:`,
-  `placed:`) plus `earned:<Cr>`, `bales:<n>`, `orders:<n>`, `hired:<id>`.
+  `placed:`) plus `hired:<id>` und die Zähler `earned`, `bales`, `orders`,
+  `intake`, `searches`, `dismantled`.
+- Bauteile: `level_limits` im Bauteil (Stückzahl je Stufe, z. B. Presse
+  0/1/3) oder `requires_flag = "business_level_<n>"`.
 - Zustand: `scripts/progression/BusinessProgress.gd` (Stufe und Zähler).
   Beim Aufstieg setzt er die Story-Markierung `business_level_<n>`. Darüber
   hängen neue Bauteile ihre Freischaltung (`requires_flag`).

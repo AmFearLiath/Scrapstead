@@ -58,6 +58,7 @@ func _with_juri(scene: Node) -> YardWorker:
 
 
 func _place_press(scene: Node) -> String:
+	unlock_business_level(scene, 1)
 	var placed: PlacedObjects = scene.get_placed()
 	var definition: PlaceableDefinition = placed.catalog.get_definition("scrap_press")
 	for anchor: Vector2i in [Vector2i(30, -40), Vector2i(40, -40), Vector2i(30, -50), Vector2i(50, -30)]:

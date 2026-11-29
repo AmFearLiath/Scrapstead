@@ -163,6 +163,7 @@ func get_available(definition: PlaceableDefinition) -> int:
 
 
 ## "available", "buy", "too_expensive", "locked", "limit" for the build menu.
+## Pieces in storage can always be placed again (also above a level limit).
 func get_offer_status(definition: PlaceableDefinition) -> String:
 	if not definition.requires_flag.is_empty() and not _has_flag(definition.requires_flag):
 		return "locked"
@@ -170,6 +171,11 @@ func get_offer_status(definition: PlaceableDefinition) -> String:
 		return "limit"
 	if get_available(definition) > 0:
 		return "available"
+	var level_limit: int = get_level_limit(definition)
+	if level_limit == 0:
+		return "locked"
+	if level_limit > 0 and count_placed(definition.id) >= level_limit:
+		return "limit"
 	return "buy" if _wallet != null and _wallet.can_afford(get_price(definition)) else "too_expensive"
 
 
@@ -581,6 +587,32 @@ func _static_blocked(cells: Array[Vector2i]) -> Array[Vector2i]:
 		if not space.intersect_shape(query, 1).is_empty():
 			blocked.append(cell)
 	return blocked
+
+
+## The business level from the story flags business_level_<n> (docs/business-levels.md).
+func get_business_level() -> int:
+	var level: int = 0
+	while _has_flag(BusinessProgress.FLAG_PREFIX + str(level + 1)):
+		level += 1
+	return level
+
+
+## Pieces allowed at the current business level; -1 = no level rule.
+func get_level_limit(definition: PlaceableDefinition) -> int:
+	if definition.level_limits.is_empty():
+		return -1
+	return definition.level_limits[mini(get_business_level(), definition.level_limits.size() - 1)]
+
+
+## The next business level that allows one more piece; -1 = none (or no rule).
+func get_level_for_more(definition: PlaceableDefinition) -> int:
+	var placed_count: int = count_placed(definition.id)
+	for level: int in range(get_business_level() + 1, definition.level_limits.size()):
+		if definition.level_limits[level] > placed_count:
+			return level
+	if definition.requires_flag.begins_with(BusinessProgress.FLAG_PREFIX) and not _has_flag(definition.requires_flag):
+		return int(definition.requires_flag.trim_prefix(BusinessProgress.FLAG_PREFIX))
+	return -1
 
 
 func _has_flag(flag: String) -> bool:

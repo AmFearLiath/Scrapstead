@@ -162,7 +162,7 @@ func validate_save_data(data: Dictionary) -> bool:
 func _is_valid_business(value: Variant) -> bool:
 	if typeof(value) != TYPE_DICTIONARY:
 		return false
-	for key: String in ["level", "earned", "bales", "orders", "hinted"]:
+	for key: String in ["level", "hinted", "earned", "bales", "orders", "intake", "searches", "dismantled"]:
 		if value.has(key) and not _is_number(value[key]):
 			return false
 	return true

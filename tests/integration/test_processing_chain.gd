@@ -28,6 +28,7 @@ func _new_game() -> Node:
 	var scene: Node = await wait_for_scene(YARD)
 	await wait_physics_frames(3)
 	scene.get_deliveries()._timer = 100000.0
+	unlock_business_level(scene, 2)
 	return scene
 
 

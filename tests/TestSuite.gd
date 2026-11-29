@@ -26,6 +26,13 @@ func skip(reason: String) -> void:
 	skipped[_current_test] = reason
 
 
+## Grants business levels 1..level (docs/business-levels.md) for tests about
+## machines that are tied to a level.
+func unlock_business_level(scene: Node, level: int) -> void:
+	for index: int in range(1, level + 1):
+		scene._story.set_flag("business_level_%d" % index)
+
+
 func check(condition: bool, message: String) -> bool:
 	if not condition:
 		failures.append("%s: %s" % [_current_test, message])

@@ -325,6 +325,9 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 
 ## The scrap press and a conveyor from the magnet (docs/scrap-press.md, machine-links.md).
 func _press_shots(scene: Node, player: Node3D, placed: PlacedObjects, mode: BuildMode) -> void:
+	# Press and sorter are tied to business levels 1 and 2 (docs/business-levels.md).
+	for level: int in [1, 2]:
+		scene._story.set_flag("business_level_%d" % level)
 	var magnet_uid: String = ""
 	for entry: Dictionary in placed.get_entries():
 		if entry["node"] is MagnetCollector:

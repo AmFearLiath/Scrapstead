@@ -7,9 +7,11 @@ extends Resource
 ## Entry: {"name": String key, "fee": int, "goals": [{"condition": String,
 ##         "title": String key}], "unlocks": [String key]}
 ## Conditions: "flag:<story flag>", "owns:<ware>", "placed:<placeable>",
-##             "hired:<employee id>", "earned:<Cr>", "bales:<n>", "orders:<n>".
+##             "hired:<employee id>", "earned:<Cr>", "bales:<n>", "orders:<n>",
+##             "intake:<n>" (loads bought), "searches:<n>" (stashes searched),
+##             "dismantled:<n>" (devices taken apart).
 
-const COUNTERS: PackedStringArray = ["earned", "bales", "orders"]
+const COUNTERS: PackedStringArray = ["earned", "bales", "orders", "intake", "searches", "dismantled"]
 const STATES: PackedStringArray = ["flag", "owns", "placed", "hired"]
 
 @export var levels: Array[Dictionary] = []

@@ -969,3 +969,10 @@ Referenz: [Wirtschaftsbericht](balance-report.md).
 Betriebsstufen: drei Stufen über dem Start, jede mit wenigen Zustandszielen und einer Gebühr (50/200/600 Cr). Der Aufstieg ist eine bewusste Handlung des Spielers, kein Automatismus. Stufen schalten nur **neuen** Inhalt frei; nichts Bestehendes wird nachträglich gesperrt, damit der getestete Spielverlauf erhalten bleibt. Freischaltungen hängen über die Story-Markierung `business_level_<n>` am vorhandenen `requires_flag`. „Verdient“ zählt alle Einnahmen; alte Spielstände starten mit dem Kontostand als Ersatzwert.
 
 Referenz: [Betriebsstufen](business-levels.md).
+
+## 29.11.2026 — Betriebsstufen als Spielphasen
+
+**Beschluss (Rückmeldung des Nutzers: Stufen ohne Mehrwert, letzte Stufe zu schnell erreicht):** Bestehende Maschinen werden an die Stufen gebunden: Presse ab Stufe 1 (eine), bis zu drei ab Stufe 2; Sortiermaschine ab Stufe 2; Ballenpaletten ab Stufe 1. Die Ziele werden breiter (Fundstellen, Aufträge, Ankauf, Zerlegen, Ballen) und deutlich höher (600 / 3 000 / 10 000 Cr, Gebühren 100 / 400 / 1 200 Cr). Damit ersetzt diese Regel den früheren Grundsatz „nichts Bestehendes wird gesperrt“. Was in einem Spielstand schon steht oder im Lager liegt, bleibt nutzbar. Walts Folgeliste beginnt jetzt mit „Als Schrotthandel ummelden“.
+
+Referenz: [Betriebsstufen](business-levels.md).
+

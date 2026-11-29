@@ -227,6 +227,7 @@ func test_juri_fulfills_active_orders_before_selling_or_processing() -> void:
 	# Place a scrap press so Juri would normally feed wood into it instead of selling.
 	var placed: PlacedObjects = scene.placed
 	var press_def: PlaceableDefinition = placed.catalog.get_definition("scrap_press")
+	unlock_business_level(scene, 1)
 	scene.get_wallet().credit(300, "test-setup", "test")
 	for dx: int in range(-6, 8):
 		var cell := Vector2i(60 + dx, -45)

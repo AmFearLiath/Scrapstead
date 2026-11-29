@@ -1477,6 +1477,8 @@ func _setup_intake(intake: ScrapIntake, uid: String) -> void:
 	intake.offer_left.connect(func(offer: Dictionary) -> void:
 		feedback_toast.show_message(tr("ui.intake.left").format({"seller": tr(str(offer["name"]))})))
 	intake.offer_bought.connect(func(_offer: Dictionary) -> void:
+		if business != null:
+			business.on_intake_bought()
 		_sound("kaching", -6.0)
 		_dust(intake.global_position + Vector3(0, 0.3, 0.2), 10, 0.2))
 
@@ -1649,7 +1651,12 @@ func _on_worker_dismantled(_input: ScrapItem, _outputs: Array, member: YardWorke
 func _setup_business(saved: Dictionary) -> void:
 	if business == null:
 		return
-	business.setup(_wallet, _story, _upgrades, placed, func() -> Array: return get_staff(), yard_orders, saved)
+	var stations: Array = []
+	for target: Interactable in _objects.values():
+		if target is DismantleStation:
+			stations.append(target)
+	business.setup(_wallet, _story, _upgrades, placed, func() -> Array: return get_staff(), yard_orders, saved,
+		yard_stashes, stations)
 
 
 func _connect_business() -> void:

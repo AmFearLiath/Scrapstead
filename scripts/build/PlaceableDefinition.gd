@@ -24,6 +24,9 @@ const CATEGORIES: PackedStringArray = ["machines", "storage", "paths", "decor"]
 @export var requires_flag: String = ""
 ## 0 = unlimited.
 @export var max_count: int = 0
+## Pieces allowed per business level (docs/business-levels.md): index = level,
+## the last value also holds for higher levels; 0 = not yet. Empty = no rule.
+@export var level_limits: PackedInt32Array = []
 @export var scene: PackedScene
 ## Footprint in cells at rotation 0.
 @export var size: Vector2i = Vector2i(2, 2)

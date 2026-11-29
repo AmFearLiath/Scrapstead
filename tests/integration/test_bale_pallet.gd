@@ -24,6 +24,7 @@ func _new_game() -> Node:
 	_session.start_new_game()
 	var scene: Node = await wait_for_scene(YARD)
 	await wait_physics_frames(3)
+	unlock_business_level(scene, 2)
 	return scene
 
 

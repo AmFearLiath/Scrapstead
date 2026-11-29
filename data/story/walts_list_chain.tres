@@ -5,6 +5,11 @@
 [resource]
 script = ExtResource("1_list")
 entries = Array[Dictionary]([{
+"comment": "tasks.chain.licence.comment",
+"condition": "flag:business_level_1",
+"id": "chain_licence",
+"title": "tasks.chain.licence.title"
+}, {
 "comment": "tasks.chain.press.comment",
 "condition": "placed:scrap_press",
 "id": "chain_press",

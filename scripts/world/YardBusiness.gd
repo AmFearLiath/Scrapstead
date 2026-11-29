@@ -29,7 +29,8 @@ var _check_timer: float = 0.0
 
 
 func setup(wallet: Wallet, story: StoryState, upgrades: UpgradeProgress, placed: PlacedObjects,
-		staff: Callable, orders: YardOrders, saved: Dictionary) -> void:
+		staff: Callable, orders: YardOrders, saved: Dictionary, stashes: YardStashes = null,
+		stations: Array = []) -> void:
 	_wallet = wallet
 	_story = story
 	_upgrades = upgrades
@@ -43,6 +44,12 @@ func setup(wallet: Wallet, story: StoryState, upgrades: UpgradeProgress, placed:
 			progress.add("earned", delta))
 	if orders != null:
 		orders.order_completed.connect(func(_order_id: String, _reward: int) -> void: progress.add("orders"))
+	if stashes != null:
+		stashes.searched.connect(func(_stash_id: String, _items: Array) -> void: progress.add("searches"))
+	for station: Variant in stations:
+		if station is DismantleStation:
+			(station as DismantleStation).dismantled.connect(func(_input: ScrapItem, _outputs: Array) -> void:
+				progress.add("dismantled"))
 	progress.changed.connect(_refresh)
 	if panel != null:
 		panel.level_up_requested.connect(level_up)
@@ -54,6 +61,12 @@ func setup(wallet: Wallet, story: StoryState, upgrades: UpgradeProgress, placed:
 func on_bale_pressed() -> void:
 	if progress != null:
 		progress.add("bales")
+
+
+## A load was bought at the scrap intake (called by the scene).
+func on_intake_bought() -> void:
+	if progress != null:
+		progress.add("intake")
 
 
 func is_condition_met(condition: String) -> bool:

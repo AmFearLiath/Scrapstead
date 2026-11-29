@@ -388,6 +388,8 @@ func _refresh_detail() -> void:
 		facts.append(tr("build.detail.walkable"))
 	_detail_facts.text = "\n".join(facts)
 	_detail_status.text = tr("build.status." + status) if status in ["locked", "limit", "too_expensive"] else ""
+	if status in ["locked", "limit"] and _placed.get_level_for_more(_focus) > 0:
+		_detail_status.text = tr("build.status.level").format({"level": _placed.get_level_for_more(_focus)})
 	_place_button.disabled = status in ["locked", "limit", "too_expensive"]
 	_place_button.text = tr("build.detail.place_stock" if status == "available" else "build.detail.place_buy").format({
 		"price": _placed.get_price(_focus)})
@@ -484,9 +486,10 @@ func _on_place_pressed() -> void:
 
 func _status_line(definition: PlaceableDefinition, status: String) -> String:
 	# Unlocked by a business level (docs/business-levels.md): say which one.
-	if status == "locked" and definition.requires_flag.begins_with(BusinessProgress.FLAG_PREFIX):
-		return tr("build.card.status.locked_level").format(
-			{"level": definition.requires_flag.trim_prefix(BusinessProgress.FLAG_PREFIX)})
+	if status in ["locked", "limit"]:
+		var level: int = _placed.get_level_for_more(definition)
+		if level > 0:
+			return tr("build.card.status.locked_level" if status == "locked" else "build.card.status.more_level") 				.format({"level": level})
 	return tr("build.card.status." + status).format({"price": _placed.get_price(definition),
 		"count": _placed.get_available(definition)})
 

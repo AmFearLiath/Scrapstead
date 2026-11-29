@@ -7,9 +7,9 @@ script = ExtResource("1_levels")
 levels = Array[Dictionary]([{
 "name": "business.level.0.name"
 }, {
-"fee": 50,
+"fee": 100,
 "goals": [{
-"condition": "earned:250",
+"condition": "earned:600",
 "title": "business.goal.earned"
 }, {
 "condition": "owns:yard_entrance",
@@ -17,30 +17,42 @@ levels = Array[Dictionary]([{
 }, {
 "condition": "hired:juri",
 "title": "business.goal.hire_juri"
+}, {
+"condition": "searches:8",
+"title": "business.goal.searches"
+}, {
+"condition": "orders:2",
+"title": "business.goal.orders"
 }],
 "name": "business.level.1.name",
-"unlocks": ["business.unlock.sign_1", "business.unlock.scale"]
+"unlocks": ["business.unlock.press_1", "business.unlock.pallet", "business.unlock.scale", "business.unlock.sign_1"]
 }, {
-"fee": 200,
+"fee": 400,
 "goals": [{
-"condition": "earned:1200",
+"condition": "earned:3000",
 "title": "business.goal.earned"
 }, {
 "condition": "placed:scrap_press",
 "title": "business.goal.press"
 }, {
-"condition": "bales:10",
+"condition": "bales:25",
 "title": "business.goal.bales"
 }, {
-"condition": "orders:3",
+"condition": "orders:8",
 "title": "business.goal.orders"
+}, {
+"condition": "intake:5",
+"title": "business.goal.intake"
+}, {
+"condition": "dismantled:5",
+"title": "business.goal.dismantled"
 }],
 "name": "business.level.2.name",
-"unlocks": ["business.unlock.sign_2"]
+"unlocks": ["business.unlock.sorter", "business.unlock.press_3", "business.unlock.sign_2"]
 }, {
-"fee": 600,
+"fee": 1200,
 "goals": [{
-"condition": "earned:4000",
+"condition": "earned:10000",
 "title": "business.goal.earned"
 }, {
 "condition": "placed:sorter",
@@ -52,8 +64,14 @@ levels = Array[Dictionary]([{
 "condition": "hired:hanna",
 "title": "business.goal.hire_hanna"
 }, {
-"condition": "orders:10",
+"condition": "bales:100",
+"title": "business.goal.bales"
+}, {
+"condition": "orders:20",
 "title": "business.goal.orders"
+}, {
+"condition": "intake:20",
+"title": "business.goal.intake"
 }],
 "name": "business.level.3.name",
 "unlocks": ["business.unlock.sign_3"]

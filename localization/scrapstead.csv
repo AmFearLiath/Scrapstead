@@ -764,7 +764,7 @@ tasks.chain.link.comment,Press L in build mode to run a belt from output to hopp
 tasks.chain.bale.title,Press your first bale,Den ersten Ballen pressen
 tasks.chain.bale.comment,"Feed steel, copper or wood into the press and collect the bale.","Stahl, Kupfer oder Holz einfüllen und den Ballen abholen."
 tasks.chain.sorter.title,Put the sorting machine to work,Die Sortiermaschine in Betrieb nehmen
-tasks.chain.sorter.comment,"One hopper in, three material chutes out.","Ein Trichter rein, drei sortenreine Ausgänge raus."
+tasks.chain.sorter.comment,"From business level 2. One hopper in, three material chutes out.","Ab Betriebsstufe 2. Ein Trichter rein, drei sortenreine Ausgänge raus."
 note.chain.press_unlinked,Your press has no conveyor belt yet (L in build mode).,Deine Presse hat noch kein Förderband (L im Baumodus).
 note.chain.sorter_unlinked,Connect the sorting machine's chutes to presses with belts.,Verbinde die Ausgänge der Sortiermaschine per Band mit Pressen.
 note.chain.tray_full,A machine output or pallet is full — clear it out.,Eine Maschinen-Ablage oder Palette ist voll – einmal leeren.
@@ -901,3 +901,14 @@ ui.intake.haggled,Haggled,Gehandelt
 ui.intake.decline,Decline,Ablehnen
 ui.ledger.intake,Scrap purchase,Schrottankauf
 build.card.status.locked_level,From level {level},Ab Stufe {level}
+business.goal.searches,Search the yard's nooks {target} times,{target}-mal Fundstellen durchsucht
+business.goal.intake,Buy {target} loads at the scale,{target} Ladungen an der Waage gekauft
+business.goal.dismantled,Take {target} devices apart,{target} Geräte zerlegt
+business.unlock.press_1,The scrap press: sorted bales pay more,Die Schrottpresse: sortenreine Ballen zahlen mehr
+business.unlock.pallet,Bale pallets for the sale,Ballenpaletten für den Verkauf
+business.unlock.sorter,"The sorting machine: one hopper, three materials","Die Sortiermaschine: ein Trichter, drei Materialien"
+business.unlock.press_3,"Up to three presses, one per material","Bis zu drei Pressen, eine je Material"
+build.card.status.more_level,More from level {level},Mehr ab Stufe {level}
+build.status.level,"Available from business level {level} (button ""Business"").",Ab Betriebsstufe {level} verfügbar (Knopf „Betrieb“).
+tasks.chain.licence.title,Register as a scrap trader,Als Schrotthandel ummelden
+tasks.chain.licence.comment,"Button ""Business"". The press needs a proper licence.",Knopf „Betrieb“. Für die Presse brauchst du einen richtigen Gewerbeschein.
