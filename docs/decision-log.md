@@ -950,3 +950,14 @@ Referenz: [Grundstückserweiterung](yard-expansion.md).
 **Beschluss (Phase 4, Fahrplan Schritt 4):** Die zweite Mitarbeiterrolle ist Hanna, die Maschinenwartin. Sie kommt, sobald Juri angestellt ist und eine Presse steht. Auf Wunsch des Nutzers teilen sich beide ab ihrer Einstellung die Arbeit: Eine gemeinsame Belegungsliste verhindert, dass zwei dasselbe Teil, dieselbe Fundstelle oder dasselbe Werkzeug nehmen; jedes Werkzeug gibt es weiterhin nur einmal. Im Team bevorzugt Juri die Palette, Hanna Ballen und Maschinenausgaben; allein macht jeder alles. Spielstand: optionaler Block `employee2`, Version bleibt 7.
 
 Referenz: [Zweite Mitarbeiterin](second-employee.md).
+
+## 29.11.2026 — Balance-Durchgang nach dem Wirtschaftsbericht
+
+**Beschluss (Phase 4, Fahrplan Schritt 3):** Der Hauptentwickler hat F10 selbst umgesetzt (`tools/balance_report.gd` schreibt [balance-report](balance-report.md) aus den Spieldaten). Geändert wird nur, was der Bericht als echte Schieflage zeigt:
+
+- **Kowalski liefert öfter nach** (alle 150 statt 240 s, je 12 Teile). Vorher füllte der Haufen nur 3 Teile pro Minute nach, genauso viel, wie der normale Magnet greift. Der stärkere Magnet für 25 Cr brachte dauerhaft nichts; jetzt etwa +4,7 Cr/min (Amortisation rund 5 min).
+- **Fünf Aufträge zahlen mehr** (Holz 14, Schrauben 18, Dosen 26, Kupferrohr 36, Elektronik 46 Cr). Vorher brachte gepresste Ware teils mehr als der Auftrag (Dosen: 15 Cr Auftrag gegen 22 Cr als Ballen). Regel jetzt: Belohnung 10–40 % über dem besten Verkaufsweg, gepresst eingeschlossen; der Test prüft das.
+- **Nachbarlieferungen alle 120 statt 150 s.** Mit zwei Mitarbeitern stand die Palette sonst meist leer; der Ertrag bleibt mit 6,6 Cr/min deutlich unter aktivem Sammeln.
+- **Unverändert:** Brechstange 12 Cr (schnelle Amortisation ist im ersten Spielabschnitt gewollt), Ballenaufschläge (38–47 %), Maschinenpreise (Presse amortisiert sich in rund 9 min), Erweiterung 350 Cr (Sparziel; drei Fundstellen plus Platz).
+
+Referenz: [Wirtschaftsbericht](balance-report.md).

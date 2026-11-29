@@ -46,19 +46,21 @@ func test_order_table_valid_and_translated() -> void:
 	var has_bale: bool = false
 	for def: OrderDefinition in table.orders:
 		clients[def.client_key] = true
-		var direct_value: int = 0
+		var direct_value: float = 0.0
 		for target: Dictionary in def.targets:
 			var item_id: String = str(target["item"])
 			var item_def: ItemDefinition = catalog.get_definition(item_id)
-			direct_value += item_def.sell_value * int(target["count"])
+			direct_value += _best_value(item_def, catalog) * int(target["count"])
 			if item_id.begins_with("bale_"):
 				has_bale = true
 			else:
 				has_loose = true
+		# Balance pass 29.11. (docs/balance-report.md): an order beats the best
+		# way to sell the same goods, pressed included.
 		var min_reward: int = ceili(direct_value * 1.10)
 		var max_reward: int = floori(direct_value * 1.40)
 		check(def.reward_credits >= min_reward and def.reward_credits <= max_reward,
-			"%s reward %d within 10-40%% above direct %d (%d..%d)" % [def.id, def.reward_credits, direct_value, min_reward, max_reward])
+			"%s reward %d within 10-40%% above best sale %.1f (%d..%d)" % [def.id, def.reward_credits, direct_value, min_reward, max_reward])
 		for locale: String in ["de", "en"]:
 			TranslationServer.set_locale(locale)
 			for key: String in [def.client_key, def.title_key, def.description_key]:
@@ -109,10 +111,10 @@ func test_accept_partial_delivery_and_sell_station_priority() -> void:
 	inv.add(w4.object_id, w4.definition.id)
 	counter.interact(scene._context)
 	var quote2: Dictionary = counter.create_quote()
-	check_eq(quote2["total"], 11, "order reward quoted on completion")
+	check_eq(quote2["total"], _reward("order_pohl_wood_01"), "order reward quoted on completion")
 	var res2: Dictionary = counter.confirm_sale(quote2)
 	check(res2["success"], "order completion confirmed")
-	check_eq(scene.get_wallet().get_balance(), start_credits + can_value + 11, "reward credited")
+	check_eq(scene.get_wallet().get_balance(), start_credits + can_value + _reward("order_pohl_wood_01"), "reward credited")
 	check_eq(orders.get_active_orders().size(), 0, "order removed from active")
 	check_eq(orders.get_completion_count("order_pohl_wood_01"), 1, "completion counted")
 
@@ -213,7 +215,7 @@ func test_order_board_panel_opens_accepts_and_fulfills() -> void:
 	counter.interact(scene._context)
 	var res: Dictionary = counter.confirm_sale(counter.create_quote())
 	check(res["success"], "order fulfilled at sell counter")
-	check_eq(scene.get_wallet().get_balance(), start_credits + 11, "reward credited after panel accept")
+	check_eq(scene.get_wallet().get_balance(), start_credits + _reward("order_pohl_wood_01"), "reward credited after panel accept")
 	check_eq(scene.yard_orders.get_completion_count("order_pohl_wood_01"), 1, "completion recorded")
 
 
@@ -258,4 +260,19 @@ func test_juri_fulfills_active_orders_before_selling_or_processing() -> void:
 	Engine.time_scale = 1.0
 
 	check_eq(orders.get_completion_count("order_pohl_wood_01"), 1, "Juri completed active wood order")
-	check_eq(scene.get_wallet().get_balance(), credits_before + 11, "order reward credited instead of regular sale/press")
+	check_eq(scene.get_wallet().get_balance(), credits_before + _reward("order_pohl_wood_01"), "order reward credited instead of regular sale/press")
+
+
+## Best sale value of one piece: direct, or as its share of a bale.
+func _best_value(item_def: ItemDefinition, catalog: ItemCatalog) -> float:
+	var best: float = float(item_def.sell_value)
+	for path: String in ["res://data/materials/steel.tres", "res://data/materials/copper.tres",
+			"res://data/materials/wood.tres"]:
+		var group: MaterialGroup = load(path)
+		if group.items.has(item_def.id):
+			best = maxf(best, float(catalog.get_definition(group.bale_item).sell_value) / group.pieces_per_bale)
+	return best
+
+
+func _reward(order_id: String) -> int:
+	return (load("res://data/orders/yard_orders.tres") as OrderTable).get_definition(order_id).reward_credits

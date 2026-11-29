@@ -13,7 +13,7 @@ targets = Array[Dictionary]([{
 "count": 4,
 "item": "scrap_wood_offcut"
 }])
-reward_credits = 11
+reward_credits = 14
 time_limit_minutes = 0.0
 repeatable = true
 cooldown_minutes = 2.0
@@ -29,7 +29,7 @@ targets = Array[Dictionary]([{
 "count": 4,
 "item": "scrap_rusted_bolt"
 }])
-reward_credits = 16
+reward_credits = 18
 time_limit_minutes = 0.0
 repeatable = true
 cooldown_minutes = 2.0
@@ -45,7 +45,7 @@ targets = Array[Dictionary]([{
 "count": 6,
 "item": "scrap_empty_can"
 }])
-reward_credits = 15
+reward_credits = 26
 time_limit_minutes = 10.0
 repeatable = true
 cooldown_minutes = 2.0
@@ -61,7 +61,7 @@ targets = Array[Dictionary]([{
 "count": 3,
 "item": "scrap_copper_pipe"
 }])
-reward_credits = 24
+reward_credits = 36
 time_limit_minutes = 0.0
 repeatable = true
 cooldown_minutes = 3.0
@@ -80,7 +80,7 @@ targets = Array[Dictionary]([{
 "count": 2,
 "item": "mat_electronic_parts"
 }])
-reward_credits = 42
+reward_credits = 46
 time_limit_minutes = 15.0
 repeatable = true
 cooldown_minutes = 4.0

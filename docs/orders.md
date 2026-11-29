@@ -37,9 +37,10 @@ Abschnitte 3.3, 6–8, [Verarbeitungskette](processing-chain.md),
 | Gemischte Ballen für „Anonym“ | Presse steht | 18 min |
 | Werkstatt-Mischung für Krull | Sortiermaschine steht | 20 min |
 
-Die Belohnungen liegen maßvoll über dem Direktverkauf (11–70 Cr). Eine
-Gesamtabstimmung mit der Verarbeitungskette folgt mit dem Wirtschaftsbericht
-(Agentenaufgabe F10).
+Die Belohnungen (14–70 Cr) liegen 10–40 % über dem **besten** Verkaufsweg
+derselben Ware, gepresst eingeschlossen. Ein Auftrag lohnt sich also immer,
+auch wenn eine Presse steht (Balance-Durchgang 29.11.,
+[Wirtschaftsbericht](balance-report.md)).
 
 ## Technik
 

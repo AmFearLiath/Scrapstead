@@ -23,10 +23,10 @@ Die Fundstücke im Old Yard sind einmalig (P1-Regel: keine Regeneration). Nach r
 | Regel | Wert | Begründung |
 |---|---|---|
 | Erste Lieferung | 25 s nach Freischaltung | Sofortige Rückmeldung auf den Kauf |
-| Abstand | 150 s Spielzeit | Nebenbei-Einkommen, kein Ersatz fürs Erkunden |
+| Abstand | 120 s Spielzeit (bis 29.11.: 150 s) | Nebenbei-Einkommen, kein Ersatz fürs Erkunden; mit zwei Mitarbeitern soll die Palette nicht dauernd leer sein |
 | Rückstau | Neue Lieferung nur, wenn weniger als 2 Lieferteile herumliegen; sonst erneuter Versuch nach 20 s | Kein Anhäufen, keine endlose Farm (Weltfunde 4.3) |
-| Inhalt | 7 handgeschriebene Einträge in fester Reihenfolge, danach Wiederholung | Nachvollziehbar und testbar, kein Zufall |
-| Ertrag | ~11 Cr je Lieferung, rund 4,6 Cr pro Minute | Deutlich unter aktivem Sammeln |
+| Inhalt | 17 handgeschriebene Einträge in fester Reihenfolge, danach Wiederholung | Nachvollziehbar und testbar, kein Zufall |
+| Ertrag | ~13 Cr je Lieferung, rund 6,6 Cr pro Minute direkt, 9,3 gepresst ([Wirtschaftsbericht](balance-report.md)) | Deutlich unter aktivem Sammeln |
 | Offline | Keine Lieferungen, solange das Spiel geschlossen ist | Konzept: keine vollständige Offline-Produktion |
 
 Alle Werte stehen in `data/deliveries/neighbor_deliveries.tres` und lassen sich ohne Codeänderung anpassen.
@@ -73,6 +73,6 @@ Screenshots: `30_delivery_arrived`, `31_delivery_pickup`.
 
 ## 7. Offen
 
-- Playtest: Ob 150 s und 11 Cr sich gut anfühlen, und ob die Meldung lang genug sichtbar ist.
+- Playtest: Ob 120 s und ~13 Cr sich gut anfühlen, und ob die Meldung lang genug sichtbar ist.
 - Ein sichtbarer Lieferwagen oder eine Figur am Tor (bisher nur Hupe und Staub).
 - Umgesetzt: Juri, der erste Mitarbeiter, trägt die Lieferteile zur Theke ([Erster Mitarbeiter](first-employee.md)).

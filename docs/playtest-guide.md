@@ -28,5 +28,5 @@
 4. Würdest du weiterspielen? Warum (nicht)?
 
 ## Zur Taktung prüfen
-- Anlieferungen alle 150 s, Juris Tempo (2,4 m/s), Magnetsammler 20 s / 12 s, Kowalski alle 4 min.
+- Anlieferungen alle 120 s, Juris Tempo (2,4 m/s), Hannas 2,2 m/s, Magnetsammler 20 s / 12 s, Kowalski alle 2,5 min.
 - Alle Werte stehen in `data/` und lassen sich ohne Codeänderung anpassen.

@@ -126,7 +126,7 @@ Legende Größe: S (bis ½ Tag), M (1 Tag), L (mehrere Tage).
 | F7 | Walts zweite Liste: die Verarbeitungskette | S | – | erledigt (29.11., in `main`) |
 | F8 | Notizzettel-Hinweise für Maschinen und Bänder | S | – | erledigt (29.11., in `main`) |
 | F9 | Mehr Lieferungen und Fundinhalte | S | – | erledigt (29.11., in `main`) |
-| F10 | Wirtschaftsbericht (Balance-Werkzeug) | M | – | frei |
+| F10 | Wirtschaftsbericht (Balance-Werkzeug) | M | – | erledigt (Hauptentwicklung, 29.11.) |
 | F11 | Einnahmen-Übersicht im Pausenmenü | M | – | frei |
 | Q1 | Lokalisierungs-Prüfung als Test | S | – | frei |
 | Q2 | Abnahmetest: komplette Verarbeitungskette | M | – | frei |
