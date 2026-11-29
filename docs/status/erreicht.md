@@ -92,6 +92,11 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   Elektronik laufen zur Presse durch; Mitarbeiter, Aufträge und Elektriker
   Ewald an der Waage sind eingebunden. [cable-stripper](../cable-stripper.md)
 
+### Lager als Maschinenpuffer
+- Lager versorgen Maschinen im Umkreis von 3,5 m; Mitarbeiter lagern dort ein,
+  was gerade keine Maschine nimmt, und holen Teile für Aufträge. Ring und
+  Hinweis beim Bauen. [storage-supply](../storage-supply.md)
+
 ### Bausystem
 - 0,5-m-Raster, Drehen, Platzieren, Verschieben, Entfernen ins Lager,
   Rückgängig/Wiederholen (50 Schritte), Vorschau mit Begründung in einem Satz.

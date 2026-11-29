@@ -14,3 +14,4 @@ scene = ExtResource("2_scene")
 size = Vector2i(4, 4)
 solid = true
 height = 1.2
+work_radius = 3.5

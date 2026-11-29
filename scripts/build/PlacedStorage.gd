@@ -4,6 +4,18 @@ extends Interactable
 ## press E to put everything you carry away, or, with empty hands, to take as
 ## much as fits into the basket. Stored items stay real world objects in
 ## state "stored"; the storage only keeps their IDs.
+##
+## Machine buffer (docs/storage-supply.md): machines whose infeed is within
+## SUPPLY_RADIUS take fitting pieces from it on their own, and the workers put
+## pieces there that no machine can take right now.
+
+## A piece went from the storage into a machine (presentation).
+signal supplied(item: ScrapItem, machine: Node3D)
+
+## Metres from the storage's middle to a machine's infeed.
+const SUPPLY_RADIUS: float = 3.5
+## One piece per storage every this many seconds.
+const SUPPLY_SECONDS: float = 1.5
 
 ## Pieces it holds.
 @export var capacity: int = 8
@@ -12,7 +24,12 @@ extends Interactable
 ## (both set by the scene controller).
 var objects: Dictionary = {}
 var context: InteractionContext
+## Placed objects of the yard (to find the machines in range); set by the scene.
+var placed: PlacedObjects
+## Callable(item_id) -> bool: pieces kept back (needed for an order).
+var keep_item: Callable
 var _stored: PackedStringArray = []
+var _supply_timer: float = SUPPLY_SECONDS
 
 
 func _ready() -> void:
@@ -31,6 +48,118 @@ func get_stored_ids() -> PackedStringArray:
 	return _stored
 
 
+func get_free_space() -> int:
+	return maxi(capacity - _stored.size(), 0)
+
+
+## Machines that take pieces from this storage.
+func get_supplied_machines() -> Array[Node3D]:
+	return machines_near(placed, global_position)
+
+
+## Processing machines (press, sorter, cable stripper) whose infeed lies within
+## SUPPLY_RADIUS of `at` - also used by the build preview.
+static func machines_near(placed_objects: PlacedObjects, at: Vector3) -> Array[Node3D]:
+	var machines: Array[Node3D] = []
+	if placed_objects == null:
+		return machines
+	for entry: Dictionary in placed_objects.get_entries():
+		var node: Node3D = entry["node"]
+		if not is_supplied_kind(node):
+			continue
+		var offset: Vector3 = node.get_port_position("in") - at
+		offset.y = 0.0
+		if offset.length() <= SUPPLY_RADIUS:
+			machines.append(node)
+	return machines
+
+
+static func is_supplied_kind(node: Node) -> bool:
+	return node is ScrapPress or node is SortingMachine or node is CableStripper
+
+
+## Whether this machine should get this piece from a storage (same rules as
+## the workers: no sorted piece back into a sorter, only cables to a stripper).
+static func machine_wants(machine: Node3D, item: ScrapItem) -> bool:
+	if machine == null or item == null or not machine.accepts_item_type(item.get_item_id()):
+		return false
+	if machine is SortingMachine and item.object_id.begins_with(SortingMachine.OBJECT_PREFIX):
+		return false
+	if machine is CableStripper and not (machine as CableStripper).strips(item.get_item_id()):
+		return false
+	return true
+
+
+## A worker puts pieces in; returns the ones that fit.
+func store_items(items: Array) -> Array[ScrapItem]:
+	var stored: Array[ScrapItem] = []
+	for value: Variant in items:
+		var item: ScrapItem = value as ScrapItem
+		if item == null or _stored.size() >= capacity:
+			continue
+		item.set_state(ScrapItem.State.STORED)
+		_stored.append(item.object_id)
+		stored.append(item)
+	if not stored.is_empty():
+		interaction_state_changed.emit(self)
+	return stored
+
+
+## A worker takes the pieces an order needs (up to `limit`).
+func take_items(wanted: Callable, limit: int) -> Array[ScrapItem]:
+	var taken: Array[ScrapItem] = []
+	for object_id_value: String in _stored.duplicate():
+		if taken.size() >= limit:
+			break
+		var item: ScrapItem = objects.get(object_id_value) as ScrapItem
+		if item == null or not wanted.call(item.get_item_id()):
+			continue
+		item.set_state(ScrapItem.State.CARRIED)
+		_stored.erase(object_id_value)
+		taken.append(item)
+	if not taken.is_empty():
+		interaction_state_changed.emit(self)
+	return taken
+
+
+## Ids of the kinds of pieces inside (for the workers).
+func holds_item(wanted: Callable) -> bool:
+	for object_id_value: String in _stored:
+		var item: ScrapItem = objects.get(object_id_value) as ScrapItem
+		if item != null and wanted.call(item.get_item_id()):
+			return true
+	return false
+
+
+func _process(delta: float) -> void:
+	if _stored.is_empty() or placed == null:
+		return
+	_supply_timer -= delta
+	if _supply_timer > 0.0:
+		return
+	_supply_timer = SUPPLY_SECONDS
+	supply_once()
+
+
+## Hands one piece to a machine in range that takes it now. Returns it or null.
+func supply_once() -> ScrapItem:
+	var machines: Array[Node3D] = get_supplied_machines()
+	if machines.is_empty():
+		return null
+	for object_id_value: String in _stored:
+		var item: ScrapItem = objects.get(object_id_value) as ScrapItem
+		if item == null or (keep_item.is_valid() and bool(keep_item.call(item.get_item_id()))):
+			continue
+		for machine: Node3D in machines:
+			if machine_wants(machine, item) and machine.can_accept(item.get_item_id()):
+				_stored.erase(object_id_value)
+				machine.accept_item(item, 0.6)
+				supplied.emit(item, machine)
+				interaction_state_changed.emit(self)
+				return item
+	return null
+
+
 func get_action_key() -> String:
 	return "ui.action.store" if _carrying_anything() else "ui.action.take_out"
 
@@ -44,8 +173,34 @@ func get_prompt_detail(_context: InteractionContext) -> String:
 	var parts: PackedStringArray = []
 	for item_name: String in counts:
 		parts.append("%s ×%d" % [item_name, counts[item_name]])
-	return tr("ui.storage.detail").format({"used": _stored.size(), "capacity": capacity,
+	var detail: String = tr("ui.storage.detail").format({"used": _stored.size(), "capacity": capacity,
 		"contents": ", ".join(parts) if not parts.is_empty() else tr("ui.storage.empty")})
+	return detail + "
+" + supply_line(get_supplied_machines())
+
+
+## "Supplies: scrap press" or "No machine in range" (prompt and build preview).
+static func supply_line(machines: Array[Node3D]) -> String:
+	if machines.is_empty():
+		return TranslationServer.translate("ui.storage.supplies_none").format(
+			{"m": NumberFormat.decimal(SUPPLY_RADIUS, 1)})
+	var names: PackedStringArray = []
+	for machine: Node3D in machines:
+		var key: String = _machine_name_key(machine)
+		if not names.has(TranslationServer.translate(key)):
+			names.append(TranslationServer.translate(key))
+	return TranslationServer.translate("ui.storage.supplies").format({"machines": ", ".join(names)})
+
+
+static func _machine_name_key(machine: Node3D) -> String:
+	if machine is ScrapPress:
+		return (machine as ScrapPress).profile.name_key
+	if machine is CableStripper:
+		return (machine as CableStripper).profile.name_key
+	if machine is SortingMachine:
+		return (machine as SortingMachine).profile.name_key
+	return ""
+
 
 
 func check_requirements(context: InteractionContext) -> Dictionary:

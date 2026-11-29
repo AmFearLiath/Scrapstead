@@ -971,6 +971,7 @@ func _setup_one_worker(member: YardWorker, saved: Dictionary) -> void:
 	member.machines_provider = _chain_machines
 	member.outputs_provider = _chain_outputs
 	member.machine_channel_provider = _incoming_channel
+	member.storages_provider = _placed_storages
 	member.fed_machine.connect(func(machine: Node3D, _count: int) -> void:
 		_dust(machine.global_position + Vector3(0, 1.0, 0), 5, 0.12)
 		_sound("clink", -10.0))
@@ -1321,6 +1322,7 @@ func _on_object_placed(uid: String, node: Node3D) -> void:
 	for storage: Node in node.find_children("*", "PlacedStorage", true, false):
 		(storage as PlacedStorage).objects = _objects
 		(storage as PlacedStorage).context = _context
+		_setup_storage_supply(storage as PlacedStorage)
 	if not _restoring:
 		_dust(node.global_position, 16, 0.32)
 		_sound("thud", -2.0)
@@ -1466,6 +1468,31 @@ func _setup_press(press: ScrapPress, uid: String) -> void:
 		if business != null:
 			business.on_bale_pressed())
 	press.piece_fed.connect(func(_item_id: String) -> void: _sound("clink", -14.0))
+
+
+## Storages as machine buffers (docs/storage-supply.md).
+func _setup_storage_supply(storage: PlacedStorage) -> void:
+	storage.placed = placed
+	if yard_orders != null:
+		storage.keep_item = yard_orders.needs_item
+	if storage.supplied.is_connected(_on_storage_supplied):
+		return
+	storage.supplied.connect(_on_storage_supplied)
+
+
+func _on_storage_supplied(_item: ScrapItem, machine: Node3D) -> void:
+	_sound("clink", -12.0)
+	_dust(machine.get_port_position("in"), 4, 0.1)
+
+
+func _placed_storages() -> Array:
+	var storages: Array = []
+	if placed == null:
+		return storages
+	for entry: Dictionary in placed.get_entries():
+		for storage: Node in (entry["node"] as Node).find_children("*", "PlacedStorage", true, false):
+			storages.append(storage)
+	return storages
 
 
 ## The cable stripper (docs/cable-stripper.md): its products join the registry.

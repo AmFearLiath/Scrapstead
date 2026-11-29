@@ -321,6 +321,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _business_shots(scene, player)
 	await _intake_shots(scene, player)
 	await _stripper_shots(scene, player)
+	await _storage_supply_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -517,6 +518,33 @@ func _stripper_shots(scene: Node, player: Node3D) -> void:
 	scene.get_node("GameplayCamera")._target_zoom = 8.0
 	await _wait_for(func() -> bool: return false, 1.4)
 	await _shot("62h_cable_stripper")
+
+
+## Placing a storage next to a machine: supply ring and "Supplies" line (docs/storage-supply.md).
+func _storage_supply_shots(scene: Node, player: Node3D) -> void:
+	var stripper_nodes: Array[Node3D] = scene.get_placed().get_nodes_of("cable_stripper")
+	if stripper_nodes.is_empty():
+		return
+	var machine: Node3D = stripper_nodes[0]
+	var mode: BuildMode = scene.get_node("BuildMode")
+	player.place(machine.global_position + Vector3(2.5, 0.1, 2.5), 2.4)
+	scene.get_node("GameplayCamera")._target_zoom = 10.0
+	await _wait_for(func() -> bool: return false, 0.8)
+	scene.enter_build_mode()
+	mode.select(scene.get_placed().catalog.get_definition("storage_crates"))
+	var definition: PlaceableDefinition = scene.get_placed().catalog.get_definition("storage_crates")
+	for offset: Vector3 in [Vector3(2.4, 0, 0.4), Vector3(2.4, 0, -0.8), Vector3(0.4, 0, 2.6), Vector3(-0.6, 0, 2.6),
+			Vector3(2.6, 0, 1.4), Vector3(-2.4, 0, 1.2), Vector3(1.6, 0, 2.6)]:
+		mode.aim_at(machine.global_position + offset)
+		await _frames(3)
+		if mode.get_last_check().get("ok", false) and not PlacedStorage.machines_near(scene.get_placed(),
+				mode.get_preview_center()).is_empty():
+			break
+	print("capture: storage preview ok=", mode.get_last_check().get("ok", false), " ", definition.id)
+	await _frames(20)
+	await _shot("62i_storage_supply_preview")
+	scene.exit_build_mode()
+	await _frames(10)
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

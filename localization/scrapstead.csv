@@ -476,11 +476,11 @@ build.hint.heap_out_of_reach,Walt's nail heap is out of reach - the magnet will 
 build.hint.heap_in_reach,Walt's nail heap is in reach.,Walts Nagelhaufen ist in Reichweite.
 placeable.magnet_collector.description,Swings its magnet over everything iron in reach and drops it into its crate. Works Walt's nail heap if you set it up next to it.,"Schwenkt seinen Magneten über alles Eiserne in Reichweite und lässt es in seine Kiste fallen. Bearbeitet Walts Nagelhaufen, wenn du ihn daneben aufstellst."
 placeable.storage_pallets.name,Pallet stack,Palettenstapel
-placeable.storage_pallets.description,"Every yard needs one. Nobody knows why. Storage for 6 pieces: press E with a full basket to put everything away, with an empty basket to take it back.","Gehört auf jeden Hof. Keiner weiß, warum. Lager für 6 Teile: E mit vollem Korb lagert alles ein, mit leerem Korb holst du es zurück."
+placeable.storage_pallets.description,"Every yard needs one. Holds 6 pieces. Put it close to a press, sorter or cable stripper (the ring when building): the machine takes its supply from it, and Juri and Hanna store what it can't take right now. E with a full basket stores everything, with an empty one you take it back.","Gehört auf jeden Hof. Fasst 6 Teile. Stell es nah an eine Presse, Sortiermaschine oder einen Kabelschäler (Ring beim Bauen): Die Maschine holt sich daraus Nachschub, und Juri und Hanna lagern dort, was sie gerade nicht nehmen kann. E mit vollem Korb lagert alles ein, mit leerem holst du es zurück."
 placeable.storage_crates.name,Crate stack,Kistenstapel
-placeable.storage_crates.description,"Labelled ""Important"". All of them. Storage for 10 pieces: press E with a full basket to put everything away, with an empty basket to take it back.","Beschriftet mit „Wichtig“. Alle. Lager für 10 Teile: E mit vollem Korb lagert alles ein, mit leerem Korb holst du es zurück."
+placeable.storage_crates.description,"Labelled ""Important"". All of them. Holds 10 pieces. Put it close to a press, sorter or cable stripper (the ring when building): the machine takes its supply from it, and Juri and Hanna store what it can't take right now. E with a full basket stores everything, with an empty one you take it back.","Beschriftet mit „Wichtig“. Alle. Fasst 10 Teile. Stell es nah an eine Presse, Sortiermaschine oder einen Kabelschäler (Ring beim Bauen): Die Maschine holt sich daraus Nachschub, und Juri und Hanna lagern dort, was sie gerade nicht nehmen kann. E mit vollem Korb lagert alles ein, mit leerem holst du es zurück."
 placeable.storage_barrels.name,Barrels,Fässer
-placeable.storage_barrels.description,"Empty. Probably. Don't shake them. Storage for 4 pieces: press E with a full basket to put everything away, with an empty basket to take it back.","Leer. Vermutlich. Nicht schütteln. Lager für 4 Teile: E mit vollem Korb lagert alles ein, mit leerem Korb holst du es zurück."
+placeable.storage_barrels.description,"Empty. Probably. Don't shake them. Holds 4 pieces. Put it close to a press, sorter or cable stripper (the ring when building): the machine takes its supply from it, and Juri and Hanna store what it can't take right now. E with a full basket stores everything, with an empty one you take it back.","Leer. Vermutlich. Nicht schütteln. Fasst 4 Teile. Stell es nah an eine Presse, Sortiermaschine oder einen Kabelschäler (Ring beim Bauen): Die Maschine holt sich daraus Nachschub, und Juri und Hanna lagern dort, was sie gerade nicht nehmen kann. E mit vollem Korb lagert alles ein, mit leerem holst du es zurück."
 placeable.paths_gravel.name,Gravel tile,Kiesplatte
 placeable.paths_gravel.description,1 m of tidy path. Walkable. Crunches pleasantly.,1 m ordentlicher Weg. Begehbar. Knirscht angenehm.
 placeable.paths_fence_low.name,Low fence,Niedriger Zaun
@@ -935,3 +935,10 @@ order.anon_bright_copper_02.desc,"6 pieces of bright copper. Note under the door
 seller.ewald,Ewald the electrician,Elektriker Ewald
 intake.note.ewald.1,Rewired a whole house. The old cables have to go somewhere.,Ein ganzes Haus neu verkabelt. Die alten Kabel müssen ja wohin.
 intake.note.ewald.2,Live? No. Probably not. Definitely not.,Unter Strom? Nein. Wahrscheinlich nicht. Ganz sicher nicht.
+ui.storage.supplies,Supplies: {machines},Versorgt: {machines}
+ui.storage.supplies_none,"No machine within {m} m - put it next to a press, sorter or cable stripper","Keine Maschine in {m} m Reichweite – nah an Presse, Sortiermaschine oder Kabelschäler stellen"
+build.detail.supply_radius,Supplies machines within {r} m,Versorgt Maschinen im Umkreis von {r} m
+ui.staff.activity.to_storage,takes pieces to the storage,bringt Teile ins Lager
+ui.staff.activity.to_storage_take,fetches pieces for an order,holt Teile für einen Auftrag
+ui.staff.activity.storing,stores pieces,lagert ein
+ui.staff.activity.taking,takes from the storage,nimmt aus dem Lager

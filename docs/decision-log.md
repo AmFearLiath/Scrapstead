@@ -984,3 +984,9 @@ Lager (Paletten, Kisten, Fässer): Rückmeldung des Nutzers, man könne nichts e
 
 Referenz: [Kabelschäler](cable-stripper.md).
 
+## 29.11.2026 — Lager als Maschinenpuffer
+
+**Beschluss (mit dem Nutzer abgestimmt):** Lager versorgen Presse, Sortiermaschine und Kabelschäler im Umkreis von 3,5 m. Mitarbeiter lagern dort ein, was gerade keine Maschine nimmt, und holen Teile für Aufträge heraus. Auf Wunsch des Nutzers muss die Nähe zur Maschine erklärt und gezeigt werden: mit einem Ring und der Zeile „Versorgt: …“ bzw. einer Warnung beim Bauen und Verschieben, einer Beschreibung im Katalog und der Anzeige am Lager.
+
+Referenz: [Lager als Maschinenpuffer](storage-supply.md).
+

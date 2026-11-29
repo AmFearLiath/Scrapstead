@@ -383,7 +383,8 @@ func _refresh_detail() -> void:
 	var facts: PackedStringArray = [tr("build.card.size").format({"w": _format_m(size_m.x), "d": _format_m(size_m.y)})]
 	facts.append(_status_line(_focus, status))
 	if _focus.work_radius > 0.0:
-		facts.append(tr("build.detail.radius").format({"r": NumberFormat.decimal(_focus.work_radius, 1)}))
+		facts.append(tr("build.detail.supply_radius" if _focus.category == "storage" else "build.detail.radius").format(
+			{"r": NumberFormat.decimal(_focus.work_radius, 1)}))
 	if not _focus.solid:
 		facts.append(tr("build.detail.walkable"))
 	_detail_facts.text = "\n".join(facts)
@@ -421,10 +422,13 @@ func _refresh_info() -> void:
 				var status: String = _placed.get_offer_status(definition)
 				text = tr("build.info.place_stock" if status == "available" else "build.info.place_buy").format({
 					"name": tr(definition.name_key), "price": _placed.get_price(definition)})
+				text += _supply_suffix(definition)
 		"move":
 			if not _mode.get_moving_uid().is_empty():
 				ok = check.get("ok", false)
 				text = tr("build.info.set_down") if ok else PlacementValidator.describe({"problems": check.get("problems", [])})
+				if ok:
+					text += _supply_suffix(_hover_def(_mode.get_moving_uid()))
 			else:
 				text = tr("build.info.pick_up").format({"name": hover_name}) if not hover_name.is_empty() \
 					else tr("build.info.choose_move")
@@ -483,6 +487,20 @@ func _on_place_pressed() -> void:
 
 
 # --- Helpers -----------------------------------------------------------------------
+
+## Storages (docs/storage-supply.md): which machines the spot would supply.
+func _supply_suffix(definition: PlaceableDefinition) -> String:
+	if definition == null or definition.category != "storage":
+		return ""
+	return " · " + PlacedStorage.supply_line(PlacedStorage.machines_near(_placed, _mode.get_preview_center()))
+
+
+func _hover_def(uid: String) -> PlaceableDefinition:
+	for entry: Dictionary in _placed.get_entries():
+		if entry["uid"] == uid:
+			return entry["def"]
+	return null
+
 
 func _status_line(definition: PlaceableDefinition, status: String) -> String:
 	# Unlocked by a business level (docs/business-levels.md): say which one.

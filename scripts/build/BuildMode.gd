@@ -122,6 +122,16 @@ func get_hover_uid() -> String:
 	return _hover_uid
 
 
+## Middle of the object under the cursor (build or move preview).
+func get_preview_center() -> Vector3:
+	var definition: PlaceableDefinition = get_selected()
+	if not _moving_uid.is_empty():
+		definition = _entry(_moving_uid).get("def") as PlaceableDefinition
+	if definition == null:
+		return Vector3.ZERO
+	return BuildGrid.object_center(definition, _anchor, _rotation)
+
+
 func get_moving_uid() -> String:
 	return _moving_uid
 

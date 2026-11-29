@@ -32,7 +32,7 @@ signal remark(line_key: String)
 
 enum Presence { ABSENT, AVAILABLE, HIRED }
 enum Task { IDLE, TO_ITEM, PICKING, TO_COUNTER, SELLING, TO_REST, TO_STATION, DISMANTLING, TO_TOOL, TO_TOOL_RETURN,
-	PRYING, HOISTING, TO_MACHINE, FEEDING, TO_STASH, SEARCHING }
+	PRYING, HOISTING, TO_MACHINE, FEEDING, TO_STASH, SEARCHING, TO_STORAGE, STORING, TAKING }
 
 ## Tools he can fetch: the handcart (pushed), the crowbar and the hoist (in hand).
 const TOOL_CART := "cart"
@@ -111,8 +111,15 @@ var machines_provider: Callable
 var outputs_provider: Callable
 ## Optional: incoming sorter channel of a machine, `func(machine: Node3D) -> String`.
 var machine_channel_provider: Callable
+## Optional: placed storages, `func() -> Array` of PlacedStorage
+## (docs/storage-supply.md). He buffers pieces there for machines in range and
+## fetches pieces for orders.
+var storages_provider: Callable
 ## Machine he is walking to with his load.
 var _machine_target: Node3D
+## Storage he walks to; `_storage_take` = fetch for an order, else put in.
+var _storage_target: PlacedStorage
+var _storage_take: bool = false
 ## Shared with the other workers: who works on which piece, stash and tool.
 var claims: WorkClaims
 
@@ -208,7 +215,8 @@ func is_missing_cart() -> bool:
 
 ## Presentation: working pose while pushing, prying, hoisting, searching, picking or dismantling.
 func is_holding() -> bool:
-	return _tool == TOOL_CART or _task in [Task.PICKING, Task.DISMANTLING, Task.PRYING, Task.HOISTING, Task.SEARCHING]
+	return _tool == TOOL_CART or _task in [Task.PICKING, Task.DISMANTLING, Task.PRYING, Task.HOISTING, Task.SEARCHING,
+		Task.STORING, Task.TAKING]
 
 
 ## Tool an item needs before he can handle it ("" = none).
@@ -271,7 +279,8 @@ func get_status() -> String:
 	if _blocked:
 		return STATUS_BLOCKED
 	if _task in [Task.TO_ITEM, Task.PICKING, Task.TO_COUNTER, Task.SELLING, Task.TO_STATION, Task.DISMANTLING,
-			Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.PRYING, Task.HOISTING, Task.TO_STASH, Task.SEARCHING]:
+			Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.PRYING, Task.HOISTING, Task.TO_STASH, Task.SEARCHING,
+			Task.TO_MACHINE, Task.FEEDING, Task.TO_STORAGE, Task.STORING, Task.TAKING]:
 		return STATUS_WORKING
 	return STATUS_WAITING
 
@@ -378,6 +387,7 @@ func dismiss() -> Dictionary:
 	if claims != null:
 		claims.release_all(self, "item:")
 		claims.release_all(self, "stash:")
+		claims.release_all(self, "storage:")
 	if _presence != Presence.HIRED:
 		return Interactable.make_result(false, "ui.interaction.unavailable")
 	_return_carried_items()
@@ -484,7 +494,7 @@ func _physics_process(delta: float) -> void:
 	if _task == Task.TO_REST and _presence == Presence.HIRED and not _paused and _find_item() != null:
 		_next_task()
 	match _task:
-		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE, Task.TO_STASH:
+		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE, 				Task.TO_STASH, Task.TO_STORAGE:
 			target_velocity = _follow_path(delta)
 			if _path.is_empty():
 				_arrived()
@@ -516,6 +526,10 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_finish_searching()
+		Task.STORING, Task.TAKING:
+			_timer -= delta
+			if _timer <= 0.0:
+				_finish_storage()
 		Task.IDLE:
 			_idle(delta)
 	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(target_velocity, 12.0 * delta)
@@ -539,9 +553,11 @@ func _next_task() -> void:
 	_stuck_timer = 0.0
 	_target = null
 	_stash_target = null
+	_storage_target = null
 	if claims != null:
 		claims.release_all(self, "item:")
 		claims.release_all(self, "stash:")
+		claims.release_all(self, "storage:")
 	if _presence == Presence.AVAILABLE:
 		_walk_to(_marker_position(wait_spot), Task.TO_REST)
 		return
@@ -553,6 +569,8 @@ func _next_task() -> void:
 		_arrive_distance = 0.2
 		_path = _path_to(station_spot.global_position)
 		_task = Task.TO_STATION
+		return
+	if _carrying.is_empty() and _go_fetch_for_order():
 		return
 	if device == null and not _carries_heavy() and _carrying.size() < profile.carry_capacity:
 		var item: ScrapItem = _find_item(not _carrying.is_empty())
@@ -587,6 +605,11 @@ func _next_task() -> void:
 				_arrive_distance = 0.3
 				_path = _path_to(_feed_point(machine))
 				_task = Task.TO_MACHINE
+				return
+			# No machine takes it right now: buffer it next to one that will.
+			var storage: PlacedStorage = _deposit_target()
+			if storage != null:
+				_go_to_storage(storage, false)
 				return
 		_arrive_distance = 0.2
 		_path = _path_to(_marker_position(counter_spot))
@@ -665,6 +688,9 @@ func _arrived() -> void:
 		Task.TO_MACHINE:
 			_task = Task.FEEDING
 			_timer = profile.pick_seconds
+		Task.TO_STORAGE:
+			_task = Task.TAKING if _storage_take else Task.STORING
+			_timer = profile.pick_seconds
 		Task.TO_STASH:
 			if _stash_target != null and is_instance_valid(_stash_target) and _stash_target.definition != null \
 					and stashes != null and stashes.get_charges(_stash_target.definition.id) > 0:
@@ -729,6 +755,94 @@ func _finish_feeding() -> void:
 		if fed > 0:
 			_stats["fed"] = int(_stats.get("fed", 0)) + fed
 			fed_machine.emit(machine, fed)
+	_next_task()
+
+
+# --- Storages as machine buffers (docs/storage-supply.md) ------------------------
+
+func _storages() -> Array:
+	return storages_provider.call() if storages_provider.is_valid() else []
+
+
+## A storage with room next to a machine that will take one of his pieces.
+func _deposit_target() -> PlacedStorage:
+	var best: PlacedStorage
+	var best_distance: float = INF
+	for value: Variant in _storages():
+		var storage: PlacedStorage = value as PlacedStorage
+		if storage == null or storage.get_free_space() <= 0 or _storable(storage).is_empty():
+			continue
+		var distance: float = storage.global_position.distance_to(global_position)
+		if distance < best_distance:
+			best = storage
+			best_distance = distance
+	return best
+
+
+## His pieces that a machine supplied by this storage will take later.
+func _storable(storage: PlacedStorage) -> Array[ScrapItem]:
+	var items: Array[ScrapItem] = []
+	var machines: Array[Node3D] = storage.get_supplied_machines()
+	for item: ScrapItem in _carrying:
+		if not is_instance_valid(item) or (orders != null and orders.needs_item(item.get_item_id())):
+			continue
+		for machine: Node3D in machines:
+			if PlacedStorage.machine_wants(machine, item):
+				items.append(item)
+				break
+	return items
+
+
+## Empty-handed with an open order whose pieces lie in a storage: fetch them.
+func _go_fetch_for_order() -> bool:
+	if orders == null:
+		return false
+	var wanted: Callable = func(item_id: String) -> bool: return orders.needs_item(item_id)
+	var best: PlacedStorage
+	var best_distance: float = INF
+	for value: Variant in _storages():
+		var storage: PlacedStorage = value as PlacedStorage
+		if storage == null or not storage.holds_item(wanted) or _taken_by_colleague("storage:" + storage.object_id):
+			continue
+		var distance: float = storage.global_position.distance_to(global_position)
+		if distance < best_distance:
+			best = storage
+			best_distance = distance
+	if best == null:
+		return false
+	_claim("storage:" + best.object_id)
+	_go_to_storage(best, true)
+	return true
+
+
+func _go_to_storage(storage: PlacedStorage, take: bool) -> void:
+	_storage_target = storage
+	_storage_take = take
+	_arrive_distance = 0.4
+	var away: Vector3 = global_position - storage.global_position
+	away.y = 0.0
+	var side: Vector3 = away.normalized() if away.length() > 0.01 else Vector3.BACK
+	_path = _path_to(storage.global_position + side * 1.2)
+	_task = Task.TO_STORAGE
+
+
+func _finish_storage() -> void:
+	var storage: PlacedStorage = _storage_target
+	_storage_target = null
+	if storage != null and is_instance_valid(storage):
+		if _storage_take:
+			var wanted: Callable = func(item_id: String) -> bool: return orders != null and orders.needs_item(item_id)
+			var taken: Array[ScrapItem] = storage.take_items(wanted, profile.carry_capacity - _carrying.size())
+			for item: ScrapItem in taken:
+				_carrying.append(item)
+				picked_up.emit(item)
+		else:
+			for item: ScrapItem in storage.store_items(_storable(storage)):
+				_carrying.erase(item)
+			_stats["stored"] = int(_stats.get("stored", 0)) + 1
+		_update_cart_load()
+	if claims != null:
+		claims.release_all(self, "storage:")
 	_next_task()
 
 
@@ -1407,6 +1521,12 @@ func _get_activity_description() -> String:
 			return tr("ui.staff.activity.to_stash")
 		Task.SEARCHING:
 			return tr("ui.staff.activity.searching")
+		Task.TO_STORAGE:
+			return tr("ui.staff.activity.to_storage_take" if _storage_take else "ui.staff.activity.to_storage")
+		Task.STORING:
+			return tr("ui.staff.activity.storing")
+		Task.TAKING:
+			return tr("ui.staff.activity.taking")
 		_:
 			return tr("ui.staff.status." + _status)
 
