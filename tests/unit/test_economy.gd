@@ -98,6 +98,9 @@ func test_upgrade_purchase_rules() -> void:
 
 func test_localization_parity() -> void:
 	# Every key must exist in en and de (Godot falls back to the key itself).
+	if not FileAccess.file_exists("res://localization/scrapstead.csv"):
+		skip("source table not packed in an exported build")
+		return
 	var file := FileAccess.open("res://localization/scrapstead.csv", FileAccess.READ)
 	var header: PackedStringArray = file.get_csv_line()
 	check_eq(header, PackedStringArray(["keys", "en", "de"]), "csv header")

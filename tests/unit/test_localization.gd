@@ -6,6 +6,9 @@ const TABLE: String = "res://localization/scrapstead.csv"
 
 
 func test_placeholders_match_between_languages() -> void:
+	if not FileAccess.file_exists(TABLE):
+		skip("source table not packed in an exported build")
+		return
 	var file := FileAccess.open(TABLE, FileAccess.READ)
 	if not check(file != null, "localization table readable"):
 		return

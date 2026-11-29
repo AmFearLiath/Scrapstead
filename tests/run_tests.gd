@@ -42,6 +42,7 @@ func _run() -> void:
 	root.get_node("GameSession").intro_enabled = false
 	var total: int = 0
 	var failed: int = 0
+	var skipped: int = 0
 	var report: PackedStringArray = []
 	for directory: String in SUITE_DIRECTORIES:
 		for file_name: String in _list_suites(directory):
@@ -74,20 +75,30 @@ func _run() -> void:
 				var passed: bool = suite.failures.size() == failures_before
 				if not passed:
 					failed += 1
+				elif suite.skipped.has(label):
+					skipped += 1
+					print("[SKIP] %s (%s)" % [label, suite.skipped[label]])
+					continue
 				print("[%s] %s" % ["PASS" if passed else "FAIL", label])
 			for failure: String in suite.failures:
 				report.append(failure)
 	print("")
 	for line: String in report:
 		print("  FAILURE ", line)
-	print("Tests: %d, passed: %d, failed: %d" % [total, total - failed, failed])
+	print("Tests: %d, passed: %d, failed: %d%s" % [total, total - failed - skipped, failed,
+		", skipped: %d" % skipped if skipped > 0 else ""])
 	quit(1 if failed > 0 or total == 0 else 0)
 
 
 func _list_suites(directory: String) -> PackedStringArray:
 	var files: PackedStringArray = []
+	# In an exported package scripts are listed as .gd.remap or .gdc; the
+	# runner also checks exported builds (docs/windows-build.md).
 	for file_name: String in DirAccess.get_files_at(directory):
-		if file_name.ends_with(".gd"):
-			files.append(file_name)
+		var script_name: String = file_name.trim_suffix(".remap")
+		if script_name.ends_with(".gdc"):
+			script_name = script_name.trim_suffix(".gdc") + ".gd"
+		if script_name.ends_with(".gd") and not files.has(script_name):
+			files.append(script_name)
 	files.sort()
 	return files

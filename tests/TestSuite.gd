@@ -5,6 +5,8 @@ extends RefCounted
 
 var tree: SceneTree
 var failures: PackedStringArray = []
+## Tests that could not run here, with the reason (reported as SKIP, never as PASS).
+var skipped: Dictionary = {}
 var _current_test: String = ""
 
 
@@ -16,6 +18,12 @@ func before_each() -> void:
 ## Called after each test. Override for cleanup (may await).
 func after_each() -> void:
 	pass
+
+
+## Marks the current test as not runnable in this environment (for example a
+## check of source files inside an exported package). The caller returns.
+func skip(reason: String) -> void:
+	skipped[_current_test] = reason
 
 
 func check(condition: bool, message: String) -> bool:
