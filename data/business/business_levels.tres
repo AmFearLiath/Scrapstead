@@ -25,7 +25,7 @@ levels = Array[Dictionary]([{
 "title": "business.goal.orders"
 }],
 "name": "business.level.1.name",
-"unlocks": ["business.unlock.press_1", "business.unlock.pallet", "business.unlock.scale", "business.unlock.sign_1"]
+"unlocks": ["business.unlock.press_1", "business.unlock.wood_bundler", "business.unlock.pallet", "business.unlock.scale", "business.unlock.sign_1"]
 }, {
 "fee": 400,
 "goals": [{

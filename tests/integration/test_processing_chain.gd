@@ -1,6 +1,6 @@
 extends TestSuite
 ## The processing chain (docs/processing-chain.md): the sorting machine puts
-## mixed scrap into steel, copper & electronics and wood bins, each bin feeds
+## mixed scrap into steel, copper & electronics and aluminium bins, each bin feeds
 ## its own press over a conveyor, and Juri feeds machines instead of selling
 ## raw scrap and fetches the finished bales himself.
 
@@ -92,9 +92,9 @@ func test_sorter_data_is_valid_and_translated() -> void:
 		if port["kind"] == "out":
 			channels.append(port["channel"])
 	channels.sort()
-	check_eq(channels, ["copper", "steel", "wood"], "one output per material")
+	check_eq(channels, ["aluminium", "copper", "steel"], "one output per material")
 	for item_id: String in ["device_broken_radio", "device_broken_toaster", "find_brass_figurine", "sealed_crate",
-			"bale_steel", "bulk_metal_beam"]:
+			"bale_steel", "bulk_metal_beam", "scrap_wood_offcut"]:
 		check(not profile.accepts(item_id), "%s is not sorted" % item_id)
 	var keys: PackedStringArray = [profile.name_key, profile.description_key, "machine.sorter.hopper",
 		"placeable.sorter.description", "ui.sorter.detail", "ui.sorter.fed", "ui.sorter.nothing_to_feed",
@@ -116,8 +116,8 @@ func test_sorter_feeds_three_presses_over_three_belts() -> void:
 	check(sorter != null and sorter.is_installed(), "sorting machine set up")
 	var presses: Dictionary = {}
 	# Like a player would: each press out in the direction of its bin.
-	var directions: Dictionary = {"steel": Vector3.LEFT, "copper": Vector3.BACK, "wood": Vector3.RIGHT}
-	for channel: String in ["steel", "copper", "wood"]:
+	var directions: Dictionary = {"steel": Vector3.LEFT, "copper": Vector3.BACK, "aluminium": Vector3.RIGHT}
+	for channel: String in ["steel", "copper", "aluminium"]:
 		var uid: String = _place_near(scene, "scrap_press", Vector2i(60, -45), func(candidate: String) -> bool:
 			var offset: Vector3 = placed.get_node_for(candidate).global_position - sorter.global_position
 			return offset.dot(directions[channel]) > 2.4 and absf(offset.dot(directions[channel].cross(Vector3.UP))) < 2.0 				and placed.links.check_link(sorter_uid, candidate, -1, channel)["ok"])
@@ -152,11 +152,11 @@ func test_sorter_feeds_three_presses_over_three_belts() -> void:
 	check_eq(sorter.get_bin_count("copper"), 0, "copper bin emptied by its belt")
 	check_eq((presses["steel"] as ScrapPress).get_group_counts().keys(), ["steel"], "only steel in the steel press")
 	check_eq((presses["copper"] as ScrapPress).get_group_counts().keys(), ["copper"], "only copper in the copper press")
-	check_eq((presses["wood"] as ScrapPress).get_hopper_count(), 0, "nothing for the wood press yet")
+	check_eq((presses["aluminium"] as ScrapPress).get_hopper_count(), 0, "nothing for the aluminium press yet")
 	# Save and load keeps sorter queue, bins and the three links.
 	var steel_press: ScrapPress = presses["steel"]
 	var copper_waiting: int = (presses["copper"] as ScrapPress).get_hopper_count()
-	sorter.accept_item(_world_items(scene, "scrap_wood_offcut")[0] if not _world_items(scene, "scrap_wood_offcut").is_empty() else null)
+	check(not sorter.can_accept("scrap_wood_offcut"), "wood stays out of the sorter (wood bundler)")
 	check(scene.save_game(), "save succeeds")
 	_session.continue_game()
 	await wait_process_frames(2)
@@ -169,7 +169,7 @@ func test_sorter_feeds_three_presses_over_three_belts() -> void:
 		channels.append(link["channel"])
 		check(not link["blocked"], "belt %s running" % link["channel"])
 	channels.sort()
-	check_eq(channels, ["copper", "steel", "wood"], "channels kept")
+	check_eq(channels, ["aluminium", "copper", "steel"], "channels kept")
 	var restored_copper: int = 0
 	for node: Node3D in placed.get_nodes_of("scrap_press"):
 		if (node as ScrapPress).get_group_counts().has("copper"):
@@ -265,19 +265,20 @@ func test_juri_starts_the_chain_at_a_connected_sorter() -> void:
 	sorter.piece_fed.connect(func(item_id: String) -> void: fed.append(item_id))
 	var mixed: Array[ScrapItem] = deliveries.deliver_next()
 	check_eq(mixed.size(), 3, "Krull brings wire, a can and wood")
-	check(await _work_until(func() -> bool: return fed.size() >= 3, 150.0),
-		"Juri puts the mixed delivery into the sorter (%s)" % ", ".join(fed))
+	check(await _work_until(func() -> bool: return fed.size() >= 2, 150.0),
+		"Juri puts wire and can into the sorter (%s)" % ", ".join(fed))
+	check(not fed.has("scrap_wood_offcut"), "wood does not go into the sorter")
 	var press: ScrapPress = placed.get_node_for(press_uid) as ScrapPress
 	var refed: Array = []
 	sorter.piece_fed.connect(func(item_id: String) -> void: refed.append(item_id))
-	# The steel can rides the belt into the steel-linked press; copper and wood
-	# lie in unconnected bins and are sold directly rather than contaminating the steel press.
+	# The steel can rides the belt into the steel-linked press; copper lies in
+	# an unconnected bin and the wood is no sorter material: both are sold directly rather than contaminating the steel press.
 	var revenue_before: int = int(worker.get_stats()["revenue"])
 	check(await _work_until(func() -> bool:
 		var counts: Dictionary = press.get_group_counts()
 		return counts.has("steel") and int(worker.get_stats()["revenue"]) > revenue_before, 200.0),
 		"steel reaches the steel press and unconnected materials are sold: %s" % press.get_group_counts())
-	check(not press.get_group_counts().has("copper") and not press.get_group_counts().has("wood"),
+	check(not press.get_group_counts().has("copper") and not press.get_group_counts().has("aluminium"),
 		"steel-linked press stays pure: %s" % press.get_group_counts())
 	check_eq(refed, [], "nothing went back into the sorter")
 	check_eq(sorter.get_hopper_count(), 0, "sorter hopper empty")

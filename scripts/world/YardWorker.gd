@@ -570,6 +570,11 @@ func _next_task() -> void:
 		_path = _path_to(station_spot.global_position)
 		_task = Task.TO_STATION
 		return
+	# Crowbar and hoist go back to the shed as soon as the next job does not
+	# need them (feedback 29.11.: no walking around with the crowbar).
+	if (_tool == TOOL_CROWBAR or _tool == TOOL_HOIST) and not _next_job_needs(_tool, device):
+		_go_return_tool()
+		return
 	if _carrying.is_empty() and _go_fetch_for_order():
 		return
 	if device == null and not _carries_heavy() and _carrying.size() < profile.carry_capacity:
@@ -640,6 +645,20 @@ func _next_task() -> void:
 		_go_return_tool()
 		return
 	_walk_to(_rest_point(), Task.TO_REST)
+
+
+## Whether the job the worker would do next needs this tool: the next item
+## to pick (if he can pick any) or, with empty hands and nothing to pick, the
+## next stash.
+func _next_job_needs(tool: String, device: ScrapItem) -> bool:
+	if device == null and not _carries_heavy() and _carrying.size() < profile.carry_capacity:
+		var item: ScrapItem = _find_item(not _carrying.is_empty())
+		if item != null:
+			return tool_needed_for(item) == tool
+	if not _carrying.is_empty():
+		return false
+	var stash: YardStash = _find_stash()
+	return stash != null and stash.definition.required_tool == tool
 
 
 func _rest_point() -> Vector3:

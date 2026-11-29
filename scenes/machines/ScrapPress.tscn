@@ -18,19 +18,23 @@ size = Vector3(0.32, 0.55, 0.4)
 [sub_resource type="BoxShape3D" id="hopper_shape"]
 size = Vector3(0.85, 0.5, 0.55)
 
+[sub_resource type="BoxShape3D" id="selector_shape"]
+size = Vector3(0.3, 0.4, 0.35)
+
 [sub_resource type="SphereMesh" id="lamp_mesh"]
 radius = 0.055
 height = 0.11
 radial_segments = 12
 rings = 6
 
-[node name="ScrapPress" type="Node3D" node_paths=PackedStringArray("tray", "hopper_point")]
+[node name="ScrapPress" type="Node3D" node_paths=PackedStringArray("tray", "hopper_point", "material_sign")]
 script = ExtResource("1_machine")
 profile = ExtResource("2_profile")
 item_catalog = ExtResource("3_items")
 item_scene = ExtResource("4_item")
 tray = NodePath("Tray")
 hopper_point = NodePath("Machine/HopperPoint")
+material_sign = NodePath("Machine/MaterialSign")
 
 [node name="Machine" type="Node3D" parent="."]
 
@@ -79,6 +83,36 @@ shape = SubResource("hopper_shape")
 
 [node name="InteractionPoint" type="Marker3D" parent="Machine/Hopper"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -0.7)
+
+[node name="Selector" type="StaticBody3D" parent="Machine" node_paths=PackedStringArray("machine")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("7_controls")
+machine = NodePath("../..")
+role = 2
+object_id = "machine_press_selector"
+name_key = "machine.scrap_press.selector"
+action_key = "ui.action.press_material"
+description_key = "machine.scrap_press.description"
+highlight_radius = 0.4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Machine/Selector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.75, -0.2)
+shape = SubResource("selector_shape")
+
+[node name="InteractionPoint" type="Marker3D" parent="Machine/Selector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -0.2)
+
+[node name="MaterialSign" type="Label3D" parent="Machine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0.2)
+billboard = 1
+double_sided = false
+modulate = Color(0.98, 0.9, 0.7, 1)
+outline_modulate = Color(0.16, 0.13, 0.11, 1)
+font_size = 40
+outline_size = 10
+pixel_size = 0.006
+text = "Stahl"
 
 [node name="HopperPoint" type="Marker3D" parent="Machine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, -0.62)

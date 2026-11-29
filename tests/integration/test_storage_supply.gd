@@ -126,14 +126,14 @@ func test_worker_stores_what_the_full_press_cannot_take() -> void:
 	var pair: Array = _press_with_storage(scene)
 	var press: ScrapPress = pair[0]
 	var storage: PlacedStorage = pair[1]
-	for item: ScrapItem in _pieces(scene, "scrap_wood_offcut", 5):
+	for item: ScrapItem in _pieces(scene, "scrap_copper_pipe", 3):
 		press.accept_item(item)
 	for item: ScrapItem in _pieces(scene, "scrap_empty_can", 1):
 		press.accept_item(item)
 	var guard: int = 0
 	while press.get_hopper_count() < press.profile.hopper_capacity and guard < 40:
 		guard += 1
-		var piece: ScrapItem = _pieces(scene, "scrap_rusted_bolt" if guard % 2 == 0 else "scrap_wood_offcut", 1)[0]
+		var piece: ScrapItem = _pieces(scene, "scrap_rusted_bolt" if guard % 2 == 0 else "scrap_copper_pipe", 1)[0]
 		if not press.accept_item(piece):
 			piece.set_state(ScrapItem.State.SOLD)
 			break

@@ -21,7 +21,17 @@ und Presse:
 |---|---|---|---|---|---|
 | Stahl | Schraube, Dose | Stahlballen | 6 | 22 Cr | ca. 15 Cr |
 | Kupfer & Elektronik | Kupferrohr, Kabelknäuel, Kupferkabel, Elektronikteile | Kupferballen | 4 | 40 Cr | ca. 29 Cr |
+| Aluminium | Alufelge (aus [Autowracks](car-wrecks.md)) | Aluballen | 4 | 34 Cr | 24 Cr |
 | Holz | Holzrest | Holzbündel | 6 | 17 Cr | 12 Cr |
+
+**Neu geordnet (29.11., Wunsch des Nutzers):** Schrottpresse und
+Sortiermaschine arbeiten mit Stahl, Kupfer & Elektronik und Aluminium. Holz hat
+eine eigene Maschine, den **Holzbündler** (ab Stufe 1, 90 Cr; dieselbe
+Pressen-Logik mit einem Profil nur für Holz). Jede Presse hat einen
+**Wahlschalter**: „Alle Materialien“, Stahl, Kupfer oder Aluminium. Ein Band
+von einer Sortierkiste legt das Material fest; dann zeigt der Schalter das nur
+an. Ein Schild über der Presse nennt das gewählte Material. Spielstände mit
+einem Band aus der alten Holzkiste verlieren nur dieses Band.
 
 Geräte (Radio, Toaster) werden vorher am Zerlegetisch zerlegt; ihre Ausbeute
 (Kupferkabel, Elektronikteile) geht in die Kette. Fundstücke wie die
@@ -29,10 +39,13 @@ Messingfigur, verschlossene Kisten und Träger werden direkt verkauft.
 
 ## Maschinen
 
-- **Schrottpresse** (bis zu 3, je 140 Cr): nimmt alle drei Gruppen an und
-  presst immer sortenrein; die Materialien warten im Trichter getrennt.
-- **Sortiermaschine** (1, 180 Cr): ein Trichter (hinten), drei Kisten = drei
-  Ausgänge: Stahl links, Kupfer & Elektronik vorne, Holz rechts. Jede Kiste
+- **Schrottpresse** (je 140 Cr, Anzahl nach [Betriebsstufe](business-levels.md)):
+  nimmt Stahl, Kupfer und Aluminium an, oder nur das am Wahlschalter gewählte
+  Material, und presst immer sortenrein; die Materialien warten im Trichter
+  getrennt.
+- **Holzbündler** (90 Cr): bündelt Holzreste zu Holzballen.
+- **Sortiermaschine** (180 Cr): ein Trichter (hinten), drei Kisten = drei
+  Ausgänge: Stahl links, Kupfer & Elektronik vorne, Aluminium rechts. Jede Kiste
   kann per Förderband eine eigene Presse speisen. Beim Verbinden entscheidet
   die Klickstelle an der Sortiermaschine, welche Kiste verbunden wird.
 - Ausbau-Beispiel: Magnetsammler → Band → Presse (Stahl); Sortiermaschine →

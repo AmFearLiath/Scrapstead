@@ -278,6 +278,15 @@ func get_save_state() -> Array:
 	return saved
 
 
+func _has_channel(uid: String, channel: String) -> bool:
+	for entry: Dictionary in placed.get_entries():
+		if entry["uid"] == uid:
+			for port: Dictionary in (entry["def"] as PlaceableDefinition).ports:
+				if str(port.get("channel", "")) == channel:
+					return true
+	return false
+
+
 ## Recreates links after the placed objects exist. Returns notes for skipped ones.
 func apply_save_state(saved: Array) -> PackedStringArray:
 	var notes: PackedStringArray = []
@@ -290,6 +299,11 @@ func apply_save_state(saved: Array) -> PackedStringArray:
 		var channel: String = str(entry.get("channel", ""))
 		if placed.get_node_for(from_uid) == null or placed.get_node_for(to_uid) == null:
 			notes.append("link %s -> %s dropped: machine missing" % [from_uid, to_uid])
+			continue
+		if not channel.is_empty() and not _has_channel(from_uid, channel):
+			# The output no longer exists (29.11.: the sorter's wood bin became
+			# the aluminium bin); the belt goes, the machines stay.
+			notes.append("link %s -> %s dropped: output '%s' gone" % [from_uid, to_uid, channel])
 			continue
 		var result: Dictionary = link(from_uid, to_uid, link_id, channel)
 		if not result["ok"]:

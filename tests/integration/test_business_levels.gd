@@ -237,3 +237,23 @@ func test_machines_are_tied_to_the_levels() -> void:
 	check(placed.remove(uid)["ok"], "press into storage")
 	check_eq(placed.get_offer_status(press), "available", "stored press can be placed again")
 
+
+
+## The level limits are the only caps on machines: no old fixed maximum may
+## cut them short (feedback 29.11.: three presses at level 3 instead of five).
+func test_no_fixed_maximum_below_the_level_limits() -> void:
+	var catalog: PlaceableCatalog = load("res://data/placeables/placeable_catalog.tres")
+	for definition: PlaceableDefinition in catalog.placeables:
+		if definition.level_limits.is_empty() or definition.max_count == 0:
+			continue
+		var highest: int = 0
+		for limit: int in definition.level_limits:
+			highest = maxi(highest, limit)
+		check(definition.max_count >= highest, "%s: max_count %d below level limit %d" % [definition.id,
+			definition.max_count, highest])
+	var stripper: PlaceableDefinition = catalog.get_definition("cable_stripper")
+	var sorter: PlaceableDefinition = catalog.get_definition("sorter")
+	for level: int in range(4):
+		var strippers: int = stripper.level_limits[mini(level, stripper.level_limits.size() - 1)]
+		var sorters: int = sorter.level_limits[mini(level, sorter.level_limits.size() - 1)]
+		check(strippers <= sorters, "level %d: no more cable strippers than sorting machines" % level)

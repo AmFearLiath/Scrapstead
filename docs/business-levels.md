@@ -31,7 +31,7 @@ Mehrwert, und die letzte Stufe war zu schnell erreicht. Darum gilt jetzt:
 | Stufe | Name | Thema | Ziele für den Aufstieg | Gebühr | Schaltet frei |
 |---|---|---|---|---|---|
 | 0 | Walts Schrottplatz | Handarbeit | (Start) | – | Werkzeuge, Korb, Karren, Eingang, Magnet, Juri |
-| 1 | Schrotthandel Scrapstead | Handel | 600 Cr verdient · Eingang · Juri · 8× Fundstellen durchsucht · 2 Aufträge | 100 Cr | 1 Presse · Ballenpaletten (2) · Annahmestelle · Schild |
+| 1 | Schrotthandel Scrapstead | Handel | 600 Cr verdient · Eingang · Juri · 8× Fundstellen durchsucht · 2 Aufträge | 100 Cr | 1 Presse · Holzbündler · Ballenpaletten (2) · Annahmestelle · Schild |
 | 2 | Recyclinghof Scrapstead | Verarbeitung | 3 000 Cr · Presse steht · 25 Ballen · 8 Aufträge · 5 Ladungen angekauft · 5 Geräte zerlegt | 400 Cr | Sortiermaschine · bis zu 3 Pressen · 4 Ballenpaletten · [Kabelschäler](cable-stripper.md) · Verkäufer öfter, Hausmeister Brandt · Schild |
 | 3 | Scrapstead Recycling | Industrie | 10 000 Cr · Sortiermaschine · Krulls Brache · Hanna · 100 Ballen · 20 Aufträge · 20 Ladungen | 1 200 Cr | bis zu 5 Pressen, 2 Sortiermaschinen, 2 Kabelschäler, 6 Ballenpaletten · zweite Annahmestelle, Abrissfirma Kessler · [Autowracks](car-wrecks.md): 2 Wrackstellplätze, Autopresse, Aluminium · Schild · (geplant: Schredder, Transportwagen) |
 
@@ -59,10 +59,17 @@ Autowrack-Platz (braucht viel Fläche) und Betriebsgebäude mit Reichweite.
 | Bauteil | Stufe 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
 | Schrottpresse | – | 1 | 3 | 5 |
+| Holzbündler | – | 1 | 2 | 3 |
 | Sortiermaschine | – | – | 1 | 2 |
 | Kabelschäler | – | – | 1 | 2 |
 | Ballenpalette | – | 2 | 4 | 6 |
 | Annahmestelle | – | 1 | 1 | 2 |
+
+Die Stufengrenzen sind die einzige Obergrenze. Bis zum 29.11. hatten Presse (3)
+und Sortiermaschine (1) noch eine alte feste Höchstzahl, die die neuen Grenzen
+still deckelte; deshalb wirkte der Kabelschäler (2) großzügiger als Presse und
+Sortiermaschine. Ein Datentest verhindert das jetzt, und es gibt nie mehr
+Kabelschäler als Sortiermaschinen.
 
 Bestehende Spielstände behalten ihre Maschinen. Was schon steht, bleibt
 stehen, und Maschinen aus dem Lager lassen sich immer wieder aufstellen.

@@ -1001,3 +1001,9 @@ Referenz: [Betriebsstufen](business-levels.md), [Annahmestelle](scrap-intake.md)
 **Beschluss (mit dem Nutzer abgestimmt):** Phase „Industrie“ bekommt Wrackstellplätze (bis zu zwei) und eine Autopresse. Die Wracks kommen von selbst (Abschleppdienst Kowalski, alle 5 Minuten) und kosten nichts; der Spieler schraubt die Teile mit gehaltenem E ab. Die Autopresse holt sich die Karosserie selbst, wenn sie höchstens 6 m entfernt steht. Ohne Presse nimmt Kowalski die Karosserie für 12 Cr zurück, damit der Stellplatz nie blockiert. Aluminium wird die vierte Materialgruppe der normalen Presse; die Sortiermaschine bleibt bei drei Ausgängen. Der Takt war zuerst 4 Minuten; mit gut 32 Cr pro Minute je Stellplatz war das zu viel für so wenig Handarbeit, deshalb 5 Minuten (etwa 26 Cr pro Minute).
 
 Referenz: [Autowracks](car-wrecks.md).
+
+## 29.11.2026 — Holz bekommt eine eigene Maschine, Pressen einen Wahlschalter
+
+**Beschluss (Vorschlag des Nutzers):** Mit Aluminium hätte eine Presse ohne Sortierband vier Materialien gemischt. Holz bekommt deshalb eine eigene Maschine, den Holzbündler. Presse und Sortiermaschine arbeiten mit Stahl, Kupfer & Elektronik und Aluminium; die Holzkiste der Sortiermaschine wird zur Alukiste. An jeder Presse wählt der Spieler das Material (alle, Stahl, Kupfer, Aluminium); ein Band aus der Sortiermaschine legt es fest. Der Holzbündler nutzt dieselbe Pressen-Logik (Bänder, Mitarbeiter, Lager, Spielstand) mit einem eigenen Profil.
+
+**Dazu:** Am Tresen wählt der Spieler, was er abgibt oder verkauft (Häkchen pro Auftrag und Teilesorte). Juri und Hanna bringen Brechstange und Flaschenzug zurück, sobald die nächste Arbeit sie nicht braucht. Presse und Sortiermaschine hatten noch alte feste Höchstzahlen (3 und 1), die die Stufengrenzen still deckelten; sie sind entfernt.

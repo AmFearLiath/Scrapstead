@@ -11,8 +11,8 @@ Entscheidungen dazu stehen im [Entscheidungsprotokoll](decision-log.md).
 |---|---|---|---|---|---|
 | bale_steel | 6 | 2.5 | 15.0 | 22 | +47 % |
 | bale_copper | 4 | 7.3 | 29.0 | 40 | +38 % |
-| bale_wood | 6 | 2.0 | 12.0 | 17 | +42 % |
 | bale_aluminium | 4 | 6.0 | 24.0 | 34 | +42 % |
+| bale_wood | 6 | 2.0 | 12.0 | 17 | +42 % |
 
 ## Einmalig: Startgelände
 

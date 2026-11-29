@@ -226,7 +226,8 @@ func deliver_items(items: Array[ScrapItem], wallet: Wallet) -> Dictionary:
 
 
 ## Previews which carried items would go toward active orders (priority over regular sale).
-func preview_delivery(inventory: CarryInventory, catalog: ItemCatalog) -> Dictionary:
+## `skip`: order IDs the player chose not to serve now (sell panel).
+func preview_delivery(inventory: CarryInventory, catalog: ItemCatalog, skip: Dictionary = {}) -> Dictionary:
 	var consumed_ids: Array[String] = []
 	var claimed: Dictionary = {}
 	var consumed_by_order: Array[Dictionary] = []
@@ -236,7 +237,7 @@ func preview_delivery(inventory: CarryInventory, catalog: ItemCatalog) -> Dictio
 		for active_entry: Dictionary in _active:
 			var order_id: String = str(active_entry["id"])
 			var definition: OrderDefinition = table.get_definition(order_id)
-			if definition == null:
+			if definition == null or skip.has(order_id):
 				continue
 			var targets: Dictionary = definition.get_target_counts()
 			var already: Dictionary = active_entry.get("delivered", {})
@@ -294,8 +295,9 @@ func preview_delivery(inventory: CarryInventory, catalog: ItemCatalog) -> Dictio
 
 
 ## Delivers matching carried items to active orders, pays completed rewards and updates state.
-func deliver_from_inventory(inventory: CarryInventory, catalog: ItemCatalog, wallet: Wallet) -> Dictionary:
-	var preview: Dictionary = preview_delivery(inventory, catalog)
+func deliver_from_inventory(inventory: CarryInventory, catalog: ItemCatalog, wallet: Wallet,
+		skip: Dictionary = {}) -> Dictionary:
+	var preview: Dictionary = preview_delivery(inventory, catalog, skip)
 	var consumed_ids: Array = preview["consumed_object_ids"]
 	if consumed_ids.is_empty():
 		return preview

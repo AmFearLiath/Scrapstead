@@ -6,7 +6,7 @@ The press is built from groups for ScrapPressAnimator: Ram (moved down along
 the press axis; origin at the ram's top), Lever (rotated about X).
 """
 import kit
-from kit import box, cylinder, group, patch, rivet, sphere, tape, wonk
+from kit import box, cylinder, group, patch, rivet, sphere, tape, torus, wonk
 
 RAM_TOP = 1.55
 
@@ -66,6 +66,14 @@ def build_scrap_press():
     box("ControlBox", (0.68, -0.4, 0.72), (0.22, 0.3, 0.5), "steel_light", parent=root, bevel=0.03)
     box("ControlFace", (0.795, -0.4, 0.76), (0.01, 0.22, 0.32), "cream", parent=root, bevel=0.0)
     sphere("Lamp", (0.68, -0.4, 1.0), 0.05, "mustard", parent=root)
+    # Material selector (feedback 29.11.): a dial box behind the control box.
+    box("DialBox", (0.66, 0.2, 0.72), (0.2, 0.26, 0.3), "steel", parent=root, bevel=0.02)
+    cylinder("DialFace", (0.765, 0.2, 0.74), 0.09, 0.01, "cream", vertices=16, rotation=(0, 90, 0), parent=root,
+             bevel=0.0)
+    for index, colour in enumerate(("steel_light", "copper", "alu")):
+        box(f"DialMark{index}", (0.772, 0.2 + (index - 1) * 0.05, 0.8), (0.005, 0.03, 0.03), colour, parent=root,
+            bevel=0.0)
+    box("DialKnob", (0.78, 0.2, 0.74), (0.03, 0.03, 0.12), "red", parent=root, bevel=0.008, rotation=(30, 0, 0))
     lever = group("Lever", location=(0.82, -0.4, 0.66), parent=root)
     cylinder("LeverRod", (0, 0, 0.18), 0.02, 0.36, "ink", vertices=8, parent=lever)
     sphere("LeverKnob", (0, 0, 0.37), 0.05, "red", parent=lever)
@@ -74,6 +82,59 @@ def build_scrap_press():
         bevel=0.01)
     box("SignInk", (-0.692, -0.3, 1.27), (0.005, 0.32, 0.04), "ink", parent=root, rotation=(0, 0, 4), bevel=0.0)
     box("SignInk2", (-0.692, -0.3, 1.2), (0.005, 0.22, 0.03), "red", parent=root, rotation=(0, 0, 4), bevel=0.0)
+    return root
+
+
+def build_wood_bundler():
+    """Wood bundler (feedback 29.11.: wood gets its own machine): a sturdy
+    workbench press that squeezes offcuts into a strapped bundle. Same layout
+    as the scrap press - hopper crate at the back, control box on the right,
+    tray at the front - so it shares the machine scene logic. Ram = the
+    strapping head."""
+    kit.seed(1491)
+    root = kit.root("WoodBundler")
+    for side, x in (("L", -0.62), ("R", 0.62)):
+        box(f"Leg{side}F", (x, -0.45, 0.25), (0.14, 0.14, 0.5), "wood_dark", parent=root, bevel=0.02)
+        box(f"Leg{side}B", (x, 0.45, 0.25), (0.14, 0.14, 0.5), "wood_dark", parent=root, bevel=0.02)
+    top = box("Bench", (0, 0, 0.55), (1.4, 1.15, 0.12), "wood", parent=root, bevel=0.03, jitter=0.01)
+    wonk(top, 0.6)
+    box("Rail", (0, -0.5, 0.3), (1.2, 0.06, 0.08), "wood_dark", parent=root, bevel=0.01)
+    # Bundling cradle: two curved jaws (boxes) the wood lies in.
+    for side, x in (("L", -0.36), ("R", 0.36)):
+        box(f"Jaw{side}", (x, 0.0, 0.78), (0.1, 0.7, 0.34), "green", parent=root, bevel=0.03,
+            rotation=(0, -12 if x < 0 else 12, 0))
+    box("Cradle", (0, 0.0, 0.63), (0.62, 0.7, 0.04), "steel_light", parent=root, bevel=0.01)
+    # Frame with the strapping head.
+    for side, x in (("L", -0.55), ("R", 0.55)):
+        box(f"Post{side}", (x, 0.05, 1.15), (0.1, 0.12, 1.2), "wood_dark", parent=root, bevel=0.02)
+    box("Beam", (0, 0.05, 1.78), (1.25, 0.18, 0.14), "green", parent=root, bevel=0.03)
+    ram = group("Ram", location=(0, 0.0, RAM_TOP), parent=root)
+    box("Head", (0, 0.0, -0.4), (0.5, 0.5, 0.16), "steel", parent=ram, bevel=0.02)
+    cylinder("HeadRod", (0, 0.0, -0.18), 0.05, 0.35, "steel_light", vertices=10, parent=ram)
+    box("StrapGuide", (0, -0.26, -0.45), (0.5, 0.02, 0.06), "mustard", parent=ram, bevel=0.0)
+    cylinder("StrapReel", (0.68, 0.3, 1.2), 0.14, 0.08, "steel_light", vertices=14, rotation=(0, 90, 0), parent=root)
+    torus("StrapCoil", (0.7, 0.3, 1.2), 0.11, 0.025, "mustard", rotation=(0, 90, 0), parent=root)
+    # Hopper crate at the back.
+    box("HopperFloor", (0, 0.62, 1.0), (0.7, 0.42, 0.04), "wood_light", parent=root, rotation=(-28, 0, 0),
+        bevel=0.01)
+    for side, x in (("L", -0.36), ("R", 0.36)):
+        box(f"HopperSide{side}", (x, 0.66, 1.12), (0.04, 0.46, 0.28), "wood", parent=root, rotation=(-28, 0, 0),
+            bevel=0.01)
+    box("HopperBack", (0, 0.86, 1.2), (0.76, 0.04, 0.28), "wood", parent=root, bevel=0.01)
+    for index in range(2):
+        box(f"HopperLeg{index}", (-0.3 + index * 0.6, 0.84, 0.6), (0.05, 0.05, 0.8), "wood_dark", parent=root,
+            bevel=0.01)
+    for index in range(3):
+        box(f"Offcut{index}", (-0.15 + index * 0.15, 0.7, 1.15 + index * 0.02), (0.08, 0.3, 0.05), "wood_light",
+            parent=root, bevel=0.005, rotation=(-28, 0, index * 8))
+    # Control box like the press.
+    box("ControlBox", (0.68, -0.4, 0.72), (0.22, 0.3, 0.5), "steel_light", parent=root, bevel=0.03)
+    box("ControlFace", (0.795, -0.4, 0.76), (0.01, 0.22, 0.32), "cream", parent=root, bevel=0.0)
+    lever = group("Lever", location=(0.82, -0.4, 0.66), parent=root)
+    cylinder("LeverRod", (0, 0, 0.18), 0.02, 0.36, "ink", vertices=8, parent=lever)
+    sphere("LeverKnob", (0, 0, 0.37), 0.05, "green", parent=lever)
+    box("Sign", (-0.7, -0.2, 0.95), (0.02, 0.4, 0.22), "wood_light", parent=root, rotation=(0, 0, 3), bevel=0.01)
+    box("SignInk", (-0.712, -0.2, 0.97), (0.005, 0.3, 0.04), "green", parent=root, rotation=(0, 0, 3), bevel=0.0)
     return root
 
 
@@ -176,7 +237,7 @@ def build_conveyor_corner():
 def build_sorter():
     """The sorting machine: a hopper at the back drops scrap into a rattling
     drum; three chutes lead to three bins - steel to the left, copper and
-    electronics to the front, wood to the right - each with a painted sign.
+    electronics to the front, aluminium to the right - each with a painted sign.
     Footprint 2.5 x 2.5 m. Groups for SorterAnimator: Drum (spins about X)."""
     kit.seed(1471)
     root = kit.root("Sorter")
@@ -209,7 +270,7 @@ def build_sorter():
     # Three chutes and bins.
     chutes = {"Steel": ((-0.62, 0, 0.62), (0, 0, -90), "steel"),
               "Copper": ((0, -0.62, 0.62), (0, 0, 0), "copper"),
-              "Wood": ((0.62, 0, 0.62), (0, 0, 90), "mustard")}
+              "Alu": ((0.62, 0, 0.62), (0, 0, 90), "alu")}
     for name, (location, rotation, colour) in chutes.items():
         chute = group(f"Chute{name}", location=location, rotation=rotation, parent=root)
         box(f"ChuteFloor{name}", (0, 0, 0), (0.34, 0.55, 0.03), "steel_light", parent=chute,
@@ -217,7 +278,7 @@ def build_sorter():
         for side, x in (("L", -0.17), ("R", 0.17)):
             box(f"ChuteSide{name}{side}", (x, 0, 0.05), (0.03, 0.55, 0.1), colour, parent=chute,
                 rotation=(38, 0, 0), bevel=0.005)
-    bins = {"Steel": (-1.0, 0.0, "steel"), "Copper": (0.0, -1.0, "copper"), "Wood": (1.0, 0.0, "wood")}
+    bins = {"Steel": (-1.0, 0.0, "steel"), "Copper": (0.0, -1.0, "copper"), "Alu": (1.0, 0.0, "alu")}
     for name, (x, y, colour) in bins.items():
         horizontal = abs(x) > 0.5
         w, d = (0.5, 0.9) if horizontal else (0.9, 0.5)
@@ -239,6 +300,7 @@ def build_sorter():
 
 
 ASSETS = {
+    "wood_bundler": (build_wood_bundler, {"focus": (0, 0, 0.8), "ortho_scale": 2.6}),
     "scrap_press": (build_scrap_press, {"focus": (0, 0, 1.0), "ortho_scale": 3.2}),
     "press_tray": (build_press_tray, {"focus": (0, 0, 0.1), "ortho_scale": 1.6}),
     "bale_steel": (build_bale_steel, {"focus": (0, 0, 0.17), "ortho_scale": 0.8}),

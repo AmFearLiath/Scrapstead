@@ -55,9 +55,14 @@ var _installed: bool = false
 var _incoming: Array[Dictionary] = []
 ## Prefix of the items this machine creates; unique per placed machine.
 var _prefix: String = OBJECT_PREFIX
-## When linked to a sorter channel ("steel", "copper", "wood"), only that
+## When linked to a sorter channel ("steel", "copper", "aluminium"), only that
 ## material group may enter the hopper (by belt, Juri or hand).
 var dedicated_group: String = ""
+## The player's choice at the selector (feedback 29.11.): "" = every material
+## of the profile. A sorter link (dedicated_group) overrides it.
+var chosen_group: String = ""
+## Shows the material it takes (optional Label3D on the machine).
+@export var material_sign: Label3D
 
 
 ## `objects` is the scene's live registry (object ID -> Interactable).
@@ -70,6 +75,7 @@ func setup(objects: Dictionary, uid: String = "") -> void:
 				(node as Interactable).object_id += "_" + uid
 	_timer = get_cycle_seconds()
 	_installed = true
+	update_material_sign()
 	_update_status()
 
 
@@ -143,10 +149,48 @@ func get_port_position(kind: String) -> Vector3:
 func accepts_item_type(item_id: String) -> bool:
 	if profile == null or not profile.accepts(item_id):
 		return false
-	if not dedicated_group.is_empty():
+	var only: String = get_material_filter()
+	if not only.is_empty():
 		var group: MaterialGroup = profile.group_for(item_id)
-		return group != null and group.id == dedicated_group
+		return group != null and group.id == only
 	return true
+
+
+## The material group it takes now; "" = all of its profile.
+func get_material_filter() -> String:
+	return dedicated_group if not dedicated_group.is_empty() else chosen_group
+
+
+## Whether the player can choose a material (more than one, no sorter link).
+func can_choose_material() -> bool:
+	return profile != null and profile.groups.size() > 1 and dedicated_group.is_empty()
+
+
+## Steps the choice: all -> first material -> ... -> all. Returns the new one.
+func cycle_material() -> String:
+	if not can_choose_material():
+		return get_material_filter()
+	var options: PackedStringArray = [""]
+	for group: MaterialGroup in profile.groups:
+		options.append(group.id)
+	chosen_group = options[(options.find(chosen_group) + 1) % options.size()]
+	update_material_sign()
+	return chosen_group
+
+
+## Localized name of what it takes ("Steel" or "All materials").
+func get_material_name() -> String:
+	var only: String = get_material_filter()
+	for group: MaterialGroup in profile.groups:
+		if group.id == only:
+			return tr(group.name_key)
+	return tr("ui.press.material_all")
+
+
+func update_material_sign() -> void:
+	if material_sign != null:
+		material_sign.text = get_material_name()
+		material_sign.visible = profile != null and profile.groups.size() > 1
 
 
 func get_output_item_ids(_channel: String = "") -> PackedStringArray:
@@ -291,13 +335,18 @@ func get_save_state() -> Dictionary:
 	for entry: Dictionary in _live:
 		items.append({"id": entry["id"], "item": entry["item"], "slot": entry["slot"]})
 	return {"on": _switched_on, "timer": snappedf(_timer, 0.01), "hopper": _saved_hopper(),
-		"counter": _counter, "items": items}
+		"counter": _counter, "items": items, "material": chosen_group}
 
 
 func apply_save_state(state: Dictionary) -> void:
 	_switched_on = bool(state.get("on", true))
 	_timer = float(state.get("timer", get_cycle_seconds()))
 	_counter = int(state.get("counter", 0))
+	chosen_group = ""
+	for group: MaterialGroup in profile.groups if profile != null else []:
+		if group.id == str(state.get("material", "")):
+			chosen_group = group.id
+	update_material_sign()
 	_hopper.clear()
 	for item_id: Variant in state.get("hopper", []):
 		if profile != null and profile.accepts(str(item_id)) and _hopper.size() < profile.hopper_capacity:

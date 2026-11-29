@@ -32,10 +32,13 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only == "wrecks":
+	if _only == "wrecks" or _only == "materials":
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
-		await _wreck_shots(scene, scene.get_node("Player"))
+		if _only == "wrecks":
+			await _wreck_shots(scene, scene.get_node("Player"))
+		else:
+			await _material_shots(scene, scene.get_node("Player"))
 		quit()
 		return
 	await _shot("03a_walts_letter")
@@ -333,6 +336,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _stripper_shots(scene, player)
 	await _storage_supply_shots(scene, player)
 	await _wreck_shots(scene, player)
+	await _material_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -621,6 +625,56 @@ func _wreck_shots(scene: Node, player: Node3D) -> void:
 	scene.build_menu.close_catalog()
 	scene.exit_build_mode()
 	await _frames(10)
+
+
+## Press with its material dial and sign, the wood bundler, and the counter
+## with tick boxes (docs/processing-chain.md, feedback 29.11.).
+func _material_shots(scene: Node, player: Node3D) -> void:
+	var placed: PlacedObjects = scene.get_placed()
+	for level: int in [1, 2]:
+		scene._story.set_flag("business_level_%d" % level)
+	scene.get_wallet().credit(1000, "capture-materials", "test")
+	var press_uid: String = _place_free(placed, "scrap_press", Vector2i(14, -26), Callable())
+	var bundler_uid: String = _place_free(placed, "wood_bundler", Vector2i(14, -26), Callable())
+	if press_uid.is_empty() or bundler_uid.is_empty():
+		print("capture: no place for press and bundler")
+		return
+	var press: ScrapPress = placed.get_node_for(press_uid) as ScrapPress
+	press.cycle_material()
+	press.cycle_material()
+	press.cycle_material()
+	var dial: Interactable = press.get_node("Machine/Selector")
+	player.place(dial.get_interaction_point() + Vector3(0.2, 0.1, 0.3), PI * 0.5)
+	scene.get_node("GameplayCamera")._target_zoom = 9.0
+	await _wait_for(func() -> bool: return false, 1.4)
+	await _shot("62p_press_dial_aluminium")
+	var bundler: ScrapPress = placed.get_node_for(bundler_uid) as ScrapPress
+	for item: ScrapItem in scene.get_deliveries().deliver_items(PackedStringArray(["scrap_wood_offcut",
+			"scrap_wood_offcut", "scrap_wood_offcut", "scrap_wood_offcut", "scrap_wood_offcut", "scrap_wood_offcut"])):
+		bundler.accept_item(item)
+	bundler._process(bundler.get_cycle_seconds() + 0.1)
+	var controls: Interactable = bundler.get_node("Machine/Controls")
+	player.place(controls.get_interaction_point() + Vector3(0.4, 0.1, 0.8), PI * 0.75)
+	await _wait_for(func() -> bool: return false, 1.4)
+	await _shot("62q_wood_bundler")
+	# The counter with an order and loose pieces in the basket.
+	var orders: YardOrders = scene.yard_orders
+	orders.accept_order("order_pohl_wood_01")
+	for item_id: String in ["scrap_wood_offcut", "scrap_wood_offcut", "scrap_wire_coil", "scrap_empty_can",
+			"scrap_rusted_bolt"]:
+		var item: ScrapItem = scene.get_deliveries().deliver_items(PackedStringArray([item_id]))[0]
+		scene._context.inventory.add(item.object_id, item_id)
+		item.set_state(ScrapItem.State.CARRIED)
+	var counter: SellStation = scene._first_of_type("SellStation") as SellStation
+	player.place(counter.get_interaction_point() + Vector3(0, 0.1, 0.6), PI)
+	await _frames(20)
+	scene._on_interaction_finished(counter.object_id, counter.interact(scene._context))
+	await _frames(10)
+	scene.sell_panel.set_line_selected("item:scrap_wire_coil", false)
+	await _frames(20)
+	await _shot("62r_counter_selection")
+	scene.sell_panel._close({})
+	await _frames(5)
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

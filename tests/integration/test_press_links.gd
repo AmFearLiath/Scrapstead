@@ -65,7 +65,7 @@ func test_data_is_valid_and_translated() -> void:
 	var profile: PressProfile = load("res://data/machines/scrap_press.tres")
 	var catalog: ItemCatalog = load("res://data/items/item_catalog.tres")
 	check(profile.validate(catalog).is_empty(), "profile valid: %s" % ", ".join(profile.validate(catalog)))
-	check_eq(profile.groups.size(), 4, "steel, copper & electronics, wood, aluminium")
+	check_eq(profile.groups.size(), 3, "steel, copper & electronics, aluminium (wood has its own machine)")
 	for group: MaterialGroup in profile.groups:
 		var bale: ItemDefinition = catalog.get_definition(group.bale_item)
 		var average: float = 0.0
@@ -78,7 +78,7 @@ func test_data_is_valid_and_translated() -> void:
 		check(bale.carry_size < group.pieces_per_bale, "%s bale saves basket room" % group.id)
 		check(tr(group.name_key) != group.name_key, "%s named" % group.id)
 	var placeable: PlaceableDefinition = load("res://data/placeables/scrap_press.tres")
-	check_eq(placeable.max_count, 3, "up to three presses")
+	check_eq(placeable.level_limits[placeable.level_limits.size() - 1], 5, "up to five presses at the top level")
 	var kinds: Array = []
 	for port: Dictionary in placeable.ports:
 		kinds.append(port["kind"])
@@ -252,27 +252,92 @@ func test_mixed_hopper_never_deadlocks() -> void:
 	var scene: Node = await _new_game()
 	var uid: String = _place(scene, "scrap_press", Vector2i(30, -40))
 	var press: ScrapPress = _press(scene, uid)
-	check(press.profile.hopper_capacity >= 18, "hopper holds 3x6 so 5+5+2 from older saves can finish")
+	check(press.profile.hopper_capacity >= 18, "hopper holds enough so a mixed load can always finish a bale")
 	for i: int in 5:
 		press._hopper.append("scrap_rusted_bolt")
-		press._hopper.append("scrap_wood_offcut")
+	for i: int in 3:
+		press._hopper.append("scrap_alu_rim")
 	for i: int in 2:
 		press._hopper.append("scrap_wire_coil")
-	check(press.can_accept("scrap_rusted_bolt"), "5+5+2 can still accept steel to finish a bale")
-	check(press.can_accept("scrap_wood_offcut"), "5+5+2 can still accept wood to finish a bale")
-	# Even if capacity is tight, accepting a piece that would leave too few slots to finish any bale is refused.
-	press._hopper.clear()
-	for i: int in 5:
-		press._hopper.append("scrap_rusted_bolt")
-		press._hopper.append("scrap_wood_offcut")
-	for i: int in 7:
-		press._hopper.append("scrap_wire_coil") # 17/18 (wait: copper would already press; test with 5+5+1 at cap 12)
+	check(press.can_accept("scrap_rusted_bolt"), "5+3+2 can still accept steel to finish a bale")
+	check(press.can_accept("scrap_alu_rim"), "5+3+2 can still accept a rim to finish a bale")
+	# Even if capacity is tight, a piece that would leave too few slots to finish any bale is refused.
 	press._hopper.clear()
 	press.profile = press.profile.duplicate()
-	press.profile.hopper_capacity = 12
+	press.profile.hopper_capacity = 11
 	for i: int in 5:
 		press._hopper.append("scrap_rusted_bolt")
-		press._hopper.append("scrap_wood_offcut")
-	press._hopper.append("scrap_wire_coil") # 11/12: 5 steel, 5 wood, 1 copper, 1 free slot
+	for i: int in 3:
+		press._hopper.append("scrap_alu_rim")
+	for i: int in 2:
+		press._hopper.append("scrap_wire_coil") # 10/11: 5 steel, 3 aluminium, 2 copper, 1 free slot
 	check(press.can_accept("scrap_rusted_bolt"), "last slot accepts steel to complete 6/6")
-	check(not press.can_accept("scrap_wire_coil"), "last slot refuses copper that would deadlock at 5/5/2")
+	check(press.can_accept("scrap_alu_rim"), "last slot accepts a rim to complete 4/4")
+	check(not press.can_accept("scrap_wire_coil"), "last slot refuses copper that would deadlock at 5/3/3")
+
+
+## The material dial (feedback 29.11.): a press takes all of its materials or
+## only the chosen one; a sorter belt decides instead; the choice is saved.
+func test_material_dial() -> void:
+	var scene: Node = await _new_game()
+	var uid: String = _place(scene, "scrap_press", Vector2i(30, -40))
+	var press: ScrapPress = _press(scene, uid)
+	var dial: PressControls = press.get_node("Machine/Selector") as PressControls
+	check(dial.is_interaction_available(), "the dial can be used")
+	check_eq(press.get_material_filter(), "", "takes everything at first")
+	check(press.can_accept("scrap_rusted_bolt") and press.can_accept("scrap_alu_rim"), "steel and rims")
+	var chosen: Array = []
+	for index: int in 4:
+		check(dial.interact(scene._context)["success"], "dial turned")
+		chosen.append(press.get_material_filter())
+	check_eq(chosen, ["steel", "copper", "aluminium", ""], "steps through the materials and back")
+	press.cycle_material()
+	press.cycle_material()
+	press.cycle_material()
+	check_eq(press.get_material_filter(), "aluminium", "aluminium only")
+	check(press.can_accept("scrap_alu_rim") and not press.can_accept("scrap_rusted_bolt"), "rims yes, bolts no")
+	check_eq(press.material_sign.text, tr("material.aluminium"), "the sign says it")
+	var juri: YardWorker = scene.get_worker()
+	juri._carrying.assign(scene.get_deliveries().deliver_items(PackedStringArray(["scrap_rusted_bolt"])))
+	check(juri._feed_target() != press, "Juri does not bring bolts to the aluminium press")
+	juri._carrying.clear()
+	press.dedicated_group = "steel"
+	check(not press.can_choose_material(), "a sorter belt decides")
+	check(not dial.check_requirements(scene._context)["ok"], "the dial says so")
+	press.dedicated_group = ""
+	check(scene.save_game(), "save succeeds")
+	_session.continue_game()
+	await wait_process_frames(2)
+	scene = await wait_for_scene(YARD)
+	await wait_physics_frames(3)
+	var restored: ScrapPress = scene.get_placed().get_nodes_of("scrap_press")[0] as ScrapPress
+	check_eq(restored.get_material_filter(), "aluminium", "choice kept after loading")
+
+
+## Wood has its own machine (feedback 29.11.): the wood bundler presses only
+## wood, shares the press logic and counts as a press for the workers.
+func test_wood_bundler() -> void:
+	var scene: Node = await _new_game()
+	var press_profile: PressProfile = load("res://data/machines/scrap_press.tres")
+	check(not press_profile.accepts("scrap_wood_offcut"), "no wood in the scrap press")
+	var uid: String = _place(scene, "wood_bundler", Vector2i(30, -40))
+	var bundler: ScrapPress = scene.get_placed().get_node_for(uid) as ScrapPress
+	check(bundler != null and bundler.profile.id == "wood_bundler", "a wood bundler")
+	check(not bundler.can_accept("scrap_rusted_bolt"), "no steel")
+	check(not (bundler.get_node("Machine/Selector") if bundler.has_node("Machine/Selector") else null), "no dial")
+	var wood: Array[ScrapItem] = scene.get_deliveries().deliver_items(PackedStringArray(["scrap_wood_offcut",
+		"scrap_wood_offcut", "scrap_wood_offcut", "scrap_wood_offcut", "scrap_wood_offcut", "scrap_wood_offcut"]))
+	for item: ScrapItem in wood:
+		check(bundler.accept_item(item), "wood in")
+	bundler._process(bundler.get_cycle_seconds() + 0.1)
+	check_eq(bundler.get_output_items().size(), 1, "one bundle")
+	check_eq(bundler.get_output_items()[0].get_item_id(), "bale_wood", "a wood bale")
+	check(scene._chain_outputs().has(bundler.get_output_items()[0]), "workers fetch it")
+	check(scene._chain_machines().has(bundler), "workers feed it")
+	for locale: String in ["de", "en"]:
+		TranslationServer.set_locale(locale)
+		for key: String in ["machine.wood_bundler.name", "machine.wood_bundler.description",
+				"placeable.wood_bundler.description", "ui.press.material_all", "ui.action.press_material",
+				"business.unlock.wood_bundler"]:
+			check(tr(key) != key, "%s translated (%s)" % [key, locale])
+	TranslationServer.set_locale("de")

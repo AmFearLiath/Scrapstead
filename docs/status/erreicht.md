@@ -109,6 +109,15 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   Die Autopresse holt sich die leere Karosserie und macht ein Autopaket;
   Felgen werden zu Aluballen. [car-wrecks](../car-wrecks.md)
 
+### Holzbündler, Wahlschalter, Auswahl am Tresen
+- Holz hat eine eigene Maschine; Presse und Sortiermaschine arbeiten mit Stahl,
+  Kupfer und Aluminium; jede Presse hat einen Wahlschalter für ihr Material.
+  [processing-chain](../processing-chain.md)
+- Am Tresen wählt der Spieler mit Häkchen, welche Aufträge er bedient und welche
+  Teile er verkauft; der Rest bleibt im Korb.
+- Juri und Hanna bringen Brechstange und Flaschenzug zurück, sobald die nächste
+  Arbeit sie nicht braucht.
+
 ### Bausystem
 - 0,5-m-Raster, Drehen, Platzieren, Verschieben, Entfernen ins Lager,
   Rückgängig/Wiederholen (50 Schritte), Vorschau mit Begründung in einem Satz.

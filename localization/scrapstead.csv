@@ -67,7 +67,7 @@ ui.sell.detail,{count} item(s) · {total} Cr,{count} Teil(e) · {total} Cr
 ui.sell.nothing_short,Nothing to sell,Nichts zu verkaufen
 ui.sell.nothing,You have nothing to sell. Collect scrap in the yard first.,Du hast nichts zu verkaufen. Sammle zuerst Schrott auf dem Hof.
 ui.sell.title,Scrap Counter,Annahmetresen
-ui.sell.subtitle,Fixed prices. Everything you carry is sold together.,"Feste Preise. Alles, was du trägst, wird zusammen verkauft."
+ui.sell.subtitle,Fixed prices. Untick what you want to keep - it stays in your basket.,"Feste Preise. Nimm das Häkchen weg, was du behalten willst – es bleibt im Korb."
 ui.sell.line_count,{count} × {unit} Cr,{count} × {unit} Cr
 ui.sell.total,Total,Gesamt
 ui.sell.confirm,Sell for {credits} Cr,Für {credits} Cr verkaufen
@@ -639,8 +639,8 @@ ui.stash.result.pallets.2,A loose board comes away. Then another one. Oops.,Ein 
 ui.stash.result.pallets.3,"Pallets: the furniture of the future, says Juri. Walt sold them.","Paletten: die Möbel der Zukunft, sagt Juri. Walt hat sie verkauft."
 machine.scrap_press.name,Scrap press,Schrottpresse
 machine.scrap_press.hopper,Press hopper,Einfülltrichter der Presse
-machine.scrap_press.description,"Squeezes scrap into bales: steel, copper & electronics or wood - one material per bale. A bale is worth clearly more than its pieces and takes far less room in the basket. Feed it by hand or connect it with a conveyor.","Presst Schrott zu Ballen: Stahl, Kupfer & Elektronik oder Holz - pro Ballen ein Material. Ein Ballen ist deutlich mehr wert als seine Einzelteile und braucht viel weniger Platz im Korb. Füttere sie von Hand oder verbinde sie per Förderband."
-placeable.scrap_press.description,"Presses steel, copper & electronics or wood into bales. Hopper at the back, bales come out in front. Up to 3.","Presst Stahl, Kupfer & Elektronik oder Holz zu Ballen. Trichter hinten, Ballen kommen vorne raus. Bis zu 3 Stück."
+machine.scrap_press.description,"Squeezes scrap into bales: steel, copper & electronics or aluminium - one material per bale. Use the dial to choose what it takes. A bale is worth clearly more than its pieces and takes far less room in the basket. Feed it by hand or connect it with a conveyor.","Presst Schrott zu Ballen: Stahl, Kupfer & Elektronik oder Aluminium – pro Ballen ein Material. Am Wahlschalter legst du fest, was sie annimmt. Ein Ballen ist deutlich mehr wert als seine Einzelteile und braucht viel weniger Platz im Korb. Füttere sie von Hand oder verbinde sie per Förderband."
+placeable.scrap_press.description,"Presses steel, copper & electronics or aluminium into bales. The dial on the side chooses the material. Hopper at the back, bales come out in front.","Presst Stahl, Kupfer & Elektronik oder Aluminium zu Ballen. Der Wahlschalter an der Seite legt das Material fest. Trichter hinten, Ballen kommen vorne raus."
 upgrade.machine_scrap_press.name,Scrap press,Schrottpresse
 upgrade.machine_scrap_press.description,From a bankrupt can factory. The sign on it says 'Keep fingers out'. The sign is right.,Aus einer pleitegegangenen Dosenfabrik. Auf dem Schild steht „Finger weg“. Das Schild hat recht.
 upgrade.machine_scrap_press.effect,"6 bolts or cans become one steel bale (22 Cr, size 2) · 8 s per bale","6 Schrauben oder Dosen werden ein Stahlballen (22 Cr, Größe 2) · 8 s pro Ballen"
@@ -684,8 +684,8 @@ item.bale_wood.name,Wood bundle,Holzbündel
 item.bale_wood.description,"Offcuts, tied with rope. Someone will build a shelf from it. Or burn it. Both pay.","Holzreste, mit Seil verschnürt. Irgendwer baut daraus ein Regal. Oder verheizt es. Beides zahlt."
 machine.sorter.name,Sorting machine,Sortiermaschine
 machine.sorter.hopper,Sorting machine hopper,Einfülltrichter der Sortiermaschine
-machine.sorter.description,"Rattles mixed scrap through its drum and drops every piece into the right bin: steel left, copper & electronics in front, wood right. Connect each bin to its own press and the whole chain runs by itself. Devices have to be dismantled first.","Rüttelt gemischten Schrott durch ihre Trommel und wirft jedes Teil in die richtige Kiste: Stahl links, Kupfer & Elektronik vorne, Holz rechts. Verbinde jede Kiste mit einer eigenen Presse, dann läuft die ganze Kette von allein. Geräte müssen vorher zerlegt werden."
-placeable.sorter.description,"Sorts mixed scrap into steel, copper & electronics and wood. Three bins, three outputs for three presses.","Sortiert gemischten Schrott in Stahl, Kupfer & Elektronik und Holz. Drei Kisten, drei Ausgänge für drei Pressen."
+machine.sorter.description,"Rattles mixed scrap through its drum and drops every piece into the right bin: steel left, copper & electronics in front, aluminium right. Connect each bin to its own press and the whole chain runs by itself. Wood and devices stay out: wood goes to the wood bundler, devices to the workbench.","Rüttelt gemischten Schrott durch ihre Trommel und wirft jedes Teil in die richtige Kiste: Stahl links, Kupfer & Elektronik vorne, Aluminium rechts. Verbinde jede Kiste mit einer eigenen Presse, dann läuft die ganze Kette von allein. Holz und Geräte bleiben draußen: Holz kommt in den Holzbündler, Geräte auf die Werkbank."
+placeable.sorter.description,"Sorts mixed scrap into steel, copper & electronics and aluminium. Three bins, three outputs for three presses.","Sortiert gemischten Schrott in Stahl, Kupfer & Elektronik und Aluminium. Drei Kisten, drei Ausgänge für drei Pressen."
 upgrade.machine_sorter.name,Sorting machine,Sortiermaschine
 upgrade.machine_sorter.description,Formerly sorted coins in an arcade. Now it sorts scrap. A career change many envy.,"Hat früher Münzen in einer Spielhalle sortiert. Jetzt sortiert sie Schrott. Ein Berufswechsel, um den sie viele beneiden."
 upgrade.machine_sorter.effect,One piece every 2.5 s into the right bin · 3 outputs for conveyors,"Alle 2,5 s ein Teil in die richtige Kiste · 3 Ausgänge für Förderbänder"
@@ -701,7 +701,7 @@ build.problem.sorter_not_empty,Empty hopper and bins first.,Erst Trichter und Ki
 ui.press.hopper_empty,empty,leer
 ui.press.rule,{pieces} × {material} → {bale},{pieces} × {material} → {bale}
 scrappy.built_scrap_press.1,A press. It flattens things. I'm going to stand over there. Far over there.,Eine Presse. Sie macht Dinge platt. Ich stelle mich da drüben hin. Weit da drüben.
-scrappy.built_scrap_press.2,"Tip: put bolts, cans, copper or wood into the hopper at the back. Six bolts become one bale - worth more and lighter to carry.","Tipp: Schrauben, Dosen, Kupfer oder Holz hinten in den Trichter. Sechs Schrauben werden ein Ballen - mehr wert und leichter zu tragen."
+scrappy.built_scrap_press.2,"Tip: put bolts, cans or copper into the hopper at the back. Six bolts become one bale - worth more and lighter to carry. Wood goes to the wood bundler.","Tipp: Schrauben, Dosen oder Kupfer hinten in den Trichter. Sechs Schrauben werden ein Ballen – mehr wert und leichter zu tragen. Holz gehört in den Holzbündler."
 scrappy.built_sorter.1,"It rattles, it shakes, it sorts. Like me before breakfast.","Sie rattert, sie wackelt, sie sortiert. Wie ich vor dem Frühstück."
 scrappy.built_sorter.2,"Tip: build mode, tool Connect (L). Click the sorter next to a bin, then a press. Three bins, three presses - and the yard works by itself.","Tipp: Baumodus, Werkzeug Verbinden (L). Klick die Sortiermaschine neben einer Kiste an, dann eine Presse. Drei Kisten, drei Pressen - und der Hof arbeitet von allein."
 scrappy.first_link.1,A conveyor! Now the scrap walks by itself. Finally someone else doing the carrying.,Ein Förderband! Jetzt läuft der Schrott von allein. Endlich trägt mal jemand anders.
@@ -762,7 +762,7 @@ tasks.chain.press.comment,Sorted bales pay noticeably better than loose scrap.,S
 tasks.chain.link.title,Connect two machines,Zwei Maschinen verbinden
 tasks.chain.link.comment,Press L in build mode to run a belt from output to hopper.,Im Baumodus mit L ein Band vom Ausgang zum Trichter legen.
 tasks.chain.bale.title,Press your first bale,Den ersten Ballen pressen
-tasks.chain.bale.comment,"Feed steel, copper or wood into the press and collect the bale.","Stahl, Kupfer oder Holz einfüllen und den Ballen abholen."
+tasks.chain.bale.comment,Feed steel or copper into the press and collect the bale.,Stahl oder Kupfer einfüllen und den Ballen abholen.
 tasks.chain.sorter.title,Put the sorting machine to work,Die Sortiermaschine in Betrieb nehmen
 tasks.chain.sorter.comment,"From business level 2. One hopper in, three material chutes out.","Ab Betriebsstufe 2. Ein Trichter rein, drei sortenreine Ausgänge raus."
 note.chain.press_unlinked,Your press has no conveyor belt yet (L in build mode).,Deine Presse hat noch kein Förderband (L im Baumodus).
@@ -996,3 +996,18 @@ order.anon_car_bale_01.desc,"The steelworks takes whole cars, as long as they ar
 order.krull_battery_01.title,"Batteries, please","Batterien, bitte"
 order.krull_battery_01.desc,Krull wants to build a solar shed. Don't ask. Three old car batteries.,Krull will einen Solarschuppen bauen. Frag nicht. Drei alte Autobatterien.
 neighbor.kessler,Kessler demolition,Abrissfirma Kessler
+ui.sell.tick_tooltip,Ticked: sell or hand in. Unticked: keep it in the basket.,Angehakt: verkaufen oder abgeben. Ohne Haken: bleibt im Korb.
+ui.sell.order_line,Order: {title},Auftrag: {title}
+ui.sell.order_count,{count} hand in,{count} abgeben
+ui.sell.kept,keep,behalten
+machine.wood_bundler.name,Wood bundler,Holzbündler
+machine.wood_bundler.hopper,Wood bundler hopper,Trichter des Holzbündlers
+machine.wood_bundler.description,"A workbench with a strapping head: six offcuts go in, one tidy bundle comes out. Firewood people actually pay for.","Eine Werkbank mit Umreifungskopf: sechs Reststücke rein, ein ordentliches Bündel raus. Brennholz, für das die Leute wirklich zahlen."
+placeable.wood_bundler.description,Bundles wood offcuts (6 pieces) into a wood bale. Wood no longer goes into the scrap press or the sorting machine.,Bündelt Holzreste (6 Stück) zu einem Holzballen. Holz kommt nicht mehr in die Schrottpresse oder die Sortiermaschine.
+machine.scrap_press.selector,Material dial,Wahlschalter
+ui.action.press_material,Change material,Material wechseln
+ui.press.material_all,All materials,Alle Materialien
+ui.press.material_detail,Takes: {material},Nimmt: {material}
+ui.press.material_by_belt,Takes {material} - set by the conveyor from the sorting machine.,Nimmt {material} – festgelegt durch das Förderband der Sortiermaschine.
+ui.press.material_set,The press now takes: {material}.,Die Presse nimmt jetzt: {material}.
+business.unlock.wood_bundler,The wood bundler: wood gets its own machine,Der Holzbündler: Holz bekommt eine eigene Maschine

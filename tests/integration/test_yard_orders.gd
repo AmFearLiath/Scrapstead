@@ -277,3 +277,46 @@ func _best_value(item_def: ItemDefinition, catalog: ItemCatalog) -> float:
 
 func _reward(order_id: String) -> int:
 	return (load("res://data/orders/yard_orders.tres") as OrderTable).get_definition(order_id).reward_credits
+
+
+## The player picks at the counter what to hand in or sell (feedback 29.11.):
+## unticked lines stay in the basket.
+func test_counter_sells_only_what_is_ticked() -> void:
+	var scene: Node = await _new_game()
+	var orders: YardOrders = scene.yard_orders
+	check(orders.accept_order("order_pohl_wood_01"), "wood order accepted")
+	var inv: CarryInventory = scene.get_inventory()
+	for object_id: String in ["sel_wood_1", "sel_wood_2"]:
+		var wood: ScrapItem = _make_item(scene, "scrap_wood_offcut", object_id)
+		inv.add(wood.object_id, wood.definition.id)
+	var can: ScrapItem = _make_item(scene, "scrap_empty_can", "sel_can_1")
+	inv.add(can.object_id, can.definition.id)
+	var coil: ScrapItem = _make_item(scene, "scrap_wire_coil", "sel_coil_1")
+	inv.add(coil.object_id, coil.definition.id)
+	var counter: SellStation = scene._first_of_type("SellStation") as SellStation
+	counter.interact(scene._context)
+	var keys: Array = counter.create_quote()["lines"].map(func(line: Dictionary) -> String: return line["key"])
+	check(keys.has("order:order_pohl_wood_01") and keys.has("item:scrap_empty_can")
+		and keys.has("item:scrap_wire_coil"), "a line per order and per kind: %s" % str(keys))
+	# Keep the coil for the stripper, keep the wood for later: only the can is sold.
+	var quote: Dictionary = counter.create_quote({"item:scrap_wire_coil": true, "order:order_pohl_wood_01": true,
+		"item:scrap_wood_offcut": true})
+	var can_value: int = scene.item_catalog.get_definition("scrap_empty_can").sell_value
+	check_eq(quote["total"], can_value, "only the can is paid")
+	var before: int = scene.get_wallet().get_balance()
+	check(counter.confirm_sale(quote)["success"], "sold")
+	check_eq(scene.get_wallet().get_balance(), before + can_value, "can paid")
+	check_eq(inv.get_entries().size(), 3, "wood and coil still in the basket")
+	check_eq(int(orders.get_active_orders()[0]["delivered"].get("scrap_wood_offcut", 0)), 0, "nothing handed in")
+	# Untick only the coil: the wood goes to the order.
+	var second: Dictionary = counter.create_quote({"item:scrap_wire_coil": true})
+	check(counter.confirm_sale(second)["success"], "handed in")
+	check_eq(int(orders.get_active_orders()[0]["delivered"]["scrap_wood_offcut"]), 2, "wood handed in")
+	check_eq(inv.get_entries().size(), 1, "the coil stays")
+	var panel: Control = scene.sell_panel
+	counter.interact(scene._context)
+	panel.open(counter)
+	panel.set_line_selected("item:scrap_wire_coil", false)
+	check(panel.get_quote()["object_ids"].is_empty(), "nothing ticked")
+	check(panel.get_node("%ConfirmButton").disabled, "then the button is off")
+	panel._close({})

@@ -147,6 +147,11 @@ func test_juri_fetches_the_crowbar_opens_the_crate_and_sells_the_contents() -> v
 	var opened: bool = await _work_until(func() -> bool: return scene.get_world_object(crate_id) == null)
 	check(opened, "pries the crate open")
 	check_eq(worker.get_stats()["opened"], 1, "counted")
+	# The contents need no crowbar: it goes back before he picks anything up
+	# (feedback 29.11.).
+	var picked: bool = await _work_until(func() -> bool: return not worker.get_carried_items().is_empty())
+	check(picked, "picks up the contents")
+	check(worker.get_tool().is_empty(), "the crowbar went back first")
 	var sold: bool = await _work_until(func() -> bool: return (scene.get_deliveries().get_live_items().is_empty()
 		and worker.get_carried_items().is_empty()))
 	check(sold, "sells what was inside")

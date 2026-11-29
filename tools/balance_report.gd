@@ -11,6 +11,7 @@ const STASHES: String = "res://data/stashes/yard_stashes.tres"
 const ORDERS: String = "res://data/orders/yard_orders.tres"
 const MAGNET: String = "res://data/machines/magnet_collector.tres"
 const PRESS: String = "res://data/machines/scrap_press.tres"
+const BUNDLER: String = "res://data/machines/wood_bundler.tres"
 const UPGRADES: String = "res://data/upgrades/upgrade_catalog.tres"
 const PLACEABLES: String = "res://data/placeables/placeable_catalog.tres"
 const PROCESSING: Array[String] = ["res://data/processing/dismantle_broken_radio.tres",
@@ -28,7 +29,8 @@ var _lines: PackedStringArray = []
 func _initialize() -> void:
 	_catalog = load(ITEMS)
 	var press: PressProfile = load(PRESS)
-	_groups = press.groups
+	_groups = press.groups.duplicate()
+	_groups.append_array((load(BUNDLER) as PressProfile).groups)
 	_report()
 	var out: String = "docs/balance-report.md"
 	for arg: String in OS.get_cmdline_user_args():

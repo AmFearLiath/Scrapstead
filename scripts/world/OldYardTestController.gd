@@ -1362,7 +1362,7 @@ func _chain_machines() -> Array[Node3D]:
 	var machines: Array[Node3D] = []
 	if placed == null:
 		return machines
-	machines.append_array(placed.get_nodes_of("scrap_press"))
+	machines.append_array(_press_nodes())
 	machines.append_array(placed.get_nodes_of("cable_stripper"))
 	# The sorting machine only makes sense for Juri when a belt takes something
 	# away from it; otherwise its bins would just fill up.
@@ -1378,7 +1378,7 @@ func _chain_outputs() -> Array[ScrapItem]:
 	var items: Array[ScrapItem] = []
 	if placed == null:
 		return items
-	for press: Node3D in placed.get_nodes_of("scrap_press"):
+	for press: Node3D in _press_nodes():
 		if _linked_channels(press).is_empty():
 			items.append_array((press as ScrapPress).get_output_items())
 	for pallet: Node3D in placed.get_nodes_of("bale_pallet"):
@@ -1644,10 +1644,20 @@ func _after_layout_change() -> void:
 func _sync_press_channels() -> void:
 	if placed == null:
 		return
-	for node: Node3D in placed.get_nodes_of("scrap_press"):
+	for node: Node3D in _press_nodes():
 		var press: ScrapPress = node as ScrapPress
 		if press != null:
 			press.dedicated_group = _incoming_channel(press)
+			press.update_material_sign()
+
+
+## Scrap presses and the wood bundler (same machine, docs/processing-chain.md).
+func _press_nodes() -> Array[Node3D]:
+	var nodes: Array[Node3D] = []
+	if placed != null:
+		nodes.append_array(placed.get_nodes_of("scrap_press"))
+		nodes.append_array(placed.get_nodes_of("wood_bundler"))
+	return nodes
 
 
 ## Non-blocking notes for the preview: e.g. whether the nail heap is in reach.

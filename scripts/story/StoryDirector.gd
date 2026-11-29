@@ -200,7 +200,7 @@ func _compute_machine_note() -> String:
 			if not any_acceptable:
 				return "note.chain.belt_blocked"
 	# 2. Output tray / bin / pallet full.
-	for press_node: Node3D in _placed.get_nodes_of("scrap_press"):
+	for press_node: Node3D in _placed.get_nodes_of("scrap_press") + _placed.get_nodes_of("wood_bundler"):
 		var press: ScrapPress = press_node as ScrapPress
 		if press != null and press.profile != null and press.get_output_items().size() >= press.profile.tray_capacity:
 			return "note.chain.tray_full"

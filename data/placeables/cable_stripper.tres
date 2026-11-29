@@ -10,7 +10,6 @@ name_key = "machine.cable_stripper.name"
 description_key = "placeable.cable_stripper.description"
 category = "machines"
 price = 220
-max_count = 2
 scene = ExtResource("2_scene")
 size = Vector2i(4, 5)
 clearance = Array[Rect2i]([Rect2i(0, 5, 4, 1), Rect2i(4, 0, 1, 4)])

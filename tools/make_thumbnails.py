@@ -22,6 +22,7 @@ SIZE = (192, 160)
 MODELS = {
     "magnet_collector": "magnet_collector",
     "scrap_press": "scrap_press",
+    "wood_bundler": "wood_bundler",
     "sorter": "sorter",
     "scrap_intake": "scrap_intake",
     "cable_stripper": "cable_stripper",

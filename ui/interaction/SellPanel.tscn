@@ -47,7 +47,7 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 6
-columns = 3
+columns = 4
 
 [node name="Separator" type="HSeparator" parent="PanelContainer/Content"]
 layout_mode = 2
