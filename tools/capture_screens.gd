@@ -319,6 +319,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _chain_shots(scene, player, placed)
 	await _hanna_shots(scene, player)
 	await _business_shots(scene, player)
+	await _intake_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -469,6 +470,29 @@ func _business_shots(scene: Node, player: Node3D) -> void:
 		await _shot("62e_sign_level_%d" % level)
 	business.progress._level = 0
 	business._update_sign()
+
+
+## The scrap intake with an offer on the scale and its sheet (docs/scrap-intake.md).
+func _intake_shots(scene: Node, player: Node3D) -> void:
+	var placed: PlacedObjects = scene.get_placed()
+	scene._story.set_flag("business_level_1")
+	scene.get_wallet().credit(500, "capture-intake", "test")
+	var uid: String = _place_free(placed, "scrap_intake", Vector2i(24, -24), Callable())
+	if uid.is_empty():
+		print("capture: no place for the intake")
+		return
+	var intake: ScrapIntake = placed.get_node_for(uid) as ScrapIntake
+	intake.make_offer("pohl")
+	var scale: IntakeScale = intake.get_node("Scale")
+	player.place(scale.get_interaction_point() + Vector3(0.6, 0.1, 0.6), PI * 0.85)
+	scene.get_node("GameplayCamera")._target_zoom = 8.0
+	await _wait_for(func() -> bool: return false, 1.4)
+	await _shot("62f_intake_offer")
+	scene._on_interaction_finished(scale.object_id, scale.interact(scene._context))
+	await _frames(30)
+	await _shot("62g_intake_sheet")
+	scene.get_node("HUD/IntakePanel").close()
+	await _frames(5)
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

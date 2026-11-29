@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/ScrapIntake.gd" id="1_intake"]
+[ext_resource type="Resource" path="res://data/intake/intake_offers.tres" id="2_table"]
+[ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="3_items"]
+[ext_resource type="Resource" path="res://data/machines/scrap_press.tres" id="4_press"]
+[ext_resource type="PackedScene" path="res://assets/models/scrap_intake.glb" id="5_model"]
+[ext_resource type="PackedScene" path="res://assets/models/intake_goods.glb" id="6_goods"]
+[ext_resource type="Script" path="res://scripts/world/IntakeScale.gd" id="7_scale"]
+
+[sub_resource type="BoxShape3D" id="desk_shape"]
+size = Vector3(0.9, 1.5, 0.7)
+
+[sub_resource type="BoxShape3D" id="post_shape"]
+size = Vector3(0.4, 1.8, 0.4)
+
+[sub_resource type="BoxShape3D" id="scale_shape"]
+size = Vector3(1.5, 0.5, 1.15)
+
+[node name="ScrapIntake" type="Node3D" node_paths=PackedStringArray("goods", "offer_sign")]
+script = ExtResource("1_intake")
+table = ExtResource("2_table")
+item_catalog = ExtResource("3_items")
+press_profile = ExtResource("4_press")
+goods = NodePath("Goods")
+offer_sign = NodePath("OfferSign")
+
+[node name="Model" parent="." instance=ExtResource("5_model")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Desk" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.75, -0.6)
+shape = SubResource("desk_shape")
+
+[node name="Post" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.9, -0.55)
+shape = SubResource("post_shape")
+
+[node name="Scale" type="StaticBody3D" parent="." node_paths=PackedStringArray("intake")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("7_scale")
+intake = NodePath("..")
+object_id = "machine_intake_scale"
+name_key = "machine.scrap_intake.name"
+action_key = "ui.action.intake_offer"
+description_key = "machine.scrap_intake.description"
+highlight_radius = 0.9
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Scale"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.2)
+shape = SubResource("scale_shape")
+
+[node name="InteractionPoint" type="Marker3D" parent="Scale"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.95)
+
+[node name="Goods" parent="." instance=ExtResource("6_goods")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.2)
+visible = false
+
+[node name="OfferSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.2)
+visible = false
+billboard = 1
+pixel_size = 0.004
+modulate = Color(0.98, 0.82, 0.35, 1)
+outline_modulate = Color(0.2, 0.12, 0.06, 1)
+outline_size = 14
+text = "ui.intake.sign"
+font_size = 44

@@ -82,6 +82,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/YardSign.tscn" id="79_yard_sign"]
 [ext_resource type="Script" path="res://scripts/world/YardBusiness.gd" id="80_business"]
 [ext_resource type="Resource" path="res://data/business/business_levels.tres" id="81_business_levels"]
+[ext_resource type="PackedScene" path="res://ui/hud/IntakePanel.tscn" id="82_intake_panel"]
 
 [sub_resource type="BoxMesh" id="reserved_post"]
 size = Vector3(0.07, 1.1, 0.07)
@@ -94,7 +95,7 @@ roughness = 0.9
 material = SubResource("reserved_material")
 size = Vector3(1.2, 0.42, 0.04)
 
-[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "expansion", "yard_orders", "worker", "worker2", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "order_board_panel", "settings_panel", "business")]
+[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "expansion", "yard_orders", "worker", "worker2", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "order_board_panel", "settings_panel", "business", "intake_panel")]
 script = ExtResource("1_controller")
 player = NodePath("Player")
 player_start = NodePath("PlayerStart")
@@ -133,6 +134,7 @@ task_list_panel = NodePath("HUD/TaskListPanel")
 order_board_panel = NodePath("HUD/OrderBoardPanel")
 settings_panel = NodePath("HUD/SettingsPanel")
 business = NodePath("Business")
+intake_panel = NodePath("HUD/IntakePanel")
 item_catalog = ExtResource("21_items")
 upgrade_catalog = ExtResource("22_upgrades")
 balance = ExtResource("23_balance")
@@ -629,6 +631,8 @@ script = ExtResource("81_build_menu")
 [node name="OrderBoardPanel" parent="HUD" instance=ExtResource("77_order_board")]
 
 [node name="BusinessPanel" parent="HUD" instance=ExtResource("78_business_panel")]
+
+[node name="IntakePanel" parent="HUD" instance=ExtResource("82_intake_panel")]
 
 [node name="SettingsPanel" parent="HUD" instance=ExtResource("76_settings")]
 

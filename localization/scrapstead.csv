@@ -862,3 +862,42 @@ scrappy.business_level_2.1,Recycling yard. I have updated my CV.,Recyclinghof. I
 scrappy.business_level_2.2,Under experience it now says: bales.,Unter Erfahrung steht jetzt: Ballen.
 scrappy.business_level_3.1,Scrapstead Recycling. With lamps! The whole street sees us at night now.,Scrapstead Recycling. Mit Lampen! Nachts sieht uns jetzt die ganze Straße.
 scrappy.business_level_3.2,Walt would be proud. And a little jealous of the lamps.,Walt wäre stolz. Und ein bisschen neidisch auf die Lampen.
+machine.scrap_intake.name,Scrap intake,Annahmestelle
+machine.scrap_intake.description,"A platform scale, a desk and a cash box. Sellers put their load on the scale and name a price. You buy, haggle once or send them away. Bought goods go to the drop-off pallet.","Eine Bodenwaage, ein Pult und eine Geldkassette. Anbieter stellen ihre Ladung auf die Waage und nennen einen Preis. Du kaufst, handelst einmal oder schickst sie weiter. Gekaufte Ware landet auf der Abladepalette."
+placeable.scrap_intake.description,Buy scrap from neighbours and traders. Worth it most when a press makes more of it.,"Schrott von Nachbarn und Händlern ankaufen. Lohnt sich vor allem, wenn eine Presse mehr daraus macht."
+seller.bodo,Bodo the trucker,Fernfahrer Bodo
+intake.note.krull.1,Cleared out the back of the workshop. Don't ask what's under the wood.,"Hab die Werkstatt hinten ausgemistet. Frag nicht, was unter dem Holz war."
+intake.note.krull.2,Mixed bag. Like my week.,Gemischte Tüte. Wie meine Woche.
+intake.note.pohl.1,My late husband collected copper. I collect money now.,Mein seliger Mann hat Kupfer gesammelt. Ich sammle jetzt Geld.
+intake.note.pohl.2,From the cellar. The cellar wants its space back.,Aus dem Keller. Der Keller will seinen Platz zurück.
+intake.note.lotte.1,I collected these all summer! Price is not negotiable. Maybe.,Die hab ich den ganzen Sommer gesammelt! Der Preis ist nicht verhandelbar. Vielleicht.
+intake.note.lotte.2,For my new bike. Mum says I have to ask nicely. Please.,"Für mein neues Fahrrad. Mama sagt, ich muss nett fragen. Bitte."
+intake.note.bodo.1,Fell off a lorry. Mine. Legally. Mostly.,Vom Laster gefallen. Von meinem. Ganz legal. Weitgehend.
+intake.note.bodo.2,"Three hundred kilometres with this rattling behind me. Take it, please.","Dreihundert Kilometer hat das hinter mir geklappert. Nimm es, bitte."
+ui.action.intake_offer,See the offer,Angebot ansehen
+ui.action.intake_wait,Wait for sellers,Auf Anbieter warten
+ui.intake.detail,{seller} · {count} pieces · {price} Cr,{seller} · {count} Teile · {price} Cr
+ui.intake.detail_wait,Next seller in about {seconds} s,Nächster Anbieter in etwa {seconds} s
+ui.intake.no_offer_yet,Nobody is selling right now. Next seller in about {seconds} s.,Gerade bietet niemand etwas an. Nächster Anbieter in etwa {seconds} s.
+ui.intake.no_offer,No offer waiting here.,Hier wartet kein Angebot.
+ui.intake.pallet_full,Not enough room on the drop-off pallet for {count} pieces.,Auf der Abladepalette ist nicht genug Platz für {count} Teile.
+ui.intake.too_expensive,Not enough money ({price} Cr).,Dafür reicht das Geld nicht ({price} Cr).
+ui.intake.bought,Bought {count} pieces for {price} Cr. They're on the drop-off pallet.,Gekauft: {count} Teile für {price} Cr. Die Ware steht auf der Abladepalette.
+ui.intake.haggle_done,You only get to haggle once.,Gehandelt wird nur einmal.
+ui.intake.haggle_ok,"Fine. {price} Cr, but only because it's you.","Na gut. {price} Cr, aber nur weil du's bist."
+ui.intake.haggle_fail,"No way. {price} Cr, final offer.","Nix da. {price} Cr, mein letztes Wort."
+ui.intake.declined,Declined. The seller moves on.,Abgelehnt. Der Anbieter zieht weiter.
+ui.intake.arrived,{seller} is waiting at the scale: {count} pieces for {price} Cr.,{seller} wartet an der Waage: {count} Teile für {price} Cr.
+ui.intake.left,{seller} didn't wait any longer and moved on.,{seller} hat nicht länger gewartet und ist weitergezogen.
+ui.intake.sign,Offer!,Angebot!
+ui.intake.kicker,Offer at the scale,Angebot an der Waage
+ui.intake.line,{count} × {name} · {value} Cr,{count} × {name} · {value} Cr
+ui.intake.values,Sold directly: {direct} Cr · pressed about: {pressed} Cr,Wert beim Direktverkauf: {direct} Cr · gepresst etwa: {pressed} Cr
+ui.intake.price,Asking: {price} Cr,Verlangt: {price} Cr
+ui.intake.waiting,Waits about {minutes} more min.,Wartet noch etwa {minutes} min.
+ui.intake.buy,Buy ({price} Cr),Ankaufen ({price} Cr)
+ui.intake.haggle,Haggle,Handeln
+ui.intake.haggled,Haggled,Gehandelt
+ui.intake.decline,Decline,Ablehnen
+ui.ledger.intake,Scrap purchase,Schrottankauf
+build.card.status.locked_level,From level {level},Ab Stufe {level}

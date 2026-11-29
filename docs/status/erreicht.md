@@ -82,6 +82,11 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   HUD, neues Schild am Tor je Stufe, Scrappy-Sprüche.
   [business-levels](../business-levels.md)
 
+### Annahmestelle mit Waage
+- Ab Betriebsstufe 1 baubar: Anbieter stellen Ladungen auf die Waage; Ankaufen,
+  einmal Handeln oder Ablehnen; Direkt- und Presswert werden gezeigt; gekaufte
+  Ware landet auf der Abladepalette. [scrap-intake](../scrap-intake.md)
+
 ### Bausystem
 - 0,5-m-Raster, Drehen, Platzieren, Verschieben, Entfernen ins Lager,
   Rückgängig/Wiederholen (50 Schritte), Vorschau mit Begründung in einem Satz.

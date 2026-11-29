@@ -64,6 +64,8 @@ extends Node3D
 @export var settings_panel: Control
 ## Business levels, gate sign and business sheet (docs/business-levels.md); optional.
 @export var business: YardBusiness
+## Offer sheet of the scrap intake (docs/scrap-intake.md); optional.
+@export var intake_panel: Control
 ## Speech bubble above the employee.
 @export var staff_bubble: Control
 @export_group("Data")
@@ -152,6 +154,9 @@ func _ready() -> void:
 		staff_panel.closed.connect(_close_modal)
 	if order_board_panel != null:
 		order_board_panel.closed.connect(_close_modal)
+	if intake_panel != null:
+		intake_panel.closed.connect(_close_modal)
+		intake_panel.action_result.connect(_show_result)
 	pause_menu.resume_requested.connect(_close_pause_menu)
 	pause_menu.save_requested.connect(func() -> void: save_game())
 	pause_menu.save_and_exit_requested.connect(_on_save_and_exit)
@@ -439,6 +444,11 @@ func _on_interaction_finished(target_id: String, result: Dictionary) -> void:
 			if order_board_panel != null:
 				_open_modal()
 				order_board_panel.open(data["orders"], item_catalog)
+		"intake":
+			if intake_panel != null:
+				_open_modal()
+				_sound("paper")
+				intake_panel.open(data["intake"])
 
 
 func _show_result(result: Dictionary) -> void:
@@ -845,15 +855,19 @@ func _on_delivery_item_spawned(item: ScrapItem) -> void:
 
 
 func _on_delivery_arrived(entry: Dictionary, items: Array) -> void:
-	feedback_toast.show_message(tr("ui.delivery.arrived").format({
-		"sender": tr(str(entry.get("sender", ""))), "note": tr(str(entry.get("note", "")))}))
 	for member: YardWorker in get_staff():
 		member.on_delivery_arrived()
-	_sound("van_horn", -8.0)
-	get_tree().create_timer(0.6).timeout.connect(_sound.bind("delivery", -4.0))
 	for item: Variant in items:
 		if item is Node3D:
 			_dust((item as Node3D).global_position, 6, 0.14)
+	# Bought goods (docs/scrap-intake.md) were announced at the scale already.
+	if bool(entry.get("bought", false)):
+		_sound("thud", -6.0)
+		return
+	feedback_toast.show_message(tr("ui.delivery.arrived").format({
+		"sender": tr(str(entry.get("sender", ""))), "note": tr(str(entry.get("note", "")))}))
+	_sound("van_horn", -8.0)
+	get_tree().create_timer(0.6).timeout.connect(_sound.bind("delivery", -4.0))
 	if story_director != null:
 		story_director.on_delivery()
 
@@ -1299,6 +1313,8 @@ func _on_object_placed(uid: String, node: Node3D) -> void:
 		_setup_sorter(node as SortingMachine, uid)
 	elif node is BalePallet:
 		_setup_bale_pallet(node as BalePallet, uid)
+	elif node is ScrapIntake:
+		_setup_intake(node as ScrapIntake, uid)
 	for storage: Node in node.find_children("*", "PlacedStorage", true, false):
 		(storage as PlacedStorage).objects = _objects
 		(storage as PlacedStorage).context = _context
@@ -1448,6 +1464,21 @@ func _setup_sorter(sorter: SortingMachine, uid: String) -> void:
 	sorter.setup(_objects, uid)
 	sorter.piece_fed.connect(func(_item_id: String) -> void: _sound("clink", -14.0))
 	sorter.piece_sorted.connect(func(_item: ScrapItem, _channel: String) -> void: _sound("clink", -16.0))
+
+
+## The scrap intake (docs/scrap-intake.md): sellers arrive, bought goods go to the pallet.
+func _setup_intake(intake: ScrapIntake, uid: String) -> void:
+	intake.setup(_wallet, deliveries, uid)
+	intake.offer_arrived.connect(func(offer: Dictionary) -> void:
+		_sound("bell", -8.0)
+		_dust(intake.global_position + Vector3(0, 0.3, 0.2), 8, 0.16)
+		feedback_toast.show_message(tr("ui.intake.arrived").format({"seller": tr(str(offer["name"])),
+			"count": (offer["items"] as Array).size(), "price": offer["price"]}), true))
+	intake.offer_left.connect(func(offer: Dictionary) -> void:
+		feedback_toast.show_message(tr("ui.intake.left").format({"seller": tr(str(offer["name"]))})))
+	intake.offer_bought.connect(func(_offer: Dictionary) -> void:
+		_sound("kaching", -6.0)
+		_dust(intake.global_position + Vector3(0, 0.3, 0.2), 10, 0.2))
 
 
 func _setup_bale_pallet(pallet: BalePallet, uid: String) -> void:

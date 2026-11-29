@@ -608,6 +608,8 @@ import props_staff  # noqa: E402
 
 import props_signs  # noqa: E402
 
+import props_intake  # noqa: E402
+
 ASSETS.update(props_world.ASSETS)
 ASSETS.update(props_story.ASSETS)
 ASSETS.update(props_machines.ASSETS)
@@ -617,6 +619,7 @@ ASSETS.update(props_scrapcars.ASSETS)
 ASSETS.update(props_nature.ASSETS)
 ASSETS.update(props_staff.ASSETS)
 ASSETS.update(props_signs.ASSETS)
+ASSETS.update(props_intake.ASSETS)
 
 
 # Humans get fabric clothes and clean skin in art style 2 (docs/art-style-2.md).

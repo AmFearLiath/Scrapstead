@@ -83,17 +83,24 @@ func _process(delta: float) -> void:
 
 ## Delivers the next table entry now. Returns the spawned items.
 func deliver_next() -> Array[ScrapItem]:
-	var spawned: Array[ScrapItem] = []
 	if table == null or table.entries.is_empty():
-		return spawned
+		return []
 	var entry: Dictionary = table.get_entry(_next_entry)
 	_next_entry = posmod(_next_entry + 1, table.entries.size())
-	var used_slots: Dictionary = {}
-	for live: Dictionary in _live:
-		var live_item: ScrapItem = live["node"]
-		if is_instance_valid(live_item) and live_item.get_state() == ScrapItem.State.IN_WORLD:
-			used_slots[int(live["slot"])] = true
-	for item_id: String in entry.get("items", PackedStringArray()):
+	return deliver_items(entry.get("items", PackedStringArray()), entry)
+
+
+## Free places on the pallet (bought goods need one each, docs/scrap-intake.md).
+func get_free_slot_count() -> int:
+	return maxi(_slot_count() - _used_slots().size(), 0)
+
+
+## Puts the given items on the pallet now (neighbour delivery or bought goods).
+## `entry` is passed on with delivery_arrived ({"sender", "note", ...}).
+func deliver_items(item_ids: PackedStringArray, entry: Dictionary = {}) -> Array[ScrapItem]:
+	var spawned: Array[ScrapItem] = []
+	var used_slots: Dictionary = _used_slots()
+	for item_id: String in item_ids:
 		_counter += 1
 		var slot: int = _free_slot(used_slots)
 		used_slots[slot] = true
@@ -188,6 +195,15 @@ func _on_item_opened(crate: ScrapItem) -> void:
 		item.global_position = at
 		_live[-1]["pos"] = [snappedf(at.x, 0.001), snappedf(at.y, 0.001), snappedf(at.z, 0.001)]
 		item.reveal()
+
+
+func _used_slots() -> Dictionary:
+	var used_slots: Dictionary = {}
+	for live: Dictionary in _live:
+		var live_item: ScrapItem = live["node"]
+		if is_instance_valid(live_item) and live_item.get_state() == ScrapItem.State.IN_WORLD:
+			used_slots[int(live["slot"])] = true
+	return used_slots
 
 
 func _slot_count() -> int:

@@ -483,6 +483,10 @@ func _on_place_pressed() -> void:
 # --- Helpers -----------------------------------------------------------------------
 
 func _status_line(definition: PlaceableDefinition, status: String) -> String:
+	# Unlocked by a business level (docs/business-levels.md): say which one.
+	if status == "locked" and definition.requires_flag.begins_with(BusinessProgress.FLAG_PREFIX):
+		return tr("build.card.status.locked_level").format(
+			{"level": definition.requires_flag.trim_prefix(BusinessProgress.FLAG_PREFIX)})
 	return tr("build.card.status." + status).format({"price": _placed.get_price(definition),
 		"count": _placed.get_available(definition)})
 

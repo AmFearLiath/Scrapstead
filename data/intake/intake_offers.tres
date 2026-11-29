@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="IntakeTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/IntakeTable.gd" id="1_table"]
+
+[resource]
+script = ExtResource("1_table")
+first_delay_seconds = 30.0
+interval_seconds = 100.0
+wait_seconds = 240.0
+haggle_discount = 0.15
+haggle_base_chance = 0.3
+sellers = Array[Dictionary]([{
+"id": "krull",
+"items": PackedStringArray("scrap_rusted_bolt", "scrap_empty_can", "scrap_wood_offcut", "scrap_wood_offcut", "scrap_wire_coil"),
+"max": 6,
+"min": 4,
+"name": "neighbor.krull",
+"notes": ["intake.note.krull.1", "intake.note.krull.2"],
+"price_max": 0.95,
+"price_min": 0.6
+}, {
+"id": "pohl",
+"items": PackedStringArray("scrap_copper_pipe", "scrap_wire_coil", "mat_copper_wire"),
+"max": 5,
+"min": 3,
+"name": "neighbor.pohl",
+"notes": ["intake.note.pohl.1", "intake.note.pohl.2"],
+"price_max": 1.05,
+"price_min": 0.7
+}, {
+"id": "lotte",
+"items": PackedStringArray("scrap_empty_can", "scrap_empty_can", "scrap_rusted_bolt"),
+"max": 6,
+"min": 5,
+"name": "neighbor.lotte",
+"notes": ["intake.note.lotte.1", "intake.note.lotte.2"],
+"price_max": 0.85,
+"price_min": 0.55
+}, {
+"id": "bodo",
+"items": PackedStringArray("device_broken_radio", "device_broken_toaster", "bulk_metal_beam", "sealed_crate", "scrap_copper_pipe"),
+"max": 5,
+"min": 3,
+"name": "seller.bodo",
+"notes": ["intake.note.bodo.1", "intake.note.bodo.2"],
+"price_max": 1.1,
+"price_min": 0.75
+}])
