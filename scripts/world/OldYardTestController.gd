@@ -973,6 +973,7 @@ func _setup_one_worker(member: YardWorker, saved: Dictionary) -> void:
 	member.machine_channel_provider = _incoming_channel
 	member.storages_provider = _placed_storages
 	member.work_factor_provider = _work_factor_at
+	member.bays_provider = func() -> Array: return placed.get_nodes_of("wreck_bay") if placed != null else []
 	member.fed_machine.connect(func(machine: Node3D, _count: int) -> void:
 		_dust(machine.global_position + Vector3(0, 1.0, 0), 5, 0.12)
 		_sound("clink", -10.0))

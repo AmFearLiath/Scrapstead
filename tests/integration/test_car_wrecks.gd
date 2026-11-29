@@ -236,3 +236,48 @@ func test_survives_loading() -> void:
 	check_eq(restored._model_index, 1, "same car")
 	check(not (restored._model.get_node("WheelFR") as Node3D).visible, "wheels stay off")
 	check(scene.get_restore_notes().is_empty(), "no repairs: %s" % ", ".join(scene.get_restore_notes()))
+
+
+## Juri and Hanna strip wrecks when nothing else waits (feedback 29.11.:
+## two bays by hand are a chore); a switch in the staff window turns it off.
+func test_workers_strip_wrecks() -> void:
+	var scene: Node = await _new_game()
+	var bay: WreckBay = _bay(scene)
+	var juri: YardWorker = scene.get_worker()
+	_credit(scene, 200)
+	scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
+	juri._presence = YardWorker.Presence.AVAILABLE
+	check(juri.hire()["success"], "Juri hired")
+	check(juri.can_strip_wrecks() and juri.is_stripping_wrecks(), "on by default once a bay stands")
+	for item: ScrapItem in scene.get_deliveries().get_live_items():
+		item.set_state(ScrapItem.State.SOLD)
+	juri._carrying.clear()
+	juri._next_task()
+	check(juri._task != YardWorker.Task.TO_WRECK, "no wreck, no trip")
+	bay.bring_wreck()
+	juri._next_task()
+	check_eq(juri._task, YardWorker.Task.TO_WRECK, "goes to the wreck")
+	check(juri._bay_target == bay, "this one")
+	juri._arrived()
+	check_eq(juri._task, YardWorker.Task.STRIPPING, "works on it")
+	check(is_equal_approx(juri._timer, bay.table.part_seconds * juri.profile.tool_time_factor * juri._work_factor()),
+		"as long as the player would hold E")
+	juri._finish_stripping()
+	check_eq(bay.get_parts_left().size(), bay.table.parts.size() - 1, "a part came off")
+	check_eq(bay.get_mat_items().size(), 1, "it lies on the mat")
+	check_eq(juri.get_stats()["stripped"], 1, "counted")
+	check_eq(juri.toggle_strip_wrecks()["message_key"], "ui.staff.strip_wrecks_off", "switched off")
+	check(juri._find_wreck() == null, "then he leaves the wrecks alone")
+	juri.toggle_strip_wrecks()
+	# In the running game: the whole wreck comes apart without the player.
+	Engine.time_scale = 6.0
+	var waited: float = 0.0
+	while not bay.get_parts_left().is_empty() and waited < 400.0:
+		await tree.physics_frame
+		waited += 6.0 / Engine.physics_ticks_per_second
+	Engine.time_scale = 1.0
+	check(bay.get_parts_left().is_empty(), "stripped by Juri (%d parts left after %.0f s)" % [
+		bay.get_parts_left().size(), waited])
+	juri.toggle_strip_wrecks()
+	var saved: Dictionary = juri.get_save_state()
+	check(not bool(saved["strip_wrecks"]), "the switch is saved")

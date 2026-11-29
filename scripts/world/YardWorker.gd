@@ -32,7 +32,7 @@ signal remark(line_key: String)
 
 enum Presence { ABSENT, AVAILABLE, HIRED }
 enum Task { IDLE, TO_ITEM, PICKING, TO_COUNTER, SELLING, TO_REST, TO_STATION, DISMANTLING, TO_TOOL, TO_TOOL_RETURN,
-	PRYING, HOISTING, TO_MACHINE, FEEDING, TO_STASH, SEARCHING, TO_STORAGE, STORING, TAKING }
+	PRYING, HOISTING, TO_MACHINE, FEEDING, TO_STASH, SEARCHING, TO_STORAGE, STORING, TAKING, TO_WRECK, STRIPPING }
 
 ## Tools he can fetch: the handcart (pushed), the crowbar and the hoist (in hand).
 const TOOL_CART := "cart"
@@ -132,6 +132,11 @@ var _paused: bool = false
 var _dismantle_devices: bool = true
 ## Player's rule: search yard stashes when idle.
 var _search_stashes: bool = false
+## Takes parts off wrecks on wreck bays when nothing else waits (docs/car-wrecks.md).
+var _strip_wrecks: bool = true
+## Callable() -> Array of WreckBay; set by the scene.
+var bays_provider: Callable
+var _bay_target: WreckBay
 var stashes: YardStashes
 var orders: YardOrders
 var _stash_target: YardStash
@@ -162,7 +167,7 @@ var _stuck_timer: float = 0.0
 var _blocked: bool = false
 var _seen: int = 0
 var _stats: Dictionary = {"trips": 0, "items": 0, "revenue": 0, "wages": 0, "dismantled": 0, "opened": 0,
-	"fed": 0}
+	"fed": 0, "stripped": 0}
 var _status: String = ""
 var _idle_timer: float = 0.0
 var _refused: Dictionary = {}
@@ -219,7 +224,7 @@ func is_missing_cart() -> bool:
 ## Presentation: working pose while pushing, prying, hoisting, searching, picking or dismantling.
 func is_holding() -> bool:
 	return _tool == TOOL_CART or _task in [Task.PICKING, Task.DISMANTLING, Task.PRYING, Task.HOISTING, Task.SEARCHING,
-		Task.STORING, Task.TAKING]
+		Task.STORING, Task.TAKING, Task.STRIPPING]
 
 
 ## Tool an item needs before he can handle it ("" = none).
@@ -283,7 +288,7 @@ func get_status() -> String:
 		return STATUS_BLOCKED
 	if _task in [Task.TO_ITEM, Task.PICKING, Task.TO_COUNTER, Task.SELLING, Task.TO_STATION, Task.DISMANTLING,
 			Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.PRYING, Task.HOISTING, Task.TO_STASH, Task.SEARCHING,
-			Task.TO_MACHINE, Task.FEEDING, Task.TO_STORAGE, Task.STORING, Task.TAKING]:
+			Task.TO_MACHINE, Task.FEEDING, Task.TO_STORAGE, Task.STORING, Task.TAKING, Task.TO_WRECK, Task.STRIPPING]:
 		return STATUS_WORKING
 	return STATUS_WAITING
 
@@ -323,6 +328,22 @@ func can_dismantle() -> bool:
 func toggle_dismantling() -> Dictionary:
 	_dismantle_devices = not _dismantle_devices
 	return Interactable.make_result(true, "ui.staff.dismantle_on" if _dismantle_devices else "ui.staff.dismantle_off",
+		{"name": get_display_name()})
+
+
+func is_stripping_wrecks() -> bool:
+	return _strip_wrecks
+
+
+func can_strip_wrecks() -> bool:
+	return bays_provider.is_valid() and not (bays_provider.call() as Array).is_empty()
+
+
+func toggle_strip_wrecks() -> Dictionary:
+	_strip_wrecks = not _strip_wrecks
+	if _strip_wrecks and _task in [Task.IDLE, Task.TO_REST] and not _paused and _presence == Presence.HIRED:
+		_next_task()
+	return Interactable.make_result(true, "ui.staff.strip_wrecks_on" if _strip_wrecks else "ui.staff.strip_wrecks_off",
 		{"name": get_display_name()})
 
 
@@ -391,6 +412,7 @@ func dismiss() -> Dictionary:
 		claims.release_all(self, "item:")
 		claims.release_all(self, "stash:")
 		claims.release_all(self, "storage:")
+		claims.release_all(self, "wreck:")
 	if _presence != Presence.HIRED:
 		return Interactable.make_result(false, "ui.interaction.unavailable")
 	_return_carried_items()
@@ -435,7 +457,7 @@ func on_delivery_arrived() -> void:
 
 func get_save_state() -> Dictionary:
 	var data: Dictionary = {"presence": PRESENCE_NAMES[_presence], "seen": _seen, "paused": _paused,
-		"dismantle": _dismantle_devices, "search_stashes": _search_stashes, "tool": _tool, "stats": _stats.duplicate()}
+		"dismantle": _dismantle_devices, "search_stashes": _search_stashes, "strip_wrecks": _strip_wrecks, "tool": _tool, "stats": _stats.duplicate()}
 	if _presence != Presence.ABSENT:
 		data["position"] = [snappedf(global_position.x, 0.001), snappedf(global_position.y, 0.001),
 			snappedf(global_position.z, 0.001)]
@@ -465,6 +487,7 @@ func apply_save_state(data: Dictionary) -> void:
 	_paused = bool(data.get("paused", false)) and _presence == Presence.HIRED
 	_dismantle_devices = bool(data.get("dismantle", true))
 	_search_stashes = bool(data.get("search_stashes", false))
+	_strip_wrecks = bool(data.get("strip_wrecks", true))
 	var saved_tool: String = str(data.get("tool", TOOL_CART if bool(data.get("cart", false)) else ""))
 	_set_tool(saved_tool if _presence == Presence.HIRED and saved_tool in [TOOL_CART, TOOL_CROWBAR, TOOL_HOIST] else "")
 	var saved_position: Variant = data.get("position")
@@ -497,7 +520,7 @@ func _physics_process(delta: float) -> void:
 	if _task == Task.TO_REST and _presence == Presence.HIRED and not _paused and _find_item() != null:
 		_next_task()
 	match _task:
-		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE, 				Task.TO_STASH, Task.TO_STORAGE:
+		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE, 				Task.TO_STASH, Task.TO_STORAGE, Task.TO_WRECK:
 			target_velocity = _follow_path(delta)
 			if _path.is_empty():
 				_arrived()
@@ -533,6 +556,10 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_finish_storage()
+		Task.STRIPPING:
+			_timer -= delta
+			if _timer <= 0.0:
+				_finish_stripping()
 		Task.IDLE:
 			_idle(delta)
 	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(target_velocity, 12.0 * delta)
@@ -561,6 +588,7 @@ func _next_task() -> void:
 		claims.release_all(self, "item:")
 		claims.release_all(self, "stash:")
 		claims.release_all(self, "storage:")
+		claims.release_all(self, "wreck:")
 	if _presence == Presence.AVAILABLE:
 		_walk_to(_marker_position(wait_spot), Task.TO_REST)
 		return
@@ -623,6 +651,14 @@ func _next_task() -> void:
 		_path = _path_to(_marker_position(counter_spot))
 		_task = Task.TO_COUNTER
 		return
+	var bay: WreckBay = _find_wreck()
+	if bay != null:
+		_claim("wreck:" + str(bay.name))
+		_bay_target = bay
+		_arrive_distance = 0.35
+		_path = _path_to(_wreck_spot(bay))
+		_task = Task.TO_WRECK
+		return
 	var stash: YardStash = _find_stash()
 	if stash != null:
 		var stash_tool: String = stash.definition.required_tool
@@ -664,7 +700,7 @@ func _next_job_needs(tool: String, device: ScrapItem) -> bool:
 		var item: ScrapItem = _find_item(not _carrying.is_empty())
 		if item != null:
 			return tool_needed_for(item) == tool
-	if not _carrying.is_empty():
+	if not _carrying.is_empty() or _find_wreck() != null:
 		return false
 	var stash: YardStash = _find_stash()
 	return stash != null and stash.definition.required_tool == tool
@@ -724,6 +760,13 @@ func _arrived() -> void:
 					and stashes != null and stashes.get_charges(_stash_target.definition.id) > 0:
 				_task = Task.SEARCHING
 				_timer = _stash_target.definition.search_seconds * profile.tool_time_factor * _work_factor()
+			else:
+				_next_task()
+		Task.TO_WRECK:
+			if _bay_target != null and is_instance_valid(_bay_target) and _can_strip(_bay_target):
+				_task = Task.STRIPPING
+				_timer = _bay_target.table.part_seconds * profile.tool_time_factor * _work_factor()
+				_say("strips")
 			else:
 				_next_task()
 		Task.TO_TOOL:
@@ -1304,6 +1347,43 @@ func _find_stash() -> YardStash:
 	return best
 
 
+## A wreck with parts left and room on its mat that no colleague works on.
+func _find_wreck() -> WreckBay:
+	if not _strip_wrecks or not bays_provider.is_valid():
+		return null
+	var best: WreckBay
+	var best_distance: float = INF
+	for value: Variant in bays_provider.call():
+		var bay: WreckBay = value as WreckBay
+		if bay == null or not _can_strip(bay) or _taken_by_colleague("wreck:" + str(bay.name)):
+			continue
+		var distance: float = _wreck_spot(bay).distance_to(global_position)
+		if distance < best_distance:
+			best = bay
+			best_distance = distance
+	return best
+
+
+func _can_strip(bay: WreckBay) -> bool:
+	return bay.is_installed() and bay.has_wreck() and not bay.get_parts_left().is_empty() 		and bay.get_free_mat_slots() > 0
+
+
+## Where he stands to work: in front of the bay, by the parts mat.
+func _wreck_spot(bay: WreckBay) -> Vector3:
+	var front: Vector3 = bay.parts_mat.global_position if bay.parts_mat != null else bay.global_position
+	return front + bay.global_basis.z * 0.9
+
+
+func _finish_stripping() -> void:
+	if _bay_target != null and is_instance_valid(_bay_target) and _can_strip(_bay_target):
+		if _bay_target.take_part() != null:
+			_stats["stripped"] = int(_stats.get("stripped", 0)) + 1
+	_bay_target = null
+	if claims != null:
+		claims.release_all(self, "wreck:")
+	_next_task()
+
+
 func _finish_searching() -> void:
 	if _stash_target != null and is_instance_valid(_stash_target) and _stash_target.definition != null \
 			and stashes != null and stashes.get_charges(_stash_target.definition.id) > 0:
@@ -1558,6 +1638,10 @@ func _get_activity_description() -> String:
 			return tr("ui.staff.activity.storing")
 		Task.TAKING:
 			return tr("ui.staff.activity.taking")
+		Task.TO_WRECK:
+			return tr("ui.staff.activity.to_wreck")
+		Task.STRIPPING:
+			return tr("ui.staff.activity.stripping")
 		_:
 			return tr("ui.staff.status." + _status)
 

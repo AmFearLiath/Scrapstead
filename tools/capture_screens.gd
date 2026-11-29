@@ -627,6 +627,26 @@ func _wreck_shots(scene: Node, player: Node3D) -> void:
 	await _shot("62n_catalog_machines")
 	scene.build_menu.close_catalog()
 	scene.exit_build_mode()
+	await _frames(5)
+	# Juri strips the next wreck by himself (switch in the staff window).
+	var juri: YardWorker = scene.get_worker()
+	if not scene.get_upgrades().is_owned("yard_entrance"):
+		scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
+	juri._presence = YardWorker.Presence.AVAILABLE
+	juri.hire()
+	for live: ScrapItem in scene.get_deliveries().get_live_items():
+		live.set_state(ScrapItem.State.SOLD)
+	for part: ScrapItem in bay.get_mat_items():
+		part.set_state(ScrapItem.State.SOLD)
+	bay.bring_wreck(1)
+	player.place(bay.parts_mat.global_position + Vector3(2.5, 0.1, 3.0), PI * 0.8)
+	scene.get_node("GameplayCamera")._target_zoom = 9.0
+	Engine.time_scale = 3.0
+	await _wait_for(func() -> bool: return juri._task == YardWorker.Task.STRIPPING and juri._bay_target == bay, 30.0)
+	Engine.time_scale = 1.0
+	await _wait_for(func() -> bool: return false, 0.3)
+	print("capture: juri task ", juri._task)
+	await _shot("62v_juri_strips_wreck")
 	await _frames(10)
 
 

@@ -32,6 +32,7 @@ Danach folgt Phase 5 (Region).
 | B2c | **Erst die Fläche nutzen**: mehr Maschinen je Stufe, zweite Annahmestelle, Verkäufer kommen öfter, Stammkunden je Stufe ([business-levels](../business-levels.md)) | ✅ 29.11. |
 | B3 | **Autowracks** und eine wertvollere Materialgruppe: Wrackstellplatz, Autopresse, Aluminium ([car-wrecks](../car-wrecks.md)) | ✅ 29.11. |
 | B4 | **Neue Maschinen**: ✅ Kabelschäler (29.11., [cable-stripper](../cable-stripper.md)); Schredder, Lagercontainer, Transportwagen | teilweise |
+| B3b | **Mitarbeiter schlachten Wracks aus** (Schalter im Mitarbeiterfenster, [car-wrecks](../car-wrecks.md)) | ✅ 30.11. |
 | B4b | **Betriebsgebäude** mit Reichweite: Pausencontainer, Werkstatt, Bürocontainer ([yard-buildings](../yard-buildings.md)) | ✅ 30.11. |
 | B5 | **Zweite Erweiterung** und dritte Rolle (Fahrer) als Brücke zur Region – erst, wenn der Hof voll ist | offen |
 

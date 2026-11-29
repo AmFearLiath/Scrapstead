@@ -17,6 +17,7 @@ signal closed
 @onready var _close_button: Button = %CloseButton
 @onready var _dismantle_toggle: CheckButton = %DismantleToggle
 @onready var _search_stashes_toggle: CheckButton = %SearchStashesToggle
+@onready var _strip_wrecks_toggle: CheckButton = %StripWrecksToggle
 
 var _worker: YardWorker
 var _confirm_dismiss: bool = false
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_dismiss_button.pressed.connect(_on_dismiss_pressed)
 	_dismantle_toggle.toggled.connect(_on_dismantle_toggled)
 	_search_stashes_toggle.toggled.connect(_on_search_stashes_toggled)
+	_strip_wrecks_toggle.toggled.connect(_on_strip_wrecks_toggled)
 
 
 func open(worker: YardWorker) -> void:
@@ -70,6 +72,8 @@ func _rebuild() -> void:
 	_dismantle_toggle.set_pressed_no_signal(_worker.is_dismantling_devices())
 	_search_stashes_toggle.visible = hired and _worker.can_search_stashes()
 	_search_stashes_toggle.set_pressed_no_signal(_worker.is_searching_stashes())
+	_strip_wrecks_toggle.visible = hired and _worker.can_strip_wrecks()
+	_strip_wrecks_toggle.set_pressed_no_signal(_worker.is_stripping_wrecks())
 	_stats.visible = hired
 	_dismiss_button.visible = hired
 	if hired:
@@ -125,6 +129,12 @@ func _on_search_stashes_toggled(pressed: bool) -> void:
 	if _worker == null or pressed == _worker.is_searching_stashes():
 		return
 	action_result.emit(_worker.toggle_search_stashes())
+
+
+func _on_strip_wrecks_toggled(pressed: bool) -> void:
+	if _worker == null or pressed == _worker.is_stripping_wrecks():
+		return
+	action_result.emit(_worker.toggle_strip_wrecks())
 
 
 func _on_status_changed(_status_name: String) -> void:

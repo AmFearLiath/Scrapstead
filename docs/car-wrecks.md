@@ -65,15 +65,24 @@ halben Stunde bezahlt gemacht. Neue Aufträge: Aluballen (Kessler), Autopakete
   `REACH`, presst, legt das Paket ab; Ausgang über die Maschinen-Schnittstelle
   (`get_output_items`, `holds_output`). `CarPressControls` schaltet sie.
 - Aluminium ist die vierte Materialgruppe der Schrottpresse
-  (`data/materials/aluminium.tres`). Die Sortiermaschine kennt es nicht und
-  lässt Felgen liegen; die Mitarbeiter bringen sie direkt zur Presse.
+  (`data/materials/aluminium.tres`); seit 30.11. sortiert die Sortiermaschine
+  Felgen in ihre Alukiste ([Verarbeitungskette](processing-chain.md)).
 - Zustand über `get_placed_state`/`apply_placed_state` (Wrack, Teile, Matte,
   Pressvorgang). Die Spielstandversion bleibt 7.
 - Modelle: `tools/blender/props_wrecks.py` (die Wracks aus den CC0-Stadtautos,
   Räder als eigene Gruppen `WheelFL`, `WheelFR`, `WheelsBack`).
 - Tests: `tests/integration/test_car_wrecks.gd`.
 
+## Mitarbeiter schlachten aus (30.11.)
+
+Juri und Hanna schrauben selbst Teile ab, wenn sonst nichts wartet: nach
+losen Teilen, Maschinen und Verkauf, vor den Fundstellen. Sie brauchen dafür
+so lange wie der Spieler (2 s pro Teil, mal Werkzeug- und Pausencontainer-
+Faktor), stellen sich vor die Teilematte und arbeiten nur, solange darauf Platz
+ist. Jeder nimmt sich ein eigenes Wrack (Belegung `wreck:<uid>`). Schalter im
+Mitarbeiterfenster: „Autowracks ausschlachten“ (an, sobald ein Stellplatz
+steht; wird gespeichert). Zähler `stripped` in der Mitarbeiter-Statistik.
+
 ## Offen
 
-- Juri und Hanna schlachten noch nicht selbst aus; das macht der Spieler.
 - Eine eigene Materialgruppe für die Autobatterie (Blei) gibt es noch nicht.

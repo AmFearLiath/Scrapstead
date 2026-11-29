@@ -1026,3 +1026,8 @@ ui.building.break_effect,Juri and Hanna work {percent} % faster within {m} m,Jur
 ui.building.office_effect,"One more order at a time, new offers sooner","Ein Auftrag mehr gleichzeitig, neue Angebote schneller"
 business.unlock.break_container,A break container: the staff work faster nearby,Ein Pausencontainer: in seiner Nähe arbeiten die Mitarbeiter schneller
 business.unlock.buildings_2,"Workshop and office container: faster machines, more orders","Werkstatt und Bürocontainer: schnellere Maschinen, mehr Aufträge"
+ui.staff.strip_wrecks_rule,Strip car wrecks,Autowracks ausschlachten
+ui.staff.strip_wrecks_on,{name} takes parts off the car wrecks.,{name} schraubt Teile von den Autowracks ab.
+ui.staff.strip_wrecks_off,{name} leaves the car wrecks to you.,{name} überlässt dir die Autowracks.
+ui.staff.activity.to_wreck,going to a wreck,geht zum Wrack
+ui.staff.activity.stripping,stripping a wreck,schraubt am Wrack

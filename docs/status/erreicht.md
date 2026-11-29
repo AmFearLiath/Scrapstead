@@ -118,6 +118,10 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 - Juri und Hanna bringen Brechstange und Flaschenzug zurück, sobald die nächste
   Arbeit sie nicht braucht.
 
+### Mitarbeiter schlachten Wracks aus
+- Juri und Hanna schrauben Teile von Wracks ab, wenn sonst nichts wartet;
+  Schalter im Mitarbeiterfenster. [car-wrecks](../car-wrecks.md)
+
 ### Betriebsgebäude
 - Pausencontainer (Mitarbeiter im Umkreis von 20 m schneller), Werkstatt
   (Maschinen im Umkreis von 15 m schneller) und Bürocontainer (ein Auftrag mehr,
