@@ -113,6 +113,8 @@ var outputs_provider: Callable
 var machine_channel_provider: Callable
 ## Machine he is walking to with his load.
 var _machine_target: Node3D
+## Shared with the other workers: who works on which piece, stash and tool.
+var claims: WorkClaims
 
 var _presence: Presence = Presence.ABSENT
 var _paused: bool = false
@@ -373,6 +375,9 @@ func toggle_pause() -> Dictionary:
 ## Ends the employment. Carried items go back onto the drop-off spot and he
 ## waits at the gate again, in case the player changes their mind.
 func dismiss() -> Dictionary:
+	if claims != null:
+		claims.release_all(self, "item:")
+		claims.release_all(self, "stash:")
 	if _presence != Presence.HIRED:
 		return Interactable.make_result(false, "ui.interaction.unavailable")
 	_return_carried_items()
@@ -386,9 +391,26 @@ func dismiss() -> Dictionary:
 
 
 ## Called by the scene for every new arrival at the drop-off spot.
+## Shows up at the gate asking for work (if not there yet).
+func arrive() -> void:
+	if _presence != Presence.ABSENT:
+		return
+	global_position = wait_spot.global_position if wait_spot != null else global_position
+	_face_marker(wait_spot)
+	reset_physics_interpolation()
+	_set_presence(Presence.AVAILABLE)
+	_say("appear")
+
+
+## Arrives on conditions checked by the scene (requires_hired / requires_placed).
+func arrives_on_conditions() -> bool:
+	return profile != null and (not profile.requires_hired.is_empty() or not profile.requires_placed.is_empty())
+
+
 func on_delivery_arrived() -> void:
 	_seen += 1
-	if _presence == Presence.ABSENT and profile != null and _seen >= profile.appear_after_deliveries:
+	if _presence == Presence.ABSENT and profile != null and not arrives_on_conditions() \
+			and _seen >= profile.appear_after_deliveries:
 		global_position = wait_spot.global_position if wait_spot != null else global_position
 		_face_marker(wait_spot)
 		reset_physics_interpolation()
@@ -517,6 +539,9 @@ func _next_task() -> void:
 	_stuck_timer = 0.0
 	_target = null
 	_stash_target = null
+	if claims != null:
+		claims.release_all(self, "item:")
+		claims.release_all(self, "stash:")
 	if _presence == Presence.AVAILABLE:
 		_walk_to(_marker_position(wait_spot), Task.TO_REST)
 		return
@@ -538,12 +563,15 @@ func _next_task() -> void:
 				_go_return_tool()
 				return
 			_tool_target = needed
+			_claim("tool:" + needed)
+			_claim("item:" + item.object_id)
 			_arrive_distance = 0.25
 			_path = _path_to(_tool_spot(needed).global_position)
 			_task = Task.TO_TOOL
 			_say("takes_" + needed)
 			return
 		if item != null:
+			_claim("item:" + item.object_id)
 			_target = item
 			_arrive_distance = 0.9 if _tool == TOOL_CART else 0.55
 			_path = _path_to(item.global_position)
@@ -572,11 +600,14 @@ func _next_task() -> void:
 				_go_return_tool()
 				return
 			_tool_target = stash_tool
+			_claim("tool:" + stash_tool)
+			_claim("stash:" + stash.definition.id)
 			_arrive_distance = 0.25
 			_path = _path_to(_tool_spot(stash_tool).global_position)
 			_task = Task.TO_TOOL
 			_say("takes_" + stash_tool)
 			return
+		_claim("stash:" + stash.definition.id)
 		_stash_target = stash
 		_arrive_distance = 1.1
 		_path = _path_to(stash.get_interaction_point_near(global_position))
@@ -834,11 +865,17 @@ func _carries_heavy() -> bool:
 
 ## Takes or parks a tool (state and the visible models).
 func _set_tool(tool: String) -> void:
+	if claims != null:
+		if not _tool.is_empty() and _tool != tool:
+			claims.release("tool:" + _tool, self)
+		if not tool.is_empty():
+			claims.claim("tool:" + tool, self)
 	_tool = tool
 	for other: String in [TOOL_CART, TOOL_CROWBAR, TOOL_HOIST]:
 		var display: Node3D = _tool_display(other)
 		if display != null:
-			display.visible = other != tool and _owns_tool(other)
+			var in_use: bool = other == tool if claims == null else claims.holder("tool:" + other) != null
+			display.visible = not in_use and _owns_tool(other)
 	if tool == TOOL_CART and _cart_visual == null and cart_scene != null:
 		_cart_visual = cart_scene.instantiate()
 		_cart_visual.name = "PushedCart"
@@ -1021,10 +1058,14 @@ func _find_item(skip_devices: bool = false) -> ScrapItem:
 		if not needed.is_empty() and not _owns_tool(needed):
 			missing_tool = needed
 			continue
+		if _taken_by_colleague("item:" + item.object_id):
+			continue
+		if not needed.is_empty() and needed != _tool and _taken_by_colleague("tool:" + needed):
+			continue
 		if skip_devices and (item.definition.category == profile.device_category or not needed.is_empty()):
 			continue
 		var is_output: bool = bales.has(item)
-		var priority: int = 1 if is_output else 0
+		var priority: int = _priority_for(is_output)
 		var distance: float = item.global_position.distance_to(global_position)
 		if priority > best_priority or (priority == best_priority and distance < best_distance):
 			best = item
@@ -1032,6 +1073,26 @@ func _find_item(skip_devices: bool = false) -> ScrapItem:
 			best_distance = distance
 	_set_missing_tool(missing_tool)
 	return best
+
+
+func _claim(key: String) -> void:
+	if claims != null:
+		claims.claim(key, self)
+
+
+func _taken_by_colleague(key: String) -> bool:
+	return claims != null and not claims.is_free(key, self)
+
+
+## Work preferences once two workers are hired (docs/second-employee.md): the
+## pallet person takes loose scrap first, the machine person bales and machine
+## outputs. Alone, finished bales come first (they block the presses).
+func _priority_for(is_output: bool) -> int:
+	if claims == null or claims.hired_count() < 2 or profile.focus.is_empty():
+		return 1 if is_output else 0
+	if profile.focus == "machines":
+		return 1 if is_output else 0
+	return 0 if is_output else 1
 
 
 ## Lying in the world, whereever it is (press trays are outside his area).
@@ -1071,6 +1132,11 @@ func _find_stash() -> YardStash:
 		if definition == null or stashes.get_charges(definition.id) <= 0:
 			continue
 		if not definition.required_tool.is_empty() and not _owns_tool(definition.required_tool):
+			continue
+		if _taken_by_colleague("stash:" + definition.id):
+			continue
+		if not definition.required_tool.is_empty() and definition.required_tool != _tool \
+				and _taken_by_colleague("tool:" + definition.required_tool):
 			continue
 		var body: YardStash = stashes.get_body(definition.id)
 		if body == null or not is_instance_valid(body):

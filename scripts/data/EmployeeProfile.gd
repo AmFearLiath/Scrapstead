@@ -38,6 +38,14 @@ extends Resource
 @export var line_prefix: String = ""
 ## Seconds between two idle remarks.
 @export var idle_line_seconds: float = 45.0
+## What this worker prefers once there are two of them (docs/second-employee.md):
+## "pallet" (deliveries, loose scrap) or "machines" (bales, machine outputs).
+## Alone, everybody does everything.
+@export var focus: String = ""
+## Arrival conditions instead of a number of deliveries (empty = none):
+## another worker that must be hired, a placeable that must stand in the yard.
+@export var requires_hired: String = ""
+@export var requires_placed: String = ""
 
 
 func validate() -> PackedStringArray:

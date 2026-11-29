@@ -944,3 +944,9 @@ Referenz: [Agentenaufgaben, Nachtrag](status/agenten-aufgaben.md).
 **Beschluss (Phase 4, Fahrplan Schritt 1):** Die erste Erweiterung liegt östlich des Hofs (24 × 36 m, +50 % Fläche) und kostet 350 Cr im Bürokatalog, sobald der Eingang hergerichtet ist. Die Brache ist vor dem Kauf sichtbar, aber unerreichbar; danach wandert der Zaun nach außen. Kein eigener Spielstand-Block, der Besitz der Ware genügt. Inhalt: drei neue Fundstellen und Deko aus CC0-Naturmodellen (tote Bäume, Felsen), alles verschiebbar. Weitere Erweiterungen folgen demselben Muster.
 
 Referenz: [Grundstückserweiterung](yard-expansion.md).
+
+## 29.11.2026 — Zweite Mitarbeiterin Hanna, geteilte Arbeit
+
+**Beschluss (Phase 4, Fahrplan Schritt 4):** Die zweite Mitarbeiterrolle ist Hanna, die Maschinenwartin. Sie kommt, sobald Juri angestellt ist und eine Presse steht. Auf Wunsch des Nutzers teilen sich beide ab ihrer Einstellung die Arbeit: Eine gemeinsame Belegungsliste verhindert, dass zwei dasselbe Teil, dieselbe Fundstelle oder dasselbe Werkzeug nehmen; jedes Werkzeug gibt es weiterhin nur einmal. Im Team bevorzugt Juri die Palette, Hanna Ballen und Maschinenausgaben; allein macht jeder alles. Spielstand: optionaler Block `employee2`, Version bleibt 7.
+
+Referenz: [Zweite Mitarbeiterin](second-employee.md).

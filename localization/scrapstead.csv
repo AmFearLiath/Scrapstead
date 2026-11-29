@@ -798,3 +798,30 @@ ui.stash.result.tyre_tower.2,The tower wobbles. You decide not to climb it.,"Der
 ui.stash.result.tyre_tower.3,{count} piece(s) and a very surprised lizard.,{count} Teil(e) und eine sehr überraschte Eidechse.
 yard.dead_tree,Dead tree,Toter Baum
 yard.rock,Rock,Felsen
+staff.hanna.name,Hanna,Hanna
+staff.hanna.role,Machine minder,Maschinenwartin
+staff.hanna.description,"Thirty years shift supervisor at the can factory your press comes from. Knows every bolt of it and calls it ""the old girl"". Prefers the machines, helps wherever she's needed.","Dreißig Jahre Schichtleiterin in der Dosenfabrik, aus der deine Presse stammt. Kennt jede Schraube daran und nennt sie „die alte Dame“. Kümmert sich am liebsten um die Maschinen, hilft aber, wo es brennt."
+staff.hanna.appear.1,That's my old press! I'd know her anywhere. Need somebody who knows how to treat her?,"Das ist ja meine alte Presse! Die erkenn ich überall. Brauchst du jemanden, der mit ihr umgehen kann?"
+staff.hanna.hired.1,"Right. Juri takes the pallet, I take the machines. Nobody touches my press without asking.","Gut. Juri macht die Palette, ich die Maschinen. An meine Presse geht keiner ohne zu fragen."
+staff.hanna.idle.1,"Thirty years of shift work, and the quiet still makes me nervous.","Dreißig Jahre Schicht, und die Stille macht mich immer noch nervös."
+staff.hanna.idle.2,"That belt squeaks. I can hear it. Nobody else can, but I can.","Das Band quietscht. Ich hör das. Sonst keiner, aber ich."
+staff.hanna.idle.3,Juri talks to the scrap. I talk to the machines. Both work.,Juri redet mit dem Schrott. Ich rede mit den Maschinen. Klappt beides.
+staff.hanna.idle.4,In my day we had a break siren. This is much nicer.,Früher hatten wir eine Pausensirene. Das hier ist viel netter.
+staff.hanna.first_sale.1,First bale sold. The old girl still has it.,Erster Ballen verkauft. Die alte Dame kann's noch.
+staff.hanna.paused.1,Break it is. I'll keep an eye on the gauges.,Pause also. Ich behalt die Anzeigen im Blick.
+staff.hanna.paused.2,Fine. But the machines don't stop just because I do.,"Na gut. Aber die Maschinen hören nicht auf, nur weil ich aufhöre."
+staff.hanna.resumed.1,Back to it.,Weiter geht's.
+staff.hanna.resumed.2,Shift starts. Where's my wrench?,Schichtbeginn. Wo ist mein Schraubenschlüssel?
+staff.hanna.dismissed.1,Thirty years and I've never been let go. Well. Call me if the press starts coughing.,"Dreißig Jahre und nie entlassen worden. Na ja. Ruf mich, wenn die Presse hustet."
+staff.hanna.refuses.1,That's not for me. I know my limits. And my back.,Das ist nichts für mich. Ich kenne meine Grenzen. Und meinen Rücken.
+staff.hanna.dismantles.1,Let's see what's inside. Some things you learn on the job.,"Mal sehen, was drin ist. Manches lernt man im Betrieb."
+staff.hanna.dismantles.2,"Screws to the left, copper to the right. Factory rules.","Schrauben links, Kupfer rechts. Fabrikordnung."
+staff.hanna.needs_cart.1,That's too heavy to carry. A handcart would do it.,Das ist zu schwer zum Tragen. Ein Handkarren würde es machen.
+staff.hanna.takes_cart.1,I'll take the cart.,Ich nehm den Karren.
+staff.hanna.takes_cart.2,"Cart's mine for a minute, Juri.","Karren gehört kurz mir, Juri."
+staff.hanna.needs_crowbar.1,Nailed shut. Get a crowbar and I'll open it.,"Zugenagelt. Besorg eine Brechstange, dann mach ich's auf."
+staff.hanna.takes_crowbar.1,Crowbar. Gently does it.,Brechstange. Mit Gefühl.
+staff.hanna.takes_crowbar.2,I'll open that one.,Die mach ich auf.
+staff.hanna.needs_hoist.1,Too heavy to lift by hand. A hoist would do it.,Zu schwer für Handarbeit. Ein Flaschenzug würde es schaffen.
+staff.hanna.takes_hoist.1,"Hoist. Proper lifting, proper back.","Flaschenzug. Richtig heben, ganzer Rücken."
+staff.hanna.takes_hoist.2,I'll do the lifting.,Ich übernehm das Heben.

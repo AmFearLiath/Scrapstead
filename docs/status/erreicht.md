@@ -68,6 +68,13 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 - Legt mit dem Flaschenzug Bergungsobjekte frei, durchsucht im Leerlauf
   Fundstellen (abschaltbar), hält Teile für angenommene Aufträge zurück.
 
+### Mitarbeiterin Hanna (Maschinenwartin)
+- Kommt, sobald Juri angestellt ist und eine Presse steht; eigenes Modell,
+  eigene Sprüche, eigene Sprechblase.
+- Teilt sich die Arbeit mit Juri: nie dasselbe Teil, dieselbe Fundstelle oder
+  dasselbe Werkzeug. Juri bevorzugt die Palette, Hanna Ballen und Maschinen.
+  [second-employee](../second-employee.md)
+
 ### Bausystem
 - 0,5-m-Raster, Drehen, Platzieren, Verschieben, Entfernen ins Lager,
   Rückgängig/Wiederholen (50 Schritte), Vorschau mit Begründung in einem Satz.
@@ -116,7 +123,7 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 | Thema | Wo geplant |
 |---|---|
 | Wirtschaftsbalance über Kette und Aufträge | Phase 4, [gameplay-economy](../gameplay-economy.md) |
-| Weitere Mitarbeiterrollen | Phase 4, [progression-business-growth](../progression-business-growth.md) |
+| Weitere Mitarbeiterrollen (über Juri und Hanna hinaus) | Phase 4/5, [progression-business-growth](../progression-business-growth.md) |
 | Region, Figuren, Betriebe, Geschichten | Phase 5, [regional-businesses-and-services](../regional-businesses-and-services.md) |
 
 ## 4. So prüft man den Stand

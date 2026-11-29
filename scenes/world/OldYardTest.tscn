@@ -66,6 +66,7 @@
 [ext_resource type="Resource" path="res://data/story/scrappy_lines.tres" id="68_lines"]
 [ext_resource type="PackedScene" path="res://scenes/world/DropOffSpot.tscn" id="69_dropoff"]
 [ext_resource type="PackedScene" path="res://scenes/staff/YardWorker.tscn" id="70_worker"]
+[ext_resource type="PackedScene" path="res://scenes/staff/Hanna.tscn" id="70_hanna"]
 [ext_resource type="PackedScene" path="res://ui/interaction/StaffPanel.tscn" id="71_staff_panel"]
 [ext_resource type="Script" path="res://scripts/build/PlacedObjects.gd" id="77_placed_script"]
 [ext_resource type="Resource" path="res://data/placeables/placeable_catalog.tres" id="78_placeables"]
@@ -89,7 +90,7 @@ roughness = 0.9
 material = SubResource("reserved_material")
 size = Vector3(1.2, 0.42, 0.04)
 
-[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "expansion", "yard_orders", "worker", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "order_board_panel", "settings_panel")]
+[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "expansion", "yard_orders", "worker", "worker2", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "order_board_panel", "settings_panel")]
 script = ExtResource("1_controller")
 player = NodePath("Player")
 player_start = NodePath("PlayerStart")
@@ -100,6 +101,7 @@ yard_stashes = NodePath("YardStashes")
 expansion = NodePath("ExpansionEast")
 yard_orders = NodePath("YardOrders")
 worker = NodePath("Staff/YardWorker")
+worker2 = NodePath("Staff/Hanna")
 placed = NodePath("Placed")
 nail_heap = NodePath("NailHeap")
 reserved_sign = NodePath("ReservedSign")
@@ -443,6 +445,30 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.5, 0, -5.9)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0, -0.9)
 wait_spot = NodePath("../WaitSpot")
 rest_spot = NodePath("../RestSpot")
+route_root = NodePath("../Route")
+counter_spot = NodePath("../CounterSpot")
+dismantle_station = NodePath("../../TestObjects/DismantleStation")
+station_route_root = NodePath("../StationRoute")
+station_spot = NodePath("../StationSpot")
+cart_route_root = NodePath("../CartRoute")
+cart_spot = NodePath("../CartSpot")
+cart_display = NodePath("../../DeliveryArea/upgrade_handcart")
+cart_scene = ExtResource("73_cart_model")
+crowbar_spot = NodePath("../CrowbarSpot")
+crowbar_display = NodePath("../../DeliveryArea/tool_crowbar")
+hoist_spot = NodePath("../HoistSpot")
+hoist_display = NodePath("../../DeliveryArea/tool_hoist")
+
+[node name="HannaWaitSpot" type="Marker3D" parent="Staff"]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 4.4, 0, -1.0)
+
+[node name="HannaRestSpot" type="Marker3D" parent="Staff"]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 5.4, 0, -3.3)
+
+[node name="Hanna" parent="Staff" node_paths=PackedStringArray("wait_spot", "rest_spot", "route_root", "counter_spot", "dismantle_station", "station_route_root", "station_spot", "cart_route_root", "cart_spot", "cart_display", "crowbar_spot", "crowbar_display", "hoist_spot", "hoist_display") instance=ExtResource("70_hanna")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, -1.0)
+wait_spot = NodePath("../HannaWaitSpot")
+rest_spot = NodePath("../HannaRestSpot")
 route_root = NodePath("../Route")
 counter_spot = NodePath("../CounterSpot")
 dismantle_station = NodePath("../../TestObjects/DismantleStation")

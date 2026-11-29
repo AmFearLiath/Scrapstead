@@ -13,7 +13,7 @@ visuelle Entwicklung des Betriebs. Die Reihenfolge:
 | 1 | ✅ **Grundstückserweiterung Ost: „Krulls Brache“** (29.11., [yard-expansion](../yard-expansion.md)) | Hauptentwicklung | Letzter großer Kernpunkt von Phase 4; braucht Weltgestaltung und Grafik. Mehr Platz für die Kette, neue Fundstellen, neues Ziel zum Sparen. |
 | 2 | ✅ **Natur-Assets** (CC0 MegaKit: tote Bäume, Felsen) im Stil 2 (29.11.) | Hauptentwicklung | Kommt zuerst auf die Brache, danach in die Kulisse. |
 | 3 | **Wirtschaftsbericht** (F10) und Balance-Durchgang | Agent (Bericht), Hauptentwicklung (Entscheidung) | Seit Aufträgen, drei Ballenarten und Fundstellen fehlt der Gesamtblick. |
-| 4 | **Zweite Mitarbeiterrolle** (Maschinenwart: leert Ablagen, versorgt Pressen) | Hauptentwicklung | Phase-4-Punkt „kleine Auswahl an Mitarbeiterrollen“; entlastet Juri, macht die Kette ohne Spieler stabil. |
+| 4 | ✅ **Zweite Mitarbeiterrolle: Hanna, Maschinenwartin** (29.11., [second-employee](../second-employee.md); teilt sich die Arbeit mit Juri) | Hauptentwicklung | Phase-4-Punkt „kleine Auswahl an Mitarbeiterrollen“; entlastet Juri, macht die Kette ohne Spieler stabil. |
 | 5 | **Abschluss Phase 4**: Abnahme gegen die Prüffragen, Spielanleitung, Leistungsmessung | Hauptentwicklung + Agenten (Q4, Q5) | Grundlage, um Phase 5 (Region) zu beginnen. |
 
 Agenten arbeiten parallel an F10–F18 und Q1–Q6 (ohne Grafik).

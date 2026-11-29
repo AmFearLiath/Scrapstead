@@ -317,6 +317,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _shot("57_car_wreck_moved")
 	await _press_shots(scene, player, placed, mode)
 	await _chain_shots(scene, player, placed)
+	await _hanna_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -421,6 +422,30 @@ func _place_free(placed: PlacedObjects, placeable_id: String, near: Vector2i, ac
 					return result["uid"]
 				placed.remove(result["uid"])
 	return ""
+
+
+## Hanna arrives once Juri works and a press stands; then both share the work
+## (docs/second-employee.md).
+func _hanna_shots(scene: Node, player: Node3D) -> void:
+	var hanna: YardWorker = scene.get_node_or_null("Staff/Hanna") as YardWorker
+	if hanna == null:
+		return
+	scene._check_staff_arrivals()
+	await _wait_for(func() -> bool: return hanna.get_presence() != YardWorker.Presence.ABSENT, 2.0)
+	player.place(hanna.global_position + Vector3(1.6, 0.1, 1.8), 3.6)
+	scene.get_node("GameplayCamera")._target_zoom = 9.0
+	await _wait_for(func() -> bool: return false, 1.5)
+	await _shot("62b_hanna_at_gate")
+	scene.get_wallet().credit(hanna.profile.hire_fee, "capture-hanna", "test")
+	hanna.hire()
+	var deliveries: ScrapDeliveries = scene.get_deliveries()
+	deliveries._next_entry = 0
+	for index: int in 3:
+		deliveries.deliver_next()
+	player.place(Vector3(8.0, 0.1, -3.5), -2.4)
+	scene.get_node("GameplayCamera")._target_zoom = 14.0
+	await _wait_for(func() -> bool: return false, 4.0)
+	await _shot("62c_two_workers")
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

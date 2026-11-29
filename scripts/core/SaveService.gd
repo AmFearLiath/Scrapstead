@@ -151,6 +151,8 @@ func validate_save_data(data: Dictionary) -> bool:
 				return false
 	if data.has("orders") and not _is_valid_orders(data["orders"]):
 		return false
+	if data.has("employee2") and not _is_valid_employee(data["employee2"]):
+		return false
 	return _is_valid_employee(data.get("employee")) and _is_valid_placed(data.get("placed"))
 
 

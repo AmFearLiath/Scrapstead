@@ -22,6 +22,8 @@ extends Node3D
 @export var yard_orders: YardOrders
 ## The first employee (scripts/world/YardWorker.gd, P3a); optional.
 @export var worker: YardWorker
+## The second worker, Hanna (docs/second-employee.md); optional.
+@export var worker2: YardWorker
 ## Objects the player placed in build mode (scripts/build/PlacedObjects.gd); optional.
 @export var placed: PlacedObjects
 ## Walt's nail heap (fixed in the yard), worked by the magnetic collector.
@@ -77,6 +79,10 @@ var _upgrades: UpgradeProgress
 var _story: StoryState
 var _letter_from_pause: bool = false
 var _tasks_from_pause: bool = false
+## Shared by all workers: who works on which piece, stash and tool.
+var _work_claims: WorkClaims
+## Speech bubbles of workers other than Juri.
+var _staff_bubbles: Dictionary = {}
 var _staging: bool = false
 ## Stable object ID -> Interactable placed in this scene.
 var _objects: Dictionary = {}
@@ -107,7 +113,7 @@ func _ready() -> void:
 	_restore_player(state.get("player", {}))
 	_restore_world_objects(state.get("world_objects", {}))
 	# The employee claims the items he carries before the basket is checked.
-	_setup_worker(state.get("employee", {}))
+	_setup_worker(state.get("employee", {}), state.get("employee2", {}))
 	_restore_inventory(state.get("inventory", []))
 	_verify_storages()
 	# Steps 5-7: camera snaps to the anchor, player gets its movement reference.
@@ -235,6 +241,7 @@ func create_snapshot() -> Dictionary:
 		"stashes": yard_stashes.get_save_state() if yard_stashes != null else {},
 		"orders": yard_orders.get_save_state() if yard_orders != null else {},
 		"employee": worker.get_save_state() if worker != null else {},
+		"employee2": worker2.get_save_state() if worker2 != null else {},
 		"placed": placed.get_save_state() if placed != null else {},
 	}
 
@@ -388,7 +395,7 @@ func _restore_inventory(saved_ids: Array) -> void:
 	for target: Interactable in _objects.values():
 		var item := target as ScrapItem
 		if item != null and item.get_state() == ScrapItem.State.CARRIED and not _inventory.contains(item.object_id) \
-				and not (worker != null and worker.is_carrying(item.object_id)):
+				and not _staff_carries(item.object_id):
 			_note("'%s' was carried but not in the inventory, returned to the yard" % item.object_id)
 			item.set_state(ScrapItem.State.IN_WORLD)
 
@@ -835,8 +842,8 @@ func _on_delivery_item_spawned(item: ScrapItem) -> void:
 func _on_delivery_arrived(entry: Dictionary, items: Array) -> void:
 	feedback_toast.show_message(tr("ui.delivery.arrived").format({
 		"sender": tr(str(entry.get("sender", ""))), "note": tr(str(entry.get("note", "")))}))
-	if worker != null:
-		worker.on_delivery_arrived()
+	for member: YardWorker in get_staff():
+		member.on_delivery_arrived()
 	_sound("van_horn", -8.0)
 	get_tree().create_timer(0.6).timeout.connect(_sound.bind("delivery", -4.0))
 	for item: Variant in items:
@@ -906,89 +913,153 @@ func _on_order_expired(order_id: String) -> void:
 	feedback_toast.show_message(tr("ui.order.expired").format({"title": title}), false)
 
 
-# --- The first employee (P3a) ------------------------------------------------
+# --- Staff: Juri (P3a) and Hanna (docs/second-employee.md) ---------------------
 
-func _setup_worker(saved: Dictionary) -> void:
-	if worker == null:
-		return
-	worker.setup(_wallet, _objects, deliveries)
-	worker.stashes = yard_stashes
-	worker.orders = yard_orders
-	worker.rest_provider = _bench_rest_spot
-	worker.machines_provider = _chain_machines
-	worker.outputs_provider = _chain_outputs
-	worker.machine_channel_provider = _incoming_channel
-	worker.fed_machine.connect(func(machine: Node3D, _count: int) -> void:
+func _staff_carries(object_id: String) -> bool:
+	for member: YardWorker in get_staff():
+		if member.is_carrying(object_id):
+			return true
+	return false
+
+
+## All yard workers of the scene, Juri first.
+func get_staff() -> Array[YardWorker]:
+	var staff: Array[YardWorker] = []
+	for member: YardWorker in [worker, worker2]:
+		if member != null:
+			staff.append(member)
+	return staff
+
+
+func _setup_worker(saved: Dictionary, saved2: Dictionary = {}) -> void:
+	_work_claims = WorkClaims.new()
+	for member: YardWorker in get_staff():
+		_work_claims.register(member)
+	if worker != null:
+		_setup_one_worker(worker, saved)
+	if worker2 != null:
+		_setup_one_worker(worker2, saved2)
+	_check_staff_arrivals()
+
+
+func _setup_one_worker(member: YardWorker, saved: Dictionary) -> void:
+	member.claims = _work_claims
+	member.setup(_wallet, _objects, deliveries)
+	member.stashes = yard_stashes
+	member.orders = yard_orders
+	member.rest_provider = _bench_rest_spot
+	member.machines_provider = _chain_machines
+	member.outputs_provider = _chain_outputs
+	member.machine_channel_provider = _incoming_channel
+	member.fed_machine.connect(func(machine: Node3D, _count: int) -> void:
 		_dust(machine.global_position + Vector3(0, 1.0, 0), 5, 0.12)
 		_sound("clink", -10.0))
 	if placed != null:
-		worker.navigation = placed.navigation
-	if placed != null:
-		worker.ground_factor = placed.get_ground_factor
-	worker.set_upgrades(_upgrades)
-	worker.apply_save_state(saved)
-	worker.picked_up.connect(_on_worker_picked_up)
-	worker.sold.connect(_on_worker_sold)
-	worker.remark.connect(_on_worker_remark)
-	worker.presence_changed.connect(_on_worker_presence_changed)
-	worker.dismantled.connect(_on_worker_dismantled)
-	worker.pried_open.connect(func(crate: ScrapItem) -> void:
+		member.navigation = placed.navigation
+		member.ground_factor = placed.get_ground_factor
+	member.set_upgrades(_upgrades)
+	member.apply_save_state(saved)
+	member.picked_up.connect(_on_worker_picked_up.bind(member))
+	member.sold.connect(_on_worker_sold.bind(member))
+	member.remark.connect(_on_worker_remark.bind(member))
+	member.presence_changed.connect(_on_worker_presence_changed.bind(member))
+	member.dismantled.connect(_on_worker_dismantled.bind(member))
+	member.pried_open.connect(func(crate: ScrapItem) -> void:
 		_dust(crate.global_position, 12, 0.25)
 		_sound("pry", -4.0)
 		if sound_fx != null:
 			sound_fx.play_burst("pop", 3, 0.1, -8.0))
-	var animator: Node = worker.get_node_or_null("Animator")
+	var animator: Node = member.get_node_or_null("Animator")
 	if animator != null:
-		animator.setup(worker, worker, worker.get_node("VisualRoot/PlaceholderModel"))
+		animator.setup(member, member, member.get_node("VisualRoot/PlaceholderModel"))
 		animator.footstep.connect(func(_at: Vector3) -> void: _sound("step", -16.0))
-		_update_worker_load()
-	if staff_bubble != null:
-		staff_bubble.setup(camera_rig.get_camera(), worker.get_node("SpeechAnchor"))
+		_update_worker_load(member)
+	var bubble: Control = _bubble_for(member)
+	if bubble != null:
+		bubble.setup(camera_rig.get_camera(), member.get_node("SpeechAnchor"))
 
 
-func _update_worker_load() -> void:
-	var animator: Node = worker.get_node_or_null("Animator")
+## Every worker gets a speech bubble of their own (Juri uses the scene's).
+func _bubble_for(member: YardWorker) -> Control:
+	if staff_bubble == null:
+		return null
+	if member == worker:
+		return staff_bubble
+	if not _staff_bubbles.has(member):
+		var bubble: Control = staff_bubble.duplicate()
+		bubble.name = "StaffBubble_" + member.name
+		staff_bubble.get_parent().add_child(bubble)
+		_staff_bubbles[member] = bubble
+	return _staff_bubbles[member]
+
+
+## Workers who arrive on conditions (Hanna: Juri hired and a press standing).
+func _check_staff_arrivals() -> void:
+	for member: YardWorker in get_staff():
+		if member.get_presence() != YardWorker.Presence.ABSENT or not member.arrives_on_conditions():
+			continue
+		var profile: EmployeeProfile = member.profile
+		var ready: bool = true
+		if not profile.requires_hired.is_empty():
+			ready = false
+			for other: YardWorker in get_staff():
+				if other.profile != null and other.profile.id == profile.requires_hired and other.is_hired():
+					ready = true
+		if ready and not profile.requires_placed.is_empty():
+			ready = placed != null and placed.count_placed(profile.requires_placed) > 0
+		if ready:
+			member.arrive()
+
+
+func _update_worker_load(member: YardWorker = worker) -> void:
+	if member == null:
+		return
+	var animator: Node = member.get_node_or_null("Animator")
 	if animator != null and animator.has_method("set_load"):
-		animator.set_load(float(worker.get_carried_items().size()) / float(maxi(worker.profile.carry_capacity, 1)))
+		animator.set_load(float(member.get_carried_items().size()) / float(maxi(member.profile.carry_capacity, 1)))
 
 
-func _on_worker_picked_up(item: ScrapItem) -> void:
-	var animator: Node = worker.get_node_or_null("Animator")
+func _on_worker_picked_up(item: ScrapItem, member: YardWorker) -> void:
+	var animator: Node = member.get_node_or_null("Animator")
 	if animator != null:
 		animator.play_pickup()
 	_sound(item.definition.pickup_sound, -8.0)
 	if fx != null and animator != null:
 		fx.fly_to(item.get_node("VisualRoot"), animator.get_basket_position, animator.bump_basket)
-	_update_worker_load()
+	_update_worker_load(member)
 	if story_director != null:
 		story_director.refresh_notes()
 
 
-func _on_worker_sold(count: int, total: int, wage: int) -> void:
-	_update_worker_load()
+func _on_worker_sold(count: int, total: int, wage: int, member: YardWorker) -> void:
+	_update_worker_load(member)
 	_sound("kaching", -7.0)
-	if fx != null and worker.counter_spot != null:
+	if fx != null and member.counter_spot != null:
 		var counter: Interactable = _first_of_type("SellStation")
-		fx.coins(counter.get_interaction_point() if counter != null else worker.counter_spot.global_position,
+		fx.coins(counter.get_interaction_point() if counter != null else member.counter_spot.global_position,
 			2 + total / 4)
-	feedback_toast.show_message(tr("ui.staff.sold").format({"name": worker.get_display_name(), "count": count,
+	feedback_toast.show_message(tr("ui.staff.sold").format({"name": member.get_display_name(), "count": count,
 		"total": total, "wage": wage, "net": total - wage}), true)
 
 
-func _on_worker_remark(line_key: String) -> void:
+func _on_worker_remark(line_key: String, member: YardWorker) -> void:
 	# A new remark replaces an unfinished one; idle chatter never interrupts.
-	if staff_bubble == null or not worker.visible:
+	var bubble: Control = _bubble_for(member)
+	if bubble == null or not member.visible:
 		return
-	if line_key.contains(".idle.") and staff_bubble.is_speaking():
+	if line_key.contains(".idle.") and bubble.is_speaking():
 		return
-	staff_bubble.say(tr(line_key))
+	bubble.say(tr(line_key))
 
 
-func _on_worker_presence_changed(presence: YardWorker.Presence) -> void:
-	_dust(worker.global_position, 8, 0.18)
-	_update_worker_load()
-	if presence == YardWorker.Presence.AVAILABLE and not _story.has_flag(StoryDirector.FLAG_FIRST_HIRE):
-		feedback_toast.show_message(tr("ui.staff.appeared").format({"name": worker.get_display_name()}))
+func _on_worker_presence_changed(presence: YardWorker.Presence, member: YardWorker) -> void:
+	_dust(member.global_position, 8, 0.18)
+	_update_worker_load(member)
+	var first_ever: bool = member == worker and not _story.has_flag(StoryDirector.FLAG_FIRST_HIRE)
+	if presence == YardWorker.Presence.AVAILABLE and (first_ever or member != worker) and not _restoring \
+			and not member.is_hired():
+		feedback_toast.show_message(tr("ui.staff.appeared").format({"name": member.get_display_name()}))
+	_check_staff_arrivals()
 
 
 func _on_staff_result(result: Dictionary) -> void:
@@ -999,6 +1070,7 @@ func _on_staff_result(result: Dictionary) -> void:
 	match result.get("message_key", ""):
 		"ui.staff.hired":
 			_sound("kaching", -6.0)
+			_check_staff_arrivals()
 			if story_director != null:
 				story_director.on_staff_hired()
 		"ui.staff.dismissed":
@@ -1047,6 +1119,7 @@ func _setup_placed(saved: Dictionary) -> void:
 	for note: String in placed.links.apply_save_state(saved_links if typeof(saved_links) == TYPE_ARRAY else []):
 		_note(note)
 	placed.links.link_blocked.connect(_on_link_blocked)
+	placed.changed.connect(_check_staff_arrivals)
 	_upgrades.upgrade_purchased.connect(_on_upgrade_for_expansion)
 	placed.links.changed.connect(_sync_press_channels)
 	_sync_press_channels()
@@ -1167,6 +1240,8 @@ func _adopt_yard() -> void:
 		return
 	var links: Array = [[worker.counter_spot, "TestObjects/SellStation"], [worker.station_spot, "TestObjects/DismantleStation"],
 		[worker.rest_spot, "DropOffSpot"], [worker.cart_spot, "DeliveryArea/upgrade_handcart"],
+		[worker2.rest_spot if worker2 != null else null, "DropOffSpot"],
+		[worker2.wait_spot if worker2 != null else null, "DropOffSpot"],
 		[worker.crowbar_spot, "DeliveryArea/tool_crowbar"], [worker.hoist_spot, "DeliveryArea/tool_hoist"]]
 	for link: Array in links:
 		var spot: Node3D = link[0]
@@ -1403,8 +1478,11 @@ func _build_protected() -> Array:
 	var owners: Dictionary = {}
 	_protect_rect(cells, Rect2(5.4, -1.6, 5.2, 1.6), "gate")
 	if worker != null:
-		for spot: Node3D in [worker.wait_spot, worker.rest_spot, worker.crowbar_spot, worker.hoist_spot, worker.cart_spot,
-				worker.counter_spot, worker.station_spot]:
+		var spots: Array = [worker.wait_spot, worker.rest_spot, worker.crowbar_spot, worker.hoist_spot, worker.cart_spot,
+				worker.counter_spot, worker.station_spot]
+		if worker2 != null:
+			spots.append_array([worker2.wait_spot, worker2.rest_spot])
+		for spot: Node3D in spots:
 			if spot != null:
 				_protect_circle(cells, spot.global_position, 0.5, "route", owners, _fixture_uid_near(spot))
 	for target: Interactable in _objects.values():
@@ -1519,10 +1597,10 @@ func _on_runtime_item_spawned(item: ScrapItem) -> void:
 	_objects[item.object_id] = item
 
 
-func _on_worker_dismantled(_input: ScrapItem, _outputs: Array) -> void:
-	_update_worker_load()
-	if worker.dismantle_station != null:
-		_dust(worker.dismantle_station.get_interaction_point(), 8, 0.2)
+func _on_worker_dismantled(_input: ScrapItem, _outputs: Array, member: YardWorker) -> void:
+	_update_worker_load(member)
+	if member.dismantle_station != null:
+		_dust(member.dismantle_station.get_interaction_point(), 8, 0.2)
 	_sound("clink", -8.0)
 	if sound_fx != null:
 		sound_fx.play_burst("pop", 2, 0.12, -8.0)

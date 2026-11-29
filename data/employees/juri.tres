@@ -22,4 +22,5 @@ sell_seconds = 0.9
 work_radius = 1.7
 appear_after_deliveries = 2
 line_prefix = "staff.juri"
+focus = "pallet"
 idle_line_seconds = 45.0
