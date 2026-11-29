@@ -155,6 +155,10 @@ func test_belt_takes_pipes_on_and_leaves_the_copper() -> void:
 	check_eq(stripper.get_tray_count(), 1, "the copper stays")
 	var outputs: Array[ScrapItem] = scene._chain_outputs()
 	check(outputs.has(stripper.get_stripped_items()[0]), "workers fetch the copper")
+	# Only bright copper left on the tray: that is not a backed-up belt (feedback 29.11.).
+	check(stripper.get_link_items().is_empty(), "nothing for the belt")
+	if scene.story_director != null:
+		check(scene.story_director._compute_machine_note() != "note.chain.belt_blocked", "no belt warning")
 
 
 func test_juri_brings_cables_to_the_stripper() -> void:

@@ -238,6 +238,14 @@ func _process(delta: float) -> void:
 		send_once(link_id)
 
 
+## The pieces a belt may take from `source`: get_link_items() where a machine
+## keeps some output for the workers (cable stripper), else get_output_items().
+static func link_items(source: Object, channel: String) -> Array[ScrapItem]:
+	if source.has_method("get_link_items"):
+		return source.get_link_items(channel)
+	return source.get_output_items(channel)
+
+
 ## Moves one piece over the link now. Returns the item ID or "".
 func send_once(link_id: int) -> String:
 	var current: Dictionary = _links.get(link_id, {})
@@ -247,7 +255,7 @@ func send_once(link_id: int) -> String:
 	var target: Object = PlacedObjects.hook(placed.get_node_for(current["to"]), "accept_item")
 	if source == null or target == null:
 		return ""
-	for item: ScrapItem in source.get_output_items(current["channel"]):
+	for item: ScrapItem in link_items(source, current["channel"]):
 		if not target.can_accept(item.get_item_id()):
 			continue
 		var start: Vector3 = item.global_position

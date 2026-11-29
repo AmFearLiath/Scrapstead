@@ -189,7 +189,7 @@ func _compute_machine_note() -> String:
 			var target: Object = PlacedObjects.hook(_placed.get_node_for(str(link["to"])), "can_accept")
 			if source == null or target == null:
 				continue
-			var items: Array[ScrapItem] = source.get_output_items(str(link.get("channel", "")))
+			var items: Array[ScrapItem] = MachineLinks.link_items(source, str(link.get("channel", "")))
 			if items.is_empty():
 				continue
 			var any_acceptable: bool = false

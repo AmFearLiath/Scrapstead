@@ -160,6 +160,16 @@ func get_stripped_items() -> Array[ScrapItem]:
 	return items
 
 
+## What a belt may take on: only the pass-through pieces. The bright copper
+## waits on the tray for the workers, so it never counts as a backed-up belt.
+func get_link_items(_channel: String = "") -> Array[ScrapItem]:
+	var items: Array[ScrapItem] = []
+	for item: ScrapItem in _items_on_tray():
+		if item.get_item_id() != profile.output_item:
+			items.append(item)
+	return items
+
+
 func holds_output(item: ScrapItem) -> bool:
 	return _items_on_tray().has(item)
 
