@@ -5,6 +5,7 @@
 
 OUT = "data/stashes/yard_stashes.tres"
 OBST = "LevelGeometry/Obstacles/"
+EXP = "ExpansionEast/Content/"
 
 # id, fixture, name, action, tool, seconds, capacity, refill s, min, max, loot {item: weight}, results
 STASHES = [
@@ -35,6 +36,15 @@ STASHES = [
       "find_brass_figurine": 0.3}, 3),
     ("pallets", OBST + "WorkAreaD/Pallets", "yard.pallets", "ui.action.search", "", 1.2, 2, 300, 1, 2,
      {"scrap_wood_offcut": 4, "scrap_rusted_bolt": 1}, 3),
+    # Krull's wasteland (docs/yard-expansion.md): reachable once the land is bought.
+    ("krulls_wreck", EXP + "KrullsWreck", "yard.krulls_wreck", "ui.action.pry_open", "crowbar", 2.4, 2, 480, 1, 3,
+     {"mat_copper_wire": 3, "scrap_copper_pipe": 2, "device_broken_radio": 1.5, "scrap_rusted_bolt": 2,
+      "find_brass_figurine": 0.3}, 3),
+    ("krulls_heap", EXP + "KrullsHeap", "yard.krulls_heap", "ui.action.dig", "", 2.0, 4, 240, 2, 3,
+     {"scrap_rusted_bolt": 3, "scrap_empty_can": 2, "scrap_wood_offcut": 2, "scrap_copper_pipe": 1.5,
+      "scrap_wire_coil": 1.5, "device_broken_toaster": 0.6}, 3),
+    ("tyre_tower", EXP + "TyreTower", "yard.tyre_tower", "ui.action.search", "", 1.4, 2, 300, 1, 2,
+     {"scrap_wire_coil": 3, "scrap_rusted_bolt": 2, "scrap_wood_offcut": 1}, 3),
 ]
 
 lines = [f'[gd_resource type="Resource" script_class="StashTable" load_steps={len(STASHES) + 3} format=3]', "",

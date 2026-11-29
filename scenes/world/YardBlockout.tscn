@@ -39,7 +39,7 @@ size = Vector3(48, 0.3, 36)
 size = Vector3(48, 0.3, 36)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5sjri"]
-size = Vector3(108, 0.3, 96)
+size = Vector3(140, 0.3, 96)
 
 [sub_resource type="StandardMaterial3D" id="ShaderMaterial_jjaju"]
 albedo_color = Color(0.36, 0.26, 0.18, 1)
@@ -172,7 +172,7 @@ mesh = SubResource("BoxMesh_h8qq8")
 shape = SubResource("BoxShape3D_6ct2k")
 
 [node name="Surroundings" type="MeshInstance3D" parent="Ground" unique_id=2059875990]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -0.16999999, -18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -0.16999999, -18)
 material_override = ExtResource("g2_outer")
 mesh = SubResource("BoxMesh_5sjri")
 

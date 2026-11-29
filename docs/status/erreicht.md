@@ -23,7 +23,7 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 | P3a | Erster Mitarbeiter Juri (anstellen, pausieren, entlassen, Lohn pro Stück) | fertig | [first-employee](../first-employee.md) |
 | P3b | Erste Maschine: Magnetsammler am Nagelhaufen | fertig | [first-machine](../first-machine.md) |
 | P4 | Vertical Slice: Walts Liste, Einstellungen im Spiel, Klang, Leistungsmessung | fertig | [p4-vertical-slice](../p4-vertical-slice.md) |
-| Phase 4 (Produktion) | Bausystem, Fundstellen, Presse, Förderbänder, Sortiermaschine, Verarbeitungskette, Aufträge | in Arbeit | siehe unten |
+| Phase 4 (Produktion) | Bausystem, Fundstellen, Presse, Förderbänder, Sortiermaschine, Verarbeitungskette, Aufträge, Grundstückserweiterung | in Arbeit | siehe unten |
 
 ## 2. Spielsysteme im Detail
 
@@ -89,6 +89,11 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   folgen verschobenen Maschinen, blockieren keine Anschlüsse, Teile kommen
   sichtbar an. [machine-links](../machine-links.md)
 
+### Grundstückserweiterung
+- Krulls Brache östlich des Hofs (24 × 36 m) für 350 Cr: Zaun rückt nach
+  außen, Bauen, Bänder und Juri funktionieren dort, drei neue Fundstellen,
+  tote Bäume und Felsen. [yard-expansion](../yard-expansion.md)
+
 ### Präsentation
 - Grafikstil 2 (dauerhaft): verwitterte, gebackene Blender-Modelle,
   Wüstensand-Shader, warmes Licht, dichte Kulisse vor dem Zaun, Schrottautos
@@ -111,10 +116,8 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 | Thema | Wo geplant |
 |---|---|
 | Wirtschaftsbalance über Kette und Aufträge | Phase 4, [gameplay-economy](../gameplay-economy.md) |
-| Grundstückserweiterung | Phase 4, [production-scope-and-roadmap](../production-scope-and-roadmap.md) |
 | Weitere Mitarbeiterrollen | Phase 4, [progression-business-growth](../progression-business-growth.md) |
 | Region, Figuren, Betriebe, Geschichten | Phase 5, [regional-businesses-and-services](../regional-businesses-and-services.md) |
-| Natur-Assets (CC0) für die Umgebung | [asset-credits](../asset-credits.md) |
 
 ## 4. So prüft man den Stand
 

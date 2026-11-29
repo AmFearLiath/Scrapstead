@@ -23,6 +23,7 @@ events = {
 "built_scrap_press": {"count": 2, "once": true, "priority": true, "sequence": true},
 "built_sorter": {"count": 2, "once": true, "priority": true, "sequence": true},
 "first_link": {"count": 1, "once": true, "priority": true},
+"expansion_opened": {"count": 2, "once": true, "priority": true, "sequence": true},
 "first_bale": {"count": 2, "once": true, "priority": true, "sequence": true},
 "pickup": {"chance": 0.22, "cooldown": 35.0, "count": 5},
 "pickup_valuable": {"chance": 1.0, "cooldown": 60.0, "count": 2},

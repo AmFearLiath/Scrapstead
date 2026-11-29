@@ -40,13 +40,14 @@ def outside_ring(count, near, far, kinds, gap=0.0):
         side = rng.choice(("n", "n", "e", "w", "s"))
         depth = rng.uniform(near, far)
         if side == "n":
-            x, z = rng.uniform(-6, 54), -36 - depth
+            x, z = rng.uniform(-6, 78), -36 - depth
         elif side == "e":
-            x, z = 48 + depth, rng.uniform(-40, 4)
+            # East of Krull's wasteland (docs/yard-expansion.md), not on it.
+            x, z = 72 + depth, rng.uniform(-40, 4)
         elif side == "w":
             x, z = -depth, rng.uniform(-40, 4)
         else:
-            x, z = rng.uniform(-6, 54), depth
+            x, z = rng.uniform(-6, 78), depth
             if GATE[0] - 3 < x < GATE[1] + 3:
                 continue
         if gap and any((x - bx) ** 2 + (z - bz) ** 2 < gap * gap for bx, bz in big):
@@ -61,6 +62,9 @@ def outside_ring(count, near, far, kinds, gap=0.0):
 outside_ring(16, 3.0, 9.0, ["car_stack_a", "scrap_car_b", "scrap_mountain", "scrap_car_c", "car_stack_b",
                             "scrap_car_d", "car_stack_c", "scrap_car_a"], gap=6.0)
 outside_ring(12, 1.5, 6.0, ["tyre_tower", "car_wreck", "scrap_heap_large", "barrel_group"], gap=3.5)
+# Dead trees and rocks (CC0, tools/blender/props_nature.py) further out.
+outside_ring(14, 4.0, 12.0, ["nature_dead_tree_a", "nature_rock_a", "nature_dead_tree_b", "nature_rock_b",
+                             "nature_dead_tree_c"], gap=3.0)
 outside_ring(70, 0.6, 12.0, ["dry_grass_a", "dry_grass_b"])
 
 # Dry grass along the inside of the fence, where nobody ever sweeps.
@@ -69,7 +73,7 @@ for _ in range(45):
     if side == "n":
         x, z = rng.uniform(1, 47), rng.uniform(-35.75, -35.4)
     elif side == "e":
-        x, z = rng.uniform(47.4, 47.75), rng.uniform(-35, -1)
+        x, z = rng.uniform(71.4, 71.75), rng.uniform(-35, -1)
     else:
         x, z = rng.uniform(0.25, 0.6), rng.uniform(-35, -1)
     place(rng.choice(["dry_grass_a", "dry_grass_b"]), x, z, scale=rng.uniform(0.7, 1.1))

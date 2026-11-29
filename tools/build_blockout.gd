@@ -219,7 +219,8 @@ func _build_yard() -> Node3D:
 
 func _build_ground(ground: Node3D, markings: Node3D) -> void:
 	_box(ground, "Plot", Vector3(PLOT_W * 0.5, -0.3, PLOT_D * 0.5), Vector3(PLOT_W, 0.3, PLOT_D), "ground", true)
-	_box(ground, "Surroundings", Vector3(PLOT_W * 0.5, -0.32, PLOT_D * 0.5), Vector3(PLOT_W + 60, 0.3, PLOT_D + 60),
+	# Wide to the east: Krull's wasteland lies there (docs/yard-expansion.md).
+	_box(ground, "Surroundings", Vector3(PLOT_W * 0.5 + 16, -0.32, PLOT_D * 0.5), Vector3(PLOT_W + 92, 0.3, PLOT_D + 60),
 		"ground_outside")
 	# Main path 3 m: gate -> sales area -> workshop front -> open work area.
 	_box(markings, "MainPathGate", Vector3(8, 0, 6.25), Vector3(3, 0.02, 12.5), "gravel")

@@ -16,6 +16,8 @@ extends Node3D
 @export var deliveries: ScrapDeliveries
 ## Searchable yard fixtures with slow refill (block 4); optional.
 @export var yard_stashes: YardStashes
+## Land that can be bought next to the yard (docs/yard-expansion.md); optional.
+@export var expansion: YardExpansion
 ## Neighbor orders (F1, scripts/world/YardOrders.gd); optional.
 @export var yard_orders: YardOrders
 ## The first employee (scripts/world/YardWorker.gd, P3a); optional.
@@ -1022,6 +1024,12 @@ func _setup_placed(saved: Dictionary) -> void:
 	placed.changed.connect(_update_reserved_sign)
 	placed.protected_provider = _loose_scrap_cells
 	placed.validator.hint_source = _placement_hints
+	# Bought land first: objects saved on it must fit the bigger plot.
+	if expansion != null and _upgrades.is_owned(expansion.ware_id):
+		expansion.apply(true)
+		placed.set_buildable_area(expansion.buildable_area)
+		# The player may have been saved on the new land.
+		player.valid_area = expansion.buildable_area
 	_restoring = true
 	for note: String in placed.apply_save_state(saved):
 		_note(note)
@@ -1039,6 +1047,7 @@ func _setup_placed(saved: Dictionary) -> void:
 	for note: String in placed.links.apply_save_state(saved_links if typeof(saved_links) == TYPE_ARRAY else []):
 		_note(note)
 	placed.links.link_blocked.connect(_on_link_blocked)
+	_upgrades.upgrade_purchased.connect(_on_upgrade_for_expansion)
 	placed.links.changed.connect(_sync_press_channels)
 	_sync_press_channels()
 	placed.links.linked.connect(func(_link_id: int) -> void:
@@ -1049,6 +1058,50 @@ func _setup_placed(saved: Dictionary) -> void:
 
 func _on_link_blocked(_link_id: int, blocked: bool) -> void:
 	feedback_toast.show_message(tr("build.link_blocked" if blocked else "build.link_free"), not blocked)
+
+
+## Fixtures on bought land become movable like the rest of the yard.
+const EXPANSION_NAMES: Dictionary = {"KrullsWreck": "yard.krulls_wreck", "KrullsHeap": "yard.krulls_heap",
+	"TyreTower": "yard.tyre_tower", "DeadTree": "yard.dead_tree", "Rock": "yard.rock"}
+
+
+func _adopt_expansion() -> void:
+	if expansion == null or not expansion.is_owned():
+		return
+	for node: Node3D in expansion.get_fixtures():
+		var uid: String = "yard_" + node.name.to_snake_case()
+		if placed.is_adopted(uid):
+			continue
+		var name_key: String = "yard.expansion_fixture"
+		for prefix: String in EXPANSION_NAMES:
+			if node.name.begins_with(prefix):
+				name_key = EXPANSION_NAMES[prefix]
+		placed.adopt(node, uid, name_key, true)
+		_fixtures[uid] = node
+
+
+func _on_upgrade_for_expansion(definition: UpgradeDefinition) -> void:
+	if expansion != null and definition.id == expansion.ware_id and not expansion.is_owned():
+		_open_expansion()
+
+
+## The land was just bought: fence moves, build area and paths grow.
+func _open_expansion() -> void:
+	expansion.apply(true)
+	placed.set_buildable_area(expansion.buildable_area)
+	player.valid_area = expansion.buildable_area
+	_adopt_expansion()
+	# Disabled barriers leave the physics space with the next physics step.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	placed.rebuild_navigation()
+	_after_layout_change()
+	feedback_toast.show_message(tr("ui.expansion.opened"), true)
+	for index: int in 8:
+		_dust(Vector3(expansion.land_area.position.x, 0, -2.0 - index * 4.5), 10, 0.3)
+	_sound("thud", -2.0)
+	if story_director != null:
+		story_director.say_event("expansion_opened", true)
 
 
 ## Everything built into the yard becomes movable in build mode
@@ -1109,6 +1162,7 @@ func _adopt_yard() -> void:
 		var size: Vector2i = fixture[3] if fixture.size() > 3 else Vector2i.ZERO
 		placed.adopt(node, uid, str(fixture[1]), bool(fixture[2]), size)
 		_fixtures[uid] = node
+	_adopt_expansion()
 	if worker == null:
 		return
 	var links: Array = [[worker.counter_spot, "TestObjects/SellStation"], [worker.station_spot, "TestObjects/DismantleStation"],

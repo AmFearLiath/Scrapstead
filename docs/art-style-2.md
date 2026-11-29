@@ -81,6 +81,14 @@ patches, a block under the bare axle and a loose tyre are added. `scrap_car_a`
 is the car wreck in the yard (with its stash); all four stand outside the
 fence.
 
+## Dead trees and rocks
+
+`tools/blender/props_nature.py` turns CC0 MegaKit models (Quaternius) into
+`nature_dead_tree_a/b/c` (scaled to about 4–5 m, palette `dead_wood`) and
+`nature_rock_a/b` (palette `sandstone`, darker and redder than the ground so
+they stand out). They stand on Krull's wasteland
+([yard-expansion](yard-expansion.md)) and further out in the scenery.
+
 ## Characters
 
 The player and Juri (`CHARACTERS` in `tools/blender/build_props.py`) are

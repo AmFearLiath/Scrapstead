@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StashTable" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="StashTable" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/StashTable.gd" id="1_table"]
 [ext_resource type="Script" path="res://scripts/data/StashDefinition.gd" id="2_def"]
@@ -195,6 +195,54 @@ loot_items = PackedStringArray("scrap_wood_offcut", "scrap_rusted_bolt")
 loot_weights = PackedFloat32Array(4.0, 1.0)
 result_keys = PackedStringArray("ui.stash.result.pallets.1", "ui.stash.result.pallets.2", "ui.stash.result.pallets.3")
 
+[sub_resource type="Resource" id="krulls_wreck"]
+script = ExtResource("2_def")
+id = "krulls_wreck"
+fixture_path = "ExpansionEast/Content/KrullsWreck"
+name_key = "yard.krulls_wreck"
+action_key = "ui.action.pry_open"
+required_tool = "crowbar"
+search_seconds = 2.4
+capacity = 2
+refill_seconds = 480.0
+min_items = 1
+max_items = 3
+loot_items = PackedStringArray("mat_copper_wire", "scrap_copper_pipe", "device_broken_radio", "scrap_rusted_bolt", "find_brass_figurine")
+loot_weights = PackedFloat32Array(3.0, 2.0, 1.5, 2.0, 0.3)
+result_keys = PackedStringArray("ui.stash.result.krulls_wreck.1", "ui.stash.result.krulls_wreck.2", "ui.stash.result.krulls_wreck.3")
+
+[sub_resource type="Resource" id="krulls_heap"]
+script = ExtResource("2_def")
+id = "krulls_heap"
+fixture_path = "ExpansionEast/Content/KrullsHeap"
+name_key = "yard.krulls_heap"
+action_key = "ui.action.dig"
+required_tool = ""
+search_seconds = 2.0
+capacity = 4
+refill_seconds = 240.0
+min_items = 2
+max_items = 3
+loot_items = PackedStringArray("scrap_rusted_bolt", "scrap_empty_can", "scrap_wood_offcut", "scrap_copper_pipe", "scrap_wire_coil", "device_broken_toaster")
+loot_weights = PackedFloat32Array(3.0, 2.0, 2.0, 1.5, 1.5, 0.6)
+result_keys = PackedStringArray("ui.stash.result.krulls_heap.1", "ui.stash.result.krulls_heap.2", "ui.stash.result.krulls_heap.3")
+
+[sub_resource type="Resource" id="tyre_tower"]
+script = ExtResource("2_def")
+id = "tyre_tower"
+fixture_path = "ExpansionEast/Content/TyreTower"
+name_key = "yard.tyre_tower"
+action_key = "ui.action.search"
+required_tool = ""
+search_seconds = 1.4
+capacity = 2
+refill_seconds = 300.0
+min_items = 1
+max_items = 2
+loot_items = PackedStringArray("scrap_wire_coil", "scrap_rusted_bolt", "scrap_wood_offcut")
+loot_weights = PackedFloat32Array(3.0, 2.0, 1.0)
+result_keys = PackedStringArray("ui.stash.result.tyre_tower.1", "ui.stash.result.tyre_tower.2", "ui.stash.result.tyre_tower.3")
+
 [resource]
 script = ExtResource("1_table")
-stashes = Array[ExtResource("2_def")]([SubResource("tyres"), SubResource("car_wreck"), SubResource("shelf"), SubResource("crates_open"), SubResource("crates_nailed"), SubResource("barrels"), SubResource("scrap_pile"), SubResource("scrap_heap_large"), SubResource("scrap_heap_small"), SubResource("engine_block"), SubResource("container"), SubResource("pallets")])
+stashes = Array[ExtResource("2_def")]([SubResource("tyres"), SubResource("car_wreck"), SubResource("shelf"), SubResource("crates_open"), SubResource("crates_nailed"), SubResource("barrels"), SubResource("scrap_pile"), SubResource("scrap_heap_large"), SubResource("scrap_heap_small"), SubResource("engine_block"), SubResource("container"), SubResource("pallets"), SubResource("krulls_wreck"), SubResource("krulls_heap"), SubResource("tyre_tower")])

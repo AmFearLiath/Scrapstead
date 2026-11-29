@@ -230,10 +230,16 @@ func _staff_tool_shots(scene: Node, player: Node3D) -> void:
 	scene._open_pause_menu()
 	await _frames(10)
 	await _shot("47_pause_menu")
-	scene.get_node("HUD/PauseMenu").get_node("%TasksButton").pressed.emit()
+	scene._close_pause_menu()
+	await _frames(5)
+	# Walt's list opens from the HUD button below the credits (since F7).
+	scene.get_node("HUD/EconomyHud").get_node("%TasksButton").pressed.emit()
 	await _frames(30)
 	await _shot("48_walts_list")
 	scene.get_node("HUD/TaskListPanel").close()
+	await _frames(5)
+	scene._open_pause_menu()
+	await _frames(5)
 	scene.get_node("HUD/PauseMenu").get_node("%SettingsButton").pressed.emit()
 	await _frames(10)
 	await _shot("49_settings_in_game")
@@ -311,6 +317,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _shot("57_car_wreck_moved")
 	await _press_shots(scene, player, placed, mode)
 	await _chain_shots(scene, player, placed)
+	await _expansion_shots(scene, player)
 
 
 ## The scrap press and a conveyor from the magnet (docs/scrap-press.md, machine-links.md).
@@ -414,6 +421,27 @@ func _place_free(placed: PlacedObjects, placeable_id: String, near: Vector2i, ac
 					return result["uid"]
 				placed.remove(result["uid"])
 	return ""
+
+
+## Krull's wasteland before and after buying it (docs/yard-expansion.md).
+func _expansion_shots(scene: Node, player: Node3D) -> void:
+	var expansion: YardExpansion = scene.get_node_or_null("ExpansionEast") as YardExpansion
+	if expansion == null:
+		return
+	var camera: Node = scene.get_node("GameplayCamera")
+	player.place(Vector3(45.5, 0.1, -18.0), PI * 0.5)
+	camera._target_zoom = 20.0
+	await _wait_for(func() -> bool: return false, 1.2)
+	await _shot("63_expansion_before")
+	var upgrades: UpgradeProgress = scene.get_upgrades()
+	scene.get_wallet().credit(1000, "capture-expansion", "test")
+	if not upgrades.is_owned("yard_entrance"):
+		upgrades.purchase("yard_entrance", scene.get_wallet())
+	upgrades.purchase("yard_expansion_east", scene.get_wallet())
+	await _wait_for(func() -> bool: return expansion.is_owned(), 1.0)
+	player.place(Vector3(58.0, 0.1, -14.0), PI * 0.75)
+	await _wait_for(func() -> bool: return false, 1.4)
+	await _shot("64_expansion_after")
 
 
 ## Waits real time (physics runs at its own rate) until the condition holds.

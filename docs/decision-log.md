@@ -938,3 +938,9 @@ Referenz: [Aufträge](orders.md), [Agentenaufgaben](status/agenten-aufgaben.md).
 **Beschluss:** Den unfertigen Zwischenstand der Agentenaufgaben F7–F9 übernimmt der Hauptentwickler. Übernommen werden Walts zweite Liste, die Maschinenhinweise auf dem Notizzettel, mehr Lieferungen und Fundinhalte sowie die sinnvollen Nebenänderungen (Pressentrichter 18 mit Verstopfungsschutz, feste Materialzuweisung, zwei Bänder pro Presse, Juris Tätigkeitsanzeige, HUD-Knöpfe für Walts Liste und Brief). Verworfen wird das von Hand verkürzte Nachfülltempo der Fundstellen: Es hätte die Fundstellen zur weitaus größten Einnahmequelle gemacht und die Verarbeitungskette entwertet.
 
 Referenz: [Agentenaufgaben, Nachtrag](status/agenten-aufgaben.md).
+
+## 29.11.2026 — Grundstückserweiterung „Krulls Brache“
+
+**Beschluss (Phase 4, Fahrplan Schritt 1):** Die erste Erweiterung liegt östlich des Hofs (24 × 36 m, +50 % Fläche) und kostet 350 Cr im Bürokatalog, sobald der Eingang hergerichtet ist. Die Brache ist vor dem Kauf sichtbar, aber unerreichbar; danach wandert der Zaun nach außen. Kein eigener Spielstand-Block, der Besitz der Ware genügt. Inhalt: drei neue Fundstellen und Deko aus CC0-Naturmodellen (tote Bäume, Felsen), alles verschiebbar. Weitere Erweiterungen folgen demselben Muster.
+
+Referenz: [Grundstückserweiterung](yard-expansion.md).

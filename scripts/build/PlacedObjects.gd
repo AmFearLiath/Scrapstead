@@ -79,8 +79,7 @@ func _rebuild_path_cells() -> void:
 func _ready() -> void:
 	changed.connect(_rebuild_path_cells)
 	changed.connect(_update_navigation)
-	validator.plot = Rect2i(BuildGrid.world_to_cell(Vector3(buildable_area.position.x, 0, buildable_area.position.y)),
-		Vector2i(roundi(buildable_area.size.x / BuildGrid.CELL), roundi(buildable_area.size.y / BuildGrid.CELL)))
+	validator.plot = _plot_for(buildable_area)
 	validator.static_blocked = _static_blocked
 	navigation = YardNavigation.new(validator.plot)
 	links = MachineLinks.new()
@@ -104,6 +103,19 @@ func set_static_protected(cells: Dictionary, owners: Dictionary = {}) -> void:
 
 
 # --- Queries ------------------------------------------------------------------
+
+## Grows (or changes) the buildable area, e.g. after buying more land
+## (docs/yard-expansion.md). Navigation follows on the next rebuild_navigation().
+func set_buildable_area(area: Rect2) -> void:
+	buildable_area = area
+	validator.plot = _plot_for(area)
+	navigation.region = validator.plot
+
+
+static func _plot_for(area: Rect2) -> Rect2i:
+	return Rect2i(BuildGrid.world_to_cell(Vector3(area.position.x, 0, area.position.y)),
+		Vector2i(roundi(area.size.x / BuildGrid.CELL), roundi(area.size.y / BuildGrid.CELL)))
+
 
 ## Cells blocked by the static yard (fences, gate posts, adopted props' gaps).
 func get_static_solid() -> Dictionary:

@@ -1,0 +1,42 @@
+# Fahrplan der Hauptentwicklung
+
+**Stand:** 29.11.2026 · Bezug: [Produktionsfahrplan Phase 4](../production-scope-and-roadmap.md),
+[erreicht.md](erreicht.md), [agenten-aufgaben.md](agenten-aufgaben.md)
+
+Phase 4 („Der vollständige eigene Betrieb“) ist weit: Maschinen, Bausystem,
+Verbindungen, Verarbeitungskette, Aufträge und Juri stehen. Offen sind noch
+Grundstückserweiterung, weitere Mitarbeiterrollen, Wirtschaftsbalance und die
+visuelle Entwicklung des Betriebs. Die Reihenfolge:
+
+| # | Schritt | Wer | Warum jetzt |
+|---|---|---|---|
+| 1 | ✅ **Grundstückserweiterung Ost: „Krulls Brache“** (29.11., [yard-expansion](../yard-expansion.md)) | Hauptentwicklung | Letzter großer Kernpunkt von Phase 4; braucht Weltgestaltung und Grafik. Mehr Platz für die Kette, neue Fundstellen, neues Ziel zum Sparen. |
+| 2 | ✅ **Natur-Assets** (CC0 MegaKit: tote Bäume, Felsen) im Stil 2 (29.11.) | Hauptentwicklung | Kommt zuerst auf die Brache, danach in die Kulisse. |
+| 3 | **Wirtschaftsbericht** (F10) und Balance-Durchgang | Agent (Bericht), Hauptentwicklung (Entscheidung) | Seit Aufträgen, drei Ballenarten und Fundstellen fehlt der Gesamtblick. |
+| 4 | **Zweite Mitarbeiterrolle** (Maschinenwart: leert Ablagen, versorgt Pressen) | Hauptentwicklung | Phase-4-Punkt „kleine Auswahl an Mitarbeiterrollen“; entlastet Juri, macht die Kette ohne Spieler stabil. |
+| 5 | **Abschluss Phase 4**: Abnahme gegen die Prüffragen, Spielanleitung, Leistungsmessung | Hauptentwicklung + Agenten (Q4, Q5) | Grundlage, um Phase 5 (Region) zu beginnen. |
+
+Agenten arbeiten parallel an F10–F18 und Q1–Q6 (ohne Grafik).
+
+---
+
+## Schritt 1 im Detail: Krulls Brache
+
+**Idee:** Östlich des Hofs liegt eine eingezäunte Brachfläche (24 × 36 m,
++50 % Fläche). Nachbar Krull verkauft sie über den Bürokatalog. Bis zum Kauf
+sieht man sie hinter dem Zaun: verwildert, mit Krulls altem Schrott. Nach dem
+Kauf fällt der alte Ostzaun, der neue Zaun steht weiter draußen.
+
+**Regeln**
+- Ware `yard_expansion_east` im Bürokatalog, 350 Cr, verlangt den
+  hergerichteten Eingang. Kein neuer Spielstand-Block: Der Besitz der Ware
+  genügt, beim Laden wird die Erweiterung vor den gebauten Objekten angewandt.
+- Baufläche, Raster, Wegfindung und Zäune wachsen mit; alles, was auf dem
+  Hof gilt (Bauregeln, Bänder, Juri), gilt auch auf der Brache.
+- Inhalt der Brache: Schrottauto, Krulls Halde (großer Schrottberg) und ein
+  Reifenturm als **neue Fundstellen**, dazu tote Bäume, Felsen und trockenes
+  Gras als Deko. Alles ist wie der restliche Hof umbaubar.
+- Die Kulisse vor dem Zaun rückt im Osten nach außen.
+
+**Abnahme:** Kauf, Zaun- und Flächenwechsel, Bauen und Bänder auf der Brache,
+Juri erreicht die Brache, Speichern/Laden vor und nach dem Kauf, Screenshots.

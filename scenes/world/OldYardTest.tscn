@@ -4,6 +4,7 @@
 [ext_resource type="Environment" path="res://assets/environment/yard_environment.tres" id="2_env"]
 [ext_resource type="PackedScene" path="res://scenes/world/YardBlockout.tscn" id="3_yard"]
 [ext_resource type="PackedScene" path="res://scenes/world/OutsideScenery.tscn" id="3_scenery"]
+[ext_resource type="PackedScene" path="res://scenes/world/ExpansionEast.tscn" id="3_expansion"]
 [ext_resource type="PackedScene" path="res://scenes/interaction/InspectTestObject.tscn" id="5_inspect"]
 [ext_resource type="PackedScene" path="res://scenes/interaction/UseTestObject.tscn" id="6_use"]
 [ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="7_player"]
@@ -88,7 +89,7 @@ roughness = 0.9
 material = SubResource("reserved_material")
 size = Vector3(1.2, 0.42, 0.04)
 
-[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "yard_orders", "worker", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "order_board_panel", "settings_panel")]
+[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "expansion", "yard_orders", "worker", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "order_board_panel", "settings_panel")]
 script = ExtResource("1_controller")
 player = NodePath("Player")
 player_start = NodePath("PlayerStart")
@@ -96,6 +97,7 @@ camera_rig = NodePath("GameplayCamera")
 world_objects_root = NodePath("TestObjects")
 deliveries = NodePath("DropOffSpot")
 yard_stashes = NodePath("YardStashes")
+expansion = NodePath("ExpansionEast")
 yard_orders = NodePath("YardOrders")
 worker = NodePath("Staff/YardWorker")
 placed = NodePath("Placed")
@@ -146,6 +148,8 @@ metadata/_edit_lock_ = true
 
 [node name="OutsideScenery" parent="." instance=ExtResource("3_scenery")]
 metadata/_edit_lock_ = true
+
+[node name="ExpansionEast" parent="." instance=ExtResource("3_expansion")]
 
 [node name="TestObjects" type="Node3D" parent="." unique_id=330993599]
 

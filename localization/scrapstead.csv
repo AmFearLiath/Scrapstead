@@ -776,3 +776,25 @@ delivery.note.anonymous_4,A toaster that only browns one side and some scrap woo
 upgrade.yard_entrance.bought,The yard entrance looks tidy and welcoming now. Neighbors will take notice.,Der Hofeingang ist nun hergerichtet und einladend. Die Nachbarn werden es bemerken.
 upgrade.machine_sorter.bought,The sorting machine is now available in the build catalog.,Die Sortieranlage ist jetzt im Baukatalog verfügbar.
 ui.machine.hopper_count,Hopper: {count},Trichter: {count}
+upgrade.yard_expansion_east.name,Krull's wasteland,Krulls Brache
+upgrade.yard_expansion_east.description,"Krull is selling the overgrown land east of the yard. ""It comes with everything that's on it,"" he says. That's the problem, and the bargain.","Krull verkauft die verwilderte Fläche östlich vom Hof. „Mit allem, was draufliegt“, sagt er. Das ist das Problem – und das Schnäppchen."
+upgrade.yard_expansion_east.effect,+24 × 36 m of land · the east fence moves out · new stashes on the land,+24 × 36 m Fläche · der Ostzaun rückt nach außen · neue Fundstellen auf der Brache
+upgrade.yard_expansion_east.bought,The wasteland is yours. Krull is already taking the old fence down.,Die Brache gehört dir. Krull baut schon den alten Zaun ab.
+ui.expansion.opened,The old east fence is gone - Krull's wasteland is part of the yard now.,Der alte Ostzaun ist weg – Krulls Brache gehört jetzt zum Hof.
+yard.krulls_wreck,Krull's old estate car,Krulls alter Kombi
+yard.krulls_heap,Krull's tip,Krulls Halde
+yard.tyre_tower,Tyre tower,Reifenturm
+yard.expansion_fixture,Krull's leftovers,Krulls Hinterlassenschaft
+scrappy.expansion_opened.1,More yard! I've always wanted a garden. This is close enough.,Mehr Hof! Ich wollte schon immer einen Garten. Das hier kommt dem nahe genug.
+scrappy.expansion_opened.2,"Krull left his estate car and a whole tip behind. Somebody should search them. Hint, hint.",Krull hat seinen Kombi und eine ganze Halde dagelassen. Jemand sollte das durchsuchen. Wink mit dem Zaunpfahl.
+ui.stash.result.krulls_wreck.1,The boot of the estate car is full of Krull's 'emergency supplies'. Mostly copper.,Der Kofferraum des Kombis ist voller Krulls „Notvorräte“. Hauptsächlich Kupfer.
+ui.stash.result.krulls_wreck.2,Under the back seat: {count} piece(s) and a cassette called 'Krull's Hits 1983'.,Unter der Rückbank: {count} Teil(e) und eine Kassette namens „Krulls Hits 1983“.
+ui.stash.result.krulls_wreck.3,The door creaks open. The car seems to have been waiting for this.,Die Tür knarzt auf. Der Wagen scheint darauf gewartet zu haben.
+ui.stash.result.krulls_heap.1,Krull's tip: decades of 'I'll fix that later'.,Krulls Halde: Jahrzehnte von „Das repariere ich später“.
+ui.stash.result.krulls_heap.2,You dig out {count} piece(s). The tip doesn't look any smaller.,Du gräbst {count} Teil(e) aus. Kleiner wird die Halde davon nicht.
+ui.stash.result.krulls_heap.3,Something rattles deep inside. It might be valuable. It might be a raccoon.,Tief drinnen rappelt es. Vielleicht wertvoll. Vielleicht ein Waschbär.
+ui.stash.result.tyre_tower.1,Every tyre has a story. This one has a wire coil.,Jeder Reifen hat eine Geschichte. Dieser hat ein Kabelknäuel.
+ui.stash.result.tyre_tower.2,The tower wobbles. You decide not to climb it.,"Der Turm wackelt. Du beschließt, nicht hinaufzuklettern."
+ui.stash.result.tyre_tower.3,{count} piece(s) and a very surprised lizard.,{count} Teil(e) und eine sehr überraschte Eidechse.
+yard.dead_tree,Dead tree,Toter Baum
+yard.rock,Rock,Felsen

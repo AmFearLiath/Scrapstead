@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/UpgradeDefinition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "yard_expansion_east"
+name_key = "upgrade.yard_expansion_east.name"
+description_key = "upgrade.yard_expansion_east.description"
+price = 350
+stat = ""
+bonus = 0
+grants_tool = ""
+requires = "yard_entrance"
+effect_key = "upgrade.yard_expansion_east.effect"
