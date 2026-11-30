@@ -411,6 +411,16 @@ func play_wake_sequence() -> void:
 
 # --- Speaking -----------------------------------------------------------------
 
+## Says one particular line (e.g. when he finds a part), queued like the others.
+func say_line(key: String) -> void:
+	if _scrappy == null or not _scrappy.is_active() or key.is_empty():
+		return
+	if _queue.size() < MAX_QUEUE:
+		_queue.append(key)
+	if not _speaking:
+		_speak_next()
+
+
 ## Tries to comment on an event. Returns whether a line was started or queued.
 func say_event(event: String, force_queue: bool = false) -> bool:
 	if lines == null or _scrappy == null or not _scrappy.is_active():

@@ -10,7 +10,7 @@ import kit
 from kit import box, cylinder, group, patch, rivet, sphere, tape, torus, wonk
 
 
-def _head(parent, dormant=False):
+def _head(parent, dormant=False, antenna_part=True):
     """Scrappy's head: dented teal box, two big asymmetric eyes with lids,
     speaker grille, bent antenna with a red tip, a rust patch."""
     head_box = box("HeadShell", (0, 0, 0.15), (0.38, 0.3, 0.28), "teal", parent=parent, bevel=0.06, jitter=0.006)
@@ -32,15 +32,20 @@ def _head(parent, dormant=False):
     for index in range(3):
         box(f"Grille{index}", (0, -0.152, 0.055 - index * 0.025), (0.12, 0.012, 0.01), "ink", parent=parent,
             bevel=0.002)
-    antenna = group("Antenna", location=(0.12, 0.02, 0.29), parent=parent)
+    if antenna_part:
+        antenna = group("Antenna", location=(0.12, 0.02, 0.29), parent=parent)
+        _antenna_wire(antenna)
+    for side, x in (("L", -0.2), ("R", 0.2)):
+        cylinder(f"EarBolt{side}", (x, 0, 0.15), 0.04, 0.04, "steel", vertices=8, rotation=(0, 90, 0), parent=parent)
+    return head_box
+
+
+def _antenna_wire(antenna):
     cylinder("AntennaBase", (0, 0, 0.02), 0.025, 0.04, "steel", vertices=8, parent=antenna)
     cylinder("AntennaRod1", (0, 0, 0.11), 0.008, 0.16, "steel_light", vertices=6, parent=antenna, bevel=0.0)
     cylinder("AntennaRod2", (0.03, 0, 0.22), 0.008, 0.1, "steel_light", vertices=6, rotation=(0, 35, 0),
              parent=antenna, bevel=0.0)
     sphere("AntennaTip", (0.06, 0, 0.27), 0.028, "red", parent=antenna)
-    for side, x in (("L", -0.2), ("R", 0.2)):
-        cylinder(f"EarBolt{side}", (x, 0, 0.15), 0.04, 0.04, "steel", vertices=8, rotation=(0, 90, 0), parent=parent)
-    return head_box
 
 
 def build_scrappy():

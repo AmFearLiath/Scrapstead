@@ -118,6 +118,11 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 - Juri und Hanna bringen Brechstange und Flaschenzug zurück, sobald die nächste
   Arbeit sie nicht braucht.
 
+### Scrappy S1: Körper und Module
+- Sechs Steckplätze, 15 Teile, die mit dem Hof auftauchen; Umbau an der
+  Werkbank; Tragen, Magnetarm und Fundantenne mit Schutzregeln.
+  [scrappy-modules](../scrappy-modules.md)
+
 ### Ole, der dritte Mitarbeiter
 - Kommt mit dem ersten Wrackstellplatz und kümmert sich um die Autowracks;
   jeder Mitarbeiter hat ein Hauptgebiet, weitere Aufgaben per Schalter.

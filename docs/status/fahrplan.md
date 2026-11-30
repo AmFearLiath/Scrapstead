@@ -34,6 +34,9 @@ Danach folgt Phase 5 (Region).
 | B4 | **Neue Maschinen**: ✅ Kabelschäler (29.11., [cable-stripper](../cable-stripper.md)); Schredder, Lagercontainer; ✅ Transportwagen (30.11., [transport-trolley](../transport-trolley.md)) | teilweise |
 | B3b | **Mitarbeiter schlachten Wracks aus** (Schalter im Mitarbeiterfenster, [car-wrecks](../car-wrecks.md)) | ✅ 30.11. |
 | B3c | **Dritter Mitarbeiter Ole** für die Autowracks, Hauptgebiete und Schalter ([third-employee](../third-employee.md)) | ✅ 30.11. |
+| S1 | **Scrappy: Körper und Module** ([scrappy-modules](../scrappy-modules.md)) | ✅ 30.11. |
+| S2 | **Scrappy: Eigenleben** (Lieblingsplätze, Projekt, Ladestation, Gesten) | offen |
+| S3 | **Scrappy: Gedächtnis und Erinnerungen** | offen |
 | B4b | **Betriebsgebäude** mit Reichweite: Pausencontainer, Werkstatt, Bürocontainer ([yard-buildings](../yard-buildings.md)) | ✅ 30.11. |
 | B5 | **Zweite Erweiterung** und dritte Rolle (Fahrer) als Brücke zur Region – erst, wenn der Hof voll ist | offen |
 

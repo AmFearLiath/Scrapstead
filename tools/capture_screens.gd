@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -41,6 +41,8 @@ func _run() -> void:
 			await _building_shots(scene, scene.get_node("Player"))
 		elif _only == "staff3":
 			await _staff3_shots(scene, scene.get_node("Player"))
+		elif _only == "scrappy":
+			await _scrappy_module_shots(scene, scene.get_node("Player"))
 		else:
 			await _material_shots(scene, scene.get_node("Player"))
 		quit()
@@ -343,6 +345,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _material_shots(scene, player)
 	await _building_shots(scene, player)
 	await _staff3_shots(scene, player)
+	await _scrappy_module_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -780,6 +783,40 @@ func _staff3_shots(scene: Node, player: Node3D) -> void:
 	scene.get_node("GameplayCamera")._target_zoom = 17.0
 	await _wait_for(func() -> bool: return false, 1.5)
 	await _shot("62w_three_workers")
+
+
+## Scrappy's modules (docs/scrappy-modules.md): the rebuild panel and three
+## outfits side by side in turn.
+func _scrappy_module_shots(scene: Node, player: Node3D) -> void:
+	var scrappy: Node = scene.scrappy
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	var build: ScrappyBuild = scrappy.build
+	for part: ScrappyPart in build.catalog.parts:
+		build.add_part(part.id)
+	var bench: RepairBench = scene._first_of_type("RepairBench") as RepairBench
+	player.place(bench.get_interaction_point() + Vector3(0.0, 0.1, 0.4), PI)
+	scrappy.activate(player.global_position + Vector3(1.2, 0, 1.2), PI)
+	scene.get_node("GameplayCamera")._target_zoom = 3.5
+	await _wait_for(func() -> bool: return false, 1.0)
+	var outfits: Array = [
+		{"drive": "drive_wheels", "body": "body_crate", "arm_left": "arm_flashlight", "arm_right": "arm_magnet",
+			"antenna": "antenna_dish", "accessory": "acc_pennant"},
+		{"drive": "drive_legs", "body": "body_fridge", "arm_left": "arm_claw", "arm_right": "arm_flashlight",
+			"antenna": "antenna_wire", "accessory": "acc_hardhat"},
+		{"drive": "drive_tracks", "body": "body_bucket", "arm_left": "arm_magnet", "arm_right": "arm_claw",
+			"antenna": "antenna_dish", "accessory": "acc_bowtie"}]
+	for index: int in outfits.size():
+		for slot: String in ScrappyParts.SLOTS:
+			build.equip(slot, str(outfits[index][slot]))
+		scrappy.apply_outfit()
+		scrappy.global_position = player.global_position + Vector3(1.2, 0, 1.2)
+		await _wait_for(func() -> bool: return false, 0.8)
+		await _shot("62x_scrappy_outfit_%d" % index)
+	scene._on_interaction_finished(bench.object_id, bench.interact(scene._context))
+	await _frames(20)
+	await _shot("62y_scrappy_panel")
+	scene.scrappy_panel.close()
+	await _frames(5)
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

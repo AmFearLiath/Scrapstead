@@ -68,6 +68,7 @@
 [ext_resource type="PackedScene" path="res://scenes/staff/YardWorker.tscn" id="70_worker"]
 [ext_resource type="PackedScene" path="res://scenes/staff/Hanna.tscn" id="70_hanna"]
 [ext_resource type="PackedScene" path="res://scenes/staff/Ole.tscn" id="70b_ole"]
+[ext_resource type="Script" path="res://scripts/ui/ScrappyPanel.gd" id="70c_scrappy_panel"]
 [ext_resource type="PackedScene" path="res://ui/interaction/StaffPanel.tscn" id="71_staff_panel"]
 [ext_resource type="Script" path="res://scripts/build/PlacedObjects.gd" id="77_placed_script"]
 [ext_resource type="Resource" path="res://data/placeables/placeable_catalog.tres" id="78_placeables"]
@@ -96,7 +97,7 @@ roughness = 0.9
 material = SubResource("reserved_material")
 size = Vector3(1.2, 0.42, 0.04)
 
-[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "expansion", "yard_orders", "worker", "worker2", "worker3", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "order_board_panel", "settings_panel", "business", "intake_panel")]
+[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "expansion", "yard_orders", "worker", "worker2", "worker3", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "order_board_panel", "settings_panel", "business", "intake_panel", "scrappy_panel")]
 script = ExtResource("1_controller")
 player = NodePath("Player")
 player_start = NodePath("PlayerStart")
@@ -137,6 +138,7 @@ order_board_panel = NodePath("HUD/OrderBoardPanel")
 settings_panel = NodePath("HUD/SettingsPanel")
 business = NodePath("Business")
 intake_panel = NodePath("HUD/IntakePanel")
+scrappy_panel = NodePath("HUD/ScrappyPanel")
 item_catalog = ExtResource("21_items")
 upgrade_catalog = ExtResource("22_upgrades")
 balance = ExtResource("23_balance")
@@ -659,6 +661,15 @@ script = ExtResource("81_build_menu")
 [node name="BusinessPanel" parent="HUD" instance=ExtResource("78_business_panel")]
 
 [node name="IntakePanel" parent="HUD" instance=ExtResource("82_intake_panel")]
+
+[node name="ScrappyPanel" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("70c_scrappy_panel")
 
 [node name="SettingsPanel" parent="HUD" instance=ExtResource("76_settings")]
 

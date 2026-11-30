@@ -8,6 +8,20 @@ extends CharacterBody3D
 signal state_changed(state: State)
 ## Arrived at an object he wanted to look at.
 signal explored(target: Node3D)
+## The model was rebuilt from the fitted parts.
+signal outfit_applied
+## Finder antenna (docs/scrappy-modules.md): the valuable things he spots now.
+signal finds_changed(targets: Array)
+## Magnet arm: he pulled a small iron piece into his cargo.
+signal magnet_picked(item: ScrapItem)
+
+## Seconds between two looks of the finder antenna / two magnet pulls.
+const FINDER_SECONDS := 1.5
+const MAGNET_SECONDS := 2.5
+## Metres around him in which the magnet arm reaches.
+const MAGNET_REACH := 3.0
+## At most this many finds are marked at once.
+const FINDER_MAX := 3
 
 enum State { DORMANT, FOLLOW, WAIT, EXPLORE }
 
@@ -27,6 +41,17 @@ enum State { DORMANT, FOLLOW, WAIT, EXPLORE }
 @export var teleport_distance: float = 18.0
 
 @onready var _visual_root: Node3D = $VisualRoot
+## Modules, cargo (docs/scrappy-modules.md).
+@onready var build: ScrappyBuild = get_node_or_null("Build") as ScrappyBuild
+@onready var cargo: ScrappyCargo = get_node_or_null("Cargo") as ScrappyCargo
+
+## Callable(center: Vector3, radius: float) -> Array of Node3D worth pointing at.
+var finds_provider: Callable
+## Callable(center: Vector3, radius: float) -> Array of ScrapItem the magnet may take.
+var pickup_provider: Callable
+var _finder_timer: float = 0.0
+var _magnet_timer: float = 0.0
+var _finds: Array = []
 
 var _state: State = State.DORMANT
 var _follow_enabled: bool = true
@@ -82,14 +107,26 @@ func toggle_follow() -> bool:
 
 func get_save_state() -> Dictionary:
 	var data: Dictionary = {"state": "active" if is_active() else "dormant", "follow": _follow_enabled}
+	if build != null:
+		data["build"] = build.get_save_state()
+	if cargo != null:
+		data["cargo"] = cargo.get_placed_state()
 	if is_active():
 		data["position"] = [snappedf(global_position.x, 0.001), snappedf(global_position.y, 0.001),
 			snappedf(global_position.z, 0.001)]
 	return data
 
 
-func apply_save_state(data: Dictionary) -> void:
+func apply_save_state(data: Dictionary) -> PackedStringArray:
+	var notes: PackedStringArray = []
 	_follow_enabled = bool(data.get("follow", true))
+	if build != null:
+		var saved_build: Variant = data.get("build", {})
+		notes.append_array(build.apply_save_state(saved_build if typeof(saved_build) == TYPE_DICTIONARY else {}))
+		apply_outfit()
+	if cargo != null:
+		var saved_cargo: Variant = data.get("cargo", {})
+		cargo.apply_placed_state(saved_cargo if typeof(saved_cargo) == TYPE_DICTIONARY else {})
 	if data.get("state", "dormant") == "active":
 		var saved: Variant = data.get("position")
 		var at: Vector3 = _player.global_position - _player.get_facing_direction() * follow_distance
@@ -98,11 +135,43 @@ func apply_save_state(data: Dictionary) -> void:
 		activate(at)
 	else:
 		set_dormant()
+	return notes
+
+
+## Rebuilds the model and takes over speed and cargo room of the fitted parts.
+func apply_outfit() -> void:
+	if build == null:
+		return
+	var model: Node3D = build.assemble()
+	var old_model: Node = _visual_root.get_node_or_null("Model")
+	if old_model != null and old_model != model:
+		old_model.name = "OldModel"
+		old_model.queue_free()
+	if cargo != null:
+		cargo.capacity = maxi(build.get_cargo(), cargo.get_stored_ids().size())
+	var anchor: Node3D = get_node_or_null("SpeechAnchor") as Node3D
+	if anchor != null:
+		anchor.position.y = build.get_top_height()
+	var animator: Node = get_node_or_null("Animator")
+	if animator != null and model != null and animator.has_method("setup"):
+		animator.setup(self, model)
+	outfit_applied.emit()
+
+
+func get_speed_factor() -> float:
+	return build.get_speed_factor() if build != null else 1.0
+
+
+func get_finds() -> Array:
+	return _finds
 
 
 func _ready() -> void:
 	_rng.seed = 2026
 	visible = false
+	if build != null:
+		build.model_parent = _visual_root
+		apply_outfit()
 
 
 func _physics_process(delta: float) -> void:
@@ -114,6 +183,7 @@ func _physics_process(delta: float) -> void:
 	if _state != State.WAIT and distance > teleport_distance:
 		_reappear_behind_player()
 		return
+	_update_modules(delta)
 	var target_velocity := Vector3.ZERO
 	match _state:
 		State.FOLLOW:
@@ -140,7 +210,7 @@ func _follow_velocity(to_player: Vector3, distance: float) -> Vector3:
 	to_spot.y = 0.0
 	if distance < follow_distance + 0.3 and to_spot.length() < 0.4:
 		return Vector3.ZERO
-	var speed: float = catch_up_speed if distance > follow_distance * 3.0 else move_speed
+	var speed: float = (catch_up_speed if distance > follow_distance * 3.0 else move_speed) * get_speed_factor()
 	return to_spot.normalized() * minf(speed, to_spot.length() * 3.0)
 
 
@@ -176,7 +246,7 @@ func _explore_velocity(delta: float, player_distance: float) -> Vector3:
 	var to_target: Vector3 = _explore_target.global_position - global_position
 	to_target.y = 0.0
 	if to_target.length() > 0.9:
-		return to_target.normalized() * move_speed * 0.8
+		return to_target.normalized() * move_speed * 0.8 * get_speed_factor()
 	_explore_timer += delta
 	if _explore_timer >= explore_look_seconds:
 		explored.emit(_explore_target)
@@ -224,6 +294,52 @@ func _reappear_behind_player() -> void:
 	reset_physics_interpolation()
 	if _state == State.EXPLORE:
 		_set_state(State.FOLLOW)
+
+
+## Finder antenna and magnet arm (docs/scrappy-modules.md). They only point at
+## things and pull small iron scrap into his own cargo; nothing else is touched.
+func _update_modules(delta: float) -> void:
+	if build == null:
+		return
+	_finder_timer -= delta
+	if _finder_timer <= 0.0:
+		_finder_timer = FINDER_SECONDS
+		look_for_finds()
+	_magnet_timer -= delta
+	if _magnet_timer <= 0.0:
+		_magnet_timer = MAGNET_SECONDS
+		magnet_pull()
+
+
+## Updates the marked finds; returns them.
+func look_for_finds() -> Array:
+	var radius: float = build.get_finder_radius() if build != null else 0.0
+	var found: Array = []
+	if radius > 0.0 and finds_provider.is_valid():
+		var candidates: Array = finds_provider.call(global_position, radius)
+		candidates.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+			return a.global_position.distance_to(global_position) < b.global_position.distance_to(global_position))
+		found = candidates.slice(0, FINDER_MAX)
+	if found != _finds:
+		_finds = found
+		finds_changed.emit(_finds)
+	return _finds
+
+
+## Pulls one small iron piece in reach into the cargo. Returns it or null.
+func magnet_pull() -> ScrapItem:
+	if build == null or not build.has_magnet() or cargo == null or not pickup_provider.is_valid():
+		return null
+	if cargo.get_stored_ids().size() >= cargo.capacity:
+		return null
+	for value: Variant in pickup_provider.call(global_position, MAGNET_REACH):
+		var item: ScrapItem = value as ScrapItem
+		if item == null:
+			continue
+		if not cargo.store_items([item]).is_empty():
+			magnet_picked.emit(item)
+			return item
+	return null
 
 
 func _set_state(state: State) -> void:

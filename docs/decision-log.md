@@ -1017,3 +1017,9 @@ Referenz: [Betriebsgebäude](yard-buildings.md).
 ## 30.11.2026 — Transportwagen, dritter Mitarbeiter, Hauptgebiete
 
 **Beschluss (Wunsch des Nutzers):** Der Transportwagen ist eine Ware in Walts Katalog (ab Stufe 2) und gilt für alle Mitarbeiter: 3 Teile mehr pro Runde, schwere Teile ohne Handkarren. Ein dritter Mitarbeiter, Ole, kümmert sich um die Autowracks. Jeder Mitarbeiter hat ein Hauptgebiet mit passenden Schaltern ab Werk (Juri: Annahme und Fundstellen, Hanna: Maschinen, Ole: Autowracks); der Spieler kann weitere Aufgaben zuschalten. Damit sucht Juri Fundstellen jetzt standardmäßig ab (vorher aus).
+
+## 30.11.2026 — Scrappy in drei Phasen, zuerst Körper und Module
+
+**Beschluss (Wunsch des Nutzers):** Vom Scrappy-Konzept war bis auf Kopf, Wiederherstellung, Folgen und Kommentare kaum etwas umgesetzt. Es geht in drei Phasen weiter: S1 Körper und Module (jetzt), S2 Eigenleben, S3 Gedächtnis. In S1 wird Scrappy aus Einzelteilen an festen Anschlusspunkten zusammengesetzt (kein freies Bausystem, Konzept Abschnitt 3 und 24). Teile tauchen über Fortschritt auf, nie gegen Geld. Drei Fähigkeiten mit Wirkung: Tragen, Magnetarm (nur Schrauben und Dosen, nie von Palette, Maschinen, Lagern oder Wrackmatten) und Fundantenne (zeigt nur, nimmt nichts).
+
+Referenz: [Scrappy S1](scrappy-modules.md).

@@ -68,6 +68,8 @@ extends Node3D
 @export var business: YardBusiness
 ## Offer sheet of the scrap intake (docs/scrap-intake.md); optional.
 @export var intake_panel: Control
+## Rebuilding Scrappy at the workbench (docs/scrappy-modules.md); optional.
+@export var scrappy_panel: Control
 ## Speech bubble above the employee.
 @export var staff_bubble: Control
 @export_group("Data")
@@ -159,6 +161,14 @@ func _ready() -> void:
 	if intake_panel != null:
 		intake_panel.closed.connect(_close_modal)
 		intake_panel.action_result.connect(_show_result)
+	if scrappy_panel != null:
+		scrappy_panel.closed.connect(_close_modal)
+		scrappy_panel.action_result.connect(func(result: Dictionary) -> void:
+			_show_result(result)
+			if result.get("success", false):
+				_sound("clink", -6.0)
+				if story_director != null:
+					story_director.say_event("rebuilt"))
 	pause_menu.resume_requested.connect(_close_pause_menu)
 	pause_menu.save_requested.connect(func() -> void: save_game())
 	pause_menu.save_and_exit_requested.connect(_on_save_and_exit)
@@ -453,6 +463,11 @@ func _on_interaction_finished(target_id: String, result: Dictionary) -> void:
 				_open_modal()
 				_sound("paper")
 				intake_panel.open(data["intake"])
+		"scrappy":
+			if scrappy_panel != null and scrappy != null:
+				_open_modal()
+				_sound("clink", -8.0)
+				scrappy_panel.open(scrappy)
 
 
 func _show_result(result: Dictionary) -> void:
@@ -710,11 +725,20 @@ func _setup_story(scrappy_state: Dictionary) -> void:
 		talk.follow_toggled.connect(_on_follow_toggled)
 		scrappy.get_node("Animator").setup(scrappy, scrappy.get_node("VisualRoot/Model"))
 		scrappy.explored.connect(_on_scrappy_explored)
+		_setup_scrappy_modules()
 		if _story.has_flag(StoryDirector.FLAG_RESTORED):
-			scrappy.apply_save_state(scrappy_state if not scrappy_state.is_empty() else {"state": "active"})
+			var saved: Dictionary = scrappy_state if not scrappy_state.is_empty() else {"state": "active"}
+			for note: String in scrappy.apply_save_state(saved):
+				_note(note)
 			if not scrappy.is_active():
 				_note("scrappy was restored but saved dormant, woken at the player")
-				scrappy.apply_save_state({"state": "active", "follow": scrappy_state.get("follow", true)})
+				var awake: Dictionary = saved.duplicate(true)
+				awake["state"] = "active"
+				scrappy.apply_save_state(awake)
+			if scrappy.cargo != null:
+				for note: String in scrappy.cargo.verify_contents():
+					_note(note)
+			_show_scrappy_cargo()
 		else:
 			scrappy.set_dormant()
 	for target: Interactable in _objects.values():
@@ -735,6 +759,177 @@ func _setup_story(scrappy_state: Dictionary) -> void:
 		letter_panel.closed.connect(_on_letter_closed)
 	if story_director != null:
 		story_director.task_completed.connect(_on_task_completed)
+
+
+# --- Scrappy's modules (docs/scrappy-modules.md) ------------------------------
+
+var _find_markers: Array[Label3D] = []
+var _parts_check_timer: float = 0.0
+
+
+func _setup_scrappy_modules() -> void:
+	if scrappy.cargo != null:
+		scrappy.cargo.objects = _objects
+		scrappy.cargo.context = _context
+		scrappy.cargo.contents_changed.connect(_show_scrappy_cargo)
+	scrappy.finds_provider = _scrappy_finds
+	scrappy.pickup_provider = _scrappy_pickups
+	scrappy.finds_changed.connect(_on_scrappy_finds)
+	scrappy.magnet_picked.connect(func(_item: ScrapItem) -> void:
+		_sound("clink", -10.0)
+		if story_director != null:
+			story_director.say_event("magnet"))
+	scrappy.outfit_applied.connect(_show_scrappy_cargo)
+	if scrappy.build != null:
+		scrappy.build.part_found.connect(_on_scrappy_part_found)
+
+
+## Valuable things the finder antenna points at: devices, finds, crates, beams,
+## pieces worth 8 Cr or more lying around, and stashes with something left.
+func _scrappy_finds(center: Vector3, radius: float) -> Array:
+	var result: Array = []
+	for target: Interactable in _objects.values():
+		if not is_instance_valid(target) or not target.is_inside_tree() or not target is ScrapItem:
+			continue
+		var item: ScrapItem = target as ScrapItem
+		if item.get_state() != ScrapItem.State.IN_WORLD or item.definition == null:
+			continue
+		var offset: Vector3 = item.global_position - center
+		offset.y = 0.0
+		if offset.length() > radius:
+			continue
+		var owner_node: Node = item.get_parent()
+		if owner_node != null and owner_node.has_method("holds_output") and owner_node.holds_output(item):
+			continue
+		if item.definition.sell_value >= 8 or item.definition.category in ["device", "collectible", "sealed"] \
+				or item is SalvageableScrap:
+			result.append(item)
+	if yard_stashes != null and yard_stashes.table != null:
+		for definition: StashDefinition in yard_stashes.table.stashes:
+			var body: YardStash = yard_stashes.get_body(definition.id)
+			if body == null or yard_stashes.get_charges(definition.id) <= 0:
+				continue
+			var offset: Vector3 = body.global_position - center
+			offset.y = 0.0
+			if offset.length() <= radius:
+				result.append(body)
+	return result
+
+
+## What the magnet arm may take: bolts and cans lying free in the yard - never
+## from the drop-off pallet (Juri's work), a machine, a storage or a wreck mat,
+## and never a piece a worker is going for.
+func _scrappy_pickups(center: Vector3, reach: float) -> Array:
+	var result: Array = []
+	for target: Interactable in _objects.values():
+		var item: ScrapItem = target as ScrapItem
+		if item == null or not is_instance_valid(item) or item.get_state() != ScrapItem.State.IN_WORLD:
+			continue
+		if item.definition == null or not item.definition.id in ["scrap_rusted_bolt", "scrap_empty_can"]:
+			continue
+		var owner_node: Node = item.get_parent()
+		if owner_node != null and (owner_node.has_method("holds_output") or owner_node.has_method("offers_pickup")):
+			continue
+		if deliveries != null and item.global_position.distance_to(deliveries.global_position) < 2.5:
+			continue
+		if _work_claims != null and _work_claims.holder("item:" + item.object_id) != null:
+			continue
+		if item.global_position.distance_to(center) <= reach:
+			result.append(item)
+	return result
+
+
+func _on_scrappy_finds(targets: Array) -> void:
+	while _find_markers.size() < targets.size():
+		var marker := Label3D.new()
+		marker.text = "*"
+		marker.font_size = 96
+		marker.outline_size = 18
+		marker.modulate = Color(1.0, 0.86, 0.35)
+		marker.outline_modulate = Color(0.25, 0.16, 0.08)
+		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		marker.no_depth_test = true
+		marker.pixel_size = 0.006
+		marker.name = "ScrappyFind%d" % _find_markers.size()
+		add_child(marker)
+		_find_markers.append(marker)
+	for index: int in _find_markers.size():
+		var marker: Label3D = _find_markers[index]
+		marker.visible = index < targets.size() and is_instance_valid(targets[index])
+		if marker.visible:
+			marker.global_position = (targets[index] as Node3D).global_position + Vector3(0, 1.0, 0)
+	if not targets.is_empty() and story_director != null:
+		story_director.say_event("finder")
+
+
+## Carried pieces sit visibly on Scrappy's body (not in the fridge).
+func _show_scrappy_cargo() -> void:
+	if scrappy == null or scrappy.cargo == null or scrappy.build == null:
+		return
+	var model: Node3D = scrappy.build.get_model()
+	if model == null:
+		return
+	var load_root: Node3D = model.get_node_or_null("CargoLoad") as Node3D
+	if load_root == null:
+		load_root = Node3D.new()
+		load_root.name = "CargoLoad"
+		model.add_child(load_root)
+	load_root.position = scrappy.build.get_cargo_socket()
+	for child: Node in load_root.get_children():
+		child.queue_free()
+	var body: ScrappyPart = scrappy.build.get_equipped("body")
+	if body != null and body.id == "body_fridge":
+		return
+	var index: int = 0
+	for object_id: String in scrappy.cargo.get_stored_ids():
+		var item: ScrapItem = _objects.get(object_id) as ScrapItem
+		if item == null or item.definition == null or item.definition.model == null:
+			continue
+		var piece: Node3D = item.definition.model.instantiate()
+		load_root.add_child(piece)
+		piece.position = Vector3((index % 2) * 0.14 - 0.07, int(index / 2) * 0.08, 0.0)
+		piece.scale = Vector3.ONE * 0.8
+		index += 1
+
+
+func _on_scrappy_part_found(part: ScrappyPart) -> void:
+	feedback_toast.show_message(tr("scrappy.part_found").format({"part": tr(part.name_key)}), true)
+	_sound("scrappy_chirp", -4.0)
+	if story_director != null and not part.found_line.is_empty():
+		story_director.say_line(part.found_line)
+
+
+## Parts turn up as the yard grows (unlock conditions of the catalog).
+func check_scrappy_parts() -> Array[ScrappyPart]:
+	var found: Array[ScrappyPart] = []
+	if scrappy == null or scrappy.build == null or scrappy.build.catalog == null \
+			or not _story.has_flag(StoryDirector.FLAG_RESTORED):
+		return found
+	for part: ScrappyPart in scrappy.build.catalog.parts:
+		if scrappy.build.owns(part.id) or not _scrappy_part_condition(part.unlock):
+			continue
+		if scrappy.build.add_part(part.id):
+			found.append(part)
+	return found
+
+
+func _scrappy_part_condition(condition: String) -> bool:
+	if condition == "start":
+		return true
+	var kind: String = condition.get_slice(":", 0)
+	var value: String = condition.get_slice(":", 1)
+	if kind == "level":
+		return placed != null and placed.get_business_level() >= int(value)
+	if kind in BusinessLevels.COUNTERS:
+		return business != null and business.progress != null and business.progress.get_counter(kind) >= int(value)
+	return business != null and business.is_condition_met(condition)
+
+
+func _process(delta: float) -> void:
+	_parts_check_timer -= delta
+	if _parts_check_timer <= 0.0:
+		_parts_check_timer = 2.0
+		check_scrappy_parts()
 
 
 ## Things Scrappy may wander to and look at: loose finds and unsearched sources.

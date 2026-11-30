@@ -12,6 +12,8 @@ var _antenna: Node3D
 var _lids: Array[Node3D] = []
 var _lid_rest: Array[Vector3] = []
 var _wheels: Array[Node3D] = []
+## Leg drive (docs/scrappy-modules.md): LegL/LegR swing while he walks.
+var _legs: Array[Node3D] = []
 var _body_part: Node3D
 var _time: float = 0.0
 var _blink_timer: float = 2.0
@@ -24,9 +26,14 @@ var _talk: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
 
+## Call again after the model was rebuilt (new parts fitted).
 func setup(body: CharacterBody3D, model: Node3D) -> void:
 	_body = body
 	_model = model
+	_lids.clear()
+	_lid_rest.clear()
+	_wheels.clear()
+	_legs.clear()
 	_head = model.get_node_or_null("Head")
 	_antenna = _head.get_node_or_null("Antenna") if _head != null else null
 	_body_part = model.get_node_or_null("Body")
@@ -40,6 +47,8 @@ func setup(body: CharacterBody3D, model: Node3D) -> void:
 		for child: Node in chassis.get_children():
 			if child.name.begins_with("Wheel"):
 				_wheels.append(child)
+			elif child.name.begins_with("Leg"):
+				_legs.append(child)
 	_rng.randomize()
 
 
@@ -62,6 +71,9 @@ func _process(delta: float) -> void:
 	_update_antenna(delta, speed)
 	for wheel: Node3D in _wheels:
 		wheel.rotation.x += speed * delta / 0.045
+	for index: int in _legs.size():
+		var phase: float = PI if index % 2 == 1 else 0.0
+		_legs[index].rotation.x = sin(_time * 9.0 + phase) * 0.45 * minf(speed, 1.0)
 	_hop = maxf(0.0, _hop - delta * 2.2)
 	var hop_height: float = sin(_hop * PI) * 0.18 if _hop > 0.0 else 0.0
 	_model.position.y = hop_height + absf(sin(_time * 14.0)) * 0.01 * minf(speed, 1.0)

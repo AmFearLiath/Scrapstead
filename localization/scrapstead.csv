@@ -1073,3 +1073,80 @@ staff.juri.strips.1,How does this come off? Ah. Like that.,Wie geht das ab? Ah. 
 staff.juri.strips.2,A whole car! Benno would never have believed it.,Ein ganzes Auto! Das hätte Benno nie geglaubt.
 staff.hanna.strips.1,"Rims off, the rest goes in the press.","Felgen ab, der Rest kommt in die Presse."
 staff.hanna.strips.2,Cars are just badly sorted scrap.,Autos sind auch nur schlecht sortierter Schrott.
+ui.action.scrappy_build,Rebuild Scrappy,Scrappy umbauen
+scrappy.build.bench_detail,Fit the parts Scrappy has found,Gefundene Teile an Scrappy anbauen
+scrappy.build.kicker,Walt's workbench,Walts Werkbank
+scrappy.build.title,Rebuild Scrappy,Scrappy umbauen
+scrappy.build.intro,Every slot takes its own kind of part. You change what Scrappy can do - not who he is.,"Jeder Platz nimmt seine eigene Art Teil. Du änderst, was Scrappy kann – nicht, wer er ist."
+scrappy.build.empty,(nothing),(nichts)
+scrappy.build.slot_empty,{slot}: nothing fitted.,{slot}: nichts angebaut.
+scrappy.build.fitted,{part} fitted.,{part} angebaut.
+scrappy.build.removed,Part taken off.,Teil abgebaut.
+scrappy.build.required,He can't go without that.,Ohne das geht er nicht.
+scrappy.build.not_owned,He hasn't found that part yet.,Das Teil hat er noch nicht gefunden.
+scrappy.build.does_not_fit,{part} doesn't fit as {slot}.,{part} passt nicht als {slot}.
+scrappy.build.in_use,That part is already fitted elsewhere.,Das Teil ist schon woanders angebaut.
+scrappy.build.cargo_full,He still carries {count} pieces - take them out first.,Er trägt noch {count} Teile – erst ausräumen.
+scrappy.build.unknown_slot,There is no such slot.,Diesen Platz gibt es nicht.
+scrappy.slot.drive,Drive,Antrieb
+scrappy.slot.body,Body,Körper
+scrappy.slot.arm_left,Left arm,Linker Arm
+scrappy.slot.arm_right,Right arm,Rechter Arm
+scrappy.slot.antenna,Antenna,Antenne
+scrappy.slot.accessory,Accessory,Accessoire
+scrappy.effect.speed,Speed {percent} %,Tempo {percent} %
+scrappy.effect.cargo,Carries {count} pieces for you,Trägt {count} Teile für dich
+scrappy.effect.finder,Marks valuable things within {m} m,Zeigt Wertvolles im Umkreis von {m} m
+scrappy.effect.magnet,Pulls loose bolts and cans into his cargo,Zieht lose Schrauben und Dosen in seine Ladung
+scrappy.effect.looks,Looks only (and that matters),Nur fürs Aussehen (und das zählt)
+scrappy.cargo.detail,Carries {used}/{capacity}: {contents},Trägt {used}/{capacity}: {contents}
+scrappy.part_found,Scrappy found a new part: {part}. Fit it at the workbench.,Scrappy hat ein neues Teil gefunden: {part}. An der Werkbank anbauen.
+scrappy.part.drive_skateboard.name,Skateboard,Rollbrett
+scrappy.part.drive_skateboard.description,Walt's emergency solution. Four squeaky wheels and a lot of goodwill.,Walts Notlösung. Vier quietschende Rollen und viel guter Wille.
+scrappy.part.drive_wheels.name,Lawnmower wheels,Rasenmäherräder
+scrappy.part.drive_wheels.description,Two big wheels and a caster. Fast on flat ground.,Zwei große Räder und eine Stützrolle. Schnell auf ebenem Boden.
+scrappy.part.drive_tracks.name,Toy tracks,Spielzeugketten
+scrappy.part.drive_tracks.description,"From a toy excavator. Steady on gravel, he calls it 'tactical'.","Aus einem Spielzeugbagger. Stabil auf Schotter, er nennt es „taktisch“."
+scrappy.part.drive_legs.name,Spring legs,Federbeine
+scrappy.part.drive_legs.description,Two legs with springs from the sorting machine. Slow. Very proud.,Zwei Beine mit Federn aus der Sortiermaschine. Langsam. Sehr stolz.
+scrappy.part.body_bucket.name,Paint bucket,Farbeimer
+scrappy.part.body_bucket.description,Walt's emergency chassis. Still smells of teal.,Walts Notgestell. Riecht immer noch nach Türkis.
+scrappy.part.body_crate.name,Fruit crate,Obstkiste
+scrappy.part.body_crate.description,Room for three pieces. Press E at Scrappy to load or unload him.,"Platz für drei Teile. Drück E bei Scrappy, um ihn zu beladen oder auszuräumen."
+scrappy.part.body_fridge.name,Mini fridge,Minikühlschrank
+scrappy.part.body_fridge.description,Holds four pieces out of sight. The light inside is gone. He won't talk about it.,"Fasst vier Teile, unsichtbar. Das Licht drin ist weg. Er will nicht darüber reden."
+scrappy.part.arm_flashlight.name,Flashlight arm,Taschenlampenarm
+scrappy.part.arm_flashlight.description,For looking into dark corners. Mostly he points it at his own face.,Zum Leuchten in dunkle Ecken. Meist leuchtet er sich selbst ins Gesicht.
+scrappy.part.arm_claw.name,Grabber claw,Greifzange
+scrappy.part.arm_claw.description,Grabs. In theory.,Greift. Theoretisch.
+scrappy.part.arm_magnet.name,Magnet arm,Magnetarm
+scrappy.part.arm_magnet.description,"A horseshoe magnet: loose bolts and cans near him jump into his cargo. Needs a body with room. Never takes from the pallet, machines or storages.","Ein Hufeisenmagnet: lose Schrauben und Dosen in seiner Nähe springen in seine Ladung. Braucht einen Körper mit Platz. Nimmt nie etwas von der Palette, aus Maschinen oder Lagern."
+scrappy.part.antenna_wire.name,Wire antenna,Drahtantenne
+scrappy.part.antenna_wire.description,"Picks up nothing at all, but wobbles beautifully.","Empfängt gar nichts, wackelt aber wunderschön."
+scrappy.part.antenna_dish.name,Cake-tin dish,Kuchenform-Schüssel
+scrappy.part.antenna_dish.description,A cake tin as a satellite dish: he marks valuable finds and stashes with something left near him.,Eine Kuchenform als Satellitenschüssel: Er markiert wertvolle Funde und ergiebige Fundstellen in seiner Nähe.
+scrappy.part.acc_bowtie.name,Bow tie,Fliege
+scrappy.part.acc_bowtie.description,Walt said every robot needs a bit of style.,"Walt sagte, jeder Roboter braucht ein bisschen Stil."
+scrappy.part.acc_hardhat.name,Hard hat,Bauhelm
+scrappy.part.acc_hardhat.description,Two sizes too big. Safety first.,Zwei Nummern zu groß. Sicherheit geht vor.
+scrappy.part.acc_pennant.name,Pennant,Wimpel
+scrappy.part.acc_pennant.description,Like on the go-karts at the fair. So everybody sees him coming.,Wie an den Gokarts auf dem Rummel. Damit ihn jeder kommen sieht.
+scrappy.part.drive_wheels.found,"Look what was under that heap! Real wheels. Goodbye, skateboard. I'll write.","Schau, was unter dem Haufen lag! Echte Räder. Leb wohl, Rollbrett. Ich schreib dir."
+scrappy.part.drive_tracks.found,Tracks. Now I'm basically an excavator. Small. Mighty.,Ketten. Jetzt bin ich quasi ein Bagger. Klein. Mächtig.
+scrappy.part.drive_legs.found,Hanna had springs left over. I now have legs. Don't laugh.,Hanna hatte noch Federn übrig. Ich hab jetzt Beine. Nicht lachen.
+scrappy.part.body_crate.found,A fruit crate! I can carry things for you now. You're welcome.,Eine Obstkiste! Jetzt kann ich Sachen für dich tragen. Gern geschehen.
+scrappy.part.body_fridge.found,A fridge. With room inside. I'm going to be so cool.,Ein Kühlschrank. Mit Platz drin. Ich werde so cool sein.
+scrappy.part.arm_magnet.found,"A spare magnet from the new machine. Bolts, come to Scrappy!","Ein übriger Magnet von der neuen Maschine. Schrauben, kommt zu Scrappy!"
+scrappy.part.antenna_dish.found,Juri gave me a cake tin. It's a satellite dish now. I can sense treasure.,Juri hat mir eine Kuchenform geschenkt. Das ist jetzt eine Satellitenschüssel. Ich spüre Schätze.
+scrappy.part.acc_hardhat.found,A real business needs safety rules. Rule one: I wear the helmet.,Ein richtiger Betrieb braucht Sicherheitsregeln. Regel eins: Ich trag den Helm.
+scrappy.part.acc_pennant.found,A pennant! For the director of technology. That's me.,Ein Wimpel! Für den technischen Leiter. Das bin ich.
+scrappy.magnet.1,Click. Another bolt for the collection.,Klick. Noch eine Schraube für die Sammlung.
+scrappy.magnet.2,"Magnet arm, best upgrade ever.",Magnetarm. Bestes Upgrade aller Zeiten.
+scrappy.magnet.3,Got a can. Don't ask what was in it.,"Hab eine Dose. Frag nicht, was drin war."
+scrappy.finder.1,My dish is tingling. Something good over there.,Meine Schüssel kribbelt. Da drüben ist was Gutes.
+scrappy.finder.2,Treasure detected. Probably. Eighty percent.,Schatz geortet. Wahrscheinlich. Achtzig Prozent.
+scrappy.finder.3,See the sparkle? That's me helping.,"Siehst du das Funkeln? Das bin ich, beim Helfen."
+scrappy.rebuilt.1,How do I look? Don't answer. Magnificent.,Wie seh ich aus? Nicht antworten. Prächtig.
+scrappy.rebuilt.2,"New parts, same genius.","Neue Teile, dasselbe Genie."
+scrappy.rebuilt.3,Walt would have said: it'll do. Walt was very proud of me.,Walt hätte gesagt: Passt schon. Walt war sehr stolz auf mich.
+scrappy.rebuilt.4,That tickles.,Das kitzelt.

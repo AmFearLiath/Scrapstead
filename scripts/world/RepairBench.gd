@@ -22,7 +22,14 @@ func _can_repair(context: InteractionContext) -> bool:
 
 
 func get_action_key() -> String:
-	return "ui.action.repair_scrappy" if _can_repair(_last_context) else "ui.action.inspect"
+	if _can_repair(_last_context):
+		return "ui.action.repair_scrappy"
+	return "ui.action.scrappy_build" if _is_restored(_last_context) else "ui.action.inspect"
+
+
+## After the repair the bench is where Scrappy gets new parts (docs/scrappy-modules.md).
+func _is_restored(context: InteractionContext) -> bool:
+	return context != null and context.story != null and context.story.has_flag("scrappy_restored")
 
 
 func get_hold_duration() -> float:
@@ -33,6 +40,8 @@ func get_prompt_detail(context: InteractionContext) -> String:
 	_last_context = context
 	if _can_repair(context):
 		return tr("story.bench.repair_detail")
+	if _is_restored(context):
+		return tr("scrappy.build.bench_detail")
 	return ""
 
 
@@ -45,6 +54,10 @@ func interact(context: InteractionContext) -> Dictionary:
 		scrappy_restored.emit()
 		interaction_state_changed.emit(self)
 		return make_result(true, "story.bench.repaired")
+	if _is_restored(context):
+		var rebuild: Dictionary = make_result(true)
+		rebuild["panel"] = "scrappy"
+		return rebuild
 	var result: Dictionary = make_result(true)
 	result["panel"] = "inspect"
 	var body_key: String = description_key

@@ -147,7 +147,7 @@ func test_workbench_only_repairs_with_both_parts_and_once() -> void:
 	check(scrappy.is_active() and scrappy.visible, "Scrappy wakes up")
 	check(scene.get_story().has_flag("scrappy_restored"), "restoration flag set")
 	check(scene.get_story().get_key_items().is_empty(), "parts were used")
-	check_eq(bench.get_action_key(), "ui.action.inspect", "no second repair")
+	check_eq(bench.get_action_key(), "ui.action.scrappy_build", "no second repair; the bench now rebuilds Scrappy")
 	check(not scene.get_node("GameplayCamera").is_focusing(), "camera back on the player")
 	check(scene.get_node("Player/PlayerInteractor").is_enabled(), "input released after the staging")
 	var director: StoryDirector = scene.get_node("StoryDirector")
