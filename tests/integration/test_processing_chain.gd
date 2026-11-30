@@ -114,6 +114,8 @@ func test_sorter_feeds_three_presses_over_three_belts() -> void:
 	var sorter_uid: String = _place_near(scene, "sorter", Vector2i(60, -45))
 	var sorter: SortingMachine = placed.get_node_for(sorter_uid) as SortingMachine
 	check(sorter != null and sorter.is_installed(), "sorting machine set up")
+	for group: MaterialGroup in sorter.profile.groups:
+		check(sorter._bin(group.id) != null, "a bin for %s (node Bin<Group>)" % group.id)
 	var presses: Dictionary = {}
 	# Like a player would: each press out in the direction of its bin.
 	var directions: Dictionary = {"steel": Vector3.LEFT, "copper": Vector3.BACK, "aluminium": Vector3.RIGHT}
@@ -133,13 +135,19 @@ func test_sorter_feeds_three_presses_over_three_belts() -> void:
 		for item: ScrapItem in _world_items(scene, item_id):
 			if sorter.accept_item(item):
 				fed.append(item_id)
-	check(fed.size() >= 4, "%d pieces in the hopper" % fed.size())
+	# Rims from the wrecks go into the aluminium bin (feedback 30.11.).
+	for rim: ScrapItem in scene.get_deliveries().deliver_items(PackedStringArray(["scrap_alu_rim", "scrap_alu_rim"])):
+		if sorter.accept_item(rim):
+			fed.append(rim.get_item_id())
+	check(fed.count("scrap_alu_rim") == 2, "the sorter takes rims")
+	check(fed.size() >= 6, "%d pieces in the hopper" % fed.size())
 	check(not sorter.can_accept("device_broken_radio"), "radios must be dismantled first")
 	var sorted: int = 0
 	while sorter.sort_once() != null:
 		sorted += 1
 	check_eq(sorted, fed.size(), "everything sorted")
 	check(sorter.get_bin_count("steel") > 0 and sorter.get_bin_count("copper") > 0, "steel and copper bins filled")
+	check_eq(sorter.get_bin_count("aluminium"), 2, "both rims lie in the aluminium bin")
 	for item: ScrapItem in sorter.get_output_items("steel"):
 		check(MaterialGroup.new() != null and (presses["steel"] as ScrapPress).profile.group_for(item.get_item_id()).id == "steel",
 			"%s lies in the steel bin" % item.get_item_id())
@@ -152,7 +160,9 @@ func test_sorter_feeds_three_presses_over_three_belts() -> void:
 	check_eq(sorter.get_bin_count("copper"), 0, "copper bin emptied by its belt")
 	check_eq((presses["steel"] as ScrapPress).get_group_counts().keys(), ["steel"], "only steel in the steel press")
 	check_eq((presses["copper"] as ScrapPress).get_group_counts().keys(), ["copper"], "only copper in the copper press")
-	check_eq((presses["aluminium"] as ScrapPress).get_hopper_count(), 0, "nothing for the aluminium press yet")
+	check_eq(sorter.get_bin_count("aluminium"), 0, "aluminium bin emptied by its belt")
+	check_eq((presses["aluminium"] as ScrapPress).get_group_counts(), {"aluminium": 2},
+		"both rims went on to the aluminium press")
 	# Save and load keeps sorter queue, bins and the three links.
 	var steel_press: ScrapPress = presses["steel"]
 	var copper_waiting: int = (presses["copper"] as ScrapPress).get_hopper_count()
