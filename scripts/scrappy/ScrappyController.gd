@@ -54,6 +54,8 @@ const ACTIVITY_LEASH := 3.0
 @onready var cargo: ScrappyCargo = get_node_or_null("Cargo") as ScrappyCargo
 ## Own life: initiative, battery, favourites, project (docs/scrappy-life.md).
 @onready var life: ScrappyLife = get_node_or_null("Life") as ScrappyLife
+## Memory (docs/scrappy-memory.md).
+@onready var memory: ScrappyMemory = get_node_or_null("Memory") as ScrappyMemory
 var _activity: Dictionary = {}
 var _activity_anchor: Vector3 = Vector3.ZERO
 var _activity_timer: float = 0.0
@@ -129,6 +131,8 @@ func get_save_state() -> Dictionary:
 		data["cargo"] = cargo.get_placed_state()
 	if life != null:
 		data["life"] = life.get_save_state()
+	if memory != null:
+		data["memory"] = memory.get_save_state()
 	if is_active():
 		data["position"] = [snappedf(global_position.x, 0.001), snappedf(global_position.y, 0.001),
 			snappedf(global_position.z, 0.001)]
@@ -148,6 +152,9 @@ func apply_save_state(data: Dictionary) -> PackedStringArray:
 	if life != null:
 		var saved_life: Variant = data.get("life", {})
 		life.apply_save_state(saved_life if typeof(saved_life) == TYPE_DICTIONARY else {})
+	if memory != null:
+		var saved_memory: Variant = data.get("memory", {})
+		memory.apply_save_state(saved_memory if typeof(saved_memory) == TYPE_DICTIONARY else {})
 	if data.get("state", "dormant") == "active":
 		var saved: Variant = data.get("position")
 		var at: Vector3 = _player.global_position - _player.get_facing_direction() * follow_distance
@@ -419,6 +426,8 @@ func end_activity(finished: bool = true) -> void:
 
 ## Battery, charging trips and favourite spots, every physics frame.
 func _update_life(delta: float) -> void:
+	if memory != null:
+		memory.tick(delta)
 	if life == null:
 		return
 	var modules: int = 0

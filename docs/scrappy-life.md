@@ -63,6 +63,4 @@ sein Lieblingsplatz und wird ein mögliches Ziel.
 
 ## Nächste Phase
 
-**S3 Gedächtnis:** ereignisbasiertes Gedächtnis, Erinnerungen an Walt an Orten,
-Kontaktaufnahme mit Anlass; die Eigeninitiative regelt dann auch, wie oft er von
-sich aus redet.
+**S3 Gedächtnis:** umgesetzt, siehe [scrappy-memory](scrappy-memory.md).

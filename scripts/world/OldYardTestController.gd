@@ -168,6 +168,7 @@ func _ready() -> void:
 			if result.get("success", false):
 				_sound("clink", -6.0)
 				if story_director != null:
+					story_director.remember("rebuilt", "personal")
 					story_director.say_event("rebuilt"))
 	pause_menu.resume_requested.connect(_close_pause_menu)
 	pause_menu.save_requested.connect(func() -> void: save_game())
@@ -721,7 +722,7 @@ func _setup_story(scrappy_state: Dictionary) -> void:
 	if scrappy != null:
 		scrappy.setup(player, _explore_candidates)
 		var talk: ScrappyInteraction = scrappy.get_node("Talk") as ScrappyInteraction
-		talk.bind(scrappy, player)
+		talk.bind(scrappy, player, story_director)
 		talk.follow_toggled.connect(_on_follow_toggled)
 		scrappy.get_node("Animator").setup(scrappy, scrappy.get_node("VisualRoot/Model"))
 		scrappy.explored.connect(_on_scrappy_explored)
@@ -747,6 +748,7 @@ func _setup_story(scrappy_state: Dictionary) -> void:
 			(target as ScrappyHeadSite).beeped.connect(func(volume_db: float) -> void: _sound("head_beep", volume_db))
 	if story_director != null:
 		story_director.setup(_story, scrappy, speech_bubble, task_notes, sound_fx, _upgrades, player)
+		story_director.anchor_provider = _walt_place
 		if deliveries != null:
 			story_director.bind_deliveries(deliveries)
 		if worker != null:
@@ -833,6 +835,8 @@ func _scrappy_project_spot() -> Dictionary:
 
 
 func _on_scrappy_life_event(event: String, data: Dictionary) -> void:
+	if story_director != null and event in ["cap_found", "tower_fell"]:
+		story_director.remember("cap" if event == "cap_found" else "tower_fell", "personal")
 	match event:
 		"cap_found", "tower_grew":
 			if story_director != null:
@@ -1037,6 +1041,8 @@ func _show_scrappy_cargo() -> void:
 
 
 func _on_scrappy_part_found(part: ScrappyPart) -> void:
+	if story_director != null:
+		story_director.remember("part_" + part.id, "personal")
 	feedback_toast.show_message(tr("scrappy.part_found").format({"part": tr(part.name_key)}), true)
 	_sound("scrappy_chirp", -4.0)
 	if story_director != null and not part.found_line.is_empty():
@@ -1076,6 +1082,20 @@ func _process(delta: float) -> void:
 		check_scrappy_parts()
 		_update_scrappy_tower()
 	_sync_scrappy_charger()
+
+
+## Where a Walt memory place is now (fixtures can be moved; docs/scrappy-memory.md).
+func _walt_place(place: String) -> Variant:
+	match place:
+		"workbench":
+			var bench: Node3D = _first_of_type("RepairBench") as Node3D
+			return bench.global_position + bench.global_basis.z * 0.9 if bench != null else null
+		"nail_heap":
+			return nail_heap.global_position if nail_heap != null else null
+		"counter":
+			var counter: Interactable = _first_of_type("SellStation")
+			return counter.get_interaction_point() if counter != null else null
+	return null
 
 
 ## Things Scrappy may wander to and look at: loose finds and unsearched sources.
@@ -1426,6 +1446,8 @@ func _on_worker_presence_changed(presence: YardWorker.Presence, member: YardWork
 	_dust(member.global_position, 8, 0.18)
 	_update_worker_load(member)
 	var first_ever: bool = member == worker and not _story.has_flag(StoryDirector.FLAG_FIRST_HIRE)
+	if presence == YardWorker.Presence.HIRED and not _restoring and story_director != null and member.profile != null:
+		story_director.remember("hired_" + member.profile.id, "long")
 	if presence == YardWorker.Presence.AVAILABLE and (first_ever or member != worker) and not _restoring \
 			and not member.is_hired():
 		feedback_toast.show_message(tr("ui.staff.appeared").format({"name": member.get_display_name()}))
@@ -1932,6 +1954,8 @@ func _setup_wreck_bay(bay: WreckBay, uid: String) -> void:
 		_sound("van_horn", -8.0)
 		feedback_toast.show_message(tr("ui.wreck.arrived").format({"tow": tr(bay.table.tow_name_key)})))
 	bay.part_removed.connect(func(item: ScrapItem) -> void:
+		if story_director != null:
+			story_director.remember("wreck", "long")
 		_sound("clink", -8.0)
 		_dust(item.global_position, 5, 0.12))
 	bay.body_left.connect(func(by_press: bool, _credits: int) -> void:
@@ -2200,6 +2224,7 @@ func _on_business_levelled_up(level: int) -> void:
 	feedback_toast.show_message(tr("ui.business.levelled_up").format(
 		{"name": tr(business.progress.get_name_key())}), true)
 	if story_director != null:
+		story_director.remember("level_%d" % level, "long")
 		story_director.say_event("business_level_%d" % level, true)
 		story_director.refresh_notes()
 

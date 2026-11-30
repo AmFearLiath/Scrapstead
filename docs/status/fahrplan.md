@@ -36,7 +36,7 @@ Danach folgt Phase 5 (Region).
 | B3c | **Dritter Mitarbeiter Ole** für die Autowracks, Hauptgebiete und Schalter ([third-employee](../third-employee.md)) | ✅ 30.11. |
 | S1 | **Scrappy: Körper und Module** ([scrappy-modules](../scrappy-modules.md)) | ✅ 30.11. |
 | S2 | **Scrappy: Eigenleben** (Lieblingsplätze, Projekt, Ladestation, Gesten, [scrappy-life](../scrappy-life.md)) | ✅ 30.11. |
-| S3 | **Scrappy: Gedächtnis und Erinnerungen** | offen |
+| S3 | **Scrappy: Gedächtnis und Erinnerungen** ([scrappy-memory](../scrappy-memory.md)) | ✅ 30.11. |
 | B4b | **Betriebsgebäude** mit Reichweite: Pausencontainer, Werkstatt, Bürocontainer ([yard-buildings](../yard-buildings.md)) | ✅ 30.11. |
 | B5 | **Zweite Erweiterung** und dritte Rolle (Fahrer) als Brücke zur Region – erst, wenn der Hof voll ist | offen |
 

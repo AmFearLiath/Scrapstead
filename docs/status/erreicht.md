@@ -118,6 +118,11 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 - Juri und Hanna bringen Brechstange und Flaschenzug zurück, sobald die nächste
   Arbeit sie nicht braucht.
 
+### Scrappy S3: Gedächtnis
+- Ereignisgedächtnis in Ebenen, sechs Walt-Orte mit Fortsetzungen, Kontaktaufnahme
+  mit Anlass („!“, E = Zuhören, Ignorieren ohne Nachteil), Running Gags mit echter
+  Zählung, Tagebuch unter R. [scrappy-memory](../scrappy-memory.md)
+
 ### Scrappy S2: Eigenleben
 - Eigene Tätigkeiten (Besuche, Kronkorken-Turm, Lieblingsplatz), Akku mit
   Ladestation ohne Pflegepflicht, Gesten ohne Worte, Regler für die

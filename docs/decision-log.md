@@ -1023,3 +1023,7 @@ Referenz: [Betriebsgebäude](yard-buildings.md).
 **Beschluss (Wunsch des Nutzers):** Vom Scrappy-Konzept war bis auf Kopf, Wiederherstellung, Folgen und Kommentare kaum etwas umgesetzt. Es geht in drei Phasen weiter: S1 Körper und Module (jetzt), S2 Eigenleben, S3 Gedächtnis. In S1 wird Scrappy aus Einzelteilen an festen Anschlusspunkten zusammengesetzt (kein freies Bausystem, Konzept Abschnitt 3 und 24). Teile tauchen über Fortschritt auf, nie gegen Geld. Drei Fähigkeiten mit Wirkung: Tragen, Magnetarm (nur Schrauben und Dosen, nie von Palette, Maschinen, Lagern oder Wrackmatten) und Fundantenne (zeigt nur, nimmt nichts).
 
 Referenz: [Scrappy S1](scrappy-modules.md).
+
+## 30.11.2026 — Scrappy S2 und S3: Eigenleben und Gedächtnis
+
+**Beschluss (Wunsch des Nutzers, Reihenfolge S1 → S2 → S3):** Scrappy bekommt eigene Tätigkeiten (Besuche, Kronkorken-Turm, Lieblingsplatz), einen Akku nur als Komfort (leer = Module pausieren, Ladestation optional) und einen Regler für seine Eigeninitiative. Sein Gedächtnis ist ereignisbasiert mit vier Ebenen; Walt-Erinnerungen sind geschützt. Er spricht den Spieler nur mit Anlass an (reifes Thema, Spieler steht in der Nähe), zeigt das mit einem „!“, und Ignorieren hat keinen Nachteil außer, dass er sich seltener meldet. Kein Freundschaftsbalken (Konzept Abschnitt 7).

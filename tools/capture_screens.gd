@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -45,6 +45,8 @@ func _run() -> void:
 			await _scrappy_module_shots(scene, scene.get_node("Player"))
 		elif _only == "scrappylife":
 			await _scrappy_life_shots(scene, scene.get_node("Player"))
+		elif _only == "memory":
+			await _scrappy_memory_shots(scene, scene.get_node("Player"))
 		else:
 			await _material_shots(scene, scene.get_node("Player"))
 		quit()
@@ -349,6 +351,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _staff3_shots(scene, player)
 	await _scrappy_module_shots(scene, player)
 	await _scrappy_life_shots(scene, player)
+	await _scrappy_memory_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -869,6 +872,42 @@ func _scrappy_life_shots(scene: Node, player: Node3D) -> void:
 		await _wait_for(func() -> bool: return false, 1.6)
 		await _shot("62zb_scrappy_visits_juri")
 		scrappy.end_activity(false)
+
+
+## Scrappy's memory (docs/scrappy-memory.md): he wants to tell something, he
+## tells it, and what he remembers.
+func _scrappy_memory_shots(scene: Node, player: Node3D) -> void:
+	var scrappy: Node = scene.scrappy
+	var director: StoryDirector = scene.story_director
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	if not scrappy.is_active():
+		scrappy.activate(player.global_position + Vector3(1, 0, 1))
+	var memory: ScrappyMemory = scrappy.memory
+	for memory_id: String in ["walt_workbench", "walt_gate", "walt_nail_heap", "woke"]:
+		memory.remember(memory_id, "core")
+	memory.remember("first_sale", "long")
+	memory.remember("hired_juri", "long")
+	for index: int in 9:
+		memory.remember("cap", "personal")
+	memory.tick(2000.0)
+	scrappy.global_position = player.global_position + Vector3(1.2, 0, 1.0)
+	scene.get_node("GameplayCamera")._target_zoom = 5.0
+	director._speaking = false
+	director._queue.clear()
+	director.start_contact(memory.next_topic())
+	await _wait_for(func() -> bool: return false, 1.2)
+	await _shot("62zc_scrappy_contact")
+	director.listen()
+	await _wait_for(func() -> bool: return false, 1.6)
+	await _shot("62zd_scrappy_tells")
+	var talk: ScrappyInteraction = scrappy.get_node("Talk") as ScrappyInteraction
+	var inspection: Dictionary = talk.get_inspection(scene._context)
+	scene._open_modal()
+	scene.inspect_panel.open(inspection["title"], inspection["body"])
+	await _frames(20)
+	await _shot("62ze_scrappy_journal")
+	scene.inspect_panel.close()
+	await _frames(5)
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

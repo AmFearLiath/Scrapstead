@@ -7,6 +7,8 @@
 [ext_resource type="Resource" path="res://data/scrappy/scrappy_parts.tres" id="5_parts"]
 [ext_resource type="Script" path="res://scripts/scrappy/ScrappyCargo.gd" id="6_cargo"]
 [ext_resource type="Script" path="res://scripts/scrappy/ScrappyLife.gd" id="7_life"]
+[ext_resource type="Script" path="res://scripts/scrappy/ScrappyMemory.gd" id="8_memory"]
+[ext_resource type="Resource" path="res://data/scrappy/scrappy_topics.tres" id="9_topics"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.22
@@ -68,3 +70,7 @@ shape = SubResource("cargo_shape")
 
 [node name="Life" type="Node" parent="."]
 script = ExtResource("7_life")
+
+[node name="Memory" type="Node" parent="."]
+script = ExtResource("8_memory")
+topics = ExtResource("9_topics")

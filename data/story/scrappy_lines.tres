@@ -54,6 +54,6 @@ events = {
 "wait": {"count": 3, "priority": true},
 "wake": {"count": 4, "once": true, "priority": true, "sequence": true}
 }
-memories = Array[Dictionary]([{"line": "scrappy.memory.workbench", "position": Vector3(10.5, 0, -13.4), "radius": 2.2}, {"line": "scrappy.memory.container", "position": Vector3(44.5, 0, -29), "radius": 3.6}, {"line": "scrappy.memory.wheelbarrow", "position": Vector3(16.2, 0, -22.8), "radius": 2.4}, {"line": "scrappy.memory.gate", "position": Vector3(8, 0, -1), "radius": 2.6}])
+memories = Array[Dictionary]([{"anchor": "workbench", "line": "scrappy.memory.workbench", "position": Vector3(10.5, 0, -13.4), "radius": 2.2}, {"anchor": "nail_heap", "line": "scrappy.memory.nail_heap", "position": Vector3(0, 0, 0), "radius": 3.6}, {"anchor": "counter", "line": "scrappy.memory.counter", "position": Vector3(0, 0, 0), "radius": 2.4}, {"line": "scrappy.memory.container", "position": Vector3(44.5, 0, -29), "radius": 3.6}, {"line": "scrappy.memory.wheelbarrow", "position": Vector3(16.2, 0, -22.8), "radius": 2.4}, {"line": "scrappy.memory.gate", "position": Vector3(8, 0, -1), "radius": 2.6}])
 global_gap_seconds = 8.0
 idle_interval_seconds = 50.0

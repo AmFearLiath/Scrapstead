@@ -7,6 +7,8 @@ extends Node
 ## and plays the wake-up sequence. Owns no gameplay rules: it only reacts to
 ## events the scene reports and never changes inventory, wallet or objects.
 
+## He has (true) or no longer has (false) something to tell (docs/scrappy-memory.md).
+signal contact_changed(waiting: bool)
 ## A line started (localization key). Diagnostics and tests.
 signal line_spoken(line_key: String)
 ## An entry of Walt's list was just completed (not emitted when loading).
@@ -50,7 +52,8 @@ var _time: float = 0.0
 var _quiet_until: float = 0.0
 var _cooldown_until: Dictionary = {}
 var _last_variant: Dictionary = {}
-var _queue: Array[String] = []
+## Line keys, or {"key", "args"} for lines with numbers in them.
+var _queue: Array = []
 var _speaking: bool = false
 var _idle_timer: float = 0.0
 var _memory_check: float = 0.0
@@ -58,6 +61,9 @@ var _last_line: String = ""
 var _note_refresh_timer: float = 0.0
 ## Task IDs known to be done; null until the first check (no announcements then).
 var _done_tasks: Variant = null
+## Callable(name: String) -> Vector3 or null: where a Walt memory place is now
+## (fixtures can be moved in build mode).
+var anchor_provider: Callable
 
 
 func setup(story: StoryState, scrappy: Node3D, bubble: Control, notes: Control, sound_fx: Node,
@@ -321,11 +327,14 @@ func on_item_picked_up(definition: ItemDefinition) -> void:
 
 
 func on_basket_full() -> void:
+	remember("basket_full")
 	say_event("basket_full")
 
 
 func on_sale(total: int) -> void:
-	_story.set_flag(FLAG_FIRST_SALE)
+	if _story.set_flag(FLAG_FIRST_SALE):
+		remember("first_sale", "long")
+	remember("sale")
 	say_event("sale_big" if total >= 40 else "sale")
 
 
@@ -362,14 +371,17 @@ func on_placed(placeable_id: String) -> void:
 
 ## A conveyor connects two machines for the first time (docs/machine-links.md).
 func on_linked() -> void:
-	_story.set_flag(FLAG_FIRST_LINK)
+	if _story.set_flag(FLAG_FIRST_LINK):
+		remember("first_link", "long")
 	say_event("first_link", true)
 	refresh_notes()
 
 
 ## A press finished its first bale (docs/processing-chain.md).
 func on_bale_pressed() -> void:
-	_story.set_flag(FLAG_FIRST_BALE)
+	if _story.set_flag(FLAG_FIRST_BALE):
+		remember("first_bale", "long")
+	remember("bale")
 	say_event("first_bale", true)
 	refresh_notes()
 
@@ -384,6 +396,7 @@ func on_staff_dismissed() -> void:
 
 
 func on_refused() -> void:
+	remember("refused")
 	say_event("refuse")
 
 
@@ -405,11 +418,132 @@ func on_explored(_target: Node3D) -> void:
 
 ## The three wake-up lines in order (after the repair).
 func play_wake_sequence() -> void:
+	remember("woke", "core")
 	_queue.clear()
 	say_event("wake", true)
 
 
 # --- Speaking -----------------------------------------------------------------
+
+## Something worth remembering happened (docs/scrappy-memory.md).
+func remember(memory_id: String, layer: String = "short") -> int:
+	var memory: ScrappyMemory = _memory()
+	return memory.remember(memory_id, layer) if memory != null else 0
+
+
+func _memory() -> ScrappyMemory:
+	return _scrappy.get("memory") as ScrappyMemory if _scrappy != null else null
+
+
+func _life() -> ScrappyLife:
+	return _scrappy.get("life") as ScrappyLife if _scrappy != null else null
+
+
+# --- Contact with a reason (scrappy-companion.md 13) ---------------------------
+
+## Seconds between two tries to start a conversation, per initiative level.
+const CONTACT_SECONDS: Array[float] = [INF, 300.0, 150.0, 80.0]
+## A topic waits this long for the player before it counts as ignored.
+const CONTACT_WAIT := 45.0
+## He only starts talking when the player is this close and standing still.
+const CONTACT_DISTANCE := 5.0
+
+var _pending: Dictionary = {}
+var _pending_since: float = 0.0
+var _last_contact: float = 0.0
+var _contact_check: float = 0.0
+var _contact_marker: Label3D
+
+
+## What he wants to talk about right now ({} = nothing).
+func get_pending_topic() -> Dictionary:
+	return _pending
+
+
+## The player listens: he tells his topic.
+func listen() -> bool:
+	if _pending.is_empty():
+		return false
+	var topic: Dictionary = _pending
+	_clear_pending()
+	var memory: ScrappyMemory = _memory()
+	if memory == null:
+		return false
+	memory.mark_told(topic)
+	for line: Dictionary in memory.topic_lines(topic):
+		if _queue.size() < MAX_QUEUE:
+			_queue.append(line)
+	if not _speaking:
+		_speak_next()
+	return true
+
+
+## Every couple of seconds: does he have something to tell, and is now a
+## good moment? Busy or far away: he waits. Ignored: no penalty.
+func _update_contact(delta: float) -> void:
+	_contact_check -= delta
+	if _contact_check > 0.0:
+		return
+	_contact_check = 2.0
+	var memory: ScrappyMemory = _memory()
+	var life: ScrappyLife = _life()
+	if memory == null:
+		return
+	if not _pending.is_empty():
+		if _time - _pending_since > CONTACT_WAIT:
+			memory.mark_ignored(_pending)
+			_clear_pending()
+		return
+	var initiative: int = life.initiative if life != null else ScrappyLife.INITIATIVE_NORMAL
+	var interval: float = CONTACT_SECONDS[clampi(initiative, 0, CONTACT_SECONDS.size() - 1)] * memory.reserve
+	if _speaking or _time - _last_contact < interval:
+		return
+	var to_player: Vector3 = _player.global_position - _scrappy.global_position
+	to_player.y = 0.0
+	var still: bool = _player is CharacterBody3D and Vector2((_player as CharacterBody3D).velocity.x,
+		(_player as CharacterBody3D).velocity.z).length() < 0.1
+	if to_player.length() > CONTACT_DISTANCE or not still:
+		return
+	var topic: Dictionary = memory.next_topic()
+	if topic.is_empty():
+		return
+	start_contact(topic)
+
+
+## Shows that he has something to say (an exclamation mark, a chirp).
+func start_contact(topic: Dictionary) -> void:
+	_pending = topic
+	_pending_since = _time
+	_last_contact = _time
+	if _contact_marker == null and _scrappy != null:
+		_contact_marker = Label3D.new()
+		_contact_marker.name = "ContactMarker"
+		_contact_marker.text = "!"
+		_contact_marker.font_size = 110
+		_contact_marker.outline_size = 22
+		_contact_marker.modulate = Color(1.0, 0.82, 0.3)
+		_contact_marker.outline_modulate = Color(0.25, 0.15, 0.08)
+		_contact_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_contact_marker.no_depth_test = true
+		_contact_marker.pixel_size = 0.006
+		_scrappy.add_child(_contact_marker)
+	if _contact_marker != null:
+		var anchor: Node3D = _scrappy.get_node_or_null("SpeechAnchor") as Node3D
+		_contact_marker.position = (anchor.position if anchor != null else Vector3(0, 1.0, 0)) + Vector3(0, 0.15, 0)
+		_contact_marker.visible = true
+	if _sound_fx != null:
+		_sound_fx.play("scrappy_chirp", -4.0, 0.2)
+	if _animator != null:
+		_animator.hop()
+	contact_changed.emit(true)
+
+
+func _clear_pending() -> void:
+	_pending = {}
+	if _contact_marker != null:
+		_contact_marker.visible = false
+	contact_changed.emit(false)
+
 
 ## Says one particular line (e.g. when he finds a part), queued like the others.
 func say_line(key: String) -> void:
@@ -477,7 +611,9 @@ func _speak_next() -> void:
 	if _queue.is_empty():
 		_speaking = false
 		return
-	var key: String = _queue.pop_front()
+	var next: Variant = _queue.pop_front()
+	var key: String = str(next["key"]) if next is Dictionary else str(next)
+	var args: Dictionary = next.get("args", {}) if next is Dictionary else {}
 	_speaking = true
 	_last_line = key
 	_story.mark_spoken(key)
@@ -487,7 +623,7 @@ func _speak_next() -> void:
 		_sound_fx.play("scrappy_chirp", -6.0, 0.12)
 	if _bubble != null:
 		_bubble.setup(get_viewport().get_camera_3d(), _scrappy.get_node_or_null("SpeechAnchor"))
-		_bubble.say(tr(key))
+		_bubble.say(tr(key).format(args))
 	else:
 		get_tree().create_timer(2.0).timeout.connect(_on_line_finished)
 	line_spoken.emit(key)
@@ -513,8 +649,13 @@ func _process(delta: float) -> void:
 		refresh_notes()
 	if lines == null or _scrappy == null or not _scrappy.is_active() or _player == null:
 		return
+	_update_contact(delta)
+	# Initiative also sets how often he talks by himself (off: never).
+	var life: ScrappyLife = _life()
+	var initiative: int = life.initiative if life != null else ScrappyLife.INITIATIVE_NORMAL
 	_idle_timer += delta
-	if _idle_timer >= lines.idle_interval_seconds:
+	if initiative > ScrappyLife.INITIATIVE_OFF \
+			and _idle_timer >= lines.idle_interval_seconds * (2.0 if initiative == ScrappyLife.INITIATIVE_LOW else 1.0):
 		_idle_timer = 0.0
 		say_event("idle")
 	_memory_check -= delta
@@ -531,10 +672,15 @@ func _check_memories() -> void:
 		if key.is_empty() or _story.was_spoken(key):
 			continue
 		var at: Vector3 = memory.get("position", Vector3.ZERO)
+		if memory.has("anchor") and anchor_provider.is_valid():
+			var anchored: Variant = anchor_provider.call(str(memory["anchor"]))
+			if anchored is Vector3:
+				at = anchored
 		var radius: float = float(memory.get("radius", 2.0))
 		var flat := Vector3(_scrappy.global_position.x, 0.0, _scrappy.global_position.z)
 		var player_flat := Vector3(_player.global_position.x, 0.0, _player.global_position.z)
 		if flat.distance_to(at) <= radius and player_flat.distance_to(at) <= radius + 2.0:
+			remember("walt_" + key.trim_prefix("scrappy.memory."), "core")
 			_queue.append(key)
 			_speak_next()
 			return

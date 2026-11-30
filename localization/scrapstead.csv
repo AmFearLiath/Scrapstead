@@ -217,7 +217,7 @@ ui.action.repair_scrappy,Repair Scrappy (hold),Scrappy reparieren (halten)
 ui.action.scrappy_wait,Ask him to wait here,Hier warten lassen
 ui.action.scrappy_follow,Ask him to come along,Mitkommen lassen
 scrappy.name,Scrappy,Scrappy
-scrappy.description,A robot head on a paint bucket on a skateboard. Wears a bow tie. Considers himself indispensable – and is surprisingly often right.,Ein Roboterkopf auf einem Farbeimer auf einem Rollbrett. Trägt Fliege. Hält sich für unverzichtbar – und hat damit erstaunlich oft recht.
+scrappy.description,"Walt's robot, technical director of the yard (self-appointed). Considers himself indispensable - and is surprisingly often right. New parts are fitted at the workbench.","Walts Roboter, technischer Leiter des Hofs (selbsternannt). Hält sich für unverzichtbar – und hat damit erstaunlich oft recht. Neue Teile baust du an der Werkbank an."
 scrappy.prompt_detail,"Likes to talk. Listens too, sometimes.","Redet gern. Hört auch zu, manchmal."
 story.head_site.name,Something round in the scrap,Etwas Rundes im Schrott
 story.head_site.description,An eye peeks out of the heap. It doesn't blink. Hopefully.,Aus dem Haufen schaut ein Auge heraus. Es blinzelt nicht. Hoffentlich.
@@ -1183,3 +1183,64 @@ scrappy.charging.1,Charging. Do not disturb. Except with compliments.,Lade. Nich
 scrappy.charging.2,Ahh. Electricity.,Ahh. Strom.
 scrappy.charged.1,Full! I could rebuild the whole yard. Shall I?,Voll! Ich könnte den ganzen Hof umbauen. Soll ich?
 scrappy.charged.2,Back. Did you miss me? You did.,Wieder da. Hast du mich vermisst? Hast du.
+ui.action.scrappy_listen,Listen,Zuhören
+scrappy.contact_detail,He wants to tell you something,Er möchte dir etwas erzählen
+scrappy.journal.title,What Scrappy remembers:,Woran Scrappy sich erinnert:
+scrappy.memory.nail_heap,Walt's nail heap. He said he'd sort it 'next spring'. Every spring.,Walts Nagelhaufen. Er wollte ihn „nächsten Frühling“ sortieren. Jeden Frühling.
+scrappy.memory.counter,Walt stood here every Friday and haggled over every single bolt. He always lost. Gladly.,Hier stand Walt jeden Freitag und hat um jede einzelne Schraube gefeilscht. Er hat immer verloren. Gern.
+scrappy.topic.walt_workbench.1,About the workbench. I remembered more. Walt built me from a toaster first.,Wegen der Werkbank. Mir ist noch mehr eingefallen. Walt hat mich zuerst aus einem Toaster gebaut.
+scrappy.topic.walt_workbench.2,It made great toast and terrible conversation. Then he found my head. The rest is history. Mine.,Der machte tollen Toast und schlechte Gespräche. Dann fand er meinen Kopf. Der Rest ist Geschichte. Meine.
+scrappy.topic.walt_gate.1,"The gate. Walt said good morning to it, I told you. What I didn't tell you:","Das Tor. Walt hat ihm guten Morgen gesagt, das hab ich dir erzählt. Was ich nicht erzählt hab:"
+scrappy.topic.walt_gate.2,"On the last morning he said 'good morning, Scrappy' instead. I don't know why I remember that so well.","Am letzten Morgen hat er stattdessen „Guten Morgen, Scrappy“ gesagt. Ich weiß nicht, warum ich mich daran so gut erinnere."
+scrappy.topic.walt_container.1,"Mrs. Mouser, the cat in the container. I looked it up in my memory banks.","Frau Mauser, die Katze im Container. Ich hab in meinen Speicherbänken nachgesehen."
+scrappy.topic.walt_container.2,She slept on Walt's coat every winter. He bought a second coat. For himself.,Sie hat jeden Winter auf Walts Jacke geschlafen. Er hat sich eine zweite Jacke gekauft. Für sich.
+scrappy.topic.walt_wheelbarrow.1,Bertha the wheelbarrow. Fun fact: the squeak is in B flat.,"Bertha, die Schubkarre. Wusstest du: Das Quietschen ist ein B."
+scrappy.topic.walt_wheelbarrow.2,Walt whistled along. In B. That was the only note he ever hit.,"Walt hat mitgepfiffen. In B. Das war der einzige Ton, den er je getroffen hat."
+scrappy.topic.walt_nail_heap.1,The nail heap. I once tried to sort it for Walt. Overnight.,"Der Nagelhaufen. Ich hab mal versucht, ihn für Walt zu sortieren. Über Nacht."
+scrappy.topic.walt_nail_heap.2,In the morning he mixed it all up again. He said a heap needs character. Like us.,"Am Morgen hat er alles wieder durcheinandergebracht. Er sagte, ein Haufen braucht Charakter. Wie wir."
+scrappy.topic.walt_counter.1,"The counter. Walt never sold Bertha's old wheel, you know.","Der Tresen. Walt hat Berthas altes Rad nie verkauft, weißt du."
+scrappy.topic.walt_counter.2,Somebody offered him forty credits. He said it was worth more than that. It wasn't. It was to him.,"Jemand hat ihm vierzig Credits geboten. Er sagte, es sei mehr wert. War es nicht. Für ihn schon."
+scrappy.topic.recall_first_sale.1,Do you remember our first sale? A handful of scrap.,"Weißt du noch, unser erster Verkauf? Eine Handvoll Schrott."
+scrappy.topic.recall_first_sale.2,I was so proud. You looked like you'd sold a car. Look at us now.,"Ich war so stolz. Du hast geguckt, als hättest du ein Auto verkauft. Und jetzt schau uns an."
+scrappy.topic.recall_first_bale.1,{count} bales. I counted. I remember the first one exactly.,{count} Ballen. Ich hab mitgezählt. An den ersten erinnere ich mich genau.
+scrappy.topic.recall_first_bale.2,It was a bit crooked. I liked it best anyway.,Er war ein bisschen schief. Mir hat er trotzdem am besten gefallen.
+scrappy.topic.recall_juri.1,Remember Juri's first day? He said hello to the pallet.,"Weißt du noch, Juris erster Tag? Er hat die Palette begrüßt."
+scrappy.topic.recall_juri.2,He still does. I've started doing it too. Don't tell him.,Macht er immer noch. Ich hab auch damit angefangen. Sag's ihm nicht.
+scrappy.topic.recall_hanna.1,"When Hanna came, she patted the press like an old horse.","Als Hanna kam, hat sie die Presse getätschelt wie ein altes Pferd."
+scrappy.topic.recall_hanna.2,Since then the press makes fewer funny noises. Coincidence? I'm a robot. I don't believe in coincidence.,Seitdem macht die Presse weniger komische Geräusche. Zufall? Ich bin ein Roboter. Ich glaube nicht an Zufall.
+scrappy.topic.recall_ole.1,"Ole came with a wreck and stayed. Like me, sort of.",Ole kam mit einem Wrack und ist geblieben. So ähnlich wie ich.
+scrappy.topic.recall_ole.2,Only I was the wreck.,Nur dass ich das Wrack war.
+scrappy.topic.recall_first_wreck.1,The first car wreck. I had a little moment there.,Das erste Autowrack. Da hatte ich einen kleinen Moment.
+scrappy.topic.recall_first_wreck.2,"Big metal box, lots of parts, someone takes it apart and starts again. Familiar story.","Große Blechkiste, viele Teile, einer nimmt sie auseinander und fängt neu an. Kommt mir bekannt vor."
+scrappy.topic.recall_level_1.1,Remember when the sign said 'Walt's scrapyard'? Just a heap and a dream.,"Weißt du noch, als auf dem Schild „Walts Schrottplatz“ stand? Nur ein Haufen und ein Traum."
+scrappy.topic.recall_level_1.2,Mostly a heap. But a good one.,Hauptsächlich ein Haufen. Aber ein guter.
+scrappy.topic.gag_basket_full.1,Basket full. Count: {count}. I'm keeping records.,Korb voll. Zum {count}. Mal. Ich führe Buch.
+scrappy.topic.gag_basket_full.2,I'm not saying you should buy a bigger basket. My spreadsheet is saying it.,"Ich sage nicht, dass du einen größeren Korb kaufen sollst. Meine Tabelle sagt das."
+scrappy.topic.gag_tower_fell.1,My tower has fallen over {count} times now.,Mein Turm ist jetzt {count}-mal umgefallen.
+scrappy.topic.gag_tower_fell.2,I've decided that's part of the design. It's a performance piece.,"Ich habe beschlossen, dass das zum Konzept gehört. Es ist Kunst."
+scrappy.topic.gag_refused.1,{count} times something didn't work for you. I counted. I'm here for you. Mostly to count.,{count}-mal hat bei dir was nicht geklappt. Ich hab gezählt. Ich bin für dich da. Hauptsächlich zum Zählen.
+scrappy.topic.idea_tower.1,I have an idea for my tower. A spire. With a flag on top.,Ich hab eine Idee für meinen Turm. Eine Spitze. Mit Fahne obendrauf.
+scrappy.topic.idea_tower.2,I just need about two hundred more bottle caps. And physics to cooperate.,Ich brauch nur noch etwa zweihundert Kronkorken. Und dass die Physik mitspielt.
+scrappy.topic.moment_walt_proud.1,Can I say something? Walt never had a real business. Just the yard and me.,Darf ich was sagen? Walt hatte nie einen richtigen Betrieb. Nur den Hof und mich.
+scrappy.topic.moment_walt_proud.2,I think he'd like what you made of it.,"Ich glaube, ihm würde gefallen, was du daraus gemacht hast."
+scrappy.journal.woke,"Woke up on Walt's workbench, in a paint bucket.","Auf Walts Werkbank aufgewacht, in einem Farbeimer."
+scrappy.journal.walt_workbench,Walt built him at the workbench.,Walt hat ihn an der Werkbank gebaut.
+scrappy.journal.walt_gate,"Walt's 'good morning, yard' at the gate.","Walts „Guten Morgen, Hof“ am Tor."
+scrappy.journal.walt_container,"Mrs. Mouser, the cat in the container.","Frau Mauser, die Katze im Container."
+scrappy.journal.walt_wheelbarrow,"Bertha, the wheelbarrow that squeaks in B.","Bertha, die Schubkarre, die in B quietscht."
+scrappy.journal.walt_nail_heap,"Walt's nail heap, sorted 'next spring'.","Walts Nagelhaufen, sortiert „nächsten Frühling“."
+scrappy.journal.walt_counter,Walt haggling at the counter every Friday.,"Walt, wie er jeden Freitag am Tresen feilscht."
+scrappy.journal.first_sale,The first sale together.,Der erste gemeinsame Verkauf.
+scrappy.journal.first_link,The first conveyor belt.,Das erste Förderband.
+scrappy.journal.first_bale,The first bale (a bit crooked).,Der erste Ballen (etwas schief).
+scrappy.journal.hired_juri,Juri's first day.,Juris erster Tag.
+scrappy.journal.hired_hanna,Hanna and the old press.,Hanna und die alte Presse.
+scrappy.journal.hired_ole,Ole came with a wreck and stayed.,Ole kam mit einem Wrack und blieb.
+scrappy.journal.level_1,Scrap trade Scrapstead.,Schrotthandel Scrapstead.
+scrappy.journal.level_2,Recycling yard Scrapstead.,Recyclinghof Scrapstead.
+scrappy.journal.level_3,Scrapstead Recycling.,Scrapstead Recycling.
+scrappy.journal.wreck,Car wrecks: {count} parts taken off so far.,Autowracks: bisher {count} Teile abgeschraubt.
+scrappy.journal.cap,Bottle caps found: {count}.,Kronkorken gefunden: {count}.
+scrappy.journal.tower_fell,His tower fell over {count} times (art).,Sein Turm ist {count}-mal umgefallen (Kunst).
+scrappy.journal.basket_full,Your basket was full {count} times.,Dein Korb war {count}-mal voll.
+scrappy.journal.rebuilt,Rebuilt {count} times. Still the same Scrappy.,{count}-mal umgebaut. Immer noch derselbe Scrappy.
