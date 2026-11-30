@@ -1,7 +1,9 @@
 extends CharacterBody3D
 ## Scrappy's movement and behaviour (P2, scrappy-companion.md sections 14, 18, 19).
 ##
-## States: dormant (not yet repaired, hidden) · follow · wait · explore.
+## States: dormant (not yet repaired, hidden) · follow · wait · explore ·
+## activity (his own little life, docs/scrappy-life.md: watching a worker,
+## his bottle-cap tower, a favourite spot, charging).
 ## Scrappy never picks anything up and never triggers actions; he only moves,
 ## looks and talks. He has no collision layer, so he can never block the player.
 
@@ -14,6 +16,9 @@ signal outfit_applied
 signal finds_changed(targets: Array)
 ## Magnet arm: he pulled a small iron piece into his cargo.
 signal magnet_picked(item: ScrapItem)
+## An own activity started / ended (docs/scrappy-life.md).
+signal activity_started(activity: Dictionary)
+signal activity_finished(activity: Dictionary)
 
 ## Seconds between two looks of the finder antenna / two magnet pulls.
 const FINDER_SECONDS := 1.5
@@ -23,7 +28,10 @@ const MAGNET_REACH := 3.0
 ## At most this many finds are marked at once.
 const FINDER_MAX := 3
 
-enum State { DORMANT, FOLLOW, WAIT, EXPLORE }
+enum State { DORMANT, FOLLOW, WAIT, EXPLORE, ACTIVITY }
+
+## The player walks this far from where he stood: Scrappy drops his activity.
+const ACTIVITY_LEASH := 3.0
 
 ## Preferred distance behind the player.
 @export var follow_distance: float = 2.0
@@ -44,6 +52,12 @@ enum State { DORMANT, FOLLOW, WAIT, EXPLORE }
 ## Modules, cargo (docs/scrappy-modules.md).
 @onready var build: ScrappyBuild = get_node_or_null("Build") as ScrappyBuild
 @onready var cargo: ScrappyCargo = get_node_or_null("Cargo") as ScrappyCargo
+## Own life: initiative, battery, favourites, project (docs/scrappy-life.md).
+@onready var life: ScrappyLife = get_node_or_null("Life") as ScrappyLife
+var _activity: Dictionary = {}
+var _activity_anchor: Vector3 = Vector3.ZERO
+var _activity_timer: float = 0.0
+var _activity_arrived: bool = false
 
 ## Callable(center: Vector3, radius: float) -> Array of Node3D worth pointing at.
 var finds_provider: Callable
@@ -100,6 +114,8 @@ func set_dormant() -> void:
 ## Toggles between following and waiting; returns the new follow setting.
 func toggle_follow() -> bool:
 	_follow_enabled = not _follow_enabled
+	if _state == State.ACTIVITY:
+		end_activity(false)
 	if is_active():
 		_set_state(State.FOLLOW if _follow_enabled else State.WAIT)
 	return _follow_enabled
@@ -111,6 +127,8 @@ func get_save_state() -> Dictionary:
 		data["build"] = build.get_save_state()
 	if cargo != null:
 		data["cargo"] = cargo.get_placed_state()
+	if life != null:
+		data["life"] = life.get_save_state()
 	if is_active():
 		data["position"] = [snappedf(global_position.x, 0.001), snappedf(global_position.y, 0.001),
 			snappedf(global_position.z, 0.001)]
@@ -127,6 +145,9 @@ func apply_save_state(data: Dictionary) -> PackedStringArray:
 	if cargo != null:
 		var saved_cargo: Variant = data.get("cargo", {})
 		cargo.apply_placed_state(saved_cargo if typeof(saved_cargo) == TYPE_DICTIONARY else {})
+	if life != null:
+		var saved_life: Variant = data.get("life", {})
+		life.apply_save_state(saved_life if typeof(saved_life) == TYPE_DICTIONARY else {})
 	if data.get("state", "dormant") == "active":
 		var saved: Variant = data.get("position")
 		var at: Vector3 = _player.global_position - _player.get_facing_direction() * follow_distance
@@ -180,9 +201,11 @@ func _physics_process(delta: float) -> void:
 	var to_player: Vector3 = _player.global_position - global_position
 	to_player.y = 0.0
 	var distance: float = to_player.length()
-	if _state != State.WAIT and distance > teleport_distance:
+	var charging_away: bool = _state == State.ACTIVITY and str(_activity.get("kind", "")) == "charge"
+	if _state != State.WAIT and not charging_away and distance > teleport_distance:
 		_reappear_behind_player()
 		return
+	_update_life(delta)
 	_update_modules(delta)
 	var target_velocity := Vector3.ZERO
 	match _state:
@@ -191,6 +214,8 @@ func _physics_process(delta: float) -> void:
 			_update_idle(delta)
 		State.EXPLORE:
 			target_velocity = _explore_velocity(delta, distance)
+		State.ACTIVITY:
+			target_velocity = _activity_velocity(delta)
 	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(target_velocity, acceleration * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
@@ -217,9 +242,14 @@ func _follow_velocity(to_player: Vector3, distance: float) -> Vector3:
 func _update_idle(delta: float) -> void:
 	var player_speed: float = Vector2(_player.velocity.x, _player.velocity.z).length()
 	_idle_timer = _idle_timer + delta if player_speed < 0.1 else 0.0
-	if _idle_timer >= explore_after_idle:
+	var threshold: float = life.get_idle_seconds() if life != null else explore_after_idle
+	if _idle_timer >= threshold:
 		_idle_timer = 0.0
-		_start_explore()
+		var activity: Dictionary = life.choose_activity(global_position) if life != null else {}
+		if activity.is_empty() or str(activity.get("kind", "")) == "explore":
+			_start_explore()
+		else:
+			start_activity(activity)
 
 
 func _start_explore() -> void:
@@ -250,12 +280,17 @@ func _explore_velocity(delta: float, player_distance: float) -> Vector3:
 	_explore_timer += delta
 	if _explore_timer >= explore_look_seconds:
 		explored.emit(_explore_target)
+		if life != null:
+			life.maybe_find_cap()
 		_set_state(State.FOLLOW)
 	return Vector3.ZERO
 
 
 ## Explore target while looking at it (for the animator's head tilt).
 func get_look_target() -> Node3D:
+	if _state == State.ACTIVITY and _activity_arrived and _activity.has("target") \
+			and is_instance_valid(_activity["target"]):
+		return _activity["target"]
 	if _state == State.EXPLORE and is_instance_valid(_explore_target):
 		var to_target: Vector3 = _explore_target.global_position - global_position
 		to_target.y = 0.0
@@ -269,6 +304,8 @@ func _face(delta: float, horizontal: Vector3, to_player: Vector3) -> void:
 	if direction.length() < 0.2:
 		var look: Node3D = get_look_target()
 		direction = (look.global_position - global_position) if look != null else to_player
+		if look == null and _state == State.ACTIVITY and _activity.has("look"):
+			direction = (_activity["look"] as Vector3) - global_position
 		direction.y = 0.0
 		if direction.length() < 0.01:
 			return
@@ -294,12 +331,19 @@ func _reappear_behind_player() -> void:
 	reset_physics_interpolation()
 	if _state == State.EXPLORE:
 		_set_state(State.FOLLOW)
+	if _state == State.ACTIVITY:
+		end_activity(false)
 
 
 ## Finder antenna and magnet arm (docs/scrappy-modules.md). They only point at
 ## things and pull small iron scrap into his own cargo; nothing else is touched.
 func _update_modules(delta: float) -> void:
 	if build == null:
+		return
+	if life != null and life.is_low():
+		if not _finds.is_empty():
+			_finds = []
+			finds_changed.emit(_finds)
 		return
 	_finder_timer -= delta
 	if _finder_timer <= 0.0:
@@ -340,6 +384,108 @@ func magnet_pull() -> ScrapItem:
 			magnet_picked.emit(item)
 			return item
 	return null
+
+
+# --- Own life (docs/scrappy-life.md) ---------------------------------------------
+
+## Starts an activity: {"kind", "id", "position", "look", "seconds"}.
+func start_activity(activity: Dictionary) -> void:
+	if activity.is_empty() or not is_active():
+		return
+	_activity = activity
+	_activity_anchor = _player.global_position if _player != null else global_position
+	_activity_timer = 0.0
+	_activity_arrived = false
+	_set_state(State.ACTIVITY)
+	activity_started.emit(activity)
+
+
+func get_activity() -> Dictionary:
+	return _activity if _state == State.ACTIVITY else {}
+
+
+## Ends the activity now (arrived and done, or interrupted).
+func end_activity(finished: bool = true) -> void:
+	if _state != State.ACTIVITY:
+		return
+	var done: Dictionary = _activity
+	if life != null and str(done.get("kind", "")) == "charge":
+		life.stop_charging()
+	_activity = {}
+	_set_state(State.FOLLOW if _follow_enabled else State.WAIT)
+	if finished:
+		activity_finished.emit(done)
+
+
+## Battery, charging trips and favourite spots, every physics frame.
+func _update_life(delta: float) -> void:
+	if life == null:
+		return
+	var modules: int = 0
+	if build != null:
+		modules += 1 if build.has_magnet() else 0
+		modules += 1 if build.get_finder_radius() > 0.0 else 0
+	var resting: bool = _player != null and Vector2(_player.velocity.x, _player.velocity.z).length() < 0.1
+	life.tick_energy(delta, modules, resting)
+	if _state == State.FOLLOW:
+		var charge: Dictionary = life.charging_activity()
+		if not charge.is_empty():
+			start_activity(charge)
+	if Vector2(velocity.x, velocity.z).length() < 0.1:
+		life.spend_time(life.spot_near(global_position), delta)
+
+
+## Mood for the animator: "working", "sleepy", "curious", "content" or "".
+func get_mood() -> String:
+	if life != null and (life.is_charging() or (life.is_low() and _state != State.ACTIVITY)):
+		return "sleepy"
+	if _state == State.ACTIVITY and _activity_arrived:
+		match str(_activity.get("kind", "")):
+			"project":
+				return "working"
+			"visit":
+				return "curious"
+			"favourite":
+				return "content"
+			"charge":
+				return "sleepy"
+	return ""
+
+
+func _activity_velocity(delta: float) -> Vector3:
+	var kind: String = str(_activity.get("kind", ""))
+	if kind != "charge" and _player != null:
+		var moved: Vector3 = _player.global_position - _activity_anchor
+		moved.y = 0.0
+		if moved.length() > ACTIVITY_LEASH:
+			end_activity(false)
+			return Vector3.ZERO
+	var target: Vector3 = _activity.get("position", global_position)
+	if kind == "visit" and _activity.has("target") and is_instance_valid(_activity["target"]):
+		var member: Node3D = _activity["target"]
+		var side: Vector3 = global_position - member.global_position
+		side.y = 0.0
+		target = member.global_position + (side.normalized() if side.length() > 0.1 else Vector3.BACK) * 1.4
+		_activity["look"] = member.global_position
+	var to_target: Vector3 = target - global_position
+	to_target.y = 0.0
+	if not _activity_arrived and to_target.length() > 0.45:
+		return to_target.normalized() * move_speed * 0.9 * get_speed_factor()
+	if not _activity_arrived:
+		_activity_arrived = true
+		if kind == "charge" and life != null:
+			life.start_charging()
+	_activity_timer += delta
+	if kind == "charge":
+		if life == null or not life.is_charging():
+			end_activity()
+	elif _activity_timer >= float(_activity.get("seconds", 6.0)):
+		if kind == "project" and life != null:
+			life.work_on_tower()
+		if life != null:
+			life.spend_time(str(_activity.get("id", "")), _activity_timer)
+		end_activity()
+	return Vector3.ZERO
 
 
 func _set_state(state: State) -> void:

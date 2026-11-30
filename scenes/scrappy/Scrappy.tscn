@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/scrappy/ScrappyBuild.gd" id="4_build"]
 [ext_resource type="Resource" path="res://data/scrappy/scrappy_parts.tres" id="5_parts"]
 [ext_resource type="Script" path="res://scripts/scrappy/ScrappyCargo.gd" id="6_cargo"]
+[ext_resource type="Script" path="res://scripts/scrappy/ScrappyLife.gd" id="7_life"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.22
@@ -64,3 +65,6 @@ highlight_radius = 0.45
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Cargo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 shape = SubResource("cargo_shape")
+
+[node name="Life" type="Node" parent="."]
+script = ExtResource("7_life")

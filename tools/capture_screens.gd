@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -43,6 +43,8 @@ func _run() -> void:
 			await _staff3_shots(scene, scene.get_node("Player"))
 		elif _only == "scrappy":
 			await _scrappy_module_shots(scene, scene.get_node("Player"))
+		elif _only == "scrappylife":
+			await _scrappy_life_shots(scene, scene.get_node("Player"))
 		else:
 			await _material_shots(scene, scene.get_node("Player"))
 		quit()
@@ -346,6 +348,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _building_shots(scene, player)
 	await _staff3_shots(scene, player)
 	await _scrappy_module_shots(scene, player)
+	await _scrappy_life_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -817,6 +820,55 @@ func _scrappy_module_shots(scene: Node, player: Node3D) -> void:
 	await _shot("62y_scrappy_panel")
 	scene.scrappy_panel.close()
 	await _frames(5)
+
+
+## Scrappy's own life (docs/scrappy-life.md): at his tower, on the charger,
+## watching Juri.
+func _scrappy_life_shots(scene: Node, player: Node3D) -> void:
+	var scrappy: Node = scene.scrappy
+	var life: ScrappyLife = scrappy.life
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	if not scrappy.is_active():
+		scrappy.activate(player.global_position + Vector3(1, 0, 1))
+	life.caps = 11
+	life.tower = 7
+	scene._update_scrappy_tower()
+	var project: Dictionary = life.make_activity("project", scrappy.global_position)
+	player.place((project["position"] as Vector3) + Vector3(1.6, 0.1, 1.8), PI * 0.8)
+	scrappy.global_position = project["position"]
+	scrappy.start_activity(project)
+	scene.get_node("GameplayCamera")._target_zoom = 4.5
+	await _wait_for(func() -> bool: return false, 1.6)
+	await _shot("62z_scrappy_tower")
+	scrappy.end_activity(false)
+	var placed: PlacedObjects = scene.get_placed()
+	scene.get_wallet().credit(200, "capture-charger", "test")
+	if placed.get_nodes_of("scrappy_charger").is_empty():
+		_place_free(placed, "scrappy_charger", Vector2i(16, -18), Callable())
+	var chargers: Array[Node3D] = placed.get_nodes_of("scrappy_charger")
+	if not chargers.is_empty():
+		life.energy = 5.0
+		scrappy.start_activity(life.charging_activity())
+		scrappy.global_position = chargers[0].global_position
+		player.place(chargers[0].global_position + Vector3(1.6, 0.1, 1.8), PI * 0.8)
+		await _wait_for(func() -> bool: return false, 1.4)
+		await _shot("62za_scrappy_charging")
+		life.energy = 100.0
+		scrappy.end_activity(false)
+	var juri: YardWorker = scene.get_worker()
+	if not juri.is_hired():
+		if not scene.get_upgrades().is_owned("yard_entrance"):
+			scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
+		juri._presence = YardWorker.Presence.AVAILABLE
+		juri.hire()
+	var visit: Dictionary = life.make_activity("visit", scrappy.global_position)
+	if not visit.is_empty():
+		scrappy.global_position = visit["position"]
+		scrappy.start_activity(visit)
+		player.place(juri.global_position + Vector3(2.2, 0.1, 2.4), PI * 0.8)
+		await _wait_for(func() -> bool: return false, 1.6)
+		await _shot("62zb_scrappy_visits_juri")
+		scrappy.end_activity(false)
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

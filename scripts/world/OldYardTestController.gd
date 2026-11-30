@@ -761,6 +761,149 @@ func _setup_story(scrappy_state: Dictionary) -> void:
 		story_director.task_completed.connect(_on_task_completed)
 
 
+# --- Scrappy's own life (docs/scrappy-life.md) ---------------------------------
+
+var _tower_node: Node3D
+var _tower_shown: Vector2i = Vector2i(-1, -1)
+const CAP_COLOURS: Array[Color] = [Color(0.78, 0.25, 0.17), Color(0.85, 0.7, 0.2), Color(0.2, 0.55, 0.5),
+	Color(0.75, 0.75, 0.72), Color(0.35, 0.5, 0.25)]
+
+
+func _setup_scrappy_life() -> void:
+	var life: ScrappyLife = scrappy.life
+	if life == null:
+		return
+	life.spots_provider = _scrappy_spots
+	life.workers_provider = func() -> Array:
+		return get_staff().filter(func(member: YardWorker) -> bool: return member.is_hired())
+	life.project_provider = _scrappy_project_spot
+	life.charger_provider = func() -> Node3D:
+		var chargers: Array[Node3D] = placed.get_nodes_of("scrappy_charger") if placed != null else []
+		return chargers[0] if not chargers.is_empty() else null
+	life.life_event.connect(_on_scrappy_life_event)
+	scrappy.activity_started.connect(_on_scrappy_activity_started)
+
+
+func _on_scrappy_activity_started(activity: Dictionary) -> void:
+	if story_director == null:
+		return
+	match str(activity.get("kind", "")):
+		"visit":
+			story_director.say_event("visit_" + str(activity.get("id", "")))
+		"favourite":
+			story_director.say_event("favourite")
+		"charge":
+			story_director.say_event("charging")
+
+
+## Places he may grow fond of: the workbench, the counter, the drop-off pallet,
+## the nail heap, benches in the yard, his tower and the charger.
+func _scrappy_spots() -> Array:
+	var spots: Array = []
+	var bench: Node3D = _first_of_type("RepairBench") as Node3D
+	if bench != null:
+		spots.append({"id": "workbench", "position": bench.global_position + bench.global_basis.z * 1.1,
+			"look": bench.global_position})
+	var counter: Interactable = _first_of_type("SellStation")
+	if counter != null:
+		spots.append({"id": "counter", "position": counter.get_interaction_point(), "look": counter.global_position})
+	if deliveries != null:
+		spots.append({"id": "drop_off", "position": deliveries.global_position + deliveries.global_basis.z * 1.8,
+			"look": deliveries.global_position})
+	if nail_heap != null:
+		spots.append({"id": "nail_heap", "position": nail_heap.global_position + Vector3(1.6, 0, 1.6),
+			"look": nail_heap.global_position})
+	if placed != null:
+		for node: Node3D in placed.get_nodes_of("decor_bench"):
+			spots.append({"id": "bench_" + str(node.name), "position": node.global_position + node.global_basis.z,
+				"look": node.global_position})
+	var project: Dictionary = _scrappy_project_spot()
+	if not project.is_empty():
+		spots.append({"id": "project", "position": project["position"], "look": project["look"]})
+	return spots
+
+
+## His bottle-cap tower stands beside Walt's workbench.
+func _scrappy_project_spot() -> Dictionary:
+	var bench: Node3D = _first_of_type("RepairBench") as Node3D
+	if bench == null:
+		return {}
+	var tower: Vector3 = bench.global_position + bench.global_basis.x * 1.7 + bench.global_basis.z * 0.8
+	return {"position": tower + bench.global_basis.z * 0.55, "look": tower, "tower": tower}
+
+
+func _on_scrappy_life_event(event: String, data: Dictionary) -> void:
+	match event:
+		"cap_found", "tower_grew":
+			if story_director != null:
+				story_director.say_event(event)
+			if event == "tower_grew":
+				_sound("clink", -12.0)
+		"tower_fell":
+			_sound("clink", -4.0)
+			if sound_fx != null:
+				sound_fx.play_burst("clink", 4, 0.06, -10.0)
+			if story_director != null:
+				story_director.say_event("tower_fell")
+		"battery_low":
+			feedback_toast.show_message(tr("scrappy.battery_low_toast" if bool(data.get("station", false))
+				else "scrappy.battery_low_no_station"))
+			if story_director != null:
+				story_director.say_event("battery_low")
+		"charged":
+			if story_director != null:
+				story_director.say_event("charged")
+	_update_scrappy_tower()
+
+
+## Shows the tower and the loose caps that are not stacked yet.
+func _update_scrappy_tower() -> void:
+	if scrappy == null or scrappy.life == null:
+		return
+	var life: ScrappyLife = scrappy.life
+	var project: Dictionary = _scrappy_project_spot()
+	var wanted := Vector2i(life.tower, life.caps)
+	if project.is_empty() or (wanted == _tower_shown and _tower_node != null):
+		return
+	_tower_shown = wanted
+	if _tower_node == null:
+		_tower_node = Node3D.new()
+		_tower_node.name = "ScrappyTower"
+		add_child(_tower_node)
+	_tower_node.global_position = project["tower"]
+	for child: Node in _tower_node.get_children():
+		_tower_node.remove_child(child)
+		child.queue_free()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.07
+	mesh.bottom_radius = 0.075
+	mesh.height = 0.03
+	mesh.radial_segments = 10
+	for index: int in life.caps:
+		var cap := MeshInstance3D.new()
+		cap.mesh = mesh
+		var material := StandardMaterial3D.new()
+		material.albedo_color = CAP_COLOURS[index % CAP_COLOURS.size()]
+		material.metallic = 0.4
+		material.roughness = 0.5
+		cap.material_override = material
+		_tower_node.add_child(cap)
+		if index < life.tower:
+			cap.position = Vector3(sin(index * 1.7) * 0.01, 0.016 + index * 0.033, cos(index * 1.3) * 0.01)
+		else:
+			var angle: float = float(index) * 2.4
+			var radius: float = 0.2 + float(index % 4) * 0.08
+			cap.position = Vector3(cos(angle) * radius, 0.015, sin(angle) * radius)
+			cap.rotation = Vector3(0, angle, 0.2 * sin(angle))
+
+
+func _sync_scrappy_charger() -> void:
+	if placed == null or scrappy == null or scrappy.life == null:
+		return
+	for node: Node3D in placed.get_nodes_of("scrappy_charger"):
+		(node as ScrappyCharger).set_charging(scrappy.life.is_charging())
+
+
 # --- Scrappy's modules (docs/scrappy-modules.md) ------------------------------
 
 var _find_markers: Array[Label3D] = []
@@ -768,6 +911,7 @@ var _parts_check_timer: float = 0.0
 
 
 func _setup_scrappy_modules() -> void:
+	_setup_scrappy_life()
 	if scrappy.cargo != null:
 		scrappy.cargo.objects = _objects
 		scrappy.cargo.context = _context
@@ -930,6 +1074,8 @@ func _process(delta: float) -> void:
 	if _parts_check_timer <= 0.0:
 		_parts_check_timer = 2.0
 		check_scrappy_parts()
+		_update_scrappy_tower()
+	_sync_scrappy_charger()
 
 
 ## Things Scrappy may wander to and look at: loose finds and unsearched sources.

@@ -118,6 +118,11 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 - Juri und Hanna bringen Brechstange und Flaschenzug zurück, sobald die nächste
   Arbeit sie nicht braucht.
 
+### Scrappy S2: Eigenleben
+- Eigene Tätigkeiten (Besuche, Kronkorken-Turm, Lieblingsplatz), Akku mit
+  Ladestation ohne Pflegepflicht, Gesten ohne Worte, Regler für die
+  Eigeninitiative. [scrappy-life](../scrappy-life.md)
+
 ### Scrappy S1: Körper und Module
 - Sechs Steckplätze, 15 Teile, die mit dem Hof auftauchen; Umbau an der
   Werkbank; Tragen, Magnetarm und Fundantenne mit Schutzregeln.

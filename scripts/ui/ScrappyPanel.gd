@@ -18,6 +18,8 @@ var _detail: Label
 var _sheet: PanelContainer
 var _close_button: Button
 var _focus_slot: String = "drive"
+## Eigeninitiative (docs/scrappy-life.md): off, little, normal, a lot.
+var _initiative: OptionButton
 
 
 func _ready() -> void:
@@ -72,6 +74,15 @@ func _ready() -> void:
 			_update_detail())
 		grid.add_child(picker)
 		_pickers[slot] = picker
+	var initiative_label: Label = _label("scrappy.build.initiative", 18, INK)
+	grid.add_child(initiative_label)
+	_initiative = OptionButton.new()
+	_initiative.name = "Initiative"
+	_initiative.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for level: int in 4:
+		_initiative.add_item("scrappy.initiative.%d" % level)
+	_initiative.item_selected.connect(_on_initiative)
+	grid.add_child(_initiative)
 	_detail = _label("", 16, INK)
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail.custom_minimum_size = Vector2(580, 64)
@@ -118,6 +129,8 @@ func refresh() -> void:
 		for index: int in picker.item_count:
 			if str(picker.get_item_metadata(index)) == (current.id if current != null else ""):
 				picker.select(index)
+	if _scrappy.life != null:
+		_initiative.select(_scrappy.life.initiative)
 	_update_detail()
 
 
@@ -131,6 +144,18 @@ func _on_picked(index: int, slot: String) -> void:
 	action_result.emit(result)
 	_focus_slot = slot
 	refresh()
+
+
+func get_initiative_picker() -> OptionButton:
+	return _initiative
+
+
+func _on_initiative(index: int) -> void:
+	if _scrappy == null or _scrappy.life == null:
+		return
+	_scrappy.life.set_initiative(index)
+	action_result.emit(Interactable.make_result(true, "scrappy.initiative.set",
+		{"level": tr("scrappy.initiative.%d" % index)}))
 
 
 func _update_detail() -> void:

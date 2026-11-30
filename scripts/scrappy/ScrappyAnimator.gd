@@ -79,13 +79,30 @@ func _process(delta: float) -> void:
 	_model.position.y = hop_height + absf(sin(_time * 14.0)) * 0.01 * minf(speed, 1.0)
 	if _body_part != null:
 		_body_part.rotation.z = sin(_time * 9.0) * 0.03 * minf(speed, 1.0) + (speed - _previous_speed) * 0.02
+	# Moods without words (docs/scrappy-life.md): working, sleepy, content.
+	var mood: String = _body.get_mood() if _body.has_method("get_mood") else ""
 	if _head != null:
 		var look: Node3D = _body.get_look_target() if _body.has_method("get_look_target") else null
 		var tilt: float = 0.35 if look != null else sin(_time * 0.7) * 0.06
-		_head.rotation.z = lerpf(_head.rotation.z, tilt, 1.0 - exp(-4.0 * delta))
 		var nod: float = sin(_time * 11.0) * 0.06 * _talk + (0.15 if look != null else 0.0)
+		var turn: float = sin(_time * 0.45) * 0.25 * (1.0 - minf(speed, 1.0))
+		match mood:
+			"working":
+				nod += 0.35 + sin(_time * 16.0) * 0.12
+				tilt = sin(_time * 3.0) * 0.15
+				turn = 0.0
+			"sleepy":
+				nod += 0.45
+				tilt = 0.25
+				turn = sin(_time * 0.3) * 0.08
+			"content":
+				tilt = sin(_time * 1.6) * 0.18
+				turn = sin(_time * 0.8) * 0.15
+		_head.rotation.z = lerpf(_head.rotation.z, tilt, 1.0 - exp(-4.0 * delta))
 		_head.rotation.x = lerpf(_head.rotation.x, nod, 1.0 - exp(-8.0 * delta))
-		_head.rotation.y = sin(_time * 0.45) * 0.25 * (1.0 - minf(speed, 1.0))
+		_head.rotation.y = lerpf(_head.rotation.y, turn, 1.0 - exp(-4.0 * delta))
+	if mood == "working" and _body_part != null:
+		_body_part.rotation.z = sin(_time * 18.0) * 0.04
 	_previous_speed = speed
 
 
@@ -96,6 +113,8 @@ func _update_blink(delta: float) -> void:
 		_blink_timer = _rng.randf_range(blink_interval.x, blink_interval.y)
 	_blink = maxf(0.0, _blink - delta * 7.0)
 	var closed: float = sin(_blink * PI)
+	if _body.has_method("get_mood") and _body.get_mood() == "sleepy":
+		closed = maxf(closed, 0.65)
 	for index: int in _lids.size():
 		var rest: Vector3 = _lid_rest[index]
 		_lids[index].position = Vector3(rest.x, lerpf(rest.y, 0.0, closed), rest.z)

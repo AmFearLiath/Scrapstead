@@ -235,7 +235,31 @@ def build_acc_pennant():
     return root
 
 
+def build_charger():
+    """Scrappy's charging station (docs/scrappy-life.md): a round pad with a
+    yellow ring, a post with a lightning sign, a cable and a plug. Walt wired
+    it into the shed's mains himself. Nobody checked."""
+    kit.seed(751)
+    root = kit.root("ScrappyCharger")
+    cylinder("Pad", (0, 0, 0.03), 0.55, 0.06, "concrete", vertices=24, parent=root, bevel=0.01)
+    torus("Ring", (0, 0, 0.065), 0.42, 0.025, "mustard", parent=root, segments=24)
+    for index in range(4):
+        angle = math.radians(index * 90 + 45)
+        box(f"Stud{index}", (math.cos(angle) * 0.48, math.sin(angle) * 0.48, 0.07), (0.05, 0.05, 0.02), "steel",
+            parent=root, bevel=0.005)
+    box("Post", (0, 0.62, 0.45), (0.1, 0.1, 0.9), "steel", parent=root, bevel=0.02)
+    box("Sign", (0, 0.56, 0.82), (0.32, 0.03, 0.26), "mustard", parent=root, bevel=0.02)
+    for index, (x, z, angle) in enumerate(((0.03, 0.88, 25), (-0.02, 0.8, 25), (0.0, 0.84, -50))):
+        box(f"Bolt{index}", (x, 0.54, z), (0.035, 0.01, 0.1), "ink", parent=root, bevel=0.0, rotation=(0, angle, 0))
+    box("Socket", (0, 0.56, 0.55), (0.12, 0.04, 0.1), "cream", parent=root, bevel=0.01)
+    cylinder("Cable", (0.12, 0.45, 0.3), 0.015, 0.55, "ink", vertices=6, rotation=(30, 0, 20), parent=root)
+    box("Plug", (0.2, 0.3, 0.08), (0.06, 0.08, 0.04), "red", parent=root, bevel=0.01)
+    sphere("Lamp", (0.12, 0.6, 0.93), 0.035, "green", parent=root)
+    return root
+
+
 ASSETS = {
+    "scrappy_charger": (build_charger, {"focus": (0, 0.2, 0.35), "ortho_scale": 1.6}),
     "scrappy_head": (build_head, {"focus": (0, 0, 0.15), "ortho_scale": 0.8}),
     "scrappy_drive_skateboard": (build_drive_skateboard, {"focus": (0, 0, 0.08), "ortho_scale": 0.9}),
     "scrappy_drive_wheels": (build_drive_wheels, {"focus": (0, 0, 0.13), "ortho_scale": 0.9}),

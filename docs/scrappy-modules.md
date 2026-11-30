@@ -81,8 +81,7 @@ solange Scrappy mehr trägt.
 
 ## Nächste Phasen
 
-- **S2 Eigenleben:** Lieblingsplätze, Mitarbeiter besuchen, ein eigenes
-  kleines Projekt, Ladestation ohne Pflegepflicht, Gesten ohne Worte.
+- **S2 Eigenleben:** umgesetzt, siehe [scrappy-life](scrappy-life.md).
 - **S3 Gedächtnis:** ereignisbasiertes Gedächtnis im Spielstand,
   Walt-Erinnerungen an Orten, Kontaktaufnahme mit Anlass, Regler für seine
   Gesprächigkeit.

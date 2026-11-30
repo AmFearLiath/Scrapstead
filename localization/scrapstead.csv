@@ -1150,3 +1150,36 @@ scrappy.rebuilt.1,How do I look? Don't answer. Magnificent.,Wie seh ich aus? Nic
 scrappy.rebuilt.2,"New parts, same genius.","Neue Teile, dasselbe Genie."
 scrappy.rebuilt.3,Walt would have said: it'll do. Walt was very proud of me.,Walt hätte gesagt: Passt schon. Walt war sehr stolz auf mich.
 scrappy.rebuilt.4,That tickles.,Das kitzelt.
+scrappy.build.initiative,Initiative,Eigeninitiative
+scrappy.initiative.0,Off - he stays with you,Aus – er bleibt bei dir
+scrappy.initiative.1,A little,Wenig
+scrappy.initiative.2,Normal,Normal
+scrappy.initiative.3,A lot,Viel
+scrappy.initiative.set,Scrappy's initiative: {level}.,Scrappys Eigeninitiative: {level}.
+placeable.scrappy_charger.name,Scrappy's charger,Scrappys Ladestation
+placeable.scrappy_charger.description,"A pad with a plug. When his battery runs low, Scrappy drives onto it by himself. Without it he only recharges slowly while you stand still, and his magnet and antenna pause meanwhile.","Eine Platte mit Stecker. Wird sein Akku knapp, fährt Scrappy von selbst drauf. Ohne Station lädt er nur langsam nach, während du stehst, und Magnet und Antenne machen solange Pause."
+scrappy.battery_low_toast,Scrappy's battery is low - he goes charging.,Scrappys Akku ist knapp – er fährt laden.
+scrappy.battery_low_no_station,Scrappy's battery is low: magnet and antenna pause. A charger in the build menu (Buildings) helps.,Scrappys Akku ist knapp: Magnet und Antenne pausieren. Eine Ladestation im Baumenü (Gebäude) hilft.
+scrappy.visit_juri.1,"Juri, you're carrying that wrong. Probably. I'd carry it better. Theoretically.","Juri, du trägst das falsch. Wahrscheinlich. Ich würde es besser tragen. Theoretisch."
+scrappy.visit_juri.2,Juri hums when he works. Walt hummed too. Worse.,Juri summt beim Arbeiten. Walt hat auch gesummt. Schlimmer.
+scrappy.visit_hanna.1,Hanna talks to the press. The press doesn't answer. I do.,Hanna redet mit der Presse. Die Presse antwortet nicht. Ich schon.
+scrappy.visit_hanna.2,Hanna says I rattle. I say it's character.,"Hanna sagt, ich klappere. Ich sage, das ist Charakter."
+scrappy.visit_ole.1,Ole knows cars. I know Ole. That makes me a car expert.,Ole kennt Autos. Ich kenne Ole. Damit bin ich Autoexperte.
+scrappy.visit_ole.2,Ole once looked at my wheels for a long time. I don't want to talk about it.,Ole hat mal lange auf meine Räder geschaut. Ich will nicht darüber reden.
+scrappy.cap_found.1,A bottle cap! For the tower.,Ein Kronkorken! Für den Turm.
+scrappy.cap_found.2,Mine. Don't look.,Meiner. Nicht hingucken.
+scrappy.cap_found.3,Cap number... many. I stopped counting. No I didn't.,Kronkorken Nummer... viele. Ich hab aufgehört zu zählen. Hab ich nicht.
+scrappy.tower_grew.1,One more. Architecture is patience.,Noch einer. Architektur ist Geduld.
+scrappy.tower_grew.2,The tower grows. Like the business. Only taller.,Der Turm wächst. Wie der Betrieb. Nur höher.
+scrappy.tower_grew.3,Steady... steady...,Ruhig... ruhig...
+scrappy.tower_fell.1,That was the wind. There is no wind. That was the wind.,Das war der Wind. Es gibt keinen Wind. Das war der Wind.
+scrappy.tower_fell.2,...I meant to do that. Fresh start.,...Das war Absicht. Neuanfang.
+scrappy.tower_fell.3,Walt's towers fell over too. That's tradition.,Walts Türme sind auch umgefallen. Das ist Tradition.
+scrappy.favourite.1,My spot. I'll just be here a moment.,Mein Platz. Ich bin nur kurz hier.
+scrappy.favourite.2,Good view from here. Of everything I supervise.,"Gute Aussicht von hier. Auf alles, was ich beaufsichtige."
+scrappy.battery_low.1,My battery is... very... relaxed.,Mein Akku ist... sehr... entspannt.
+scrappy.battery_low.2,Running on fumes. Robot fumes.,Ich laufe auf Reserve. Roboter-Reserve.
+scrappy.charging.1,Charging. Do not disturb. Except with compliments.,Lade. Nicht stören. Außer mit Komplimenten.
+scrappy.charging.2,Ahh. Electricity.,Ahh. Strom.
+scrappy.charged.1,Full! I could rebuild the whole yard. Shall I?,Voll! Ich könnte den ganzen Hof umbauen. Soll ich?
+scrappy.charged.2,Back. Did you miss me? You did.,Wieder da. Hast du mich vermisst? Hast du.

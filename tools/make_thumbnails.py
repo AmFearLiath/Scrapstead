@@ -31,6 +31,7 @@ MODELS = {
     "break_container": "break_container",
     "workshop": "workshop",
     "office_container": "office_container",
+    "scrappy_charger": "scrappy_charger",
     "storage_pallets": "pallet_stack",
     "storage_crates": "crate_stack",
     "storage_barrels": "barrel_group",
