@@ -32,7 +32,8 @@ signal remark(line_key: String)
 
 enum Presence { ABSENT, AVAILABLE, HIRED }
 enum Task { IDLE, TO_ITEM, PICKING, TO_COUNTER, SELLING, TO_REST, TO_STATION, DISMANTLING, TO_TOOL, TO_TOOL_RETURN,
-	PRYING, HOISTING, TO_MACHINE, FEEDING, TO_STASH, SEARCHING, TO_STORAGE, STORING, TAKING, TO_WRECK, STRIPPING }
+	PRYING, HOISTING, TO_MACHINE, FEEDING, TO_STASH, SEARCHING, TO_STORAGE, STORING, TAKING, TO_WRECK, STRIPPING,
+	TO_DOCK, LOADING, DRIVING }
 
 ## Tools he can fetch: the handcart (pushed), the crowbar and the hoist (in hand).
 const TOOL_CART := "cart"
@@ -57,6 +58,8 @@ const STATUS_COLORS: Dictionary = {"working": Color(0.62, 0.85, 0.5), "waiting":
 const LINE_COUNTS: Dictionary = {"appear": 1, "hired": 1, "idle": 4, "first_sale": 1, "paused": 2,
 	"resumed": 2, "dismissed": 1, "refuses": 1, "dismantles": 2, "needs_cart": 1, "takes_cart": 2,
 	"needs_crowbar": 1, "takes_crowbar": 2, "needs_hoist": 1, "takes_hoist": 2, "strips": 2}
+## Lines only the truck driver has (docs/freight-truck.md).
+const DRIVER_LINE_COUNTS: Dictionary = {"loads": 2, "back": 2}
 
 @export var profile: EmployeeProfile
 ## Where he waits to be hired, by the gate.
@@ -137,6 +140,11 @@ var _search_stashes: bool = false
 var _strip_wrecks: bool = false
 ## Callable() -> Array of WreckBay; set by the scene.
 var bays_provider: Callable
+## Loading docks with the company truck (docs/freight-truck.md); the driver
+## (focus "freight") loads and drives, everybody else brings bales.
+var docks_provider: Callable
+var _dock_target: LoadingDock
+var _driving: bool = false
 var _bay_target: WreckBay
 var stashes: YardStashes
 var orders: YardOrders
@@ -311,7 +319,8 @@ func get_status() -> String:
 		return STATUS_BLOCKED
 	if _task in [Task.TO_ITEM, Task.PICKING, Task.TO_COUNTER, Task.SELLING, Task.TO_STATION, Task.DISMANTLING,
 			Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.PRYING, Task.HOISTING, Task.TO_STASH, Task.SEARCHING,
-			Task.TO_MACHINE, Task.FEEDING, Task.TO_STORAGE, Task.STORING, Task.TAKING, Task.TO_WRECK, Task.STRIPPING]:
+			Task.TO_MACHINE, Task.FEEDING, Task.TO_STORAGE, Task.STORING, Task.TAKING, Task.TO_WRECK, Task.STRIPPING,
+			Task.TO_DOCK, Task.LOADING, Task.DRIVING]:
 		return STATUS_WORKING
 	return STATUS_WAITING
 
@@ -463,7 +472,8 @@ func arrive() -> void:
 
 ## Arrives on conditions checked by the scene (requires_hired / requires_placed).
 func arrives_on_conditions() -> bool:
-	return profile != null and (not profile.requires_hired.is_empty() or not profile.requires_placed.is_empty())
+	return profile != null and (not profile.requires_hired.is_empty() or not profile.requires_placed.is_empty()
+			or not profile.requires_owned.is_empty())
 
 
 func on_delivery_arrived() -> void:
@@ -541,10 +551,10 @@ func _physics_process(delta: float) -> void:
 		_last_task = _task
 		_refresh_label()
 	var target_velocity := Vector3.ZERO
-	if _task == Task.TO_REST and _presence == Presence.HIRED and not _paused and _find_item() != null:
+	if _task == Task.TO_REST and _presence == Presence.HIRED and not _paused and (_find_item() != null or _has_drive_job()):
 		_next_task()
 	match _task:
-		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE, 				Task.TO_STASH, Task.TO_STORAGE, Task.TO_WRECK:
+		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE, 				Task.TO_STASH, Task.TO_STORAGE, Task.TO_WRECK, Task.TO_DOCK:
 			target_velocity = _follow_path(delta)
 			if _path.is_empty():
 				_arrived()
@@ -584,6 +594,15 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_finish_stripping()
+		Task.LOADING:
+			if _dock_target == null or not is_instance_valid(_dock_target) or not _dock_target.is_loading():
+				if _dock_target != null and is_instance_valid(_dock_target) and _dock_target.is_truck_away():
+					_start_driving(_dock_target)
+				else:
+					_next_task()
+		Task.DRIVING:
+			if _dock_target == null or not is_instance_valid(_dock_target) or not _dock_target.is_truck_away():
+				_stop_driving()
 		Task.IDLE:
 			_idle(delta)
 	var horizontal := Vector3(velocity.x, 0, velocity.z).move_toward(target_velocity, 12.0 * delta)
@@ -613,11 +632,24 @@ func _next_task() -> void:
 		claims.release_all(self, "stash:")
 		claims.release_all(self, "storage:")
 		claims.release_all(self, "wreck:")
+	if _driving and (_presence != Presence.HIRED or _dock_target == null or not is_instance_valid(_dock_target)
+			or not _dock_target.is_truck_away()):
+		# Dismissed or the truck is back: out of the cab first.
+		_driving = false
+		if _dock_target != null and is_instance_valid(_dock_target):
+			global_position = _dock_target.get_driver_spot()
+			if _dock_target.driver == self:
+				_dock_target.driver = null
+		reset_physics_interpolation()
+		_apply_presence()
 	if _presence == Presence.AVAILABLE:
 		_walk_to(_marker_position(wait_spot), Task.TO_REST)
 		return
 	if _presence != Presence.HIRED or _paused:
-		_task = Task.IDLE
+		# Paused on the road: the trip still ends at home.
+		_task = Task.DRIVING if _driving else Task.IDLE
+		return
+	if profile.focus == "freight" and _go_drive():
 		return
 	var device: ScrapItem = _carried_device()
 	if device != null and _wants_dismantling(device):
@@ -787,6 +819,13 @@ func _arrived() -> void:
 				_task = Task.STRIPPING
 				_timer = _bay_target.table.part_seconds * profile.tool_time_factor * _work_factor()
 				_say("strips")
+			else:
+				_next_task()
+		Task.TO_DOCK:
+			if _dock_target != null and is_instance_valid(_dock_target) and _dock_target.start_loading(self):
+				_task = Task.LOADING
+				_face_point(_dock_target.global_position)
+				_say("loads")
 			else:
 				_next_task()
 		Task.TO_TOOL:
@@ -1266,7 +1305,7 @@ func _idle(delta: float) -> void:
 	if _presence != Presence.HIRED:
 		return
 	if not _paused:
-		if _find_item() != null or _find_stash() != null:
+		if _find_item() != null or _find_stash() != null or _has_drive_job():
 			_next_task()
 			return
 	_idle_timer += delta
@@ -1408,6 +1447,86 @@ func _find_stash() -> YardStash:
 
 
 ## Walks to the nearest wreck he may strip. Returns whether he goes.
+# --- Driver (docs/freight-truck.md) ----------------------------------------------
+
+func _docks() -> Array:
+	return docks_provider.call() if docks_provider.is_valid() else []
+
+
+func is_driving() -> bool:
+	return _driving
+
+
+## The driver's own job: back on the road if his truck is out (after loading
+## a save), otherwise load and go once a dock wants to leave. Hands must be
+## free; whatever he carries goes where it belongs first.
+func _go_drive() -> bool:
+	for value: Variant in _docks():
+		var dock: LoadingDock = value as LoadingDock
+		if dock == null or not is_instance_valid(dock):
+			continue
+		if dock.is_truck_away() and (dock.driver == null or dock.driver == self):
+			dock.driver = self
+			_start_driving(dock)
+			return true
+	if not _carrying.is_empty() or _tool != "":
+		return false
+	for value: Variant in _docks():
+		var dock: LoadingDock = value as LoadingDock
+		if dock != null and is_instance_valid(dock) and dock.wants_departure():
+			_dock_target = dock
+			_arrive_distance = 0.3
+			_path = _path_to(dock.get_driver_spot())
+			_task = Task.TO_DOCK
+			return true
+	return false
+
+
+## Whether the driver has a reason to stop resting: a truck that wants to
+## leave or one that is out without him (after loading a save).
+func _has_drive_job() -> bool:
+	if profile == null or profile.focus != "freight" or _driving:
+		return false
+	for value: Variant in _docks():
+		var dock: LoadingDock = value as LoadingDock
+		if dock != null and is_instance_valid(dock) and (dock.wants_departure() or dock.is_truck_away() and dock.driver == null):
+			return true
+	return false
+
+
+func _start_driving(dock: LoadingDock) -> void:
+	_dock_target = dock
+	_driving = true
+	_task = Task.DRIVING
+	_path.clear()
+	velocity = Vector3.ZERO
+	global_position = dock.get_driver_spot()
+	reset_physics_interpolation()
+	_apply_presence()
+
+
+func _stop_driving() -> void:
+	var dock: LoadingDock = _dock_target
+	_driving = false
+	if dock != null and is_instance_valid(dock):
+		global_position = dock.get_driver_spot()
+		if dock.driver == self:
+			dock.driver = null
+	elif wait_spot != null:
+		global_position = wait_spot.global_position
+	_dock_target = null
+	reset_physics_interpolation()
+	_apply_presence()
+	_say("back")
+	_next_task()
+
+
+func _face_point(point: Vector3) -> void:
+	var flat := Vector3(point.x - global_position.x, 0.0, point.z - global_position.z)
+	if flat.length() > 0.05:
+		_visual_root.rotation.y = atan2(flat.x, flat.z)
+
+
 func _go_strip_wreck() -> bool:
 	var bay: WreckBay = _find_wreck()
 	if bay == null:
@@ -1635,10 +1754,10 @@ func _set_presence(presence: Presence) -> void:
 
 
 func _apply_presence() -> void:
-	visible = _presence != Presence.ABSENT
+	visible = _presence != Presence.ABSENT and not _driving
 	var talk: CollisionObject3D = get_node_or_null("Talk") as CollisionObject3D
 	if talk != null:
-		talk.collision_layer = 0 if _presence == Presence.ABSENT else 4
+		talk.collision_layer = 0 if _presence == Presence.ABSENT or _driving else 4
 		(talk as Interactable).interaction_state_changed.emit(talk)
 	_update_status()
 	_refresh_label()
@@ -1715,6 +1834,12 @@ func _get_activity_description() -> String:
 			return tr("ui.staff.activity.to_wreck")
 		Task.STRIPPING:
 			return tr("ui.staff.activity.stripping")
+		Task.TO_DOCK:
+			return tr("ui.staff.activity.to_dock")
+		Task.LOADING:
+			return tr("ui.staff.activity.loading")
+		Task.DRIVING:
+			return tr("ui.staff.activity.driving")
 		_:
 			return tr("ui.staff.status." + _status)
 
@@ -1739,7 +1864,7 @@ func _refresh_label() -> void:
 func _say(event: String) -> void:
 	if profile == null or profile.line_prefix.is_empty():
 		return
-	var count: int = int(LINE_COUNTS.get(event, 0))
+	var count: int = int(LINE_COUNTS.get(event, DRIVER_LINE_COUNTS.get(event, 0) if profile.focus == "freight" else 0))
 	if count <= 0:
 		return
 	remark.emit("%s.%s.%d" % [profile.line_prefix, event, _rng.randi_range(1, count)])

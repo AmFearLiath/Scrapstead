@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PlaceableDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/build/PlaceableDefinition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://scenes/machines/LoadingDock.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_def")
+id = "loading_dock"
+name_key = "placeable.loading_dock.name"
+description_key = "placeable.loading_dock.description"
+category = "machines"
+price = 600
+scene = ExtResource("2_scene")
+size = Vector2i(10, 14)
+clearance = Array[Rect2i]([Rect2i(0, 14, 10, 2)])
+solid = true
+height = 2.6
+ports = Array[Dictionary]([{"cell": Vector2i(2, 0), "kind": "in"}])
+level_limits = PackedInt32Array(0, 0, 0, 0, 1)

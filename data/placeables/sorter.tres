@@ -17,4 +17,4 @@ clearance = Array[Rect2i]([Rect2i(0, 5, 5, 1)])
 solid = true
 height = 1.7
 ports = Array[Dictionary]([{"cell": Vector2i(2, 0), "kind": "in"}, {"cell": Vector2i(0, 2), "kind": "out", "channel": "steel"}, {"cell": Vector2i(2, 4), "kind": "out", "channel": "copper"}, {"cell": Vector2i(4, 2), "kind": "out", "channel": "aluminium"}])
-level_limits = PackedInt32Array(0, 0, 1, 2)
+level_limits = PackedInt32Array(0, 0, 1, 2, 3)

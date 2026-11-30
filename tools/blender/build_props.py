@@ -618,6 +618,8 @@ import props_buildings  # noqa: E402
 
 import props_scrappy  # noqa: E402
 
+import props_freight  # noqa: E402
+
 ASSETS.update(props_world.ASSETS)
 ASSETS.update(props_story.ASSETS)
 ASSETS.update(props_machines.ASSETS)
@@ -632,10 +634,11 @@ ASSETS.update(props_stripper.ASSETS)
 ASSETS.update(props_wrecks.ASSETS)
 ASSETS.update(props_buildings.ASSETS)
 ASSETS.update(props_scrappy.ASSETS)
+ASSETS.update(props_freight.ASSETS)
 
 
 # Humans get fabric clothes and clean skin in art style 2 (docs/art-style-2.md).
-CHARACTERS = ("player_model", "juri_model", "hanna_model", "ole_model")
+CHARACTERS = ("player_model", "juri_model", "hanna_model", "ole_model", "mira_model")
 
 
 def main():

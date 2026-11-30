@@ -1244,3 +1244,106 @@ scrappy.journal.cap,Bottle caps found: {count}.,Kronkorken gefunden: {count}.
 scrappy.journal.tower_fell,His tower fell over {count} times (art).,Sein Turm ist {count}-mal umgefallen (Kunst).
 scrappy.journal.basket_full,Your basket was full {count} times.,Dein Korb war {count}-mal voll.
 scrappy.journal.rebuilt,Rebuilt {count} times. Still the same Scrappy.,{count}-mal umgebaut. Immer noch derselbe Scrappy.
+business.level.4.name,Scrapstead Recycling & Logistics,Scrapstead Recycling & Logistik
+business.goal.car_press,A car press stands in the yard,Eine Autopresse steht im Hof
+business.goal.workshop,A workshop stands in the yard,Eine Werkstatt steht im Hof
+business.goal.hire_ole,Hire Ole,Ole angestellt
+business.unlock.loading_dock,The loading dock: bales wait there for the truck,Die Verladerampe: dort warten die Ballen auf den LKW
+business.unlock.truck,"A company truck in Walt's catalog - and Mira, who drives it","Ein Firmen-LKW in Walts Katalog - und Mira, die ihn fährt"
+business.unlock.freight,"Big orders from the industrial estate, delivered by truck","Großaufträge aus dem Industriegebiet, geliefert per LKW"
+business.unlock.machines_4,"Six presses, three sorting machines and cable strippers, eight pallets, three wreck bays","Sechs Pressen, drei Sortiermaschinen und Kabelschäler, acht Paletten, drei Wrackstellplätze"
+business.unlock.sign_4,A gantry sign with three lamps and a little truck on top,Ein Portalschild mit drei Lampen und einem kleinen LKW obendrauf
+scrappy.business_level_4.1,Recycling AND logistics. We have a word with an ampersand now.,Recycling UND Logistik. Wir haben jetzt ein Wort mit Und-Zeichen.
+scrappy.business_level_4.2,"Walt had a wheelbarrow. We're getting a truck. Same idea, more wheels.","Walt hatte eine Schubkarre. Wir kriegen einen LKW. Gleiche Idee, mehr Räder."
+placeable.loading_dock.name,Loading dock,Verladerampe
+placeable.loading_dock.description,A concrete ramp with a truck bay. Bales arrive by belt or from the workers; the driver loads them and takes them to the industrial estate.,Eine Betonrampe mit LKW-Stellplatz. Ballen kommen per Band oder von den Mitarbeitern; die Fahrerin lädt sie auf und bringt sie ins Industriegebiet.
+yard.dock_board,Departure board,Abfahrtstafel
+upgrade.company_truck.name,Company truck,Firmen-LKW
+upgrade.company_truck.description,"A used flatbed truck, teal like the yard. Parks at the loading dock. Only drives with a driver.","Ein gebrauchter Pritschen-LKW, türkis wie der Hof. Parkt an der Verladerampe. Fährt nur mit Fahrerin."
+upgrade.company_truck.effect,"Bales to the industrial estate: 25 % more than at the counter, plus big orders","Ballen ins Industriegebiet: 25 % mehr als am Tresen, dazu Großaufträge"
+staff.mira.name,Mira,Mira
+staff.mira.role,Truck driver · loading dock,LKW-Fahrerin · Verladerampe
+staff.mira.description,"Drove gravel for twelve years and knows every gate in the industrial estate by its squeak. Loads the truck, drives it, brings the money back. Carries bales to the ramp in between.","Ist zwölf Jahre Kies gefahren und kennt jedes Tor im Industriegebiet an seinem Quietschen. Belädt den LKW, fährt ihn und bringt das Geld zurück. Trägt zwischendurch Ballen zur Rampe."
+staff.mira.appear.1,Heard you've got a truck and nobody to drive it. That's a crime against trucks.,"Hab gehört, ihr habt einen LKW und keinen, der ihn fährt. Das ist ein Verbrechen an LKWs."
+staff.mira.hired.1,"Deal. I drive, you press. Keys on the hook, please.","Abgemacht. Ich fahr, ihr presst. Schlüssel bitte an den Haken."
+staff.mira.idle.1,Tyre pressure's fine. I checked. Twice.,Reifendruck passt. Hab nachgesehen. Zweimal.
+staff.mira.idle.2,"The gate at Hartwig's squeaks in C. Ours squeaks in B. Walt's choice, I hear.","Das Tor bei Hartwig quietscht in C. Unseres in B. Walts Wahl, hab ich gehört."
+staff.mira.idle.3,A truck standing still is just a very heavy bench.,"Ein LKW, der steht, ist nur eine sehr schwere Bank."
+staff.mira.idle.4,Ole says the truck has a soul. I say it has a clutch.,"Ole sagt, der LKW hat eine Seele. Ich sag, er hat eine Kupplung."
+staff.mira.first_sale.1,First load gone. They liked the copper.,Erste Ladung weg. Das Kupfer kam gut an.
+staff.mira.paused.1,Break. I'll be in the cab.,Pause. Ich bin im Führerhaus.
+staff.mira.paused.2,Fine. Engine off.,Na gut. Motor aus.
+staff.mira.resumed.1,Back on the road.,Zurück auf die Straße.
+staff.mira.resumed.2,Right. Where are my bales?,So. Wo sind meine Ballen?
+staff.mira.dismissed.1,No problem. The gravel pit always needs drivers.,Kein Problem. Die Kiesgrube sucht immer Fahrer.
+staff.mira.refuses.1,That doesn't fit on a truck.,Das passt auf keinen LKW.
+staff.mira.dismantles.1,Screwdriver? I've got one in the glovebox.,Schraubenzieher? Hab einen im Handschuhfach.
+staff.mira.dismantles.2,Quick job. Then back to the ramp.,Schnell gemacht. Dann zurück zur Rampe.
+staff.mira.needs_cart.1,Too heavy to carry. Is there a cart?,Zu schwer zum Tragen. Gibt's einen Karren?
+staff.mira.takes_cart.1,I'll take the cart.,Ich nehm den Karren.
+staff.mira.takes_cart.2,"Smaller than my truck, but it'll do.","Kleiner als mein LKW, aber geht."
+staff.mira.needs_crowbar.1,Nailed shut. Crowbar?,Zugenagelt. Brechstange?
+staff.mira.takes_crowbar.1,Crowbar. Every cab has one.,Brechstange. Hat jedes Führerhaus.
+staff.mira.takes_crowbar.2,I'll open it.,Ich mach sie auf.
+staff.mira.needs_hoist.1,That needs a hoist.,Das braucht einen Flaschenzug.
+staff.mira.takes_hoist.1,Hoist. Like loading steel at Hartwig's.,Flaschenzug. Wie beim Stahl bei Hartwig.
+staff.mira.takes_hoist.2,I'll lift it.,Ich heb das an.
+staff.mira.strips.1,"Car parts. Ole does it faster, but fine.","Autoteile. Ole ist schneller, aber gut."
+staff.mira.strips.2,Rims off. Easy.,Felgen ab. Einfach.
+staff.mira.loads.1,Loading up. Heavy ones at the front.,Ich lade auf. Die Schweren nach vorne.
+staff.mira.loads.2,"Bales on, straps on, off we go.","Ballen drauf, Gurte drüber, ab geht's."
+staff.mira.back.1,Back. Hartwig says hello. Grumpily.,Zurück. Hartwig lässt grüßen. Grummelig.
+staff.mira.back.2,Delivered. The road was clear.,Abgeliefert. Die Straße war frei.
+ui.action.dock_unload,Unload bales,Ballen abladen
+ui.action.dock_send,Send truck off,LKW losschicken
+ui.action.dock_departure,Change departure,Abfahrt ändern
+ui.dock.departure_detail,The truck leaves with {count} bales (or earlier for a big order),Der LKW fährt ab {count} Ballen los (oder früher für einen Großauftrag)
+ui.dock.detail,Ramp: {bales}/{capacity} bales · {truck},Rampe: {bales}/{capacity} Ballen · {truck}
+ui.dock.send_hint,E: the driver leaves now with what is there,"E: die Fahrerin fährt jetzt mit dem, was da ist"
+ui.dock.rules,"The truck takes up to {capacity} bales to the industrial estate and is back after about {minutes} min. Active big orders get their bales first, the rest is sold for {percent} % more than at the counter. The driver gets {wage} Cr per bale. Trips so far: {trips}.","Der LKW bringt bis zu {capacity} Ballen ins Industriegebiet und ist nach etwa {minutes} min zurück. Angenommene Großaufträge bekommen ihre Ballen zuerst, der Rest wird für {percent} % mehr als am Tresen verkauft. Die Fahrerin bekommt {wage} Cr je Ballen. Bisherige Fahrten: {trips}."
+ui.dock.full,The ramp is full.,Die Rampe ist voll.
+ui.dock.no_truck,There is no truck yet (Walt's catalog).,Es gibt noch keinen LKW (Walts Katalog).
+ui.dock.truck_busy,The truck is on the road.,Der LKW ist unterwegs.
+ui.dock.nothing,No bales on the ramp.,Keine Ballen auf der Rampe.
+ui.dock.departure_set,The truck now leaves with {count} bales.,Der LKW fährt jetzt ab {count} Ballen los.
+ui.dock.unloaded,{count} bales on the ramp ({bales} waiting).,{count} Ballen auf der Rampe ({bales} warten).
+ui.dock.sent,The driver is coming to load {count} bales.,Die Fahrerin kommt und lädt {count} Ballen.
+ui.dock.truck.none,no truck,kein LKW
+ui.dock.truck.home,truck ready,LKW bereit
+ui.dock.truck.loading,loading ({count}),wird beladen ({count})
+ui.dock.truck.away,back in {seconds} s,zurück in {seconds} s
+ui.dock.departed,The truck is off with {count} bales (back in about {minutes} min).,Der LKW ist mit {count} Ballen unterwegs (zurück in etwa {minutes} min).
+ui.dock.returned,"The truck is back: {count} bales, sold for {sale} Cr, driver {wage} Cr, net {net} Cr.","Der LKW ist zurück: {count} Ballen, verkauft für {sale} Cr, Fahrerin {wage} Cr, netto {net} Cr."
+ui.dock.order_done,Big order done: {title} (+{reward} Cr),Großauftrag erledigt: {title} (+{reward} Cr)
+ui.staff.activity.to_dock,to the loading dock,zur Verladerampe
+ui.staff.activity.loading,loads the truck,belädt den LKW
+ui.staff.activity.driving,on the road,unterwegs
+ui.ledger.freight,Big order,Großauftrag
+ui.ledger.freight_sale,Truck sale,LKW-Verkauf
+ui.orders.section.freight,Big orders from the industrial estate,Großaufträge aus dem Industriegebiet
+ui.orders.freight_note,Only the company truck delivers these (loading dock).,Die liefert nur der Firmen-LKW (Verladerampe).
+ui.orders.freight_count,Big orders: {active} / {max},Großaufträge: {active} / {max}
+industry.hartwig,Hartwig steelworks,Stahlwerk Hartwig
+industry.lindner,Lindner copper smelter,Kupferhütte Lindner
+industry.ferro,Ferro foundry,Gießerei Ferro
+industry.holm,Holm chipboard works,Spanplattenwerk Holm
+industry.nordpark,North industrial park,Industriepark Nord
+order.freight_hartwig_steel.title,Steel for the furnace,Stahl für den Ofen
+order.freight_hartwig_steel.desc,"Ten steel bales. 'Clean ones, please, not your neighbour's garden fence.'","Zehn Stahlballen. „Saubere bitte, nicht den Gartenzaun vom Nachbarn.“"
+order.freight_lindner_copper.title,Copper for the smelter,Kupfer für die Hütte
+order.freight_lindner_copper.desc,Eight copper bales. Lindner pays well and counts twice.,Acht Kupferballen. Lindner zahlt gut und zählt doppelt.
+order.freight_ferro_alu.title,Aluminium and car bales,Aluminium und Autopakete
+order.freight_ferro_alu.desc,Six aluminium bales and two car bales for the foundry's new line.,Sechs Aluminiumballen und zwei Autopakete für die neue Linie der Gießerei.
+order.freight_holm_wood.title,Wood for chipboard,Holz für Spanplatten
+order.freight_holm_wood.desc,"Twelve wood bundles. 'Nails are fine, we have magnets.'","Zwölf Holzbündel. „Nägel sind egal, wir haben Magnete.“"
+order.freight_hartwig_cars.title,Old cars for new steel,Alte Autos für neuen Stahl
+order.freight_hartwig_cars.desc,Four car bales and six steel bales.,Vier Autopakete und sechs Stahlballen.
+order.freight_nordpark_mixed.title,A bit of everything,Von allem etwas
+order.freight_nordpark_mixed.desc,"Four bales each of steel, copper and wood for the park's sorting hall.","Je vier Ballen Stahl, Kupfer und Holz für die Sortierhalle im Park."
+scrappy.journal.hired_mira,Mira and the truck.,Mira und der LKW.
+scrappy.journal.truck_trip,Truck trips: {count}.,LKW-Fahrten: {count}.
+scrappy.journal.level_4,Scrapstead Recycling & Logistics.,Scrapstead Recycling & Logistik.
+scrappy.topic.recall_mira.1,"When Mira came, she walked round the truck three times before she said hello to anybody.","Als Mira kam, ist sie dreimal um den LKW gelaufen, bevor sie irgendwem Hallo gesagt hat."
+scrappy.topic.recall_mira.2,I respect that. I'd walk round a new paint bucket too.,Das respektiere ich. Ich würde auch dreimal um einen neuen Farbeimer laufen.
+scrappy.topic.recall_first_truck.1,Remember the first truck trip? I waved until it was round the corner.,"Weißt du noch, die erste LKW-Fahrt? Ich hab gewinkt, bis er um die Ecke war."
+scrappy.topic.recall_first_truck.2,Walt's bales used to go in a wheelbarrow. Ours go on the motorway.,Walts Ballen fuhren in der Schubkarre. Unsere fahren auf der Landstraße.

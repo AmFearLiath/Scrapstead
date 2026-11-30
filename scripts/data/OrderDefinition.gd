@@ -22,6 +22,9 @@ extends Resource
 ## Play minutes before a repeatable order can be offered again after completion or expiry.
 @export_range(0.0, 1440.0) var cooldown_minutes: float = 2.0
 @export var unlock_conditions: PackedStringArray = []
+## Big order from the industrial estate (docs/freight-truck.md): only the
+## company truck delivers it, never the counter.
+@export var freight: bool = false
 
 
 ## Whether all unlock conditions hold for the current game state.

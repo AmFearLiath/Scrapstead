@@ -112,7 +112,7 @@ func test_hanna_arrives_after_juri_and_a_press() -> void:
 	_place_press(scene)
 	await wait_process_frames(2)
 	check_eq(hanna.get_presence(), YardWorker.Presence.AVAILABLE, "she shows up once a press stands")
-	check(scene.get_staff().size() == 3, "three workers in the scene (Ole waits for a wreck bay)")
+	check(scene.get_staff().size() == 4, "four workers in the scene (Ole and Mira wait for their turn)")
 	check_eq(scene.worker3.get_presence(), YardWorker.Presence.ABSENT, "Ole not yet")
 	_credit(scene, hanna.profile.hire_fee)
 	check(hanna.hire()["success"], "Hanna hired")

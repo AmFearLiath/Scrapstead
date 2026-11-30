@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -47,6 +47,8 @@ func _run() -> void:
 			await _scrappy_life_shots(scene, scene.get_node("Player"))
 		elif _only == "memory":
 			await _scrappy_memory_shots(scene, scene.get_node("Player"))
+		elif _only == "freight":
+			await _freight_shots(scene, scene.get_node("Player"))
 		else:
 			await _material_shots(scene, scene.get_node("Player"))
 		quit()
@@ -789,6 +791,59 @@ func _staff3_shots(scene: Node, player: Node3D) -> void:
 	scene.get_node("GameplayCamera")._target_zoom = 17.0
 	await _wait_for(func() -> bool: return false, 1.5)
 	await _shot("62w_three_workers")
+
+
+## Business level 4 (docs/freight-truck.md): the loading dock with the truck
+## and bales, the truck on its way to the gate, the big orders on the board
+## and the gate sign of level 4.
+func _freight_shots(scene: Node, player: Node3D) -> void:
+	var placed: PlacedObjects = scene.get_placed()
+	for level: int in [1, 2, 3, 4]:
+		scene._story.set_flag("business_level_%d" % level)
+	scene.get_wallet().credit(6000, "capture-freight", "test")
+	var upgrades: UpgradeProgress = scene.get_upgrades()
+	for ware: String in ["yard_entrance", "company_truck"]:
+		if not upgrades.is_owned(ware):
+			upgrades.purchase(ware, scene.get_wallet())
+	var uid: String = _place_free(placed, "loading_dock", Vector2i(30, -24), Callable())
+	if uid.is_empty():
+		print("capture: no place for the dock")
+		return
+	var dock: LoadingDock = placed.get_node_for(uid) as LoadingDock
+	var catalog: ItemCatalog = load("res://data/items/item_catalog.tres")
+	var item_scene: PackedScene = load("res://scenes/interaction/ScrapItem.tscn")
+	for item_id: String in ["bale_steel", "bale_copper", "bale_steel", "bale_wood", "bale_aluminium", "bale_steel"]:
+		var bale: ScrapItem = item_scene.instantiate()
+		bale.object_id = "capture_bale_%d" % randi()
+		bale.definition = catalog.get_definition(item_id)
+		scene.add_child(bale)
+		dock.accept_item(bale)
+	var mira: YardWorker = scene.worker4
+	if mira.get_presence() == YardWorker.Presence.ABSENT:
+		mira.arrive()
+	mira.hire()
+	player.place(dock.get_driver_spot() + Vector3(-2.5, 0.1, 2.5), PI * 0.8)
+	scene.get_node("GameplayCamera")._target_zoom = 11.0
+	await _wait_for(func() -> bool: return false, 1.5)
+	await _shot("63a_loading_dock")
+	dock.request_departure()
+	await _wait_for(func() -> bool: return dock.is_truck_away(), 30.0)
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("63b_truck_leaves")
+	scene.yard_orders.refresh_offers()
+	scene.order_board_panel.open(scene.yard_orders, catalog)
+	await _frames(30)
+	await _shot("63c_big_orders")
+	scene.order_board_panel.close()
+	await _frames(5)
+	var business: YardBusiness = scene.get_node_or_null("Business") as YardBusiness
+	if business != null:
+		business.progress._level = 4
+		business._update_sign()
+		player.place(Vector3(10.6, 0.1, -1.2), PI * 0.85)
+		scene.get_node("GameplayCamera")._target_zoom = 6.0
+		await _wait_for(func() -> bool: return false, 1.2)
+		await _shot("63d_sign_level_4")
 
 
 ## Scrappy's modules (docs/scrappy-modules.md): the rebuild panel and three

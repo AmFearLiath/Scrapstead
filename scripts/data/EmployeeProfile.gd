@@ -51,6 +51,8 @@ extends Resource
 ## another worker that must be hired, a placeable that must stand in the yard.
 @export var requires_hired: String = ""
 @export var requires_placed: String = ""
+## A catalog ware that must be owned (Mira: the company truck).
+@export var requires_owned: String = ""
 
 
 func validate() -> PackedStringArray:

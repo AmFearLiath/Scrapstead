@@ -17,6 +17,8 @@ signal orders_changed
 ## Office container (docs/yard-buildings.md): more orders at once, new
 ## offers sooner. Set by the scene.
 var extra_slots: int = 0
+## Big orders (docs/freight-truck.md) have slots of their own.
+const FREIGHT_SLOTS := 2
 var offer_factor: float = 1.0
 
 var _story: StoryState
@@ -90,9 +92,9 @@ func refresh_offers() -> bool:
 		return false
 	var added: bool = false
 	for definition: OrderDefinition in table.orders:
-		if _offered.size() >= table.max_offered:
-			break
 		if definition == null or not _is_eligible_for_offer(definition):
+			continue
+		if _count_offered(definition.freight) >= (FREIGHT_SLOTS if definition.freight else table.max_offered):
 			continue
 		_offered.append(definition.id)
 		order_offered.emit(definition.id)
@@ -106,10 +108,10 @@ func refresh_offers() -> bool:
 func accept_order(order_id: String) -> bool:
 	if table == null or not _offered.has(order_id):
 		return false
-	if _active.size() >= table.max_active + extra_slots:
-		return false
 	var definition: OrderDefinition = table.get_definition(order_id)
 	if definition == null:
+		return false
+	if not can_accept_kind(definition.freight):
 		return false
 	_offered.erase(order_id)
 	var delivered: Dictionary = {}
@@ -128,6 +130,30 @@ func accept_order(order_id: String) -> bool:
 
 func get_max_active() -> int:
 	return (table.max_active if table != null else 0) + extra_slots
+
+
+## Accepted orders of one kind (neighbour orders or big orders).
+func count_active(freight: bool) -> int:
+	var count: int = 0
+	for entry: Dictionary in _active:
+		var definition: OrderDefinition = table.get_definition(str(entry["id"])) if table != null else null
+		if definition != null and definition.freight == freight:
+			count += 1
+	return count
+
+
+## Whether another order of this kind can be accepted now.
+func can_accept_kind(freight: bool) -> bool:
+	return count_active(freight) < (FREIGHT_SLOTS if freight else get_max_active())
+
+
+func _count_offered(freight: bool) -> int:
+	var count: int = 0
+	for order_id: String in _offered:
+		var definition: OrderDefinition = table.get_definition(order_id)
+		if definition != null and definition.freight == freight:
+			count += 1
+	return count
 
 
 func get_offered_orders() -> Array[OrderDefinition]:
@@ -169,12 +195,102 @@ func needs_item(item_id: String) -> bool:
 		return false
 	for active_entry: Dictionary in _active:
 		var definition: OrderDefinition = table.get_definition(str(active_entry["id"]))
-		if definition == null:
+		if definition == null or definition.freight:
 			continue
 		var targets: Dictionary = definition.get_target_counts()
 		if int(targets.get(item_id, 0)) > int((active_entry.get("delivered", {}) as Dictionary).get(item_id, 0)):
 			return true
 	return false
+
+
+## How many of this item active big orders still need.
+func freight_need(item_id: String) -> int:
+	var need: int = 0
+	for entry: Dictionary in _freight_entries():
+		var definition: OrderDefinition = table.get_definition(str(entry["id"]))
+		var delivered: Dictionary = entry["delivered"]
+		need += maxi(int(definition.get_target_counts().get(item_id, 0)) - int(delivered.get(item_id, 0)), 0)
+	return need
+
+
+## Whether these items (at most `limit` of them used) finish an active big order.
+func freight_completable(item_ids: Array, limit: int = 999) -> bool:
+	for entry: Dictionary in _freight_entries():
+		var definition: OrderDefinition = table.get_definition(str(entry["id"]))
+		var delivered: Dictionary = entry["delivered"]
+		var missing: int = 0
+		var fits: bool = true
+		var targets: Dictionary = definition.get_target_counts()
+		for item_id: String in targets:
+			var rest: int = int(targets[item_id]) - int(delivered.get(item_id, 0))
+			if rest <= 0:
+				continue
+			missing += rest
+			if item_ids.count(item_id) < rest:
+				fits = false
+				break
+		if fits and missing > 0 and missing <= limit:
+			return true
+	return false
+
+
+## The company truck is back (docs/freight-truck.md): its load goes to active
+## big orders first (oldest first, partial deliveries count). Returns
+## {"consumed": item ids used, "remaining": item ids left over, "credits",
+## "completed": order ids, "progressed": order ids}.
+func deliver_freight(item_ids: Array, wallet: Wallet) -> Dictionary:
+	var remaining: Array[String] = []
+	for item_id: Variant in item_ids:
+		remaining.append(str(item_id))
+	var consumed: Array[String] = []
+	var credits: int = 0
+	var completed: Array[String] = []
+	var progressed: Array[String] = []
+	for entry: Dictionary in _freight_entries():
+		var order_id: String = str(entry["id"])
+		var definition: OrderDefinition = table.get_definition(order_id)
+		var targets: Dictionary = definition.get_target_counts()
+		var delivered: Dictionary = entry["delivered"]
+		var took: bool = false
+		for item_id: String in targets:
+			while int(delivered.get(item_id, 0)) < int(targets[item_id]) and remaining.has(item_id):
+				remaining.erase(item_id)
+				consumed.append(item_id)
+				delivered[item_id] = int(delivered.get(item_id, 0)) + 1
+				took = true
+		if not took:
+			continue
+		var done: bool = true
+		for item_id: String in targets:
+			if int(delivered.get(item_id, 0)) < int(targets[item_id]):
+				done = false
+		if done:
+			credits += definition.reward_credits
+			if wallet != null:
+				wallet.credit(definition.reward_credits, wallet.next_transaction_id("order"), "ui.ledger.freight")
+			_completed[order_id] = int(_completed.get(order_id, 0)) + 1
+			_remove_active(order_id)
+			_start_cooldown(order_id)
+			completed.append(order_id)
+			order_completed.emit(order_id, definition.reward_credits)
+		else:
+			progressed.append(order_id)
+			order_progressed.emit(order_id, delivered.duplicate())
+	if not consumed.is_empty():
+		orders_changed.emit()
+	return {"consumed": consumed, "remaining": remaining, "credits": credits, "completed": completed,
+		"progressed": progressed}
+
+
+func _freight_entries() -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	if table == null:
+		return entries
+	for entry: Dictionary in _active:
+		var definition: OrderDefinition = table.get_definition(str(entry["id"]))
+		if definition != null and definition.freight:
+			entries.append(entry)
+	return entries
 
 
 ## Delivers matching ScrapItems (e.g. carried by an employee) to active orders.
@@ -191,7 +307,7 @@ func deliver_items(items: Array[ScrapItem], wallet: Wallet) -> Dictionary:
 	for active_entry: Dictionary in _active.duplicate():
 		var order_id: String = str(active_entry["id"])
 		var definition: OrderDefinition = table.get_definition(order_id)
-		if definition == null:
+		if definition == null or definition.freight:
 			continue
 		var targets: Dictionary = definition.get_target_counts()
 		var delivered: Dictionary = active_entry["delivered"]
@@ -246,7 +362,7 @@ func preview_delivery(inventory: CarryInventory, catalog: ItemCatalog, skip: Dic
 		for active_entry: Dictionary in _active:
 			var order_id: String = str(active_entry["id"])
 			var definition: OrderDefinition = table.get_definition(order_id)
-			if definition == null or skip.has(order_id):
+			if definition == null or definition.freight or skip.has(order_id):
 				continue
 			var targets: Dictionary = definition.get_target_counts()
 			var already: Dictionary = active_entry.get("delivered", {})

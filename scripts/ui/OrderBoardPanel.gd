@@ -59,9 +59,20 @@ func _refresh() -> void:
 		child.queue_free()
 	if _orders == null or _orders.table == null:
 		return
-	var active: Array[Dictionary] = _orders.get_active_orders()
-	var offered: Array[OrderDefinition] = _orders.get_offered_orders()
-	var can_accept: bool = active.size() < _orders.get_max_active()
+	var active: Array[Dictionary] = []
+	var freight_active: Array[Dictionary] = []
+	for entry: Dictionary in _orders.get_active_orders():
+		if (entry["definition"] as OrderDefinition).freight:
+			freight_active.append(entry)
+		else:
+			active.append(entry)
+	var offered: Array[OrderDefinition] = []
+	var freight_offered: Array[OrderDefinition] = []
+	for definition: OrderDefinition in _orders.get_offered_orders():
+		if definition.freight:
+			freight_offered.append(definition)
+		else:
+			offered.append(definition)
 
 	_add_section_header(tr("ui.orders.section.active"))
 	if active.is_empty():
@@ -75,12 +86,24 @@ func _refresh() -> void:
 		_add_empty_note(tr("ui.orders.none_offered"))
 	else:
 		for definition: OrderDefinition in offered:
-			_rows.add_child(_make_offered_row(definition, can_accept))
+			_rows.add_child(_make_offered_row(definition, _orders.can_accept_kind(false)))
+
+	# Big orders from the industrial estate (docs/freight-truck.md).
+	if not freight_active.is_empty() or not freight_offered.is_empty():
+		_add_section_header(tr("ui.orders.section.freight"))
+		_add_empty_note(tr("ui.orders.freight_note"))
+		for entry: Dictionary in freight_active:
+			_rows.add_child(_make_active_row(entry))
+		for definition: OrderDefinition in freight_offered:
+			_rows.add_child(_make_offered_row(definition, _orders.can_accept_kind(true)))
 
 	_footer.text = tr("ui.orders.active_count").format({
 		"active": active.size(),
 		"max": _orders.get_max_active(),
 	})
+	if not freight_active.is_empty() or not freight_offered.is_empty():
+		_footer.text += "  •  " + tr("ui.orders.freight_count").format({"active": freight_active.size(),
+			"max": YardOrders.FREIGHT_SLOTS})
 
 
 func _add_section_header(text: String) -> void:

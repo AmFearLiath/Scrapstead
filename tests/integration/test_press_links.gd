@@ -78,7 +78,7 @@ func test_data_is_valid_and_translated() -> void:
 		check(bale.carry_size < group.pieces_per_bale, "%s bale saves basket room" % group.id)
 		check(tr(group.name_key) != group.name_key, "%s named" % group.id)
 	var placeable: PlaceableDefinition = load("res://data/placeables/scrap_press.tres")
-	check_eq(placeable.level_limits[placeable.level_limits.size() - 1], 5, "up to five presses at the top level")
+	check_eq(placeable.level_limits[placeable.level_limits.size() - 1], 6, "up to six presses at the top level")
 	var kinds: Array = []
 	for port: Dictionary in placeable.ports:
 		kinds.append(port["kind"])

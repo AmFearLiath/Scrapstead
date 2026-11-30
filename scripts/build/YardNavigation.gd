@@ -37,7 +37,8 @@ func rebuild(static_solid: Dictionary, footprints: Dictionary) -> void:
 
 
 func is_ready() -> bool:
-	return region.has_area() and not _astar.is_dirty()
+	# Before the first rebuild the grid itself has no area yet.
+	return region.has_area() and _astar.region.has_area() and not _astar.is_dirty()
 
 
 func is_solid(cell: Vector2i) -> bool:

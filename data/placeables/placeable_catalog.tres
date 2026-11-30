@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://data/placeables/workshop.tres" id="24"]
 [ext_resource type="Resource" path="res://data/placeables/office_container.tres" id="25"]
 [ext_resource type="Resource" path="res://data/placeables/scrappy_charger.tres" id="26"]
+[ext_resource type="Resource" path="res://data/placeables/loading_dock.tres" id="27"]
 [ext_resource type="Resource" path="res://data/placeables/storage_pallets.tres" id="5"]
 [ext_resource type="Resource" path="res://data/placeables/storage_crates.tres" id="6"]
 [ext_resource type="Resource" path="res://data/placeables/storage_barrels.tres" id="7"]
@@ -30,4 +31,4 @@
 
 [resource]
 script = ExtResource("1_catalog")
-placeables = Array[ExtResource("1_def")]([ExtResource("2"), ExtResource("3"), ExtResource("22"), ExtResource("4"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])
+placeables = Array[ExtResource("1_def")]([ExtResource("2"), ExtResource("3"), ExtResource("22"), ExtResource("4"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("27"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])

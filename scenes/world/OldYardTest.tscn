@@ -68,6 +68,7 @@
 [ext_resource type="PackedScene" path="res://scenes/staff/YardWorker.tscn" id="70_worker"]
 [ext_resource type="PackedScene" path="res://scenes/staff/Hanna.tscn" id="70_hanna"]
 [ext_resource type="PackedScene" path="res://scenes/staff/Ole.tscn" id="70b_ole"]
+[ext_resource type="PackedScene" path="res://scenes/staff/Mira.tscn" id="70c_mira"]
 [ext_resource type="Script" path="res://scripts/ui/ScrappyPanel.gd" id="70c_scrappy_panel"]
 [ext_resource type="PackedScene" path="res://ui/interaction/StaffPanel.tscn" id="71_staff_panel"]
 [ext_resource type="Script" path="res://scripts/build/PlacedObjects.gd" id="77_placed_script"]
@@ -97,7 +98,7 @@ roughness = 0.9
 material = SubResource("reserved_material")
 size = Vector3(1.2, 0.42, 0.04)
 
-[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "expansion", "yard_orders", "worker", "worker2", "worker3", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "order_board_panel", "settings_panel", "business", "intake_panel", "scrappy_panel")]
+[node name="OldYardTest" type="Node3D" unique_id=1756386812 node_paths=PackedStringArray("player", "player_start", "camera_rig", "world_objects_root", "interaction_prompt", "feedback_toast", "inspect_panel", "sell_panel", "catalog_panel", "pause_menu", "economy_hud", "controls_hint", "debug_overlay", "fx", "sound_fx", "scrappy", "story_director", "letter_panel", "task_notes", "speech_bubble", "deliveries", "yard_stashes", "expansion", "yard_orders", "worker", "worker2", "worker3", "worker4", "placed", "nail_heap", "reserved_sign", "build_mode", "build_menu", "staff_panel", "staff_bubble", "task_list_panel", "order_board_panel", "settings_panel", "business", "intake_panel", "scrappy_panel")]
 script = ExtResource("1_controller")
 player = NodePath("Player")
 player_start = NodePath("PlayerStart")
@@ -110,6 +111,7 @@ yard_orders = NodePath("YardOrders")
 worker = NodePath("Staff/YardWorker")
 worker2 = NodePath("Staff/Hanna")
 worker3 = NodePath("Staff/Ole")
+worker4 = NodePath("Staff/Mira")
 placed = NodePath("Placed")
 nail_heap = NodePath("NailHeap")
 reserved_sign = NodePath("ReservedSign")
@@ -504,6 +506,30 @@ transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 6.3, 0, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -1.4)
 wait_spot = NodePath("../OleWaitSpot")
 rest_spot = NodePath("../OleRestSpot")
+route_root = NodePath("../Route")
+counter_spot = NodePath("../CounterSpot")
+dismantle_station = NodePath("../../TestObjects/DismantleStation")
+station_route_root = NodePath("../StationRoute")
+station_spot = NodePath("../StationSpot")
+cart_route_root = NodePath("../CartRoute")
+cart_spot = NodePath("../CartSpot")
+cart_display = NodePath("../../DeliveryArea/upgrade_handcart")
+cart_scene = ExtResource("73_cart_model")
+crowbar_spot = NodePath("../CrowbarSpot")
+crowbar_display = NodePath("../../DeliveryArea/tool_crowbar")
+hoist_spot = NodePath("../HoistSpot")
+hoist_display = NodePath("../../DeliveryArea/tool_hoist")
+
+[node name="MiraWaitSpot" type="Marker3D" parent="Staff"]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 2.6, 0, -1.8)
+
+[node name="MiraRestSpot" type="Marker3D" parent="Staff"]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 7.2, 0, -4.5)
+
+[node name="Mira" parent="Staff" node_paths=PackedStringArray("wait_spot", "rest_spot", "route_root", "counter_spot", "dismantle_station", "station_route_root", "station_spot", "cart_route_root", "cart_spot", "cart_display", "crowbar_spot", "crowbar_display", "hoist_spot", "hoist_display") instance=ExtResource("70c_mira")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -1.8)
+wait_spot = NodePath("../MiraWaitSpot")
+rest_spot = NodePath("../MiraRestSpot")
 route_root = NodePath("../Route")
 counter_spot = NodePath("../CounterSpot")
 dismantle_station = NodePath("../../TestObjects/DismantleStation")

@@ -118,6 +118,12 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 - Juri und Hanna bringen Brechstange und Flaschenzug zurück, sobald die nächste
   Arbeit sie nicht braucht.
 
+### Stufe 4, Teil 1: Verladerampe, LKW und Großaufträge
+- Fünfte Betriebsstufe „Scrapstead Recycling & Logistik“. Verladerampe, Firmen-LKW
+  und Fahrerin Mira: Sie lädt die Ballen auf und fährt sie ins Industriegebiet
+  (25 % über Tresenpreis). Sechs Großaufträge, die nur der LKW liefert. Mehr
+  Maschinen je Stufe. [freight-truck](../freight-truck.md)
+
 ### Scrappy S3: Gedächtnis
 - Ereignisgedächtnis in Ebenen, sechs Walt-Orte mit Fortsetzungen, Kontaktaufnahme
   mit Anlass („!“, E = Zuhören, Ignorieren ohne Nachteil), Running Gags mit echter

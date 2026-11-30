@@ -26,6 +26,8 @@ extends Node3D
 @export var worker2: YardWorker
 ## The third worker, Ole (docs/third-employee.md); optional.
 @export var worker3: YardWorker
+## Mira, the truck driver (docs/freight-truck.md).
+@export var worker4: YardWorker
 ## Objects the player placed in build mode (scripts/build/PlacedObjects.gd); optional.
 @export var placed: PlacedObjects
 ## Walt's nail heap (fixed in the yard), worked by the magnetic collector.
@@ -121,7 +123,8 @@ func _ready() -> void:
 	_restore_player(state.get("player", {}))
 	_restore_world_objects(state.get("world_objects", {}))
 	# The employee claims the items he carries before the basket is checked.
-	_setup_worker(state.get("employee", {}), state.get("employee2", {}), state.get("employee3", {}))
+	_setup_worker(state.get("employee", {}), state.get("employee2", {}), state.get("employee3", {}),
+		state.get("employee4", {}))
 	_setup_business(state.get("business", {}))
 	_restore_inventory(state.get("inventory", []))
 	_verify_storages()
@@ -265,6 +268,7 @@ func create_snapshot() -> Dictionary:
 		"employee": worker.get_save_state() if worker != null else {},
 		"employee2": worker2.get_save_state() if worker2 != null else {},
 		"employee3": worker3.get_save_state() if worker3 != null else {},
+		"employee4": worker4.get_save_state() if worker4 != null else {},
 		"placed": placed.get_save_state() if placed != null else {},
 		"business": business.get_save_state() if business != null else {},
 	}
@@ -346,6 +350,12 @@ func _create_economy(state: Dictionary) -> void:
 	_inventory = CarryInventory.new(item_catalog, _carry_capacity())
 	_upgrades.upgrade_purchased.connect(
 		func(_definition: UpgradeDefinition) -> void: _inventory.set_capacity(_carry_capacity()))
+	_upgrades.upgrade_purchased.connect(func(definition: UpgradeDefinition) -> void:
+		if definition.id != LoadingDock.TRUCK_WARE or placed == null:
+			return
+		for dock: Node3D in placed.get_nodes_of("loading_dock"):
+			(dock as LoadingDock).refresh_truck()
+		_check_staff_arrivals())
 
 
 func _carry_capacity() -> int:
@@ -1310,13 +1320,14 @@ func _staff_carries(object_id: String) -> bool:
 ## All yard workers of the scene, Juri first.
 func get_staff() -> Array[YardWorker]:
 	var staff: Array[YardWorker] = []
-	for member: YardWorker in [worker, worker2, worker3]:
+	for member: YardWorker in [worker, worker2, worker3, worker4]:
 		if member != null:
 			staff.append(member)
 	return staff
 
 
-func _setup_worker(saved: Dictionary, saved2: Dictionary = {}, saved3: Dictionary = {}) -> void:
+func _setup_worker(saved: Dictionary, saved2: Dictionary = {}, saved3: Dictionary = {},
+		saved4: Dictionary = {}) -> void:
 	_work_claims = WorkClaims.new()
 	for member: YardWorker in get_staff():
 		_work_claims.register(member)
@@ -1326,6 +1337,8 @@ func _setup_worker(saved: Dictionary, saved2: Dictionary = {}, saved3: Dictionar
 		_setup_one_worker(worker2, saved2)
 	if worker3 != null:
 		_setup_one_worker(worker3, saved3)
+	if worker4 != null:
+		_setup_one_worker(worker4, saved4)
 	_check_staff_arrivals()
 
 
@@ -1341,6 +1354,7 @@ func _setup_one_worker(member: YardWorker, saved: Dictionary) -> void:
 	member.storages_provider = _placed_storages
 	member.work_factor_provider = _work_factor_at
 	member.bays_provider = func() -> Array: return placed.get_nodes_of("wreck_bay") if placed != null else []
+	member.docks_provider = func() -> Array: return placed.get_nodes_of("loading_dock") if placed != null else []
 	member.fed_machine.connect(func(machine: Node3D, _count: int) -> void:
 		_dust(machine.global_position + Vector3(0, 1.0, 0), 5, 0.12)
 		_sound("clink", -10.0))
@@ -1397,6 +1411,8 @@ func _check_staff_arrivals() -> void:
 					ready = true
 		if ready and not profile.requires_placed.is_empty():
 			ready = placed != null and placed.count_placed(profile.requires_placed) > 0
+		if ready and not profile.requires_owned.is_empty():
+			ready = _upgrades != null and _upgrades.is_owned(profile.requires_owned)
 		if ready:
 			member.arrive()
 
@@ -1638,6 +1654,8 @@ func _adopt_yard() -> void:
 		[worker2.wait_spot if worker2 != null else null, "DropOffSpot"],
 		[worker3.rest_spot if worker3 != null else null, "DropOffSpot"],
 		[worker3.wait_spot if worker3 != null else null, "DropOffSpot"],
+		[worker4.rest_spot if worker4 != null else null, "DropOffSpot"],
+		[worker4.wait_spot if worker4 != null else null, "DropOffSpot"],
 		[worker.crowbar_spot, "DeliveryArea/tool_crowbar"], [worker.hoist_spot, "DeliveryArea/tool_hoist"]]
 	for link: Array in links:
 		var spot: Node3D = link[0]
@@ -1688,6 +1706,8 @@ func _on_object_placed(uid: String, node: Node3D) -> void:
 		_setup_press(node as ScrapPress, uid)
 	elif node is SortingMachine:
 		_setup_sorter(node as SortingMachine, uid)
+	elif node is LoadingDock:
+		_setup_loading_dock(node as LoadingDock, uid)
 	elif node is BalePallet:
 		_setup_bale_pallet(node as BalePallet, uid)
 	elif node is ScrapIntake:
@@ -1746,7 +1766,20 @@ func _chain_machines() -> Array[Node3D]:
 	for sorter: Node3D in placed.get_nodes_of("sorter"):
 		if not _linked_channels(sorter).is_empty():
 			machines.append(sorter)
+	# Bales go to the loading dock instead of the counter once a truck and a
+	# driver are there (docs/freight-truck.md).
+	if _driver_hired():
+		for dock: Node3D in placed.get_nodes_of("loading_dock"):
+			if (dock as LoadingDock).has_truck():
+				machines.append(dock)
 	return machines
+
+
+func _driver_hired() -> bool:
+	for member: YardWorker in get_staff():
+		if member.is_hired() and member.profile != null and member.profile.focus == "freight":
+			return true
+	return false
 
 
 ## What Juri may fetch from machines: bales on press trays, and pieces in
@@ -2006,6 +2039,39 @@ func _setup_intake(intake: ScrapIntake, uid: String) -> void:
 		_dust(intake.global_position + Vector3(0, 0.3, 0.2), 10, 0.2))
 
 
+## Loading dock and company truck (docs/freight-truck.md).
+func _setup_loading_dock(dock: LoadingDock, uid: String) -> void:
+	_setup_bale_pallet(dock, uid)
+	dock.placed = placed
+	dock.orders = yard_orders
+	dock.wallet = _wallet
+	dock.basket = _inventory
+	dock.truck_owned = func() -> bool: return _upgrades != null and _upgrades.is_owned(LoadingDock.TRUCK_WARE)
+	if worker4 != null and worker4.profile != null:
+		dock.driver_wage = worker4.profile.wage_per_item
+	dock.refresh_truck()
+	dock.truck_departed.connect(func(count: int) -> void:
+		_sound("van_horn", -8.0)
+		_dust(dock.global_position, 14, 0.3)
+		feedback_toast.show_message(tr("ui.dock.departed").format({"count": count,
+			"minutes": NumberFormat.decimal(dock.trip_seconds / 60.0, 1)})))
+	dock.truck_returned.connect(func(result: Dictionary) -> void:
+		_sound("van_horn", -10.0)
+		_sound("kaching", -6.0)
+		if fx != null:
+			fx.coins(dock.get_driver_spot(), 3 + int(result.get("net", 0)) / 40)
+		var line: String = tr("ui.dock.returned").format({"count": result["bales"], "sale": result["sale"],
+			"wage": result["wage"], "net": result["net"]})
+		for order_id: String in result.get("orders", []):
+			var definition: OrderDefinition = yard_orders.table.get_definition(order_id)
+			if definition != null:
+				line += "\n" + tr("ui.dock.order_done").format({"title": tr(definition.title_key),
+					"reward": definition.reward_credits})
+		feedback_toast.show_message(line, true)
+		if story_director != null:
+			story_director.remember("truck_trip", "long"))
+
+
 func _setup_bale_pallet(pallet: BalePallet, uid: String) -> void:
 	pallet.item_spawned.connect(_on_runtime_item_spawned)
 	pallet.item_removed.connect(func(object_id: String) -> void: _objects.erase(object_id))
@@ -2047,6 +2113,8 @@ func _build_protected() -> Array:
 			spots.append_array([worker2.wait_spot, worker2.rest_spot])
 		if worker3 != null:
 			spots.append_array([worker3.wait_spot, worker3.rest_spot])
+		if worker4 != null:
+			spots.append_array([worker4.wait_spot, worker4.rest_spot])
 		for spot: Node3D in spots:
 			if spot != null:
 				_protect_circle(cells, spot.global_position, 0.5, "route", owners, _fixture_uid_near(spot))

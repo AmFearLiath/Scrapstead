@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/LoadingDock.gd" id="1_dock"]
+[ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="2_catalog"]
+[ext_resource type="PackedScene" path="res://scenes/interaction/ScrapItem.tscn" id="3_item"]
+[ext_resource type="PackedScene" path="res://assets/models/loading_dock.glb" id="4_model"]
+[ext_resource type="PackedScene" path="res://assets/models/company_truck.glb" id="5_truck"]
+[ext_resource type="Script" path="res://scripts/world/DockControls.gd" id="6_controls"]
+
+[sub_resource type="BoxShape3D" id="truck_shape"]
+size = Vector3(2.3, 2.4, 6.2)
+
+[sub_resource type="BoxShape3D" id="ramp_shape"]
+size = Vector3(2.0, 0.7, 1.2)
+
+[sub_resource type="BoxShape3D" id="board_shape"]
+size = Vector3(0.8, 0.7, 0.3)
+
+[node name="LoadingDock" type="Node3D"]
+script = ExtResource("1_dock")
+truck_scene = ExtResource("5_truck")
+item_catalog = ExtResource("2_catalog")
+item_scene = ExtResource("3_item")
+capacity = 12
+
+[node name="Model" parent="." instance=ExtResource("4_model")]
+
+[node name="InputPort" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0.65, -3.3)
+
+[node name="TruckPark" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, -0.2)
+
+[node name="TruckExit" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 5.4)
+
+[node name="DriverSpot" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 3.95)
+
+[node name="TruckBody" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.2, -0.2)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TruckBody"]
+shape = SubResource("truck_shape")
+
+[node name="Ramp" type="StaticBody3D" parent="." node_paths=PackedStringArray("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.35, 2.9)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("6_controls")
+dock = NodePath("..")
+object_id = "loading_dock_ramp"
+name_key = "placeable.loading_dock.name"
+action_key = "ui.action.dock_unload"
+description_key = "placeable.loading_dock.description"
+highlight_radius = 1.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramp"]
+shape = SubResource("ramp_shape")
+
+[node name="Board" type="StaticBody3D" parent="." node_paths=PackedStringArray("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 1.4, 3.35)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("6_controls")
+dock = NodePath("..")
+role = 1
+object_id = "loading_dock_board"
+name_key = "yard.dock_board"
+action_key = "ui.action.dock_departure"
+description_key = "placeable.loading_dock.description"
+highlight_radius = 0.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Board"]
+shape = SubResource("board_shape")
+
+[node name="BoardLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 1.45, 3.39)
+pixel_size = 0.006
+modulate = Color(0.95, 0.75, 0.3, 1)
+font_size = 40
+outline_size = 0
+text = "8"
+
+[node name="Slots" type="Node3D" parent="."]
+
+[node name="Slot0" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.62, -2.9)
+
+[node name="Slot1" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0.62, -2.9)
+
+[node name="Slot2" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.62, -2.15)
+
+[node name="Slot3" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0.62, -2.15)
+
+[node name="Slot4" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.62, -1.4)
+
+[node name="Slot5" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0.62, -1.4)
+
+[node name="Slot6" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.62, -0.65)
+
+[node name="Slot7" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0.62, -0.65)
+
+[node name="Slot8" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.62, 0.1)
+
+[node name="Slot9" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0.62, 0.1)
+
+[node name="Slot10" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.62, 0.85)
+
+[node name="Slot11" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0.62, 0.85)
+
+[node name="Slot12" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.62, 1.6)
+
+[node name="Slot13" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0.62, 1.6)
+
+[node name="Slot14" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.62, 2.35)
+
+[node name="Slot15" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0.62, 2.35)

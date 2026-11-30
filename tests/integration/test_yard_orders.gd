@@ -55,12 +55,14 @@ func test_order_table_valid_and_translated() -> void:
 				has_bale = true
 			else:
 				has_loose = true
+		# Big orders (docs/freight-truck.md) pay above the truck's wholesale
+		# price (+25 %), up to 80 % above the counter.
 		# Balance pass 29.11. (docs/balance-report.md): an order beats the best
 		# way to sell the same goods, pressed included.
-		var min_reward: int = ceili(direct_value * 1.10)
-		var max_reward: int = floori(direct_value * 1.40)
+		var min_reward: int = ceili(direct_value * (1.26 if def.freight else 1.10))
+		var max_reward: int = floori(direct_value * (1.8 if def.freight else 1.40))
 		check(def.reward_credits >= min_reward and def.reward_credits <= max_reward,
-			"%s reward %d within 10-40%% above best sale %.1f (%d..%d)" % [def.id, def.reward_credits, direct_value, min_reward, max_reward])
+			"%s reward %d within its band above best sale %.1f (%d..%d)" % [def.id, def.reward_credits, direct_value, min_reward, max_reward])
 		for locale: String in ["de", "en"]:
 			TranslationServer.set_locale(locale)
 			for key: String in [def.client_key, def.title_key, def.description_key]:

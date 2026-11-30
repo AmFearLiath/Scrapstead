@@ -40,6 +40,7 @@ events = {
 "business_level_1": {"count": 2, "once": true, "priority": true, "sequence": true},
 "business_level_2": {"count": 2, "once": true, "priority": true, "sequence": true},
 "business_level_3": {"count": 2, "once": true, "priority": true, "sequence": true},
+"business_level_4": {"count": 2, "once": true, "priority": true, "sequence": true},
 "first_bale": {"count": 2, "once": true, "priority": true, "sequence": true},
 "pickup": {"chance": 0.22, "cooldown": 35.0, "count": 5},
 "pickup_valuable": {"chance": 1.0, "cooldown": 60.0, "count": 2},

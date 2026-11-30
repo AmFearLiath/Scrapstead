@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OrderTable" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="OrderTable" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/OrderTable.gd" id="1_table"]
 [ext_resource type="Script" path="res://scripts/data/OrderDefinition.gd" id="2_def"]
@@ -252,9 +252,123 @@ repeatable = true
 cooldown_minutes = 5.0
 unlock_conditions = PackedStringArray("placed:wreck_bay")
 
+[sub_resource type="Resource" id="order_freight_hartwig_steel"]
+script = ExtResource("2_def")
+id = "order_freight_hartwig_steel"
+client_key = "industry.hartwig"
+title_key = "order.freight_hartwig_steel.title"
+description_key = "order.freight_hartwig_steel.desc"
+targets = Array[Dictionary]([{
+"count": 10,
+"item": "bale_steel"
+}])
+reward_credits = 380
+time_limit_minutes = 40.0
+repeatable = true
+cooldown_minutes = 8.0
+unlock_conditions = PackedStringArray("owns:company_truck")
+freight = true
+
+[sub_resource type="Resource" id="order_freight_lindner_copper"]
+script = ExtResource("2_def")
+id = "order_freight_lindner_copper"
+client_key = "industry.lindner"
+title_key = "order.freight_lindner_copper.title"
+description_key = "order.freight_lindner_copper.desc"
+targets = Array[Dictionary]([{
+"count": 8,
+"item": "bale_copper"
+}])
+reward_credits = 520
+time_limit_minutes = 40.0
+repeatable = true
+cooldown_minutes = 8.0
+unlock_conditions = PackedStringArray("owns:company_truck")
+freight = true
+
+[sub_resource type="Resource" id="order_freight_ferro_alu"]
+script = ExtResource("2_def")
+id = "order_freight_ferro_alu"
+client_key = "industry.ferro"
+title_key = "order.freight_ferro_alu.title"
+description_key = "order.freight_ferro_alu.desc"
+targets = Array[Dictionary]([{
+"count": 6,
+"item": "bale_aluminium"
+}, {
+"count": 2,
+"item": "bale_car"
+}])
+reward_credits = 500
+time_limit_minutes = 45.0
+repeatable = true
+cooldown_minutes = 8.0
+unlock_conditions = PackedStringArray("owns:company_truck")
+freight = true
+
+[sub_resource type="Resource" id="order_freight_holm_wood"]
+script = ExtResource("2_def")
+id = "order_freight_holm_wood"
+client_key = "industry.holm"
+title_key = "order.freight_holm_wood.title"
+description_key = "order.freight_holm_wood.desc"
+targets = Array[Dictionary]([{
+"count": 12,
+"item": "bale_wood"
+}])
+reward_credits = 340
+time_limit_minutes = 40.0
+repeatable = true
+cooldown_minutes = 8.0
+unlock_conditions = PackedStringArray("owns:company_truck")
+freight = true
+
+[sub_resource type="Resource" id="order_freight_hartwig_cars"]
+script = ExtResource("2_def")
+id = "order_freight_hartwig_cars"
+client_key = "industry.hartwig"
+title_key = "order.freight_hartwig_cars.title"
+description_key = "order.freight_hartwig_cars.desc"
+targets = Array[Dictionary]([{
+"count": 4,
+"item": "bale_car"
+}, {
+"count": 6,
+"item": "bale_steel"
+}])
+reward_credits = 560
+time_limit_minutes = 50.0
+repeatable = true
+cooldown_minutes = 8.0
+unlock_conditions = PackedStringArray("owns:company_truck")
+freight = true
+
+[sub_resource type="Resource" id="order_freight_nordpark_mixed"]
+script = ExtResource("2_def")
+id = "order_freight_nordpark_mixed"
+client_key = "industry.nordpark"
+title_key = "order.freight_nordpark_mixed.title"
+description_key = "order.freight_nordpark_mixed.desc"
+targets = Array[Dictionary]([{
+"count": 4,
+"item": "bale_steel"
+}, {
+"count": 4,
+"item": "bale_copper"
+}, {
+"count": 4,
+"item": "bale_wood"
+}])
+reward_credits = 520
+time_limit_minutes = 45.0
+repeatable = true
+cooldown_minutes = 8.0
+unlock_conditions = PackedStringArray("owns:company_truck")
+freight = true
+
 [resource]
 script = ExtResource("1_table")
 max_offered = 3
 max_active = 3
 offer_interval_seconds = 45.0
-orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01"), SubResource("order_pohl_bright_copper_01"), SubResource("order_anon_bright_copper_02"), SubResource("order_kessler_alu_01"), SubResource("order_anon_car_bale_01"), SubResource("order_krull_battery_01")])
+orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01"), SubResource("order_pohl_bright_copper_01"), SubResource("order_anon_bright_copper_02"), SubResource("order_kessler_alu_01"), SubResource("order_anon_car_bale_01"), SubResource("order_krull_battery_01"), SubResource("order_freight_hartwig_steel"), SubResource("order_freight_lindner_copper"), SubResource("order_freight_ferro_alu"), SubResource("order_freight_holm_wood"), SubResource("order_freight_hartwig_cars"), SubResource("order_freight_nordpark_mixed")])

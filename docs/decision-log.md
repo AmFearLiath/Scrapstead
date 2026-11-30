@@ -1027,3 +1027,9 @@ Referenz: [Scrappy S1](scrappy-modules.md).
 ## 30.11.2026 — Scrappy S2 und S3: Eigenleben und Gedächtnis
 
 **Beschluss (Wunsch des Nutzers, Reihenfolge S1 → S2 → S3):** Scrappy bekommt eigene Tätigkeiten (Besuche, Kronkorken-Turm, Lieblingsplatz), einen Akku nur als Komfort (leer = Module pausieren, Ladestation optional) und einen Regler für seine Eigeninitiative. Sein Gedächtnis ist ereignisbasiert mit vier Ebenen; Walt-Erinnerungen sind geschützt. Er spricht den Spieler nur mit Anlass an (reifes Thema, Spieler steht in der Nähe), zeigt das mit einem „!“, und Ignorieren hat keinen Nachteil außer, dass er sich seltener meldet. Kein Freundschaftsbalken (Konzept Abschnitt 7).
+
+## 30.11.2026 — Stufe 4 in zwei Teilen, LKW nur mit Fahrerin
+
+**Beschluss (Wunsch des Nutzers):** Stufe 4 „Imperium“ kommt in zwei Teilen: zuerst LKW, Fahrerin und Großaufträge (I1), danach die zweite Erweiterungsfläche (I2). Der Firmen-LKW fährt nur mit Fahrerin. Sie belädt ihn an der Rampe, fährt ins Industriegebiet und bringt das Geld zurück. Der Spieler steuert ihn nie (Konzept: keine direkte Fahrzeugsteuerung). Großaufträge liefert nur der LKW, sie haben eigene Plätze neben den Nachbarsaufträgen.
+
+Referenz: [Stufe 4, Teil 1](freight-truck.md).

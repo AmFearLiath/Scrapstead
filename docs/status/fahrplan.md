@@ -38,7 +38,8 @@ Danach folgt Phase 5 (Region).
 | S2 | **Scrappy: Eigenleben** (Lieblingsplätze, Projekt, Ladestation, Gesten, [scrappy-life](../scrappy-life.md)) | ✅ 30.11. |
 | S3 | **Scrappy: Gedächtnis und Erinnerungen** ([scrappy-memory](../scrappy-memory.md)) | ✅ 30.11. |
 | B4b | **Betriebsgebäude** mit Reichweite: Pausencontainer, Werkstatt, Bürocontainer ([yard-buildings](../yard-buildings.md)) | ✅ 30.11. |
-| B5 | **Zweite Erweiterung** und dritte Rolle (Fahrer) als Brücke zur Region – erst, wenn der Hof voll ist | offen |
+| I1 | **Stufe 4 „Imperium“, Teil 1:** Verladerampe, Firmen-LKW, Fahrerin Mira, Großaufträge aus dem Industriegebiet ([freight-truck](../freight-truck.md)) | ✅ 30.11. |
+| B5/I2 | **Zweite Erweiterung** als Brücke zur Region – erst, wenn der Hof voll ist | offen |
 
 ---
 

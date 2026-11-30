@@ -28,6 +28,7 @@ MODELS = {
     "cable_stripper": "cable_stripper",
     "wreck_bay": "wreck_bay_preview",
     "car_press": "car_press",
+    "loading_dock": "loading_dock_preview",
     "break_container": "break_container",
     "workshop": "workshop",
     "office_container": "office_container",
