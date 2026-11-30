@@ -26,3 +26,5 @@ idle_line_seconds = 50.0
 focus = "machines"
 requires_hired = "juri"
 requires_placed = "scrap_press"
+default_search_stashes = false
+default_strip_wrecks = false

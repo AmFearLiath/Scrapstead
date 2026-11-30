@@ -191,6 +191,7 @@ func test_juri_feeds_the_press_and_sells_bales() -> void:
 	deliveries._next_entry = CANS_ENTRY
 	deliveries._timer = 100000.0
 	var worker: YardWorker = scene.get_worker()
+	worker._search_stashes = false  # exact counts: no stash trips (on by default since 30.11.)
 	check(worker.hire().get("success", false), "Juri hired")
 	var near: Vector2i = BuildGrid.world_to_cell(deliveries.global_position) + Vector2i(4, -8)
 	var press_uid: String = _place_near(scene, "scrap_press", near)
@@ -251,6 +252,7 @@ func test_juri_starts_the_chain_at_a_connected_sorter() -> void:
 	deliveries._next_entry = 1
 	deliveries._timer = 100000.0
 	var worker: YardWorker = scene.get_worker()
+	worker._search_stashes = false  # exact counts: no stash trips (on by default since 30.11.)
 	check(worker.hire().get("success", false), "Juri hired")
 	var placed: PlacedObjects = scene.get_placed()
 	var near: Vector2i = BuildGrid.world_to_cell(deliveries.global_position) + Vector2i(6, -12)

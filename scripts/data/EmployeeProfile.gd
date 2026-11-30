@@ -39,9 +39,14 @@ extends Resource
 ## Seconds between two idle remarks.
 @export var idle_line_seconds: float = 45.0
 ## What this worker prefers once there are two of them (docs/second-employee.md):
-## "pallet" (deliveries, loose scrap) or "machines" (bales, machine outputs).
+## "pallet" (deliveries, loose scrap), "machines" (bales, machine outputs) or
+## "wrecks" (strips car wrecks and clears their parts mat, docs/third-employee.md).
 ## Alone, everybody does everything.
 @export var focus: String = ""
+## Switches in the staff window at hiring (the player can change them):
+## search yard stashes when idle, strip car wrecks.
+@export var default_search_stashes: bool = false
+@export var default_strip_wrecks: bool = false
 ## Arrival conditions instead of a number of deliveries (empty = none):
 ## another worker that must be hired, a placeable that must stand in the yard.
 @export var requires_hired: String = ""

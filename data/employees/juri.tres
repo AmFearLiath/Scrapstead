@@ -24,3 +24,5 @@ appear_after_deliveries = 2
 line_prefix = "staff.juri"
 focus = "pallet"
 idle_line_seconds = 45.0
+default_search_stashes = true
+default_strip_wrecks = false

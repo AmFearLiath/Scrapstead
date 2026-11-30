@@ -248,7 +248,9 @@ func test_workers_strip_wrecks() -> void:
 	scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
 	juri._presence = YardWorker.Presence.AVAILABLE
 	check(juri.hire()["success"], "Juri hired")
-	check(juri.can_strip_wrecks() and juri.is_stripping_wrecks(), "on by default once a bay stands")
+	check(juri.can_strip_wrecks() and not juri.is_stripping_wrecks(), "off for Juri by default (Ole's job)")
+	juri._search_stashes = false
+	juri.toggle_strip_wrecks()
 	for item: ScrapItem in scene.get_deliveries().get_live_items():
 		item.set_state(ScrapItem.State.SOLD)
 	juri._carrying.clear()

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EmployeeProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EmployeeProfile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+id = "ole"
+name_key = "staff.ole.name"
+role_key = "staff.ole.role"
+description_key = "staff.ole.description"
+hire_fee = 60
+wage_per_item = 1
+allowed_categories = PackedStringArray("loose_scrap", "device", "bulk_scrap", "sealed", "material")
+device_category = "device"
+tool_time_factor = 0.8
+heavy_carry_size = 3
+cart_upgrade = "upgrade_handcart"
+carry_capacity = 2
+move_speed = 2.3
+pick_seconds = 0.7
+sell_seconds = 0.9
+work_radius = 1.7
+appear_after_deliveries = 2
+line_prefix = "staff.ole"
+idle_line_seconds = 50.0
+focus = "wrecks"
+requires_hired = "hanna"
+requires_placed = "wreck_bay"
+default_search_stashes = false
+default_strip_wrecks = true

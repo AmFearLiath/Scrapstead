@@ -632,7 +632,7 @@ ASSETS.update(props_buildings.ASSETS)
 
 
 # Humans get fabric clothes and clean skin in art style 2 (docs/art-style-2.md).
-CHARACTERS = ("player_model", "juri_model", "hanna_model")
+CHARACTERS = ("player_model", "juri_model", "hanna_model", "ole_model")
 
 
 def main():

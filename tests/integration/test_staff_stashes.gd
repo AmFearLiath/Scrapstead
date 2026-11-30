@@ -46,6 +46,9 @@ func _prepare(scene: Node) -> YardWorker:
 	deliveries._timer = 100000.0
 	var worker: YardWorker = scene.get_worker()
 	worker.hire()
+	# Juri's role (30.11.): drop-off and yard finds, so the rule starts on.
+	check(worker.is_searching_stashes(), "Juri searches stashes by default")
+	worker.toggle_search_stashes()
 	return worker
 
 

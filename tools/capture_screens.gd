@@ -32,13 +32,15 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
 			await _wreck_shots(scene, scene.get_node("Player"))
 		elif _only == "buildings":
 			await _building_shots(scene, scene.get_node("Player"))
+		elif _only == "staff3":
+			await _staff3_shots(scene, scene.get_node("Player"))
 		else:
 			await _material_shots(scene, scene.get_node("Player"))
 		quit()
@@ -340,6 +342,7 @@ func _build_shots(scene: Node, player: Node3D) -> void:
 	await _wreck_shots(scene, player)
 	await _material_shots(scene, player)
 	await _building_shots(scene, player)
+	await _staff3_shots(scene, player)
 	await _expansion_shots(scene, player)
 
 
@@ -741,6 +744,42 @@ func _building_shots(scene: Node, player: Node3D) -> void:
 		scene.get_node("GameplayCamera")._target_zoom = 13.0
 		await _wait_for(func() -> bool: return false, 1.4)
 		await _shot("62u_buildings_in_yard")
+
+
+## Ole arrives with the wrecks; all three at work with transport trolleys
+## (docs/third-employee.md, docs/transport-trolley.md).
+func _staff3_shots(scene: Node, player: Node3D) -> void:
+	var placed: PlacedObjects = scene.get_placed()
+	for level: int in [1, 2, 3]:
+		scene._story.set_flag("business_level_%d" % level)
+	scene.get_wallet().credit(3000, "capture-staff3", "test")
+	var upgrades: UpgradeProgress = scene.get_upgrades()
+	for ware: String in ["yard_entrance", "staff_trolley"]:
+		if not upgrades.is_owned(ware):
+			upgrades.purchase(ware, scene.get_wallet())
+	if placed.get_nodes_of("scrap_press").is_empty():
+		_place_free(placed, "scrap_press", Vector2i(14, -26), Callable())
+	var bays: Array[Node3D] = placed.get_nodes_of("wreck_bay")
+	var bay: WreckBay = bays[0] as WreckBay if not bays.is_empty() else 		placed.get_node_for(_place_free(placed, "wreck_bay", Vector2i(20, -30), Callable())) as WreckBay
+	for member: YardWorker in scene.get_staff():
+		if member.get_presence() == YardWorker.Presence.ABSENT:
+			member._presence = YardWorker.Presence.AVAILABLE
+		if not member.is_hired():
+			member.hire()
+	if bay != null:
+		for part: ScrapItem in bay.get_mat_items():
+			part.set_state(ScrapItem.State.SOLD)
+		if not bay.has_wreck():
+			bay.bring_wreck(2)
+	scene.get_deliveries().deliver_next()
+	scene.get_deliveries().deliver_next()
+	Engine.time_scale = 2.0
+	await _wait_for(func() -> bool: return false, 5.0)
+	Engine.time_scale = 1.0
+	player.place(Vector3(12, 0.1, -8), PI * 0.8)
+	scene.get_node("GameplayCamera")._target_zoom = 17.0
+	await _wait_for(func() -> bool: return false, 1.5)
+	await _shot("62w_three_workers")
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

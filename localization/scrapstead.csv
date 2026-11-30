@@ -356,7 +356,7 @@ ui.ledger.staff_sale,Sale (staff),Verkauf (Personal)
 ui.ledger.staff_wage,Wage,Lohn
 note.staff_available,Someone at the gate is looking for work.,Am Tor sucht jemand Arbeit.
 staff.juri.name,Juri,Juri
-staff.juri.role,Benno's former apprentice · carrier,Bennos ehemaliger Lehrling · Träger
+staff.juri.role,Benno's former apprentice · drop-off and yard finds,Bennos ehemaliger Lehrling · Annahme und Fundstellen
 staff.juri.description,"Benno says Juri is ""good on his feet, less so with tools"". Hums along to whatever is in his headphones. Considers any distance under a kilometre ""just over there"".","Benno sagt, Juri sei „gut zu Fuß, weniger gut mit Werkzeug“. Summt mit, was immer in seinen Kopfhörern läuft. Hält jede Strecke unter einem Kilometer für „gleich da drüben“."
 staff.juri.appear.1,Benno says you've got stuff that needs carrying. I've got legs.,"Benno meint, du hast Zeug, das getragen werden muss. Ich hab Beine."
 staff.juri.hired.1,Gloves! Real ones! I'll start with the pallet.,Handschuhe! Echte! Ich fang mit der Palette an.
@@ -1040,3 +1040,36 @@ ui.catalog.effect_locked.staff_capacity,Workers carry +{bonus} pieces per trip,M
 ui.catalog.requires_level,From business level {level},Ab Betriebsstufe {level}
 ui.catalog.locked_level,Only from business level {level}. Walt's catalog delivers to proper businesses only.,Erst ab Betriebsstufe {level}. Walts Katalog liefert nur an richtige Betriebe.
 business.unlock.trolley,Transport trolleys in Walt's catalog: the workers carry more,Transportwagen in Walts Katalog: die Mitarbeiter tragen mehr
+staff.ole.name,Ole,Ole
+staff.ole.role,Car mechanic · car wrecks,Kfz-Mechaniker · Autowracks
+staff.ole.description,"Twenty years under cars at Kowalski's garage, until Kowalski switched to towing. Came along with a wreck and stayed. Takes the wrecks apart faster than anybody and clears the parts mat himself; helps elsewhere when the wrecks are done.","Zwanzig Jahre unter Autos in Kowalskis Werkstatt, bis Kowalski aufs Abschleppen umgestiegen ist. Kam mit einem Wrack und ist geblieben. Schlachtet Wracks schneller aus als jeder andere und räumt die Teilematte selbst; hilft woanders, wenn die Wracks fertig sind."
+staff.ole.appear.1,Kowalski said you've got wrecks here. I've got two hands and a socket set. Interested?,"Kowalski sagt, ihr habt hier Wracks. Ich hab zwei Hände und einen Steckschlüsselsatz. Interesse?"
+staff.ole.hired.1,"Good. Juri takes the drop-off, Hanna the machines, I take the cars. Everybody happy.","Gut. Juri macht die Annahme, Hanna die Maschinen, ich die Autos. Alle zufrieden."
+staff.ole.idle.1,No wreck? Then I'll polish a rim. Somebody has to.,Kein Wrack da? Dann polier ich eben eine Felge. Einer muss es ja machen.
+staff.ole.idle.2,I can tell the year of a car by the rust. This one's '94. Wet summer.,Ich erkenn das Baujahr am Rost. Der hier ist von '94. Nasser Sommer.
+staff.ole.idle.3,Kowalski still owes me a sandwich. Since 2009.,Kowalski schuldet mir noch ein Brötchen. Seit 2009.
+staff.ole.idle.4,Hanna says machines have a soul. Cars have two. One is the radio.,"Hanna sagt, Maschinen haben eine Seele. Autos haben zwei. Eine davon ist das Radio."
+staff.ole.first_sale.1,"First car bale sold. Rest in peace, old girl.","Erstes Autopaket verkauft. Ruhe in Frieden, alte Kiste."
+staff.ole.paused.1,"Break. I'll keep my overalls on, though.",Pause. Den Blaumann behalt ich aber an.
+staff.ole.paused.2,Fine. The wrecks aren't going anywhere.,Na gut. Die Wracks laufen ja nicht weg.
+staff.ole.resumed.1,Back under the bonnet.,Zurück unter die Haube.
+staff.ole.resumed.2,"Right, where was I? Rim number three.","So, wo war ich? Felge Nummer drei."
+staff.ole.dismissed.1,No hard feelings. Kowalski always needs somebody.,Nichts für ungut. Kowalski braucht immer jemanden.
+staff.ole.refuses.1,That's not my department.,Das ist nicht meine Abteilung.
+staff.ole.dismantles.1,A radio? Two minutes. Car radios take one.,Ein Radio? Zwei Minuten. Autoradios eine.
+staff.ole.dismantles.2,"Screws in the cup, wires in the box. Garage rules.","Schrauben in den Becher, Kabel in die Kiste. Werkstattregel."
+staff.ole.needs_cart.1,"Too heavy for my back. A handcart, please.","Zu schwer für meinen Rücken. Einen Handkarren, bitte."
+staff.ole.takes_cart.1,I'll take the cart.,Ich nehm den Karren.
+staff.ole.takes_cart.2,Cart's mine for a bit.,Der Karren gehört kurz mir.
+staff.ole.needs_crowbar.1,Nailed shut. Without a crowbar that stays shut.,Zugenagelt. Ohne Brechstange bleibt die zu.
+staff.ole.takes_crowbar.1,Crowbar. The universal car key.,Brechstange. Der Universal-Autoschlüssel.
+staff.ole.takes_crowbar.2,I'll open it.,Ich mach sie auf.
+staff.ole.needs_hoist.1,That needs a hoist. Engines taught me that.,Das braucht einen Flaschenzug. Hab ich bei Motoren gelernt.
+staff.ole.takes_hoist.1,Hoist. Like old times in the garage.,Flaschenzug. Wie früher in der Werkstatt.
+staff.ole.takes_hoist.2,I'll lift it.,Ich heb das an.
+staff.ole.strips.1,Four bolts per rim. Always four.,Vier Schrauben pro Felge. Immer vier.
+staff.ole.strips.2,"Battery first, then the wiring. Otherwise it bites.","Erst die Batterie, dann die Kabel. Sonst beißt es."
+staff.juri.strips.1,How does this come off? Ah. Like that.,Wie geht das ab? Ah. So.
+staff.juri.strips.2,A whole car! Benno would never have believed it.,Ein ganzes Auto! Das hätte Benno nie geglaubt.
+staff.hanna.strips.1,"Rims off, the rest goes in the press.","Felgen ab, der Rest kommt in die Presse."
+staff.hanna.strips.2,Cars are just badly sorted scrap.,Autos sind auch nur schlecht sortierter Schrott.

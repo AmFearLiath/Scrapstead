@@ -52,6 +52,7 @@ func _with_juri(scene: Node) -> YardWorker:
 	deliveries._timer = 100000.0
 	var juri: YardWorker = scene.get_worker()
 	_credit(scene, 40)
+	juri._search_stashes = false  # exact counts: no stash trips (on by default since 30.11.)
 	check(juri.hire()["success"], "Juri hired")
 	scene._check_staff_arrivals()
 	return juri
@@ -111,7 +112,8 @@ func test_hanna_arrives_after_juri_and_a_press() -> void:
 	_place_press(scene)
 	await wait_process_frames(2)
 	check_eq(hanna.get_presence(), YardWorker.Presence.AVAILABLE, "she shows up once a press stands")
-	check(scene.get_staff().size() == 2, "two workers in the scene")
+	check(scene.get_staff().size() == 3, "three workers in the scene (Ole waits for a wreck bay)")
+	check_eq(scene.worker3.get_presence(), YardWorker.Presence.ABSENT, "Ole not yet")
 	_credit(scene, hanna.profile.hire_fee)
 	check(hanna.hire()["success"], "Hanna hired")
 	check(hanna.is_hired() and scene.get_worker().is_hired(), "both work now")

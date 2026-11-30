@@ -118,6 +118,11 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 - Juri und Hanna bringen Brechstange und Flaschenzug zurück, sobald die nächste
   Arbeit sie nicht braucht.
 
+### Ole, der dritte Mitarbeiter
+- Kommt mit dem ersten Wrackstellplatz und kümmert sich um die Autowracks;
+  jeder Mitarbeiter hat ein Hauptgebiet, weitere Aufgaben per Schalter.
+  [third-employee](../third-employee.md)
+
 ### Transportwagen
 - Ab Stufe 2 in Walts Katalog: alle Mitarbeiter tragen 3 Teile mehr und
   brauchen für schwere Teile keinen Handkarren. [transport-trolley](../transport-trolley.md)

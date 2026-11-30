@@ -24,6 +24,8 @@ extends Node3D
 @export var worker: YardWorker
 ## The second worker, Hanna (docs/second-employee.md); optional.
 @export var worker2: YardWorker
+## The third worker, Ole (docs/third-employee.md); optional.
+@export var worker3: YardWorker
 ## Objects the player placed in build mode (scripts/build/PlacedObjects.gd); optional.
 @export var placed: PlacedObjects
 ## Walt's nail heap (fixed in the yard), worked by the magnetic collector.
@@ -117,7 +119,7 @@ func _ready() -> void:
 	_restore_player(state.get("player", {}))
 	_restore_world_objects(state.get("world_objects", {}))
 	# The employee claims the items he carries before the basket is checked.
-	_setup_worker(state.get("employee", {}), state.get("employee2", {}))
+	_setup_worker(state.get("employee", {}), state.get("employee2", {}), state.get("employee3", {}))
 	_setup_business(state.get("business", {}))
 	_restore_inventory(state.get("inventory", []))
 	_verify_storages()
@@ -251,6 +253,7 @@ func create_snapshot() -> Dictionary:
 		"orders": yard_orders.get_save_state() if yard_orders != null else {},
 		"employee": worker.get_save_state() if worker != null else {},
 		"employee2": worker2.get_save_state() if worker2 != null else {},
+		"employee3": worker3.get_save_state() if worker3 != null else {},
 		"placed": placed.get_save_state() if placed != null else {},
 		"business": business.get_save_state() if business != null else {},
 	}
@@ -946,13 +949,13 @@ func _staff_carries(object_id: String) -> bool:
 ## All yard workers of the scene, Juri first.
 func get_staff() -> Array[YardWorker]:
 	var staff: Array[YardWorker] = []
-	for member: YardWorker in [worker, worker2]:
+	for member: YardWorker in [worker, worker2, worker3]:
 		if member != null:
 			staff.append(member)
 	return staff
 
 
-func _setup_worker(saved: Dictionary, saved2: Dictionary = {}) -> void:
+func _setup_worker(saved: Dictionary, saved2: Dictionary = {}, saved3: Dictionary = {}) -> void:
 	_work_claims = WorkClaims.new()
 	for member: YardWorker in get_staff():
 		_work_claims.register(member)
@@ -960,6 +963,8 @@ func _setup_worker(saved: Dictionary, saved2: Dictionary = {}) -> void:
 		_setup_one_worker(worker, saved)
 	if worker2 != null:
 		_setup_one_worker(worker2, saved2)
+	if worker3 != null:
+		_setup_one_worker(worker3, saved3)
 	_check_staff_arrivals()
 
 
@@ -1268,6 +1273,8 @@ func _adopt_yard() -> void:
 		[worker.rest_spot, "DropOffSpot"], [worker.cart_spot, "DeliveryArea/upgrade_handcart"],
 		[worker2.rest_spot if worker2 != null else null, "DropOffSpot"],
 		[worker2.wait_spot if worker2 != null else null, "DropOffSpot"],
+		[worker3.rest_spot if worker3 != null else null, "DropOffSpot"],
+		[worker3.wait_spot if worker3 != null else null, "DropOffSpot"],
 		[worker.crowbar_spot, "DeliveryArea/tool_crowbar"], [worker.hoist_spot, "DeliveryArea/tool_hoist"]]
 	for link: Array in links:
 		var spot: Node3D = link[0]
@@ -1673,6 +1680,8 @@ func _build_protected() -> Array:
 				worker.counter_spot, worker.station_spot]
 		if worker2 != null:
 			spots.append_array([worker2.wait_spot, worker2.rest_spot])
+		if worker3 != null:
+			spots.append_array([worker3.wait_spot, worker3.rest_spot])
 		for spot: Node3D in spots:
 			if spot != null:
 				_protect_circle(cells, spot.global_position, 0.5, "route", owners, _fixture_uid_near(spot))

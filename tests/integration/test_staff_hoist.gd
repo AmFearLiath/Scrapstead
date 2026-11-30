@@ -49,6 +49,7 @@ func _prepare(scene: Node, with_hoist: bool, with_cart: bool) -> YardWorker:
 		item.set_state(ScrapItem.State.SOLD)
 	deliveries._timer = 100000.0
 	var worker: YardWorker = scene.get_worker()
+	worker._search_stashes = false  # exact counts: no stash trips (on by default since 30.11.)
 	worker.hire()
 	return worker
 

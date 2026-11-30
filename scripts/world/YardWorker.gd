@@ -56,7 +56,7 @@ const STATUS_COLORS: Dictionary = {"working": Color(0.62, 0.85, 0.5), "waiting":
 ## Event -> number of authored variants ("<line_prefix>.<event>.<n>").
 const LINE_COUNTS: Dictionary = {"appear": 1, "hired": 1, "idle": 4, "first_sale": 1, "paused": 2,
 	"resumed": 2, "dismissed": 1, "refuses": 1, "dismantles": 2, "needs_cart": 1, "takes_cart": 2,
-	"needs_crowbar": 1, "takes_crowbar": 2, "needs_hoist": 1, "takes_hoist": 2}
+	"needs_crowbar": 1, "takes_crowbar": 2, "needs_hoist": 1, "takes_hoist": 2, "strips": 2}
 
 @export var profile: EmployeeProfile
 ## Where he waits to be hired, by the gate.
@@ -134,7 +134,7 @@ var _dismantle_devices: bool = true
 ## Player's rule: search yard stashes when idle.
 var _search_stashes: bool = false
 ## Takes parts off wrecks on wreck bays when nothing else waits (docs/car-wrecks.md).
-var _strip_wrecks: bool = true
+var _strip_wrecks: bool = false
 ## Callable() -> Array of WreckBay; set by the scene.
 var bays_provider: Callable
 var _bay_target: WreckBay
@@ -185,6 +185,8 @@ func _ready() -> void:
 	_rng.seed = 1912
 	if profile != null:
 		move_speed = profile.move_speed
+		_search_stashes = profile.default_search_stashes
+		_strip_wrecks = profile.default_strip_wrecks
 	_apply_presence()
 
 
@@ -508,8 +510,8 @@ func apply_save_state(data: Dictionary) -> void:
 	_presence = presence as Presence
 	_paused = bool(data.get("paused", false)) and _presence == Presence.HIRED
 	_dismantle_devices = bool(data.get("dismantle", true))
-	_search_stashes = bool(data.get("search_stashes", false))
-	_strip_wrecks = bool(data.get("strip_wrecks", true))
+	_search_stashes = bool(data.get("search_stashes", profile.default_search_stashes if profile != null else false))
+	_strip_wrecks = bool(data.get("strip_wrecks", profile.default_strip_wrecks if profile != null else false))
 	var saved_tool: String = str(data.get("tool", TOOL_CART if bool(data.get("cart", false)) else ""))
 	_set_tool(saved_tool if _presence == Presence.HIRED and saved_tool in [TOOL_CART, TOOL_CROWBAR, TOOL_HOIST] else "")
 	var saved_position: Variant = data.get("position")
@@ -630,6 +632,8 @@ func _next_task() -> void:
 		return
 	if _carrying.is_empty() and _go_fetch_for_order():
 		return
+	if profile.focus == "wrecks" and _carrying.is_empty() and device == null and _go_strip_wreck():
+		return
 	if device == null and not _carries_heavy() and _carrying.size() < get_carry_capacity():
 		var item: ScrapItem = _find_item(not _carrying.is_empty())
 		var needed: String = tool_needed_for(item)
@@ -673,13 +677,7 @@ func _next_task() -> void:
 		_path = _path_to(_marker_position(counter_spot))
 		_task = Task.TO_COUNTER
 		return
-	var bay: WreckBay = _find_wreck()
-	if bay != null:
-		_claim("wreck:" + str(bay.name))
-		_bay_target = bay
-		_arrive_distance = 0.35
-		_path = _path_to(_wreck_spot(bay))
-		_task = Task.TO_WRECK
+	if _go_strip_wreck():
 		return
 	var stash: YardStash = _find_stash()
 	if stash != null:
@@ -1312,7 +1310,7 @@ func _find_item(skip_devices: bool = false) -> ScrapItem:
 		if skip_devices and (item.definition.category == profile.device_category or not needed.is_empty()):
 			continue
 		var is_output: bool = bales.has(item)
-		var priority: int = _priority_for(is_output)
+		var priority: int = _priority_for(is_output, item)
 		var distance: float = item.global_position.distance_to(global_position)
 		if priority > best_priority or (priority == best_priority and distance < best_distance):
 			best = item
@@ -1334,10 +1332,16 @@ func _taken_by_colleague(key: String) -> bool:
 ## Work preferences once two workers are hired (docs/second-employee.md): the
 ## pallet person takes loose scrap first, the machine person bales and machine
 ## outputs. Alone, finished bales come first (they block the presses).
-func _priority_for(is_output: bool) -> int:
+func _priority_for(is_output: bool, item: ScrapItem = null) -> int:
 	if claims == null or claims.hired_count() < 2 or profile.focus.is_empty():
 		return 1 if is_output else 0
 	if profile.focus == "machines":
+		return 1 if is_output else 0
+	if profile.focus == "wrecks":
+		# Parts on a wreck bay's mat first: they block the next part.
+		var owner_node: Node = item.get_parent() if item != null else null
+		if owner_node is WreckBay:
+			return 2
 		return 1 if is_output else 0
 	return 0 if is_output else 1
 
@@ -1401,6 +1405,19 @@ func _find_stash() -> YardStash:
 			best = body
 			best_distance = distance
 	return best
+
+
+## Walks to the nearest wreck he may strip. Returns whether he goes.
+func _go_strip_wreck() -> bool:
+	var bay: WreckBay = _find_wreck()
+	if bay == null:
+		return false
+	_claim("wreck:" + str(bay.name))
+	_bay_target = bay
+	_arrive_distance = 0.35
+	_path = _path_to(_wreck_spot(bay))
+	_task = Task.TO_WRECK
+	return true
 
 
 ## A wreck with parts left and room on its mat that no colleague works on.

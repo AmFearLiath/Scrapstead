@@ -1013,3 +1013,7 @@ Referenz: [Autowracks](car-wrecks.md).
 **Beschluss (mit dem Nutzer abgestimmt, Reihenfolge vom 29.11.):** Drei Gebäude in einem eigenen Katalog-Reiter: Pausencontainer (Stufe 1, Mitarbeiter im Umkreis von 8 m 25 % schneller), Werkstatt (Stufe 2, Maschinen im Umkreis von 6 m 25 % schneller) und Bürocontainer (Stufe 2, ein Auftrag mehr gleichzeitig, Angebote im 0,7-fachen Abstand). Die Wirkung ergibt sich nur aus der Aufstellung und wird nicht gespeichert. Gleiche Gebäude addieren sich nicht, damit sich ein zweites nur für einen zweiten Hofteil lohnt.
 
 Referenz: [Betriebsgebäude](yard-buildings.md).
+
+## 30.11.2026 — Transportwagen, dritter Mitarbeiter, Hauptgebiete
+
+**Beschluss (Wunsch des Nutzers):** Der Transportwagen ist eine Ware in Walts Katalog (ab Stufe 2) und gilt für alle Mitarbeiter: 3 Teile mehr pro Runde, schwere Teile ohne Handkarren. Ein dritter Mitarbeiter, Ole, kümmert sich um die Autowracks. Jeder Mitarbeiter hat ein Hauptgebiet mit passenden Schaltern ab Werk (Juri: Annahme und Fundstellen, Hanna: Maschinen, Ole: Autowracks); der Spieler kann weitere Aufgaben zuschalten. Damit sucht Juri Fundstellen jetzt standardmäßig ab (vorher aus).

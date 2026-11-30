@@ -42,6 +42,7 @@ func _prepare(scene: Node, hire: bool) -> YardWorker:
 	deliveries._timer = 100000.0
 	var worker: YardWorker = scene.get_worker()
 	if hire:
+		worker._search_stashes = false  # exact counts: no stash trips (on by default since 30.11.)
 		worker.hire()
 	return worker
 
