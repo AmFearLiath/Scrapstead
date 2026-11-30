@@ -38,6 +38,7 @@ enum Task { IDLE, TO_ITEM, PICKING, TO_COUNTER, SELLING, TO_REST, TO_STATION, DI
 const TOOL_CART := "cart"
 const TOOL_CROWBAR := "crowbar"
 const TOOL_HOIST := "hoist"
+const TROLLEY_SCENE: PackedScene = preload("res://assets/models/staff_trolley.glb")
 
 const PRESENCE_NAMES: PackedStringArray = ["absent", "available", "hired"]
 const STATUS_WORKING := "working"
@@ -146,6 +147,7 @@ var _tool: String = ""
 ## Tool he is on his way to fetch.
 var _tool_target: String = ""
 var _cart_visual: Node3D
+var _trolley_visual: Node3D
 var _crowbar_visual: Node3D
 var _hoist_visual: Node3D
 ## A waiting item needs a tool the yard does not own ("" = nothing missing).
@@ -200,6 +202,25 @@ func get_presence() -> Presence:
 ## Optional: lets him use bought tools (the cart).
 func set_upgrades(upgrades: UpgradeProgress) -> void:
 	_upgrades = upgrades
+	if _upgrades != null and not _upgrades.upgrade_purchased.is_connected(_on_upgrade_purchased):
+		_upgrades.upgrade_purchased.connect(_on_upgrade_purchased)
+	_update_cart_load()
+
+
+func _on_upgrade_purchased(_definition: UpgradeDefinition) -> void:
+	_update_cart_load()
+
+
+## The transport trolley from Walt's catalog (docs/transport-trolley.md): every
+## worker pushes one, carries more and needs no handcart for heavy pieces.
+func has_trolley() -> bool:
+	return _upgrades != null and _upgrades.get_bonus(UpgradeDefinition.STAT_STAFF_CAPACITY) > 0
+
+
+## Pieces per trip: the profile plus the trolley.
+func get_carry_capacity() -> int:
+	var bonus: int = _upgrades.get_bonus(UpgradeDefinition.STAT_STAFF_CAPACITY) if _upgrades != null else 0
+	return profile.carry_capacity + bonus if profile != null else bonus
 
 
 func has_cart() -> bool:
@@ -223,7 +244,7 @@ func is_missing_cart() -> bool:
 
 ## Presentation: working pose while pushing, prying, hoisting, searching, picking or dismantling.
 func is_holding() -> bool:
-	return _tool == TOOL_CART or _task in [Task.PICKING, Task.DISMANTLING, Task.PRYING, Task.HOISTING, Task.SEARCHING,
+	return _tool == TOOL_CART or _trolley_shown() or _task in [Task.PICKING, Task.DISMANTLING, Task.PRYING, Task.HOISTING, Task.SEARCHING,
 		Task.STORING, Task.TAKING, Task.STRIPPING]
 
 
@@ -234,7 +255,7 @@ func tool_needed_for(item: ScrapItem) -> String:
 	if item != null and item.is_openable():
 		return TOOL_CROWBAR
 	if is_heavy(item):
-		return TOOL_CART
+		return "" if has_trolley() else TOOL_CART
 	return ""
 
 
@@ -383,6 +404,7 @@ func hire() -> Dictionary:
 	_set_presence(Presence.HIRED)
 	_paused = false
 	_say("hired")
+	_update_cart_load()
 	_next_task()
 	_refresh_label()
 	return Interactable.make_result(true, "ui.staff.hired", args)
@@ -608,7 +630,7 @@ func _next_task() -> void:
 		return
 	if _carrying.is_empty() and _go_fetch_for_order():
 		return
-	if device == null and not _carries_heavy() and _carrying.size() < profile.carry_capacity:
+	if device == null and not _carries_heavy() and _carrying.size() < get_carry_capacity():
 		var item: ScrapItem = _find_item(not _carrying.is_empty())
 		var needed: String = tool_needed_for(item)
 		if item != null and needed != _tool and (needed != "" or _tool == TOOL_CART):
@@ -696,7 +718,7 @@ func _work_factor() -> float:
 ## to pick (if he can pick any) or, with empty hands and nothing to pick, the
 ## next stash.
 func _next_job_needs(tool: String, device: ScrapItem) -> bool:
-	if device == null and not _carries_heavy() and _carrying.size() < profile.carry_capacity:
+	if device == null and not _carries_heavy() and _carrying.size() < get_carry_capacity():
 		var item: ScrapItem = _find_item(not _carrying.is_empty())
 		if item != null:
 			return tool_needed_for(item) == tool
@@ -791,7 +813,7 @@ func _arrived() -> void:
 
 
 func _finish_pick() -> void:
-	if (_is_workable(_target) or _is_takeable(_target)) and _carrying.size() < profile.carry_capacity:
+	if (_is_workable(_target) or _is_takeable(_target)) and _carrying.size() < get_carry_capacity():
 		_target.set_state(ScrapItem.State.CARRIED)
 		_carrying.append(_target)
 		picked_up.emit(_target)
@@ -903,7 +925,7 @@ func _finish_storage() -> void:
 	if storage != null and is_instance_valid(storage):
 		if _storage_take:
 			var wanted: Callable = func(item_id: String) -> bool: return orders != null and orders.needs_item(item_id)
-			var taken: Array[ScrapItem] = storage.take_items(wanted, profile.carry_capacity - _carrying.size())
+			var taken: Array[ScrapItem] = storage.take_items(wanted, get_carry_capacity() - _carrying.size())
 			for item: ScrapItem in taken:
 				_carrying.append(item)
 				picked_up.emit(item)
@@ -1054,6 +1076,39 @@ func _carries_heavy() -> bool:
 	return false
 
 
+func _trolley_shown() -> bool:
+	return _trolley_visual != null and _trolley_visual.visible
+
+
+## Shows the trolley while he has no tool in his hands, with what he carries on it.
+func _update_trolley() -> void:
+	var shown: bool = has_trolley() and _presence == Presence.HIRED and _tool.is_empty()
+	if shown and _trolley_visual == null and _visual_root != null:
+		_trolley_visual = TROLLEY_SCENE.instantiate()
+		_trolley_visual.name = "Trolley"
+		_visual_root.add_child(_trolley_visual)
+		_trolley_visual.position = Vector3(0, 0, 0.95)
+	if _trolley_visual == null:
+		return
+	_trolley_visual.visible = shown
+	var load_root: Node3D = _trolley_visual.get_node_or_null("Load") as Node3D
+	if load_root == null:
+		load_root = Node3D.new()
+		load_root.name = "Load"
+		_trolley_visual.add_child(load_root)
+		load_root.position = Vector3(0, 0.42, 0)
+	for child: Node in load_root.get_children():
+		child.queue_free()
+	var index: int = 0
+	for item: ScrapItem in _carrying:
+		if not is_instance_valid(item) or item.definition == null or item.definition.model == null:
+			continue
+		var piece: Node3D = item.definition.model.instantiate()
+		load_root.add_child(piece)
+		piece.position = Vector3((index % 2) * 0.3 - 0.15, int(index / 2) * 0.12, 0.0)
+		index += 1
+
+
 ## Takes or parks a tool (state and the visible models).
 func _set_tool(tool: String) -> void:
 	if claims != null:
@@ -1131,6 +1186,7 @@ func _make_crowbar_visual() -> Node3D:
 
 ## Heavy load lies visibly on the cart (presentation only).
 func _update_cart_load() -> void:
+	_update_trolley()
 	if _cart_visual == null:
 		return
 	var load_root: Node3D = _cart_visual.get_node_or_null("Load") as Node3D

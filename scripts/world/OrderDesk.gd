@@ -56,6 +56,9 @@ func buy(upgrade_id: String) -> Dictionary:
 		UpgradeProgress.PurchaseResult.ALREADY_OWNED:
 			return make_result(false, "ui.catalog.already_owned")
 		UpgradeProgress.PurchaseResult.MISSING_REQUIREMENT:
+			if not _context.upgrades.flag_met(definition):
+				return make_result(false, "ui.catalog.locked_level",
+					{"level": definition.requires_flag.trim_prefix(BusinessProgress.FLAG_PREFIX)})
 			return make_result(false, "ui.catalog.locked",
 				{"requirement": tr(_context.upgrades.get_catalog().get_definition(definition.requires).name_key)})
 	return make_result(false, "ui.catalog.failed")

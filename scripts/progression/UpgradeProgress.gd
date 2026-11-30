@@ -52,6 +52,17 @@ func get_bonus(stat: String) -> int:
 	return total
 
 
+## Callable(flag: String) -> bool for wares tied to a business level; set by the scene.
+var flag_check: Callable
+
+
+## Whether the ware's level (story flag) is reached.
+func flag_met(definition: UpgradeDefinition) -> bool:
+	if definition == null or definition.requires_flag.is_empty():
+		return true
+	return flag_check.is_valid() and bool(flag_check.call(definition.requires_flag))
+
+
 ## Checks whether an upgrade could be bought right now.
 func check_purchase(upgrade_id: String, wallet: Wallet) -> PurchaseResult:
 	var definition: UpgradeDefinition = _catalog.get_definition(upgrade_id)
@@ -60,6 +71,8 @@ func check_purchase(upgrade_id: String, wallet: Wallet) -> PurchaseResult:
 	if is_owned(upgrade_id):
 		return PurchaseResult.ALREADY_OWNED
 	if not definition.requires.is_empty() and not is_owned(definition.requires):
+		return PurchaseResult.MISSING_REQUIREMENT
+	if not flag_met(definition):
 		return PurchaseResult.MISSING_REQUIREMENT
 	if not wallet.can_afford(definition.price):
 		return PurchaseResult.INSUFFICIENT_FUNDS

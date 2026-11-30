@@ -7,6 +7,8 @@ extends Resource
 
 ## Stats an upgrade can modify in the prototype.
 const STAT_CARRY_CAPACITY: String = "carry_capacity"
+## Pieces every worker carries in addition (transport trolley, docs/transport-trolley.md).
+const STAT_STAFF_CAPACITY: String = "staff_capacity"
 
 @export var id: String = ""
 @export var name_key: String = ""
@@ -20,6 +22,8 @@ const STAT_CARRY_CAPACITY: String = "carry_capacity"
 @export var grants_tool: String = ""
 ## Optional upgrade ID that must be owned first.
 @export var requires: String = ""
+## Optional story flag that must be set first (e.g. "business_level_2").
+@export var requires_flag: String = ""
 ## Optional localization key of a fixed effect line in the catalog (machines).
 @export var effect_key: String = ""
 ## Sold elsewhere (e.g. machines in the build menu); not listed in the catalog.

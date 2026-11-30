@@ -325,6 +325,7 @@ func _create_economy(state: Dictionary) -> void:
 	_wallet = Wallet.new(int(wallet_data.get("balance", balance.starting_credits)),
 		int(wallet_data.get("sequence", 0)), wallet_data.get("ledger", []), balance.ledger_size)
 	_upgrades = UpgradeProgress.new(upgrade_catalog, state.get("upgrades", []))
+	_upgrades.flag_check = func(flag: String) -> bool: return _story != null and _story.has_flag(flag)
 	for upgrade_id: Variant in state.get("upgrades", []):
 		if not _upgrades.is_owned(str(upgrade_id)):
 			_note("unknown upgrade id '%s' ignored" % upgrade_id)
@@ -1039,7 +1040,7 @@ func _update_worker_load(member: YardWorker = worker) -> void:
 		return
 	var animator: Node = member.get_node_or_null("Animator")
 	if animator != null and animator.has_method("set_load"):
-		animator.set_load(float(member.get_carried_items().size()) / float(maxi(member.profile.carry_capacity, 1)))
+		animator.set_load(float(member.get_carried_items().size()) / float(maxi(member.get_carry_capacity(), 1)))
 
 
 func _on_worker_picked_up(item: ScrapItem, member: YardWorker) -> void:

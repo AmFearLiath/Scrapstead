@@ -118,6 +118,10 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
 - Juri und Hanna bringen Brechstange und Flaschenzug zurück, sobald die nächste
   Arbeit sie nicht braucht.
 
+### Transportwagen
+- Ab Stufe 2 in Walts Katalog: alle Mitarbeiter tragen 3 Teile mehr und
+  brauchen für schwere Teile keinen Handkarren. [transport-trolley](../transport-trolley.md)
+
 ### Mitarbeiter schlachten Wracks aus
 - Juri und Hanna schrauben Teile von Wracks ab, wenn sonst nichts wartet;
   Schalter im Mitarbeiterfenster. [car-wrecks](../car-wrecks.md)

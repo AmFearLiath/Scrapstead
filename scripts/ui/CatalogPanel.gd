@@ -106,6 +106,9 @@ func _effect_text(offer: Dictionary) -> String:
 		lines.append(tr(definition.effect_key))
 	elif definition.stat.is_empty() and definition.grants_tool.is_empty():
 		lines.append(tr("ui.catalog.effect.decor"))
+	if offer["status"] == "locked" and not definition.requires_flag.is_empty() 			and not _station.get_offers().is_empty() and not _upgrades_flag_met(definition):
+		lines.append(tr("ui.catalog.requires_level").format(
+			{"level": definition.requires_flag.trim_prefix(BusinessProgress.FLAG_PREFIX)}))
 	if offer["status"] == "locked" and not definition.requires.is_empty():
 		var requirement: UpgradeDefinition = _station.get_offers()[0]["definition"]
 		for other: Dictionary in _station.get_offers():
@@ -113,6 +116,10 @@ func _effect_text(offer: Dictionary) -> String:
 				requirement = other["definition"]
 		lines.append(tr("ui.catalog.requires").format({"requirement": tr(requirement.name_key)}))
 	return "  ·  ".join(lines)
+
+
+func _upgrades_flag_met(definition: UpgradeDefinition) -> bool:
+	return _station._context != null and _station._context.upgrades.flag_met(definition)
 
 
 func _on_buy_pressed(button: Button, upgrade_id: String) -> void:

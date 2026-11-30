@@ -143,7 +143,32 @@ def build_office_container():
     return root
 
 
+def build_staff_trolley():
+    """Transport trolley the workers push (docs/transport-trolley.md): a low
+    platform with mesh sides, four castors and the push handle at +Y (the
+    worker's side). Load sits on top at z ~0.42."""
+    kit.seed(1931)
+    root = kit.root("StaffTrolley")
+    box("Deck", (0, 0, 0.28), (0.75, 0.9, 0.05), "green", parent=root, bevel=0.02)
+    for side, x in (("L", -0.37), ("R", 0.37)):
+        box(f"Side{side}", (x, 0, 0.42), (0.03, 0.9, 0.24), "steel_light", parent=root, bevel=0.005)
+        for index in range(4):
+            box(f"Mesh{side}{index}", (x, -0.33 + index * 0.22, 0.42), (0.035, 0.02, 0.22), "steel", parent=root,
+                bevel=0.0)
+    box("Front", (0, -0.45, 0.42), (0.75, 0.03, 0.24), "steel_light", parent=root, bevel=0.005)
+    for index, (x, y) in enumerate(((-0.3, -0.36), (0.3, -0.36), (-0.3, 0.36), (0.3, 0.36))):
+        cylinder(f"Castor{index}", (x, y, 0.11), 0.1, 0.06, "tyre", vertices=12, rotation=(0, 90, 0), parent=root)
+        box(f"Fork{index}", (x, y, 0.2), (0.08, 0.06, 0.08), "steel", parent=root, bevel=0.01)
+    for side, x in (("L", -0.3), ("R", 0.3)):
+        cylinder(f"HandlePost{side}", (x, 0.47, 0.6), 0.02, 0.65, "steel", vertices=8, parent=root,
+                 rotation=(-12, 0, 0))
+    cylinder("HandleBar", (0, 0.54, 0.92), 0.025, 0.66, "red", vertices=8, rotation=(0, 90, 0), parent=root)
+    patch("TrolleyPatch", (0.2, -0.47, 0.45), (0.18, 0.12), "mustard", parent=root, rotation=(90, 0, 0), rivets=2)
+    return root
+
+
 ASSETS = {
+    "staff_trolley": (build_staff_trolley, {"focus": (0, 0, 0.4), "ortho_scale": 1.6}),
     "break_container": (build_break_container, {"focus": (0, -0.3, 1.2), "ortho_scale": 7.5}),
     "workshop": (build_workshop, {"focus": (0, 0, 1.3), "ortho_scale": 6.0}),
     "office_container": (build_office_container, {"focus": (0, -0.3, 1.2), "ortho_scale": 7.5}),

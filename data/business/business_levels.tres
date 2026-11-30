@@ -48,7 +48,7 @@ levels = Array[Dictionary]([{
 "title": "business.goal.dismantled"
 }],
 "name": "business.level.2.name",
-"unlocks": ["business.unlock.sorter", "business.unlock.press_3", "business.unlock.stripper", "business.unlock.more_sellers", "business.unlock.buildings_2", "business.unlock.sign_2"]
+"unlocks": ["business.unlock.sorter", "business.unlock.press_3", "business.unlock.stripper", "business.unlock.more_sellers", "business.unlock.buildings_2", "business.unlock.trolley", "business.unlock.sign_2"]
 }, {
 "fee": 1200,
 "goals": [{

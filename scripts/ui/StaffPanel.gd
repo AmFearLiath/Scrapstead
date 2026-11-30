@@ -66,7 +66,7 @@ func _rebuild() -> void:
 	_role.text = tr(profile.role_key)
 	_description.text = tr(profile.description_key)
 	_terms.text = tr("ui.staff.terms").format({"fee": profile.hire_fee, "wage": profile.wage_per_item,
-		"capacity": profile.carry_capacity})
+		"capacity": _worker.get_carry_capacity()})
 	_status.visible = hired
 	_dismantle_toggle.visible = hired and _worker.can_dismantle()
 	_dismantle_toggle.set_pressed_no_signal(_worker.is_dismantling_devices())

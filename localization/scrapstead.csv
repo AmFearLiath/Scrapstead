@@ -1031,3 +1031,12 @@ ui.staff.strip_wrecks_on,{name} takes parts off the car wrecks.,{name} schraubt 
 ui.staff.strip_wrecks_off,{name} leaves the car wrecks to you.,{name} überlässt dir die Autowracks.
 ui.staff.activity.to_wreck,going to a wreck,geht zum Wrack
 ui.staff.activity.stripping,stripping a wreck,schraubt am Wrack
+upgrade.staff_trolley.name,Transport trolleys,Transportwagen
+upgrade.staff_trolley.description,"A trolley for every worker. Big wheels, mesh sides, a handle that only squeaks a little. Juri and Hanna carry three pieces more per trip, and heavy pieces no longer need the handcart.","Für jeden Mitarbeiter ein Wagen. Große Räder, Gitterwände, ein Griff, der nur ein bisschen quietscht. Juri und Hanna tragen pro Runde drei Teile mehr, und schwere Teile brauchen keinen Handkarren mehr."
+upgrade.staff_trolley.bought,The trolleys are here. Juri has already raced Hanna once.,Die Transportwagen sind da. Juri hat Hanna schon einmal zum Wettrennen herausgefordert.
+ui.catalog.effect.staff_capacity,Workers carry +{bonus} pieces per trip,Mitarbeiter tragen +{bonus} Teile pro Runde
+ui.catalog.effect_owned.staff_capacity,Workers carry +{bonus} pieces per trip (in use),Mitarbeiter tragen +{bonus} Teile pro Runde (im Einsatz)
+ui.catalog.effect_locked.staff_capacity,Workers carry +{bonus} pieces per trip,Mitarbeiter tragen +{bonus} Teile pro Runde
+ui.catalog.requires_level,From business level {level},Ab Betriebsstufe {level}
+ui.catalog.locked_level,Only from business level {level}. Walt's catalog delivers to proper businesses only.,Erst ab Betriebsstufe {level}. Walts Katalog liefert nur an richtige Betriebe.
+business.unlock.trolley,Transport trolleys in Walt's catalog: the workers carry more,Transportwagen in Walts Katalog: die Mitarbeiter tragen mehr

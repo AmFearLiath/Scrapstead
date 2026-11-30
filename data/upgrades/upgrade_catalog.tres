@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/upgrades/machine_sorter.tres" id="21_sorter"]
 [ext_resource type="Resource" path="res://data/upgrades/yard_expansion_east.tres" id="22_expansion"]
 
+[ext_resource type="Resource" path="res://data/upgrades/staff_trolley.tres" id="23_trolley"]
 [resource]
 script = ExtResource("1_catalog")
-upgrades = Array[ExtResource("1_def")]([ExtResource("2_tool_crowbar"), ExtResource("3_upgrade_carry_basket"), ExtResource("4_tool_hoist"), ExtResource("5_upgrade_handcart"), ExtResource("6_yard_entrance"), ExtResource("7_magnet"), ExtResource("8_strong_magnet"), ExtResource("21_sorter"), ExtResource("22_expansion")])
+upgrades = Array[ExtResource("1_def")]([ExtResource("2_tool_crowbar"), ExtResource("3_upgrade_carry_basket"), ExtResource("4_tool_hoist"), ExtResource("5_upgrade_handcart"), ExtResource("6_yard_entrance"), ExtResource("7_magnet"), ExtResource("8_strong_magnet"), ExtResource("21_sorter"), ExtResource("22_expansion"), ExtResource("23_trolley")])
