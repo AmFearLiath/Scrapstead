@@ -490,6 +490,8 @@ func _show_result(result: Dictionary) -> void:
 
 func _on_sale_completed(object_ids: Array, total: int) -> void:
 	_sound("kaching")
+	if scrappy != null and scrappy.days != null:
+		scrappy.days.note_sale(total)
 	if sound_fx != null:
 		sound_fx.play_burst("coins", 2, 0.25, -4.0)
 	if fx != null:
@@ -740,6 +742,9 @@ func _setup_story(scrappy_state: Dictionary) -> void:
 		scrappy.get_node("Animator").setup(scrappy, scrappy.get_node("VisualRoot/Model"))
 		scrappy.explored.connect(_on_scrappy_explored)
 		_setup_scrappy_modules()
+		if scrappy.days != null:
+			# Continuing a game: he says good morning (docs/scrappy-work.md, Etappe 3).
+			scrappy.days.greet_pending = _story.has_flag(StoryDirector.FLAG_RESTORED) and not scrappy_state.is_empty()
 		if _story.has_flag(StoryDirector.FLAG_RESTORED):
 			var saved: Dictionary = scrappy_state if not scrappy_state.is_empty() else {"state": "active"}
 			for note: String in scrappy.apply_save_state(saved):
@@ -877,6 +882,8 @@ func _on_scrappy_life_event(event: String, data: Dictionary) -> void:
 			if story_director != null:
 				story_director.say_event("corner_" + str(data.get("key", "")))
 				story_director.remember("corner", "personal")
+			if scrappy.days != null and int(data.get("stage", 0)) >= ScrappyLife.CORNER_COSTS.size():
+				scrappy.days.dance()
 			_sync_scrappy_charger()
 		"gift":
 			_sound("scrappy_chirp", -2.0)
@@ -937,6 +944,163 @@ func _sync_scrappy_charger() -> void:
 		(node as ScrappyCharger).set_corner(scrappy.life.corner_stage, scrappy.life.gifts, item_catalog)
 
 
+# --- Scrappy's days (docs/scrappy-work.md, Etappe 3) -----------------------------
+
+const PROJECT_OFFSETS: Dictionary = {"birdhouse": -0.9, "soapbox": 0.2, "bolt": 1.2}
+const SCRAPPY_PROJECTS_SCENE: PackedScene = preload("res://assets/models/scrappy_projects.glb")
+const BOLT_SCENE: PackedScene = preload("res://assets/models/scrappy_bolt.glb")
+var _projects_node: Node3D
+var _projects_shown: String = "?"
+var _bolt: Node3D
+var _bolt_time: float = 0.0
+
+
+func _setup_scrappy_days() -> void:
+	var days := ScrappyDays.new(self)
+	scrappy.days = days
+	days.days_event.connect(_on_scrappy_days_event)
+	if scrappy.life != null:
+		scrappy.life.extra_provider = func() -> Array:
+			var pad: Node3D = scrappy.life.charger_provider.call() if scrappy.life.charger_provider.is_valid() else null
+			return days.extra_activities(scrappy.life, _scrappy_tinker_spot(), pad)
+	scrappy.activity_started.connect(days.on_activity_started)
+	scrappy.activity_finished.connect(func(activity: Dictionary) -> void:
+		days.on_activity_finished(activity, scrappy.life))
+	if story_director != null:
+		story_director.extra_notes_provider = func() -> PackedStringArray:
+			return days.get_note_lines() if scrappy.is_active() else PackedStringArray()
+
+
+## Where his projects stand: a free patch beside Walt's workbench, past the tower.
+func _scrappy_projects_transform() -> Variant:
+	var bench: Node3D = _first_of_type("RepairBench") as Node3D
+	if bench == null:
+		return null
+	var basis: Basis = bench.global_basis.orthonormalized()
+	return Transform3D(basis, bench.global_position + basis.x * 3.6 + basis.z * 1.0)
+
+
+## Where he tinkers on the current project ({} = nothing to tinker on).
+func _scrappy_tinker_spot() -> Dictionary:
+	var site: Variant = _scrappy_projects_transform()
+	if site == null or scrappy.days == null or scrappy.days.get_project_id().is_empty():
+		return {}
+	var at: Transform3D = site
+	var bench_x: float = float(PROJECT_OFFSETS.get(scrappy.days.get_project_id(), 0.0))
+	var target: Vector3 = at.origin + at.basis.x * bench_x
+	return {"position": target + at.basis.z * 0.75, "look": target}
+
+
+func _update_scrappy_days(delta: float) -> void:
+	if scrappy == null or scrappy.days == null:
+		return
+	scrappy.days.tick(delta, scrappy)
+	_sync_scrappy_projects()
+	_update_bolt(delta)
+
+
+## Shows the phases of his projects that stand (scrappy_projects.glb groups).
+func _sync_scrappy_projects() -> void:
+	var days: ScrappyDays = scrappy.days
+	var wanted: String = "%d/%d" % [days.project, days.phase]
+	if wanted == _projects_shown and _projects_node != null:
+		return
+	var site: Variant = _scrappy_projects_transform()
+	if site == null:
+		return
+	_projects_shown = wanted
+	if _projects_node == null:
+		_projects_node = SCRAPPY_PROJECTS_SCENE.instantiate() as Node3D
+		_projects_node.name = "ScrappyProjects"
+		add_child(_projects_node)
+	_projects_node.global_transform = site
+	var started: bool = days.project > 0 or days.phase > 0
+	for entry: Dictionary in ScrappyDays.PROJECTS:
+		var id: String = str(entry["id"])
+		var built: int = days.phases_built(id)
+		var prefix: String = id.capitalize().replace(" ", "")
+		for index: int in range(1, (entry["phases"] as Array).size() + 1):
+			var group: Node3D = _projects_node.find_child("%s%d" % [prefix, index], true, false) as Node3D
+			if group != null:
+				# Bolt leaves his crate once he is finished and trots after Scrappy.
+				group.visible = index <= built and not (id == "bolt" and days.has_bolt())
+	_projects_node.visible = started
+
+
+## Bolt trots after Scrappy, wags his tail and sniffs around.
+func _update_bolt(delta: float) -> void:
+	var wanted: bool = scrappy.days.has_bolt() and scrappy.is_active()
+	if not wanted:
+		if _bolt != null:
+			_bolt.visible = false
+		return
+	if _bolt == null:
+		_bolt = BOLT_SCENE.instantiate() as Node3D
+		_bolt.name = "Bolt"
+		add_child(_bolt)
+		_bolt.global_position = scrappy.global_position - scrappy.global_basis.z * 0.8
+	_bolt.visible = true
+	_bolt_time += delta
+	var to_scrappy: Vector3 = scrappy.global_position - _bolt.global_position
+	to_scrappy.y = 0.0
+	var distance: float = to_scrappy.length()
+	if distance > 12.0:
+		_bolt.global_position = scrappy.global_position - to_scrappy.normalized() * 1.0
+	elif distance > 1.0:
+		var step: Vector3 = to_scrappy.normalized() * minf(distance - 0.9, delta * clampf(distance * 2.0, 1.5, 6.0))
+		_bolt.global_position += step
+		_bolt.look_at(_bolt.global_position + to_scrappy, Vector3.UP, true)
+	_bolt.global_position.y = scrappy.global_position.y
+	var tail: Node3D = _bolt.find_child("Tail", true, false) as Node3D
+	if tail != null:
+		tail.rotation.y = sin(_bolt_time * 14.0) * 0.6
+	var head: Node3D = _bolt.find_child("Head", true, false) as Node3D
+	if head != null:
+		head.rotation.x = sin(_bolt_time * 2.0) * 0.12 + (0.25 if distance < 1.0 and sin(_bolt_time * 0.7) > 0.6 else 0.0)
+
+
+func _on_scrappy_days_event(event: String, data: Dictionary) -> void:
+	var project_name: String = tr("scrappy.project." + str(data.get("project", "")))
+	match event:
+		"parts_taken":
+			_sound("clink", -8.0)
+			if story_director != null:
+				story_director.say_event("parts_taken")
+		"parts_complete":
+			if story_director != null:
+				story_director.say_event("parts_complete")
+		"phase_built":
+			_sound("screw", -6.0)
+			feedback_toast.show_message(tr("scrappy.phase_built").format({"project": project_name}))
+		"project_done":
+			_sound("scrappy_chirp", -2.0)
+			feedback_toast.show_message(tr("scrappy.project_done").format({"project": project_name}), true)
+			if story_director != null:
+				story_director.say_event("project_" + str(data.get("project", "")))
+				story_director.remember("project", "personal")
+		"wish":
+			if story_director != null:
+				story_director.say_event("wish_" + str(data.get("kind", "")))
+		"wish_done":
+			_sound("scrappy_chirp", -2.0)
+			scrappy.get_node("Animator").hop()
+			feedback_toast.show_message(tr("scrappy.wish_done").format({"caps": int(data.get("caps", 0))}))
+			if story_director != null:
+				story_director.say_event("wish_done")
+				story_director.remember("wish", "personal")
+		"dream":
+			if story_director != null:
+				story_director.say_event("dream")
+				story_director.remember("dream", "personal")
+		"greeting", "newspaper", "sulk", "sulk_over", "record":
+			if story_director != null:
+				story_director.say_event(event)
+	if story_director != null and event in ["parts_taken", "parts_complete", "phase_built", "project_done", "wish",
+			"wish_done", "wish_expired"]:
+		story_director.refresh_notes()
+	_update_scrappy_tower()
+
+
 # --- Scrappy's modules (docs/scrappy-modules.md) ------------------------------
 
 var _find_markers: Array[Label3D] = []
@@ -956,6 +1120,7 @@ func _setup_scrappy_modules() -> void:
 	scrappy.dug_up.connect(_on_scrappy_dug_up)
 	scrappy.jobs = ScrappyJobs.new(self)
 	scrappy.jobs_provider = scrappy.jobs.next_job
+	_setup_scrappy_days()
 	scrappy.activity_finished.connect(_on_scrappy_job_done)
 	scrappy.mode_changed.connect(func(new_mode: String) -> void:
 		if story_director != null:
@@ -1139,6 +1304,8 @@ func _on_scrappy_job_done(activity: Dictionary) -> Dictionary:
 	if scrappy.jobs.get_rank(job_kind) > rank_before:
 		feedback_toast.show_message(tr("scrappy.rank_up").format({"title": scrappy.jobs.get_title(job_kind)}), true)
 		scrappy.get_node("Animator").hop()
+		if scrappy.days != null:
+			scrappy.days.dance()
 		_sound("scrappy_chirp", -2.0)
 	return result
 
@@ -1236,6 +1403,7 @@ func _scrappy_part_condition(condition: String) -> bool:
 
 
 func _process(delta: float) -> void:
+	_update_scrappy_days(delta)
 	_parts_check_timer -= delta
 	if _parts_check_timer <= 0.0:
 		_parts_check_timer = 2.0
@@ -2473,6 +2641,8 @@ func _connect_business() -> void:
 
 
 func _on_business_levelled_up(level: int) -> void:
+	if scrappy != null and scrappy.days != null:
+		scrappy.days.dance()
 	_sound("kaching", -4.0)
 	if sound_fx != null:
 		sound_fx.play_burst("pop", 4, 0.12, -6.0)

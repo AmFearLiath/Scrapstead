@@ -1530,3 +1530,43 @@ scrappy.gift.1,For me? Really? I'll put it right on the top shelf!,Für mich? Wi
 scrappy.gift.2,Nobody's given me anything since Walt. Thank you.,Seit Walt hat mir keiner was geschenkt. Danke.
 scrappy.journal.corner,Built my own corner by the charger ({count} parts so far).,Meine eigene Ecke an der Ladestation gebaut ({count} Teile bisher).
 scrappy.journal.gift,You gave me presents ({count}).,Du hast mir Geschenke gemacht ({count}).
+scrappy.project.birdhouse,Birdhouse,Vogelhaus
+scrappy.project.soapbox,Soapbox racer,Seifenkiste
+scrappy.project.bolt,Bolt the scrap dog,"Bolt, der Schrotthund"
+scrappy.wish.parts,"Scrappy's project ""{project}"" needs: {parts} (just put them down next to him)",Scrappys Projekt „{project}“ braucht: {parts} (einfach neben ihn legen)
+scrappy.wish.corner_visit,Scrappy would like you to come by his corner.,"Scrappy möchte, dass du mal in seiner Ecke vorbeischaust."
+scrappy.wish.walk,Scrappy would love to come along for a while.,Scrappy würde gern eine Weile mitkommen.
+scrappy.wish.paint,Scrappy fancies a new paint job.,Scrappy hätte gern mal eine neue Lackierung.
+scrappy.phase_built,"Scrappy's project ""{project}"" is growing.",Scrappys Projekt „{project}“ wächst.
+scrappy.project_done,"Scrappy has finished ""{project}""!",Scrappy hat „{project}“ fertig gebaut!
+scrappy.wish_done,Wish come true! Scrappy is beaming (+{caps} bottle caps).,Wunsch erfüllt! Scrappy strahlt (+{caps} Kronkorken).
+scrappy.project_status,Project: {project} ({phase}/{phases}),Projekt: {project} ({phase}/{phases})
+scrappy.projects_done,Projects: all finished,Projekte: alle fertig
+scrappy.journal.project,Built my own projects ({count} so far).,Eigene Projekte gebaut ({count} bisher).
+scrappy.journal.wish,You made my wishes come true ({count}).,Du hast mir Wünsche erfüllt ({count}).
+scrappy.journal.dream,Dreamt of Walt ({count} times).,Von Walt geträumt ({count}-mal).
+scrappy.parts_taken.1,"Ooh, exactly what I needed!","Oh, genau so eins hab ich gesucht!"
+scrappy.parts_taken.2,Mine! For the project. Thank you!,Meins! Fürs Projekt. Danke!
+scrappy.parts_complete.1,That's everything. Time to tinker!,Das ist alles. Zeit zum Basteln!
+scrappy.project_birdhouse.1,A birdhouse! Now I'll have neighbours who whistle.,"Ein Vogelhaus! Jetzt hab ich Nachbarn, die pfeifen."
+scrappy.project_soapbox.1,The soapbox is done. Top speed: downhill.,Die Seifenkiste ist fertig. Höchstgeschwindigkeit: bergab.
+scrappy.project_bolt.1,"Meet Bolt! He's a good boy. A good, rusty boy.","Darf ich vorstellen: Bolt! Ein guter Junge. Ein guter, rostiger Junge."
+scrappy.wish_corner_visit.1,Come and see my corner sometime? I tidied up. A bit.,Kommst du mal in meine Ecke? Ich hab aufgeräumt. Ein bisschen.
+scrappy.wish_walk.1,Can I come along for a bit? I'll be quiet. Mostly.,Darf ich ein Stück mitkommen? Ich bin auch leise. Meistens.
+scrappy.wish_paint.1,I've been thinking. About colours. New ones.,Ich hab nachgedacht. Über Farben. Neue.
+scrappy.wish_done.1,You remembered! Best boss ever.,Du hast dran gedacht! Bester Boss der Welt.
+scrappy.wish_done.2,"That made my day. And my night. I don't sleep, but still.","Das hat meinen Tag gerettet. Und meine Nacht. Ich schlafe zwar nicht, aber trotzdem."
+scrappy.greeting.1,Good morning! I've already counted the bottle caps.,Guten Morgen! Ich hab schon die Kronkorken gezählt.
+scrappy.greeting.2,"You're back! The yard missed you. I mean, I did.","Du bist wieder da! Der Hof hat dich vermisst. Also, ich."
+scrappy.greeting.3,Morning! Coffee? I can't make coffee. But morning!,Morgen! Kaffee? Ich kann keinen Kaffee. Aber Morgen!
+scrappy.newspaper.1,The news is much more exciting upside down.,Die Zeitung ist auf dem Kopf viel spannender.
+scrappy.newspaper.2,Scrap prices are up. Or down. Depends how you hold it.,"Schrottpreise steigen. Oder fallen. Kommt drauf an, wie man sie hält."
+scrappy.dream.1,...Walt? The spanner's on the left. Always on the left...,…Walt? Der Schraubenschlüssel liegt links. Immer links…
+scrappy.dream.2,"...hum it again, Walt. Wrong is fine...","…summ das nochmal, Walt. Schief ist gut…"
+scrappy.dream.3,I dreamt Walt was here. He liked my corner.,"Ich hab geträumt, Walt war da. Ihm hat meine Ecke gefallen."
+scrappy.sulk.1,Hmpf.,Hmpf.
+scrappy.sulk.2,Nobody talks to the robot. Fine. Fine!,Mit dem Roboter redet ja keiner. Schon gut. Schon gut!
+scrappy.sulk_over.1,Oh! You do remember me. All forgiven.,Oh! Du kennst mich ja doch noch. Alles vergeben.
+scrappy.sulk_over.2,I wasn't sulking. I was... recalibrating.,Ich hab nicht geschmollt. Ich hab… nachjustiert.
+scrappy.record.1,A new record! I have to dance. It's the law.,Neuer Rekord! Da muss ich tanzen. Ist Vorschrift.
+scrappy.record.2,Look at that number! Look at my moves!,Guck dir die Zahl an! Guck dir meine Moves an!

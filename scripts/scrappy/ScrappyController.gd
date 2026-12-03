@@ -95,6 +95,8 @@ var mode: String = MODE_FOLLOW
 var jobs_provider: Callable
 ## Job choice and experience (set by the scene, docs/scrappy-work.md).
 var jobs: ScrappyJobs
+## Projects, wishes, routine, moods (docs/scrappy-work.md, Etappe 3); set by the scene.
+var days: ScrappyDays
 var _job_timer: float = 0.0
 var _player: CharacterBody3D
 var _candidates: Callable
@@ -173,6 +175,8 @@ func get_save_state() -> Dictionary:
 		data["build"] = build.get_save_state()
 	if jobs != null:
 		data["jobs"] = jobs.get_save_state()
+	if days != null:
+		data["days"] = days.get_save_state()
 	if cargo != null:
 		data["cargo"] = cargo.get_placed_state()
 	if life != null:
@@ -195,6 +199,9 @@ func apply_save_state(data: Dictionary) -> PackedStringArray:
 	if jobs != null:
 		var saved_jobs: Variant = data.get("jobs", {})
 		jobs.apply_save_state(saved_jobs if typeof(saved_jobs) == TYPE_DICTIONARY else {})
+	if days != null:
+		var saved_days: Variant = data.get("days", {})
+		days.apply_save_state(saved_days if typeof(saved_days) == TYPE_DICTIONARY else {})
 	if build != null:
 		var saved_build: Variant = data.get("build", {})
 		notes.append_array(build.apply_save_state(saved_build if typeof(saved_build) == TYPE_DICTIONARY else {}))
@@ -541,13 +548,22 @@ func _update_life(delta: float) -> void:
 		life.spend_time(life.spot_near(global_position), delta)
 
 
-## Mood for the animator: "working", "sleepy", "curious", "content" or "".
+## Mood for the animator: "dancing", "sulky", "happy", "working", "napping",
+## "reading", "sleepy", "curious", "content" or "".
 func get_mood() -> String:
+	if days != null and not days.get_mood().is_empty():
+		return days.get_mood()
+	if _state == State.ACTIVITY and _activity_arrived:
+		match str(_activity.get("kind", "")):
+			"nap":
+				return "napping"
+			"newspaper":
+				return "reading"
 	if life != null and (life.is_charging() or (life.is_low() and _state != State.ACTIVITY)):
 		return "sleepy"
 	if _state == State.ACTIVITY and _activity_arrived:
 		match str(_activity.get("kind", "")):
-			"project", "corner":
+			"project", "corner", "tinker":
 				return "working"
 			"visit":
 				return "curious"

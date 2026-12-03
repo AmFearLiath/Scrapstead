@@ -75,23 +75,24 @@ func get_inspection(_context: InteractionContext) -> Dictionary:
 	var life: ScrappyLife = _scrappy.get("life") as ScrappyLife if _scrappy != null else null
 	if life != null:
 		if life.next_corner_cost() > 0:
-			body += "
-
-" + tr("scrappy.corner_status").format({"built": life.corner_stage, "caps": life.caps,
+			body += "\n\n" + tr("scrappy.corner_status").format({"built": life.corner_stage, "caps": life.caps,
 				"next": tr("scrappy.corner." + ScrappyLife.CORNER_KEYS[life.corner_stage]), "cost": life.next_corner_cost()})
 		else:
-			body += "
-
-" + tr("scrappy.corner_done").format({"caps": life.caps})
+			body += "\n\n" + tr("scrappy.corner_done").format({"caps": life.caps})
+	var days: ScrappyDays = _scrappy.get("days") as ScrappyDays if _scrappy != null else null
+	if days != null:
+		if days.get_project_id().is_empty():
+			body += "\n" + tr("scrappy.projects_done")
+		else:
+			body += "\n" + tr("scrappy.project_status").format({"project": tr("scrappy.project." + days.get_project_id()),
+				"phase": days.phase, "phases": days.get_phase_count()})
 	var jobs: ScrappyJobs = _scrappy.get("jobs") as ScrappyJobs if _scrappy != null else null
 	if jobs != null and not jobs.experience.is_empty():
 		var titles: PackedStringArray = []
 		for kind: String in ScrappyJobs.JOB_KINDS:
 			if int(jobs.experience.get(kind, 0)) > 0:
 				titles.append(jobs.get_title(kind))
-		body += "
-
-" + tr("scrappy.titles").format({"titles": ", ".join(titles)})
+		body += "\n\n" + tr("scrappy.titles").format({"titles": ", ".join(titles)})
 	var memory: ScrappyMemory = _scrappy.get("memory") as ScrappyMemory if _scrappy != null else null
 	if memory != null:
 		var journal: Array = memory.get_journal()
@@ -104,6 +105,8 @@ func get_inspection(_context: InteractionContext) -> Dictionary:
 
 func interact(context: InteractionContext) -> Dictionary:
 	_context = context
+	if _scrappy.get("days") != null:
+		_scrappy.days.notice()
 	if _has_topic():
 		_director.listen()
 		interaction_state_changed.emit(self)

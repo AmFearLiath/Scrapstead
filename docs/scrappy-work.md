@@ -102,3 +102,74 @@ weitere Fundstücke kommen mit dem Raritätenkabinett (Phase 5).
   `tools/blender/props_scrappy.py`) und stellt die Geschenke ins Regal.
 - `ScrappyInteraction`: Aktion `ui.action.scrappy_gift`.
 - Tests: `tests/integration/test_scrappy_corner.gd`.
+
+## Etappe 3: Projekte, Tagesablauf, Launen, Wünsche
+
+Alles hier ist freiwillig und gibt nur etwas zurück – nichts bestraft den
+Spieler.
+
+### Projekte
+
+Neben Walts Werkbank (hinter seinem Kronkorkenturm) baut Scrappy nacheinander
+drei Projekte, jedes in sichtbaren Phasen (`scrappy_projects.glb`):
+
+| Projekt | Phasen (Teile je Phase) |
+|---|---|
+| Vogelhaus | 2 Holzreste · 2 rostige Schrauben · 1 leere Dose |
+| Seifenkiste | 3 Holzreste · 2 Alufelgen · 1 Kupferrohr · 1 Kabelrolle |
+| Bolt, der Schrotthund | 2 Dosen · 3 Schrauben · 1 Kabelrolle · 1 kaputter Toaster · 1 Elektronikteile |
+
+Die Teile der aktuellen Phase sind sein Wunsch; er steht auf dem Notizzettel.
+Man legt sie einfach neben ihn (Q) – er nimmt sie im Umkreis von 2 m an sich.
+Teile in seinem Körper (Ladung) nimmt er auch. Nichts von der Abladepalette,
+nichts aus Maschinenablagen, nichts, was ein Mitarbeiter gerade holt. Hat er
+alles, bastelt er in seiner Freizeit 10 s an der Phase. Ein fertiges Projekt
+gibt eine Meldung, einen Spruch, einen Tagebucheintrag – und er tanzt. Bolt
+verlässt danach seine Kiste und trottet Scrappy überallhin hinterher
+(`scrappy_bolt.glb`, wedelt mit dem Schwanz).
+
+### Kleine Wünsche
+
+Etwa alle 7–12 Minuten (der erste nach 4) wünscht er sich etwas:
+
+- **In seiner Ecke vorbeischauen** (nur mit Ladestation): auf 2,5 m heran.
+- **Mitkommen**: zwei Minuten im Modus „Begleiten“.
+- **Neue Lackierung** (nur mit mindestens zwei Lacken): eine andere anlegen.
+
+Erfüllt: 3 Kronkorken, Freude, Tagebuch. Nach 10 Minuten verfällt ein Wunsch
+still.
+
+### Tagesablauf
+
+Bis Phase 2 (Tagesrhythmus) eine echte Uhr bringt, hängt der Ablauf an
+Ereignissen:
+
+- **Guten Morgen**: Beim Fortsetzen eines Spielstands begrüßt er dich.
+- **Zeitung** (ab Ecke Stufe 4, Hocker und Radio): Er liest an seiner Ecke –
+  verkehrt herum.
+- **Nickerchen** (ab Stufe 5, Hängematte, Akku unter 70 %): 18 s Schlaf mit
+  „z Z z“, danach +20 % Akku; oft träumt er von Walt (Spruch und Tagebuch).
+
+### Launen ohne Worte
+
+- **Stirnlampe**: Die Farbe zeigt die Laune: warm (zufrieden), orange
+  (arbeitet), grün (fröhlich), blau (schmollt), aus (müde/schläft), bunt
+  (tanzt).
+- **Augen**: kneift sie vor Freude zusammen, halb zu beim Schmollen.
+- **Tanzen**: Projekt fertig, Ecke komplett, Aufstieg im Titel, Betriebsstufe
+  erreicht, Verkaufsrekord am Tresen.
+- **Schmollen**: 15 Minuten nicht beachtet (nicht mit ihm gesprochen, nichts
+  geschenkt), schmollt er 40 s, abgewandt. Spricht man ihn an, ist sofort alles
+  vergeben. Keine Strafe.
+
+### Technik
+
+- `ScrappyDays` (`scripts/scrappy/ScrappyDays.gd`): Projekte (`wanted`, `take`,
+  `build_phase`), Wünsche (`start_wish`), Tagesablauf
+  (`extra_activities` für `ScrappyLife.choose_activity`), Launen (`get_mood`,
+  `dance`, `notice`, `note_sale`); gespeichert unter `scrappy.days`.
+- `ScrappyAnimator`: Stirnlampe `MoodLamp`, Zeitung, „Zzz“, Augen, Tanzen und
+  Abwenden.
+- Szene: `_setup_scrappy_days`, `_sync_scrappy_projects`, `_update_bolt`,
+  `_on_scrappy_days_event`; Notizzeilen über `StoryDirector.extra_notes_provider`.
+- Tests: `tests/integration/test_scrappy_days.gd`.

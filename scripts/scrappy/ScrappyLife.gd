@@ -61,6 +61,8 @@ var workers_provider: Callable
 var project_provider: Callable
 ## Callable() -> Node3D charging pad or null.
 var charger_provider: Callable
+## More options from his days (ScrappyDays.extra_activities): () -> [[weight, activity], ...].
+var extra_provider: Callable
 
 var _rng := RandomNumberGenerator.new()
 var _charging: bool = false
@@ -149,17 +151,21 @@ func choose_activity(at: Vector3) -> Dictionary:
 	if not get_favourite().is_empty():
 		options.append(["favourite", 1.5])
 	options.append(["explore", 3.0])
+	# Tinkering, the newspaper, a nap (docs/scrappy-work.md, Etappe 3).
+	if extra_provider.is_valid():
+		for extra: Array in extra_provider.call():
+			options.append([extra[1], float(extra[0])])
 	var total: float = 0.0
 	for option: Array in options:
 		total += float(option[1])
 	var roll: float = _rng.randf() * total
-	var kind: String = "explore"
+	var kind: Variant = "explore"
 	for option: Array in options:
 		roll -= float(option[1])
 		if roll <= 0.0:
-			kind = str(option[0])
+			kind = option[0]
 			break
-	var activity: Dictionary = make_activity(kind, at)
+	var activity: Dictionary = kind if typeof(kind) == TYPE_DICTIONARY else make_activity(str(kind), at)
 	if not activity.is_empty():
 		activity_chosen.emit(activity)
 	return activity

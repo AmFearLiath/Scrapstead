@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -49,6 +49,8 @@ func _run() -> void:
 			await _scrappy_memory_shots(scene, scene.get_node("Player"))
 		elif _only == "freight":
 			await _freight_shots(scene, scene.get_node("Player"))
+		elif _only == "scrappydays":
+			await _scrappy_days_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -952,6 +954,77 @@ func _scrappy_life_shots(scene: Node, player: Node3D) -> void:
 		await _wait_for(func() -> bool: return false, 1.6)
 		await _shot("62zb_scrappy_visits_juri")
 		scrappy.end_activity(false)
+
+
+## Scrappy's days (docs/scrappy-work.md, Etappe 3): his projects half built,
+## reading the paper in his corner, Bolt and all projects done, a dance.
+func _scrappy_days_shots(scene: Node, player: Node3D) -> void:
+	var scrappy: Node = scene.scrappy
+	var days: ScrappyDays = scrappy.days
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	if not scrappy.is_active():
+		scrappy.activate(player.global_position + Vector3(1, 0, 1))
+	scene.get_node("GameplayCamera")._target_zoom = 5.5
+	# Birdhouse done, soapbox half built, Scrappy tinkering.
+	for step: int in 5:
+		for item_id: String in days.wanted():
+			for count: int in int(days.wanted()[item_id]):
+				days.take(item_id)
+		days.build_phase()
+	for item_id: String in days.wanted():
+		for count: int in int(days.wanted()[item_id]):
+			days.take(item_id)
+	scene._sync_scrappy_projects()
+	days._dance = 0.0
+	var spot: Dictionary = scene._scrappy_tinker_spot()
+	scrappy.set_mode("free")
+	scrappy.global_position = spot["position"]
+	scrappy.start_activity({"kind": "tinker", "id": "project", "position": spot["position"], "look": spot["look"],
+		"seconds": 60.0})
+	player.place((spot["position"] as Vector3) + Vector3(1.8, 0.1, 2.2), PI * 0.8)
+	await _wait_for(func() -> bool: return false, 1.5)
+	await _shot("62zd_scrappy_tinkering")
+	scrappy.end_activity(false)
+	# Reading the paper in his corner.
+	var placed: PlacedObjects = scene.get_placed()
+	scene.get_wallet().credit(200, "capture-charger", "test")
+	if placed.get_nodes_of("scrappy_charger").is_empty():
+		_place_free(placed, "scrappy_charger", Vector2i(16, -18), Callable())
+	var chargers: Array[Node3D] = placed.get_nodes_of("scrappy_charger")
+	if not chargers.is_empty():
+		scrappy.life.corner_stage = 7
+		scene._sync_scrappy_charger()
+		var options: Array = days.extra_activities(scrappy.life, {}, chargers[0])
+		for option: Array in options:
+			if str(option[1]["kind"]) == "newspaper":
+				var paper: Dictionary = option[1]
+				paper["seconds"] = 60.0
+				scrappy.global_position = paper["position"]
+				scrappy.start_activity(paper)
+		player.place(chargers[0].global_position + Vector3(2.0, 0.1, 2.4), PI * 0.8)
+		await _wait_for(func() -> bool: return false, 1.5)
+		await _shot("62ze_scrappy_newspaper")
+		scrappy.end_activity(false)
+	# Everything built: Bolt trots along; a record sale makes Scrappy dance.
+	while not days.get_project_id().is_empty():
+		for item_id: String in days.wanted():
+			for count: int in int(days.wanted()[item_id]):
+				days.take(item_id)
+		days.build_phase()
+	scene._sync_scrappy_projects()
+	var site: Transform3D = scene._scrappy_projects_transform()
+	scrappy.global_position = site.origin + site.basis.z * 1.6
+	player.place(site.origin + site.basis.z * 3.4 + Vector3(0.5, 0.1, 0.5), PI * 0.8)
+	scrappy.set_mode("free")
+	days.note_sale(1)
+	days.note_sale(999)
+	await _wait_for(func() -> bool: return false, 1.2)
+	await _shot("62zf_scrappy_projects_bolt_dance")
+	if OS.get_cmdline_user_args().has("--overview"):
+		scene.get_node("GameplayCamera")._target_zoom = 16.0
+		player.place(Vector3(11.0, 0.1, -12.0), PI * 0.8)
+		await _wait_for(func() -> bool: return false, 2.0)
+		await _shot("62zg_overview_bench")
 
 
 ## Scrappy's memory (docs/scrappy-memory.md): he wants to tell something, he

@@ -64,6 +64,8 @@ var _done_tasks: Variant = null
 ## Callable(name: String) -> Vector3 or null: where a Walt memory place is now
 ## (fixtures can be moved in build mode).
 var anchor_provider: Callable
+## Extra localized note lines (Scrappy's wishes, docs/scrappy-work.md): () -> PackedStringArray.
+var extra_notes_provider: Callable
 
 
 func setup(story: StoryState, scrappy: Node3D, bubble: Control, notes: Control, sound_fx: Node,
@@ -304,6 +306,8 @@ func refresh_notes() -> void:
 	if _story.has_flag(FLAG_LETTER_READ):
 		for key: String in compute_note_keys():
 			texts.append(tr(key))
+	if extra_notes_provider.is_valid() and _story.has_flag(FLAG_RESTORED):
+		texts.append_array(extra_notes_provider.call())
 	_notes.set_notes(texts)
 	var names: PackedStringArray = []
 	for item_id: String in _story.get_key_items():

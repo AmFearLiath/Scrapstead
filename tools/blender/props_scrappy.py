@@ -543,7 +543,96 @@ def build_corner():
     return root
 
 
+# --- S5, Etappe 3: projects (docs/scrappy-work.md) --------------------------------
+
+def build_projects():
+    """Scrappy's projects beside his bottle-cap tower (docs/scrappy-work.md,
+    Etappe 3). Each project grows in phases the game shows one after another:
+    Birdhouse1..3 on a pole (left), Soapbox1..4 (middle), Bolt1..5 - the scrap
+    dog on a crate while he is being built (right). Origin: the project spot."""
+    kit.seed(771)
+    root = kit.root("ScrappyProjects")
+    # Birdhouse: pole, box, roof with a can chimney.
+    phase = group("Birdhouse1", parent=root)
+    box("Pole", (-0.9, 0, 0.45), (0.06, 0.06, 0.9), "wood_dark", parent=phase, bevel=0.01)
+    box("Floor", (-0.9, 0, 0.92), (0.26, 0.24, 0.03), "wood_light", parent=phase, bevel=0.005)
+    phase = group("Birdhouse2", parent=root)
+    box("House", (-0.9, 0, 1.03), (0.24, 0.22, 0.2), "wood", parent=phase, bevel=0.01)
+    cylinder("Hole", (-0.9, -0.112, 1.05), 0.04, 0.01, "ink", vertices=12, rotation=(90, 0, 0), parent=phase)
+    for index, x in enumerate((-0.97, -0.83)):
+        rivet(f"Screw{index}", (x, -0.112, 0.97), (90, 0, 0), parent=phase, size=0.02)
+    phase = group("Birdhouse3", parent=root)
+    for side, angle in (("L", 35), ("R", -35)):
+        box(f"Roof{side}", (-0.9 + (-0.07 if side == "L" else 0.07), 0, 1.17), (0.19, 0.3, 0.025), "rust_light",
+            parent=phase, bevel=0.005, rotation=(0, angle, 0))
+    cylinder("Chimney", (-0.84, 0.05, 1.24), 0.025, 0.08, "steel_light", vertices=10, parent=phase)
+    box("Perch", (-0.9, -0.16, 1.0), (0.015, 0.08, 0.015), "wood_dark", parent=phase, bevel=0.0)
+    # Soapbox: plank chassis, rims as wheels, pipe steering, a wire seat back.
+    phase = group("Soapbox1", parent=root)
+    box("Plank", (0.2, 0, 0.16), (0.32, 0.85, 0.04), "wood", parent=phase, bevel=0.01)
+    box("Side0", (0.05, 0, 0.24), (0.03, 0.7, 0.14), "wood_light", parent=phase, bevel=0.005)
+    box("Side1", (0.35, 0, 0.24), (0.03, 0.7, 0.14), "wood_light", parent=phase, bevel=0.005)
+    phase = group("Soapbox2", parent=root)
+    for index, (x, y) in enumerate(((0.0, -0.3), (0.4, -0.3), (0.0, 0.3), (0.4, 0.3))):
+        cylinder(f"Rim{index}", (x, y, 0.1), 0.1, 0.04, "alu", vertices=14, rotation=(0, 90, 0), parent=phase)
+        cylinder(f"Hub{index}", (x, y, 0.1), 0.03, 0.05, "steel", vertices=8, rotation=(0, 90, 0), parent=phase)
+    phase = group("Soapbox3", parent=root)
+    cylinder("Column", (0.2, -0.3, 0.32), 0.015, 0.28, "copper", vertices=8, rotation=(-30, 0, 0), parent=phase)
+    torus("Wheel", (0.2, -0.38, 0.45), 0.08, 0.012, "copper", rotation=(60, 0, 0), parent=phase)
+    phase = group("Soapbox4", parent=root)
+    box("SeatBack", (0.2, 0.33, 0.36), (0.28, 0.04, 0.22), "red", parent=phase, bevel=0.02)
+    box("Number", (0.37, 0.0, 0.26), (0.01, 0.16, 0.1), "cream", parent=phase, bevel=0.0)
+    box("NumberInk", (0.38, 0.0, 0.26), (0.005, 0.05, 0.07), "ink", parent=phase, bevel=0.0)
+    # Bolt on his workbench crate, growing: body, legs, head, tail, toaster heart.
+    box("Crate", (1.2, 0, 0.12), (0.45, 0.35, 0.24), "wood_dark", parent=root, bevel=0.01)
+    phase = group("Bolt1", parent=root)
+    cylinder("Body", (1.2, 0, 0.38), 0.1, 0.3, "steel_light", vertices=12, rotation=(90, 0, 0), parent=phase)
+    phase = group("Bolt2", parent=root)
+    for index, (x, y) in enumerate(((1.13, -0.1), (1.27, -0.1), (1.13, 0.1), (1.27, 0.1))):
+        cylinder(f"Leg{index}", (x, y, 0.3), 0.02, 0.12, "rust", vertices=6, parent=phase)
+    phase = group("Bolt3", parent=root)
+    cylinder("Neck", (1.2, -0.17, 0.48), 0.02, 0.1, "copper", vertices=6, parent=phase)
+    box("Head", (1.2, -0.23, 0.55), (0.14, 0.16, 0.11), "steel", parent=phase, bevel=0.02)
+    phase = group("Bolt4", parent=root)
+    cylinder("Tail", (1.2, 0.2, 0.47), 0.012, 0.16, "copper", vertices=6, rotation=(-35, 0, 0), parent=phase)
+    for side, x in (("L", 1.15), ("R", 1.25)):
+        box(f"Ear{side}", (x, -0.22, 0.63), (0.03, 0.05, 0.07), "rust_light", parent=phase, bevel=0.005)
+    phase = group("Bolt5", parent=root)
+    box("Toaster", (1.2, 0.0, 0.5), (0.1, 0.08, 0.06), "mustard", parent=phase, bevel=0.01)
+    for side, x in (("L", 1.16), ("R", 1.24)):
+        sphere(f"Eye{side}", (x, -0.315, 0.57), 0.02, "green", parent=phase)
+    return root
+
+
+def build_bolt():
+    """Bolt, the scrap dog Scrappy built (docs/scrappy-work.md, Etappe 3). He
+    trots after Scrappy; Head and Tail are groups the game wags. Faces -Y."""
+    kit.seed(781)
+    root = kit.root("Bolt")
+    body = group("Body", parent=root)
+    cylinder("Barrel", (0, 0, 0.2), 0.09, 0.28, "steel_light", vertices=12, rotation=(90, 0, 0), parent=body)
+    box("Toaster", (0, 0.0, 0.3), (0.1, 0.08, 0.05), "mustard", parent=body, bevel=0.01)
+    for index, (x, y) in enumerate(((-0.06, -0.09), (0.06, -0.09), (-0.06, 0.09), (0.06, 0.09))):
+        cylinder(f"Leg{index}", (x, y, 0.07), 0.018, 0.14, "rust", vertices=6, parent=body)
+        sphere(f"Foot{index}", (x, y, 0.015), 0.025, "ink", parent=body)
+    head = group("Head", location=(0, -0.16, 0.3), parent=root)
+    cylinder("Neck", (0, 0.01, -0.02), 0.018, 0.08, "copper", vertices=6, parent=head)
+    box("Skull", (0, -0.04, 0.04), (0.12, 0.14, 0.1), "steel", parent=head, bevel=0.02)
+    box("Snout", (0, -0.13, 0.02), (0.07, 0.06, 0.05), "steel_light", parent=head, bevel=0.01)
+    sphere("Nose", (0, -0.165, 0.035), 0.015, "ink", parent=head)
+    for side, x in (("L", -0.035), ("R", 0.035)):
+        sphere(f"Eye{side}", (x, -0.11, 0.07), 0.016, "green", parent=head)
+        box(f"Ear{side}", (x * 1.4, -0.02, 0.11), (0.03, 0.04, 0.07), "rust_light", parent=head, bevel=0.005,
+            rotation=(0, -20 if x < 0 else 20, 0))
+    tail = group("Tail", location=(0, 0.14, 0.26), parent=root)
+    cylinder("Wire", (0, 0.06, 0.05), 0.01, 0.14, "copper", vertices=6, rotation=(-35, 0, 0), parent=tail)
+    sphere("Tip", (0, 0.1, 0.11), 0.02, "red", parent=tail)
+    return root
+
+
 ASSETS = {
+    "scrappy_projects": (build_projects, {"focus": (0.15, 0, 0.5), "ortho_scale": 2.8}),
+    "scrappy_bolt": (build_bolt, {"focus": (0, -0.05, 0.2), "ortho_scale": 0.9}),
     "scrappy_corner": (build_corner, {"focus": (0, 0, 0.6), "ortho_scale": 2.4}),
     "scrappy_charger": (build_charger, {"focus": (0, 0.2, 0.35), "ortho_scale": 1.6}),
     "scrappy_head": (build_head, {"focus": (0, 0, 0.15), "ortho_scale": 0.8}),
