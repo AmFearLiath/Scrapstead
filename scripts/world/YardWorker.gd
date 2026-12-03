@@ -33,7 +33,7 @@ signal remark(line_key: String)
 enum Presence { ABSENT, AVAILABLE, HIRED }
 enum Task { IDLE, TO_ITEM, PICKING, TO_COUNTER, SELLING, TO_REST, TO_STATION, DISMANTLING, TO_TOOL, TO_TOOL_RETURN,
 	PRYING, HOISTING, TO_MACHINE, FEEDING, TO_STASH, SEARCHING, TO_STORAGE, STORING, TAKING, TO_WRECK, STRIPPING,
-	TO_DOCK, LOADING, DRIVING }
+	TO_DOCK, LOADING, DRIVING, TO_BIN, DUMPING }
 
 ## Tools he can fetch: the handcart (pushed), the crowbar and the hoist (in hand).
 const TOOL_CART := "cart"
@@ -146,6 +146,9 @@ var docks_provider: Callable
 var _dock_target: LoadingDock
 var _driving: bool = false
 var _bay_target: WreckBay
+## Callable() -> Array of CollectionBin; set by the scene (docs/collection-bin.md).
+var bins_provider: Callable
+var _bin_target: CollectionBin
 var stashes: YardStashes
 var orders: YardOrders
 var _stash_target: YardStash
@@ -255,7 +258,7 @@ func is_missing_cart() -> bool:
 ## Presentation: working pose while pushing, prying, hoisting, searching, picking or dismantling.
 func is_holding() -> bool:
 	return _tool == TOOL_CART or _trolley_shown() or _task in [Task.PICKING, Task.DISMANTLING, Task.PRYING, Task.HOISTING, Task.SEARCHING,
-		Task.STORING, Task.TAKING, Task.STRIPPING]
+		Task.STORING, Task.TAKING, Task.STRIPPING, Task.DUMPING]
 
 
 ## Tool an item needs before he can handle it ("" = none).
@@ -320,7 +323,7 @@ func get_status() -> String:
 	if _task in [Task.TO_ITEM, Task.PICKING, Task.TO_COUNTER, Task.SELLING, Task.TO_STATION, Task.DISMANTLING,
 			Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.PRYING, Task.HOISTING, Task.TO_STASH, Task.SEARCHING,
 			Task.TO_MACHINE, Task.FEEDING, Task.TO_STORAGE, Task.STORING, Task.TAKING, Task.TO_WRECK, Task.STRIPPING,
-			Task.TO_DOCK, Task.LOADING, Task.DRIVING]:
+			Task.TO_DOCK, Task.LOADING, Task.DRIVING, Task.TO_BIN, Task.DUMPING]:
 		return STATUS_WORKING
 	return STATUS_WAITING
 
@@ -554,7 +557,7 @@ func _physics_process(delta: float) -> void:
 	if _task == Task.TO_REST and _presence == Presence.HIRED and not _paused and (_find_item() != null or _has_drive_job()):
 		_next_task()
 	match _task:
-		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE, 				Task.TO_STASH, Task.TO_STORAGE, Task.TO_WRECK, Task.TO_DOCK:
+		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE, 				Task.TO_STASH, Task.TO_STORAGE, Task.TO_WRECK, Task.TO_DOCK, Task.TO_BIN:
 			target_velocity = _follow_path(delta)
 			if _path.is_empty():
 				_arrived()
@@ -594,6 +597,10 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_finish_stripping()
+		Task.DUMPING:
+			_timer -= delta
+			if _timer <= 0.0:
+				_finish_dumping()
 		Task.LOADING:
 			if _dock_target == null or not is_instance_valid(_dock_target) or not _dock_target.is_loading():
 				if _dock_target != null and is_instance_valid(_dock_target) and _dock_target.is_truck_away():
@@ -705,6 +712,15 @@ func _next_task() -> void:
 			if storage != null:
 				_go_to_storage(storage, false)
 				return
+		# A collection bin closer than the counter takes loose pieces (docs/collection-bin.md).
+		if not _carries_order_item():
+			var bin: CollectionBin = _find_bin()
+			if bin != null:
+				_bin_target = bin
+				_arrive_distance = 0.6
+				_path = _path_to(bin.global_position)
+				_task = Task.TO_BIN
+				return
 		_arrive_distance = 0.2
 		_path = _path_to(_marker_position(counter_spot))
 		_task = Task.TO_COUNTER
@@ -812,6 +828,12 @@ func _arrived() -> void:
 					and stashes != null and stashes.get_charges(_stash_target.definition.id) > 0:
 				_task = Task.SEARCHING
 				_timer = _stash_target.definition.search_seconds * profile.tool_time_factor * _work_factor()
+			else:
+				_next_task()
+		Task.TO_BIN:
+			if _bin_target != null and is_instance_valid(_bin_target):
+				_task = Task.DUMPING
+				_timer = profile.pick_seconds * _work_factor()
 			else:
 				_next_task()
 		Task.TO_WRECK:
@@ -1446,6 +1468,50 @@ func _find_stash() -> YardStash:
 	return best
 
 
+## The nearest collection bin that takes everything he carries and lies
+## closer than the counter; null = go to the counter.
+func _find_bin() -> CollectionBin:
+	if not bins_provider.is_valid() or _carrying.is_empty():
+		return null
+	var counter_distance: float = global_position.distance_to(_marker_position(counter_spot)) 		if counter_spot != null else INF
+	var best: CollectionBin
+	var best_distance: float = counter_distance
+	for value: Variant in bins_provider.call():
+		var bin: CollectionBin = value as CollectionBin
+		if bin == null or bin.get_free_space() < _carrying.size():
+			continue
+		var all_fit: bool = true
+		for item: ScrapItem in _carrying:
+			all_fit = all_fit and bin.accepts(item)
+		if not all_fit:
+			continue
+		var distance: float = global_position.distance_to(bin.global_position)
+		if distance < best_distance:
+			best = bin
+			best_distance = distance
+	return best
+
+
+func _finish_dumping() -> void:
+	if _bin_target != null and is_instance_valid(_bin_target):
+		var items: Array = []
+		for item: ScrapItem in _carrying:
+			if is_instance_valid(item) and item.get_state() == ScrapItem.State.CARRIED:
+				items.append(item)
+		var count: int = _bin_target.deposit(items, profile.wage_per_item)
+		if count > 0:
+			var kept: Array[ScrapItem] = []
+			for item: ScrapItem in _carrying:
+				if is_instance_valid(item) and item.get_state() == ScrapItem.State.CARRIED:
+					kept.append(item)
+			_carrying = kept
+			_stats["trips"] += 1
+			_stats["items"] += count
+			_update_cart_load()
+	_bin_target = null
+	_next_task()
+
+
 ## Walks to the nearest wreck he may strip. Returns whether he goes.
 # --- Driver (docs/freight-truck.md) ----------------------------------------------
 
@@ -1834,6 +1900,10 @@ func _get_activity_description() -> String:
 			return tr("ui.staff.activity.to_wreck")
 		Task.STRIPPING:
 			return tr("ui.staff.activity.stripping")
+		Task.TO_BIN:
+			return tr("ui.staff.activity.to_bin")
+		Task.DUMPING:
+			return tr("ui.staff.activity.dumping")
 		Task.TO_DOCK:
 			return tr("ui.staff.activity.to_dock")
 		Task.LOADING:

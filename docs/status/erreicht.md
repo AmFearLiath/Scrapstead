@@ -139,6 +139,11 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   Werkbank; Tragen, Magnetarm und Fundantenne mit Schutzregeln.
   [scrappy-modules](../scrappy-modules.md)
 
+### Sammelmulde und Schredder
+- Sammelmulde ab Stufe 1: Teile hineinwerfen, Becker holt ab und zahlt 15 %
+  mehr. Schredder ab Stufe 3: Träger, Geräte und Autopakete werden zu
+  Schredderschrott. [collection-bin](../collection-bin.md), [shredder](../shredder.md)
+
 ### Scrappy S4: mehr Teile und Fähigkeiten
 - 39 Teile in sieben Plätzen (neu: Lackierung); Scrappy hilft bei
   Halte-Aktionen, buddelt Funde aus, meldet Post, Räder mögen Wege.

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlaceableDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/build/PlaceableDefinition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://scenes/machines/CollectionBin.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_def")
+id = "collection_bin"
+name_key = "placeable.collection_bin.name"
+description_key = "placeable.collection_bin.description"
+category = "storage"
+price = 160
+scene = ExtResource("2_scene")
+size = Vector2i(6, 4)
+clearance = Array[Rect2i]([Rect2i(0, 4, 6, 1)])
+solid = true
+height = 1.1
+level_limits = PackedInt32Array(0, 1, 2, 2, 3)

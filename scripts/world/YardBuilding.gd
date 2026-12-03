@@ -24,7 +24,7 @@ var placed: PlacedObjects
 
 ## Machines a workshop speeds up: everything that runs in cycles.
 static func is_workshop_machine(node: Node) -> bool:
-	return node is ScrapPress or node is SortingMachine or node is CableStripper or node is CarPress
+	return node is ScrapPress or node is SortingMachine or node is CableStripper or node is CarPress 		or node is ShredderMachine
 
 
 ## Machines whose middle lies within `reach` of `at` (also for the build preview).
@@ -91,4 +91,6 @@ static func machine_name_key(machine: Node3D) -> String:
 		return (machine as CableStripper).profile.name_key
 	if machine is CarPress:
 		return "machine.car_press.name"
+	if machine is ShredderMachine:
+		return (machine as ShredderMachine).profile.name_key
 	return ""

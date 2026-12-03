@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ShredderProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ShredderProfile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+id = "shredder"
+name_key = "machine.shredder.name"
+description_key = "machine.shredder.description"
+recipes = Array[Dictionary]([{"input": "bulk_metal_beam", "outputs": PackedStringArray("mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel")}, {"input": "device_broken_radio", "outputs": PackedStringArray("mat_shredded_steel", "mat_shredded_steel", "mat_copper_wire")}, {"input": "device_broken_toaster", "outputs": PackedStringArray("mat_shredded_steel", "mat_shredded_steel")}, {"input": "bale_car", "outputs": PackedStringArray("mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_copper_wire")}])
+cycle_seconds = 8.0
+hopper_capacity = 4
+tray_capacity = 16

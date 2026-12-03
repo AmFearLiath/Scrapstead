@@ -31,7 +31,7 @@ Danach folgt Phase 5 (Region).
 | B2b | **Stufen als Phasen**: Maschinen an Stufen gebunden, breitere und längere Ziele ([business-levels](../business-levels.md)) | ✅ 29.11. |
 | B2c | **Erst die Fläche nutzen**: mehr Maschinen je Stufe, zweite Annahmestelle, Verkäufer kommen öfter, Stammkunden je Stufe ([business-levels](../business-levels.md)) | ✅ 29.11. |
 | B3 | **Autowracks** und eine wertvollere Materialgruppe: Wrackstellplatz, Autopresse, Aluminium ([car-wrecks](../car-wrecks.md)) | ✅ 29.11. |
-| B4 | **Neue Maschinen**: ✅ Kabelschäler (29.11., [cable-stripper](../cable-stripper.md)); Schredder, Lagercontainer; ✅ Transportwagen (30.11., [transport-trolley](../transport-trolley.md)) | teilweise |
+| B4 | **Neue Maschinen**: ✅ Kabelschäler (29.11., [cable-stripper](../cable-stripper.md)); ✅ Schredder, ✅ Sammelmulde (03.12., [shredder](../shredder.md), [collection-bin](../collection-bin.md)); ✅ Transportwagen (30.11., [transport-trolley](../transport-trolley.md)) | ✅ 03.12. |
 | B3b | **Mitarbeiter schlachten Wracks aus** (Schalter im Mitarbeiterfenster, [car-wrecks](../car-wrecks.md)) | ✅ 30.11. |
 | B3c | **Dritter Mitarbeiter Ole** für die Autowracks, Hauptgebiete und Schalter ([third-employee](../third-employee.md)) | ✅ 30.11. |
 | S1 | **Scrappy: Körper und Module** ([scrappy-modules](../scrappy-modules.md)) | ✅ 30.11. |

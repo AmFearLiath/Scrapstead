@@ -33,7 +33,7 @@ Mehrwert, und die letzte Stufe war zu schnell erreicht. Darum gilt jetzt:
 | 0 | Walts Schrottplatz | Handarbeit | (Start) | – | Werkzeuge, Korb, Karren, Eingang, Magnet, Juri |
 | 1 | Schrotthandel Scrapstead | Handel | 600 Cr verdient · Eingang · Juri · 8× Fundstellen durchsucht · 2 Aufträge | 100 Cr | 1 Presse · Holzbündler · Ballenpaletten (2) · Annahmestelle · [Pausencontainer](yard-buildings.md) · Schild |
 | 2 | Recyclinghof Scrapstead | Verarbeitung | 3 000 Cr · Presse steht · 25 Ballen · 8 Aufträge · 5 Ladungen angekauft · 5 Geräte zerlegt | 400 Cr | Sortiermaschine · bis zu 3 Pressen · 4 Ballenpaletten · [Kabelschäler](cable-stripper.md) · Verkäufer öfter, Hausmeister Brandt · [Werkstatt, Bürocontainer](yard-buildings.md) · [Transportwagen](transport-trolley.md) · Schild |
-| 3 | Scrapstead Recycling | Industrie | 10 000 Cr · Sortiermaschine · Krulls Brache · Hanna · 100 Ballen · 20 Aufträge · 20 Ladungen | 1 200 Cr | bis zu 5 Pressen, 2 Sortiermaschinen, 2 Kabelschäler, 6 Ballenpaletten · zweite Annahmestelle, Abrissfirma Kessler · [Autowracks](car-wrecks.md): 2 Wrackstellplätze, Autopresse, Aluminium · Schild · (geplant: Schredder) |
+| 3 | Scrapstead Recycling | Industrie | 10 000 Cr · Sortiermaschine · Krulls Brache · Hanna · 100 Ballen · 20 Aufträge · 20 Ladungen | 1 200 Cr | bis zu 5 Pressen, 2 Sortiermaschinen, 2 Kabelschäler, 6 Ballenpaletten · zweite Annahmestelle, Abrissfirma Kessler · [Autowracks](car-wrecks.md): 2 Wrackstellplätze, Autopresse, Aluminium · [Schredder](shredder.md) · Schild |
 | 4 | Scrapstead Recycling & Logistik | Logistik | 30 000 Cr · Autopresse · Werkstatt · Ole · 250 Ballen · 35 Aufträge · 40 Ladungen | 3 000 Cr | [Verladerampe, Firmen-LKW, Fahrerin Mira, Großaufträge](freight-truck.md) · 6 Pressen, 3 Sortiermaschinen, 3 Kabelschäler, 8 Ballenpaletten, 3 Wrackstellplätze · Schild · (I2: zweite Erweiterung) |
 
 Richtzeiten nach dem [Wirtschaftsbericht](balance-report.md): Stufe 1 nach
@@ -44,9 +44,9 @@ etwa 30–45 Minuten, Stufe 2 nach etwa 1,5–2 Stunden, Stufe 3 nach etwa
 
 | Phase | Neue Anlagen |
 |---|---|
-| 1 Handel | Lagercontainer (sammelt Teile, bis sich ein Verkauf lohnt) |
+| 1 Handel | ✅ Sammelmulde (sammelt Teile, Becker holt ab, [collection-bin](collection-bin.md)) |
 | 2 Verarbeitung | ✅ Kabelschäler (Kabel → blankes Kupfer, [cable-stripper](cable-stripper.md)) |
-| 3 Industrie | ✅ Autowrack-Platz mit Autopresse, Aluminium ([car-wrecks](car-wrecks.md)); Schredder |
+| 3 Industrie | ✅ Autowrack-Platz mit Autopresse, Aluminium ([car-wrecks](car-wrecks.md)); ✅ Schredder ([shredder](shredder.md)) |
 | 4 Imperium | ✅ LKW, Großaufträge aus dem Industriegebiet, Fahrerin ([freight-truck](freight-truck.md)); zweite Erweiterung (I2) |
 
 **Erst die Fläche nutzen (29.11.):** Bevor eine zweite Erweiterungsfläche

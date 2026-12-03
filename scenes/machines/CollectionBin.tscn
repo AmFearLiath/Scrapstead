@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/CollectionBin.gd" id="1_bin"]
+[ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="2_items"]
+[ext_resource type="PackedScene" path="res://assets/models/collection_bin.glb" id="3_model"]
+[ext_resource type="Script" path="res://scripts/world/CollectionBinHatch.gd" id="4_hatch"]
+
+[sub_resource type="BoxShape3D" id="hatch_shape"]
+size = Vector3(2.8, 1.0, 1.7)
+
+[node name="CollectionBin" type="Node3D"]
+script = ExtResource("1_bin")
+item_catalog = ExtResource("2_items")
+
+[node name="Model" parent="." instance=ExtResource("3_model")]
+
+[node name="Hatch" type="StaticBody3D" parent="." node_paths=PackedStringArray("bin")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("4_hatch")
+bin = NodePath("..")
+object_id = "collection_bin"
+name_key = "placeable.collection_bin.name"
+action_key = "ui.action.throw_in"
+description_key = "placeable.collection_bin.description"
+highlight_radius = 1.3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hatch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("hatch_shape")

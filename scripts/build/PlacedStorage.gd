@@ -75,7 +75,7 @@ static func machines_near(placed_objects: PlacedObjects, at: Vector3) -> Array[N
 
 
 static func is_supplied_kind(node: Node) -> bool:
-	return node is ScrapPress or node is SortingMachine or node is CableStripper
+	return node is ScrapPress or node is SortingMachine or node is CableStripper or node is ShredderMachine
 
 
 ## Whether this machine should get this piece from a storage (same rules as
@@ -199,6 +199,8 @@ static func _machine_name_key(machine: Node3D) -> String:
 		return (machine as CableStripper).profile.name_key
 	if machine is SortingMachine:
 		return (machine as SortingMachine).profile.name_key
+	if machine is ShredderMachine:
+		return (machine as ShredderMachine).profile.name_key
 	return ""
 
 

@@ -1033,3 +1033,7 @@ Referenz: [Scrappy S1](scrappy-modules.md).
 **Beschluss (Wunsch des Nutzers):** Stufe 4 „Imperium“ kommt in zwei Teilen: zuerst LKW, Fahrerin und Großaufträge (I1), danach die zweite Erweiterungsfläche (I2). Der Firmen-LKW fährt nur mit Fahrerin. Sie belädt ihn an der Rampe, fährt ins Industriegebiet und bringt das Geld zurück. Der Spieler steuert ihn nie (Konzept: keine direkte Fahrzeugsteuerung). Großaufträge liefert nur der LKW, sie haben eigene Plätze neben den Nachbarsaufträgen.
 
 Referenz: [Stufe 4, Teil 1](freight-truck.md).
+
+## 03.12.2026 — Scrappy S4, Sammelmulde und Schredder
+
+**Beschluss (Wunsch des Nutzers: „weitere Outfits, Arme, Beine und Körper … mehr Funktionen laut Konzept“):** Scrappy bekommt 24 weitere Teile und den Pflichtplatz Lackierung. Neue Fähigkeiten nach Konzept: Assistieren (Halte-Aktionen in seiner Nähe 40 % schneller), Gelände je Antrieb, Schatzsuche mit der Schaufel, Post mit dem Briefkasten, Akkuverbrauch pro Modul. Danach die offenen Anlagen aus dem Fahrplan: Der geplante „Lagercontainer“ wird zur Sammelmulde mit Abholung und 15 % Mengenaufschlag (ein reines weiteres Lager hätte nichts Neues gebracht). Der Schredder macht aus sperrigen Teilen (Träger, Geräte, Autopakete) Schredderschrott, der etwas mehr bringt als die Teile selbst.

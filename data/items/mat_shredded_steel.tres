@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemDefinition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/models/mat_shredded_steel.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = "mat_shredded_steel"
+name_key = "item.mat_shredded_steel.name"
+description_key = "item.mat_shredded_steel.description"
+category = "material"
+handling_class = 0
+sell_value = 5
+carry_size = 1
+pickup_sound = "tin"
+model = ExtResource("2_model")

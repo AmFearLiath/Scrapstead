@@ -1417,6 +1417,7 @@ func _setup_one_worker(member: YardWorker, saved: Dictionary) -> void:
 	member.machine_channel_provider = _incoming_channel
 	member.storages_provider = _placed_storages
 	member.work_factor_provider = _work_factor_at
+	member.bins_provider = func() -> Array: return placed.get_nodes_of("collection_bin") if placed != null else []
 	member.bays_provider = func() -> Array: return placed.get_nodes_of("wreck_bay") if placed != null else []
 	member.docks_provider = func() -> Array: return placed.get_nodes_of("loading_dock") if placed != null else []
 	member.fed_machine.connect(func(machine: Node3D, _count: int) -> void:
@@ -1784,6 +1785,10 @@ func _on_object_placed(uid: String, node: Node3D) -> void:
 		_setup_car_press(node as CarPress, uid)
 	elif node is YardBuilding:
 		_setup_building(node as YardBuilding, uid)
+	elif node is CollectionBin:
+		_setup_collection_bin(node as CollectionBin, uid)
+	elif node is ShredderMachine:
+		_setup_shredder(node as ShredderMachine, uid)
 	for storage: Node in node.find_children("*", "PlacedStorage", true, false):
 		(storage as PlacedStorage).objects = _objects
 		(storage as PlacedStorage).context = _context
@@ -1825,6 +1830,7 @@ func _chain_machines() -> Array[Node3D]:
 		return machines
 	machines.append_array(_press_nodes())
 	machines.append_array(placed.get_nodes_of("cable_stripper"))
+	machines.append_array(placed.get_nodes_of("shredder"))
 	# The sorting machine only makes sense for Juri when a belt takes something
 	# away from it; otherwise its bins would just fill up.
 	for sorter: Node3D in placed.get_nodes_of("sorter"):
@@ -1867,6 +1873,9 @@ func _chain_outputs() -> Array[ScrapItem]:
 	for car_press: Node3D in placed.get_nodes_of("car_press"):
 		if _linked_channels(car_press).is_empty():
 			items.append_array((car_press as CarPress).get_output_items())
+	for shredder: Node3D in placed.get_nodes_of("shredder"):
+		if _linked_channels(shredder).is_empty():
+			items.append_array((shredder as ShredderMachine).get_output_items())
 	for sorter: Node3D in placed.get_nodes_of("sorter"):
 		var linked: PackedStringArray = _linked_channels(sorter)
 		for group: MaterialGroup in (sorter as SortingMachine).profile.groups:
@@ -1986,6 +1995,33 @@ func _setup_stripper(stripper: CableStripper, uid: String) -> void:
 		_sound("wire" if stripped else "clink", -10.0)
 		if stripped:
 			_dust(item.global_position, 4, 0.1))
+
+
+## Shredder (docs/shredder.md): its pieces join the registry.
+func _setup_shredder(shredder: ShredderMachine, uid: String) -> void:
+	shredder.item_spawned.connect(_on_runtime_item_spawned)
+	shredder.item_removed.connect(func(object_id: String) -> void: _objects.erase(object_id))
+	shredder.setup(_objects, uid)
+	shredder.piece_fed.connect(func(_item_id: String) -> void: _sound("thud", -10.0))
+	shredder.shredded.connect(func(_input_id: String, outputs: Array) -> void:
+		_sound("tin", -6.0)
+		if not outputs.is_empty():
+			_dust((outputs[0] as Node3D).global_position, 10, 0.18))
+
+
+## Collection bin (docs/collection-bin.md): Becker collects and pays.
+func _setup_collection_bin(bin: CollectionBin, uid: String) -> void:
+	bin.setup(_wallet)
+	var hatch: CollectionBinHatch = bin.get_node_or_null("Hatch") as CollectionBinHatch
+	if hatch != null:
+		hatch.objects = _objects
+		hatch.object_id += "_" + uid
+	bin.contents_changed.connect(func() -> void: _sound("tin", -8.0))
+	bin.collected.connect(func(total: int, count: int, _wages: int) -> void:
+		_sound("kaching", -4.0)
+		_sound("van_horn", -10.0)
+		_dust(bin.global_position, 14, 0.3)
+		feedback_toast.show_message(tr("ui.bin.collected").format({"count": count, "total": total}), true))
 
 
 ## Business buildings (docs/yard-buildings.md): effects follow the layout.

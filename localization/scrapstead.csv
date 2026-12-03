@@ -1438,3 +1438,36 @@ scrappy.part.paint_plum.found,Ole painted me plum. He said it suits me. He's rig
 scrappy.part.paint_chrome.name,Chrome,Chrom
 scrappy.part.paint_chrome.description,Shiny. Very shiny. Industrial-strength shiny.,Glänzend. Sehr glänzend. Industriell glänzend.
 scrappy.part.paint_chrome.found,Chrome paint. Now I'm an industry robot.,Chromlack. Jetzt bin ich ein Industrieroboter.
+placeable.collection_bin.name,Collection skip,Sammelmulde
+placeable.collection_bin.description,A roll-off skip for loose pieces. You and the workers throw them in instead of walking to the counter; every four minutes scrap dealer Becker collects it and pays 15 % more than the counter. No bales.,"Eine Abrollmulde für lose Teile. Du und die Mitarbeiter werft sie hinein, statt zum Tresen zu laufen; alle vier Minuten holt Altmetallhändler Becker sie ab und zahlt 15 % mehr als der Tresen. Keine Ballen."
+ui.action.throw_in,Throw in,Hineinwerfen
+ui.bin.detail,{count}/{capacity} pieces · Becker pays {payout} Cr · collection in about {minutes} min,{count}/{capacity} Teile · Becker zahlt {payout} Cr · Abholung in etwa {minutes} Min.
+ui.bin.rules,"Becker pays the counter price plus {percent} % for everything in it. He comes every {minutes} minutes once there are at least {pieces} pieces, and soon after it is full. Workers throw in when the skip is closer than the counter; their wage comes out of Becker's money.","Becker zahlt den Tresenpreis plus {percent} % für alles darin. Er kommt alle {minutes} Minuten, sobald mindestens {pieces} Teile drin sind, und kurz nachdem sie voll ist. Mitarbeiter werfen hinein, wenn die Mulde näher ist als der Tresen; ihr Lohn geht von Beckers Geld ab."
+ui.bin.nothing,Nothing in your basket for the skip (bales go to the counter).,Nichts im Korb für die Mulde (Ballen gehören an den Tresen).
+ui.bin.full,The skip is full. Becker is on his way.,Die Mulde ist voll. Becker ist unterwegs.
+ui.bin.thrown,{count} pieces in the skip. Becker will pay {payout} Cr.,{count} Teile in der Mulde. Becker zahlt {payout} Cr.
+ui.bin.collected,"Becker collected the skip: {count} pieces, {total} Cr.","Becker hat die Mulde abgeholt: {count} Teile, {total} Cr."
+ui.ledger.collection_bin,Skip collected,Mulde abgeholt
+build.problem.bin_not_empty,Wait until Becker has emptied the skip.,"Warte, bis Becker die Mulde geleert hat."
+ui.staff.activity.to_bin,going to the skip,geht zur Mulde
+ui.staff.activity.dumping,throwing scrap in,wirft Schrott hinein
+business.unlock.collection_bin,A collection skip: Becker collects and pays a bit more,Eine Sammelmulde: Becker holt ab und zahlt etwas mehr
+machine.shredder.name,Shredder,Schredder
+machine.shredder.hopper,Shredder hopper,Trichter des Schredders
+machine.shredder.description,"A rotor with teeth the size of fists. What goes in comes out as clean, fist-sized chips - the steelworks loves them.","Ein Rotor mit Zähnen so groß wie Fäuste. Was oben reingeht, kommt als saubere Schnipsel heraus – das Stahlwerk liebt sie."
+placeable.shredder.description,"Shreds steel beams, broken radios and toasters and whole car bales into shredder scrap (5 Cr a piece) and a bit of copper - more than the pieces fetch as they are. Feed it by hand, by belt or let the workers do it.","Zerkleinert Stahlträger, kaputte Radios und Toaster und ganze Autopakete zu Schredderschrott (5 Cr pro Stück) und etwas Kupfer – mehr, als die Teile so bringen. Füttern von Hand, per Band oder durch die Mitarbeiter."
+item.mat_shredded_steel.name,Shredder scrap,Schredderschrott
+item.mat_shredded_steel.description,"Clean steel chips, ready for the furnace.","Saubere Stahlschnipsel, fertig für den Hochofen."
+ui.shredder.detail,{status} · hopper {hopper}/{capacity} · tray {tray}/{tray_capacity},{status} · Trichter {hopper}/{capacity} · Ablage {tray}/{tray_capacity}
+ui.shredder.status.working,Shredding,Schreddert
+ui.shredder.status.off,Off,Aus
+ui.shredder.status.waiting,"Waiting for beams, devices or car bales","Wartet auf Träger, Geräte oder Autopakete"
+ui.shredder.status.tray_full,Tray full,Ablage voll
+ui.shredder.rules,"A beam gives 5 pieces of shredder scrap, a radio 2 and a copper wire, a toaster 2, a car bale 12 and a copper wire. One piece every {seconds} s; it starts when everything fits on the tray.","Ein Träger gibt 5 Stück Schredderschrott, ein Radio 2 und ein Kupferkabel, ein Toaster 2, ein Autopaket 12 und ein Kupferkabel. Ein Teil alle {seconds} s; es geht los, wenn alles auf die Ablage passt."
+ui.shredder.hopper_full,The hopper is full.,Der Trichter ist voll.
+ui.shredder.nothing_to_feed,Nothing in your basket for the shredder.,Nichts im Korb für den Schredder.
+ui.shredder.fed,{count} pieces into the shredder ({hopper} waiting).,{count} Teile in den Schredder ({hopper} im Trichter).
+build.problem.shredder_not_empty,Empty the shredder first.,Erst den Schredder leeren.
+business.unlock.shredder,"The shredder: beams, devices and car bales become shredder scrap","Der Schredder: aus Trägern, Geräten und Autopaketen wird Schredderschrott"
+order.anon_shredded_01.title,Shredder scrap for the steelworks,Schredderschrott fürs Stahlwerk
+order.anon_shredded_01.desc,The steelworks wants clean chips. Twenty pieces.,Das Stahlwerk will saubere Schnipsel. Zwanzig Stück.

@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -49,6 +49,8 @@ func _run() -> void:
 			await _scrappy_memory_shots(scene, scene.get_node("Player"))
 		elif _only == "freight":
 			await _freight_shots(scene, scene.get_node("Player"))
+		elif _only == "binshred":
+			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
 			await _material_shots(scene, scene.get_node("Player"))
 		quit()
@@ -978,6 +980,39 @@ func _scrappy_memory_shots(scene: Node, player: Node3D) -> void:
 	await _shot("62ze_scrappy_journal")
 	scene.inspect_panel.close()
 	await _frames(5)
+
+
+## Collection skip and shredder (docs/collection-bin.md, docs/shredder.md).
+func _bin_shredder_shots(scene: Node, player: Node3D) -> void:
+	var placed: PlacedObjects = scene.get_placed()
+	for level: int in [1, 2, 3]:
+		scene._story.set_flag("business_level_%d" % level)
+	scene.get_wallet().credit(3000, "capture-binshred", "test")
+	var bin_uid: String = _place_free(placed, "collection_bin", Vector2i(14, -22), Callable())
+	var shred_uid: String = _place_free(placed, "shredder", Vector2i(24, -30), Callable())
+	if bin_uid.is_empty() or shred_uid.is_empty():
+		print("capture: no place for skip or shredder")
+		return
+	var bin: CollectionBin = placed.get_node_for(bin_uid) as CollectionBin
+	var ids: PackedStringArray = []
+	for index: int in 14:
+		ids.append(["scrap_rusted_bolt", "scrap_empty_can", "scrap_wire_coil"][index % 3])
+	bin.deposit(scene.get_deliveries().deliver_items(ids))
+	var hatch: Interactable = bin.get_node("Hatch")
+	player.place(bin.global_position + Vector3(1.5, 0.1, 2.4), PI * 0.8)
+	scene.get_node("GameplayCamera")._target_zoom = 9.0
+	await _wait_for(func() -> bool: return false, 1.4)
+	await _shot("62z_collection_skip")
+	var shredder: ShredderMachine = placed.get_node_for(shred_uid) as ShredderMachine
+	shredder.accept_item(scene.get_deliveries().deliver_items(PackedStringArray(["bulk_metal_beam"]))[0])
+	shredder.accept_item(scene.get_deliveries().deliver_items(PackedStringArray(["device_broken_radio"]))[0])
+	shredder.shred_once()
+	shredder.shred_once()
+	shredder.accept_item(scene.get_deliveries().deliver_items(PackedStringArray(["device_broken_toaster"]))[0])
+	player.place(shredder.global_position + Vector3(2.8, 0.1, 3.4), PI * 0.8)
+	scene.get_node("GameplayCamera")._target_zoom = 12.0
+	await _wait_for(func() -> bool: return false, 1.6)
+	await _shot("62za_shredder")
 
 
 ## Krull's wasteland before and after buying it (docs/yard-expansion.md).

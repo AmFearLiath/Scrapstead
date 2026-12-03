@@ -180,7 +180,64 @@ def build_wreck_bay_preview():
     return root
 
 
+def build_shredder():
+    """Shredder (docs/shredder.md), 4 x 4 m: a big hopper on a steel frame, the
+    rotor housing below with a viewing slot (group Rotor spins), a chute down to
+    the tray at the front, motor and control box on the right."""
+    kit.seed(1791)
+    root = kit.root("Shredder")
+    box("Base", (0, 0.2, 0.15), (3.0, 2.6, 0.3), "steel", parent=root, bevel=0.04)
+    for side, x in (("L", -1.2), ("R", 1.2)):
+        for depth, y in (("F", -0.6), ("B", 1.1)):
+            box(f"Leg{side}{depth}", (x, y, 0.9), (0.2, 0.2, 1.3), "steel", parent=root, bevel=0.02)
+    box("Housing", (0, 0.3, 1.0), (2.2, 1.6, 0.9), "mustard", parent=root, bevel=0.06)
+    box("Slot", (0, -0.52, 1.0), (1.5, 0.02, 0.32), "ink", parent=root, bevel=0.0)
+    rotor = kit.group("Rotor", (0, -0.62, 1.0), parent=root)
+    cylinder("Shaft", (0, 0, 0), 0.06, 1.3, "steel_light", vertices=10, rotation=(0, 90, 0), parent=rotor)
+    for index in range(5):
+        box(f"Tooth{index}", (-0.5 + index * 0.25, 0, 0.09), (0.06, 0.04, 0.1), "steel_light", parent=rotor,
+            bevel=0.005, rotation=(index * 40, 0, 0))
+    # Hopper on top.
+    box("HopperFloor", (0, 0.4, 1.55), (2.0, 1.4, 0.06), "steel", parent=root, bevel=0.01)
+    for side, x, angle in (("L", -1.15, -20), ("R", 1.15, 20)):
+        box(f"HopperSide{side}", (x, 0.4, 1.95), (0.08, 1.6, 0.8), "teal", parent=root, bevel=0.02,
+            rotation=(0, angle, 0))
+    box("HopperBack", (0, 1.25, 1.95), (2.4, 0.08, 0.8), "teal", parent=root, bevel=0.02, rotation=(-15, 0, 0))
+    box("HopperFront", (0, -0.45, 1.85), (2.2, 0.08, 0.6), "teal", parent=root, bevel=0.02, rotation=(15, 0, 0))
+    for index in range(5):
+        box(f"Warn{index}", (-0.8 + index * 0.4, -0.5, 1.75), (0.18, 0.02, 0.1), "mustard" if index % 2 else "ink",
+            parent=root, bevel=0.0, rotation=(15, 0, 0))
+    # Chute and tray at the front.
+    box("Chute", (0, -1.0, 0.45), (1.2, 0.8, 0.05), "steel_light", parent=root, bevel=0.01, rotation=(35, 0, 0))
+    box("Tray", (0, -1.55, 0.08), (2.2, 0.8, 0.06), "steel", parent=root, bevel=0.015)
+    for side, x in (("L", -1.08), ("R", 1.08)):
+        box(f"TrayRim{side}", (x, -1.55, 0.15), (0.05, 0.8, 0.12), "steel_light", parent=root, bevel=0.01)
+    box("TrayLip", (0, -1.93, 0.15), (2.2, 0.05, 0.12), "steel_light", parent=root, bevel=0.01)
+    # Motor and controls on the right.
+    cylinder("Motor", (1.55, 0.6, 0.75), 0.3, 0.6, "plum", vertices=16, rotation=(0, 90, 0), parent=root)
+    box("Belt", (1.4, 0.45, 0.95), (0.08, 0.25, 0.5), "ink", parent=root, bevel=0.02)
+    box("ControlBox", (1.5, -0.6, 0.9), (0.25, 0.35, 0.45), "steel_light", parent=root, bevel=0.02)
+    sphere("Stop", (1.37, -0.65, 1.0), 0.05, "red", parent=root)
+    sphere("Go", (1.37, -0.5, 1.0), 0.035, "green", parent=root)
+    patch("HousingPatch", (-0.7, -0.51, 1.25), (0.3, 0.2), "rust_light", parent=root, rotation=(90, 0, 0), rivets=4)
+    return root
+
+
+def build_shredded_steel():
+    """A handful of shredder scrap: twisted bright steel chips."""
+    kit.seed(1801)
+    root = kit.root("ShreddedSteel")
+    for index in range(9):
+        angle = index * 40
+        box(f"Chip{index}", (math.cos(math.radians(angle)) * 0.06 * (index % 3), math.sin(math.radians(angle)) * 0.06
+            * (index % 3), 0.02 + (index % 3) * 0.025), (0.09, 0.05, 0.02),
+            "steel_light" if index % 3 else "steel", parent=root, bevel=0.005, rotation=(index * 23, index * 17, angle))
+    return root
+
+
 ASSETS = {
+    "shredder": (build_shredder, {"focus": (0, 0, 1.0), "ortho_scale": 5.0}),
+    "mat_shredded_steel": (build_shredded_steel, {"focus": (0, 0, 0.05), "ortho_scale": 0.5}),
     "wreck_car_a": (lambda: build_wreck_car("car_sedan.glb", "wreck_teal", 1761),
                     {"focus": (0, 0, 0.5), "ortho_scale": 5.0}),
     "wreck_car_b": (lambda: build_wreck_car("car_hatch.glb", "wreck_orange", 1771),

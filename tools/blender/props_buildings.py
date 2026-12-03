@@ -167,7 +167,38 @@ def build_staff_trolley():
     return root
 
 
+def build_collection_bin():
+    """Roll-off skip (docs/collection-bin.md): sloped ends, rails, a painted
+    number. The pile inside is the group Fill (the game scales it)."""
+    kit.seed(1941)
+    root = kit.root("CollectionBin")
+    box("Floor", (0, 0, 0.12), (2.6, 1.5, 0.08), "mustard", parent=root, bevel=0.02)
+    for side, y in (("F", -0.74), ("B", 0.74)):
+        wall = box(f"Wall{side}", (0, y, 0.55), (2.6, 0.08, 0.9), "mustard", parent=root, bevel=0.03)
+        wonk(wall, 0.5)
+        for index in range(5):
+            box(f"Rib{side}{index}", (-1.0 + index * 0.5, y + (-0.05 if side == "F" else 0.05), 0.55),
+                (0.07, 0.05, 0.86), "mustard", parent=root, bevel=0.01)
+    for side, x, angle in (("L", -1.38, 18), ("R", 1.38, -18)):
+        box(f"End{side}", (x, 0, 0.55), (0.08, 1.5, 1.0), "mustard", parent=root, bevel=0.03, rotation=(0, angle, 0))
+    for side, y in (("F", -0.55), ("B", 0.55)):
+        box(f"Rail{side}", (0, y, 0.05), (2.8, 0.12, 0.1), "steel", parent=root, bevel=0.01)
+    box("Number", (0.4, -0.79, 0.62), (0.5, 0.01, 0.28), "cream", parent=root, bevel=0.0)
+    box("NumberInk", (0.4, -0.795, 0.62), (0.32, 0.005, 0.14), "ink", parent=root, bevel=0.0)
+    for index, x in enumerate((-1.1, 1.1)):
+        torus(f"Hook{index}", (x * 1.2, 0, 0.9), 0.08, 0.02, "steel", rotation=(90, 0, 90), parent=root)
+    fill = kit.group("Fill", (0, 0, 0.16), parent=root)
+    box("PileCore", (0, 0, 0.35), (2.3, 1.3, 0.7), "steel", parent=fill, bevel=0.1, jitter=0.03)
+    for index in range(14):
+        x = -1.0 + (index % 7) * 0.33
+        y = -0.4 + (index // 7) * 0.7
+        box(f"Junk{index}", (x, y, 0.72), (0.22, 0.14, 0.1), ["rust", "copper", "steel_light", "wood", "teal"][index % 5],
+            parent=fill, bevel=0.01, rotation=(index * 13 % 30, index * 7 % 25, index * 31 % 90))
+    return root
+
+
 ASSETS = {
+    "collection_bin": (build_collection_bin, {"focus": (0, 0, 0.5), "ortho_scale": 3.6}),
     "staff_trolley": (build_staff_trolley, {"focus": (0, 0, 0.4), "ortho_scale": 1.6}),
     "break_container": (build_break_container, {"focus": (0, -0.3, 1.2), "ortho_scale": 7.5}),
     "workshop": (build_workshop, {"focus": (0, 0, 1.3), "ortho_scale": 6.0}),
