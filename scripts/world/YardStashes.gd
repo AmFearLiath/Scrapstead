@@ -139,6 +139,19 @@ func pick_result_key(definition: StashDefinition) -> String:
 	return definition.result_keys[_searches % definition.result_keys.size()]
 
 
+## A loose find at a spot outside any stash (Scrappy's shovel, docs/scrappy-modules.md).
+## Saved like stash finds.
+func spawn_found(item_id: String, at: Vector3) -> ScrapItem:
+	_counter += 1
+	var item: ScrapItem = _spawn("%s%d" % [OBJECT_PREFIX, _counter], item_id)
+	if item == null:
+		return null
+	item.global_position = at
+	_live[-1]["pos"] = _pack(at)
+	item.reveal()
+	return item
+
+
 func get_save_state() -> Dictionary:
 	var stashes: Dictionary = {}
 	for stash_id: String in _state:

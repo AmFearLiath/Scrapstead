@@ -16,6 +16,8 @@ signal outfit_applied
 signal finds_changed(targets: Array)
 ## Magnet arm: he pulled a small iron piece into his cargo.
 signal magnet_picked(item: ScrapItem)
+## Shovel arm (S4): he dug something out of the ground here.
+signal dug_up(at: Vector3)
 ## An own activity started / ended (docs/scrappy-life.md).
 signal activity_started(activity: Dictionary)
 signal activity_finished(activity: Dictionary)
@@ -27,6 +29,8 @@ const MAGNET_SECONDS := 2.5
 const MAGNET_REACH := 3.0
 ## At most this many finds are marked at once.
 const FINDER_MAX := 3
+## Shovel arm: seconds between two finds (half with the radar antenna).
+const DIG_SECONDS := 180.0
 
 enum State { DORMANT, FOLLOW, WAIT, EXPLORE, ACTIVITY }
 
@@ -65,6 +69,9 @@ var _activity_arrived: bool = false
 var finds_provider: Callable
 ## Callable(center: Vector3, radius: float) -> Array of ScrapItem the magnet may take.
 var pickup_provider: Callable
+## Callable(position: Vector3) -> bool: a gravel path lies there (drives).
+var path_provider: Callable
+var _dig_timer: float = DIG_SECONDS
 var _finder_timer: float = 0.0
 var _magnet_timer: float = 0.0
 var _finds: Array = []
@@ -186,8 +193,12 @@ func apply_outfit() -> void:
 	outfit_applied.emit()
 
 
+## Parts and ground: wheels like paths, tracks and hover do not care (S4).
 func get_speed_factor() -> float:
-	return build.get_speed_factor() if build != null else 1.0
+	if build == null:
+		return 1.0
+	var on_path: bool = path_provider.is_valid() and bool(path_provider.call(global_position))
+	return build.get_speed_factor() * build.get_ground_factor(on_path)
 
 
 func get_finds() -> Array:
@@ -356,10 +367,23 @@ func _update_modules(delta: float) -> void:
 	if _finder_timer <= 0.0:
 		_finder_timer = FINDER_SECONDS
 		look_for_finds()
+	if build.has_dig() and _state == State.FOLLOW:
+		_dig_timer -= delta * (2.0 if build.get_finder_radius() >= 12.0 else 1.0)
+		if _dig_timer <= 0.0:
+			_dig_timer = DIG_SECONDS
+			dig_now()
 	_magnet_timer -= delta
 	if _magnet_timer <= 0.0:
 		_magnet_timer = MAGNET_SECONDS
 		magnet_pull()
+
+
+## Digs right where he stands (shovel arm). The scene puts a find there.
+func dig_now() -> Vector3:
+	var at: Vector3 = global_position + _visual_root.global_basis.z * 0.5
+	at.y = global_position.y
+	dug_up.emit(at)
+	return at
 
 
 ## Updates the marked finds; returns them.
@@ -430,10 +454,7 @@ func _update_life(delta: float) -> void:
 		memory.tick(delta)
 	if life == null:
 		return
-	var modules: int = 0
-	if build != null:
-		modules += 1 if build.has_magnet() else 0
-		modules += 1 if build.get_finder_radius() > 0.0 else 0
+	var modules: float = build.get_energy_load() if build != null else 0.0
 	var resting: bool = _player != null and Vector2(_player.velocity.x, _player.velocity.z).length() < 0.1
 	life.tick_energy(delta, modules, resting)
 	if _state == State.FOLLOW:

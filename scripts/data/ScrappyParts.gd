@@ -3,8 +3,8 @@ extends Resource
 ## All of Scrappy's modules and his first outfit (docs/scrappy-modules.md).
 
 ## Slots in display order. drive and body must never be empty.
-const SLOTS: PackedStringArray = ["drive", "body", "arm_left", "arm_right", "antenna", "accessory"]
-const REQUIRED: PackedStringArray = ["drive", "body"]
+const SLOTS: PackedStringArray = ["drive", "body", "arm_left", "arm_right", "antenna", "accessory", "paint"]
+const REQUIRED: PackedStringArray = ["drive", "body", "paint"]
 
 @export var parts: Array[ScrappyPart] = []
 ## Slot -> part id he wakes up with (Walt's emergency chassis).
@@ -13,6 +13,8 @@ const REQUIRED: PackedStringArray = ["drive", "body"]
 @export var head_model: PackedScene
 @export var antenna_socket: Vector3 = Vector3(0.12, 0.29, -0.02)
 @export var head_top_socket: Vector3 = Vector3(0, 0.3, 0)
+## In front of the eyes (sunglasses).
+@export var head_front_socket: Vector3 = Vector3(0, 0.16, 0.17)
 
 
 func get_part(part_id: String) -> ScrappyPart:
@@ -32,7 +34,7 @@ func validate() -> PackedStringArray:
 		if ids.has(part.id):
 			problems.append("duplicate part %s" % part.id)
 		ids[part.id] = true
-		if part.model == null:
+		if part.model == null and part.slot != ScrappyPart.SLOT_PAINT:
 			problems.append("%s: no model" % part.id)
 		var fits_any: bool = false
 		for slot: String in SLOTS:

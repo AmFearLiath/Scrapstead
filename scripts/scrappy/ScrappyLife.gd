@@ -82,7 +82,7 @@ func is_charging() -> bool:
 
 ## Drains while he is about; `modules` = working modules (magnet, finder).
 ## `resting` = the player stands still (trickle charge without a station).
-func tick_energy(delta: float, modules: int, resting: bool) -> void:
+func tick_energy(delta: float, modules: float, resting: bool) -> void:
 	if _charging:
 		energy = minf(FULL_ENERGY, energy + CHARGE_STATION * delta)
 		if energy >= FULL_ENERGY:

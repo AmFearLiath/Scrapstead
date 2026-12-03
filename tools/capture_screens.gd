@@ -865,9 +865,24 @@ func _scrappy_module_shots(scene: Node, player: Node3D) -> void:
 		{"drive": "drive_legs", "body": "body_fridge", "arm_left": "arm_claw", "arm_right": "arm_flashlight",
 			"antenna": "antenna_wire", "accessory": "acc_hardhat"},
 		{"drive": "drive_tracks", "body": "body_bucket", "arm_left": "arm_magnet", "arm_right": "arm_claw",
-			"antenna": "antenna_dish", "accessory": "acc_bowtie"}]
+			"antenna": "antenna_dish", "accessory": "acc_bowtie"},
+		# S4 (docs/scrappy-modules.md): new parts and paint.
+		{"drive": "drive_hover", "body": "body_toolbox", "arm_left": "arm_spanner", "arm_right": "arm_shovel",
+			"antenna": "antenna_radar", "accessory": "acc_tophat", "paint": "paint_chrome"},
+		{"drive": "drive_unicycle", "body": "body_mailbox", "arm_left": "arm_umbrella", "arm_right": "arm_broom",
+			"antenna": "antenna_hanger", "accessory": "acc_sunglasses", "paint": "paint_rust"},
+		{"drive": "drive_cart", "body": "body_barrel", "arm_left": "arm_magnet", "arm_right": "arm_spanner",
+			"antenna": "antenna_dish", "accessory": "acc_scarf", "paint": "paint_mint"},
+		{"drive": "drive_legs", "body": "body_crate", "arm_left": "arm_claw", "arm_right": "arm_umbrella",
+			"antenna": "antenna_wire", "accessory": "acc_partyhat", "paint": "paint_plum"},
+		{"drive": "drive_wheels", "body": "body_bucket", "arm_left": "arm_flashlight", "arm_right": "arm_broom",
+			"antenna": "antenna_radar", "accessory": "acc_cape", "paint": "paint_mustard"},
+		{"drive": "drive_tracks", "body": "body_fridge", "arm_left": "arm_shovel", "arm_right": "arm_claw",
+			"antenna": "antenna_hanger", "accessory": "acc_flower", "paint": "paint_teal"}]
 	for index: int in outfits.size():
-		for slot: String in ScrappyParts.SLOTS:
+		build.equip("arm_left", "")
+		build.equip("arm_right", "")
+		for slot: String in outfits[index]:
 			build.equip(slot, str(outfits[index][slot]))
 		scrappy.apply_outfit()
 		scrappy.global_position = player.global_position + Vector3(1.2, 0, 1.2)

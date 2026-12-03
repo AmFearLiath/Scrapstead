@@ -186,6 +186,21 @@ static func effect_line(part: ScrappyPart) -> String:
 			{"m": NumberFormat.decimal(part.finder_radius, 0)}))
 	if part.magnet:
 		parts.append(TranslationServer.translate("scrappy.effect.magnet"))
+	if part.slot == ScrappyPart.SLOT_BODY and not is_equal_approx(part.speed_factor, 1.0):
+		parts.append(TranslationServer.translate("scrappy.effect.speed").format(
+			{"percent": "%+d" % roundi((part.speed_factor - 1.0) * 100.0)}))
+	if part.slot == ScrappyPart.SLOT_DRIVE and not part.terrain.is_empty():
+		parts.append(TranslationServer.translate("scrappy.effect.terrain." + part.terrain))
+	if part.assist:
+		parts.append(TranslationServer.translate("scrappy.effect.assist"))
+	if part.dig:
+		parts.append(TranslationServer.translate("scrappy.effect.dig"))
+	if part.mail:
+		parts.append(TranslationServer.translate("scrappy.effect.mail"))
+	if part.energy_use > 0.0:
+		parts.append(TranslationServer.translate("scrappy.effect.energy"))
+	if part.slot == ScrappyPart.SLOT_PAINT and part.tint != Color.WHITE:
+		parts.append(TranslationServer.translate("scrappy.effect.tint"))
 	if parts.is_empty():
 		return TranslationServer.translate("scrappy.effect.looks")
 	return " · ".join(parts)

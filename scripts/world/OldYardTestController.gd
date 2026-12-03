@@ -686,6 +686,8 @@ func _deliver(ware_id: String) -> void:
 
 func _on_hold_started(target: Interactable) -> void:
 	_stop_hold_loop()
+	if scrappy_hold_speed(target) > 1.0 and story_director != null:
+		story_director.say_event("assist")
 	var loop_name: String = ""
 	if target is SearchSource:
 		loop_name = "rummage"
@@ -932,6 +934,13 @@ func _setup_scrappy_modules() -> void:
 		scrappy.cargo.contents_changed.connect(_show_scrappy_cargo)
 	scrappy.finds_provider = _scrappy_finds
 	scrappy.pickup_provider = _scrappy_pickups
+	scrappy.path_provider = func(at: Vector3) -> bool:
+		return placed != null and placed.get_ground_factor(at) > 1.0
+	scrappy.dug_up.connect(_on_scrappy_dug_up)
+	if _interactor != null:
+		_interactor.hold_speed_provider = scrappy_hold_speed
+	if yard_orders != null:
+		yard_orders.order_offered.connect(_on_order_offered_for_scrappy)
 	scrappy.finds_changed.connect(_on_scrappy_finds)
 	scrappy.magnet_picked.connect(func(_item: ScrapItem) -> void:
 		_sound("clink", -10.0)
@@ -1048,6 +1057,61 @@ func _show_scrappy_cargo() -> void:
 		piece.position = Vector3((index % 2) * 0.14 - 0.07, int(index / 2) * 0.08, 0.0)
 		piece.scale = Vector3.ONE * 0.8
 		index += 1
+
+
+## What the shovel turns up (weights, docs/scrappy-modules.md).
+const SCRAPPY_DIG_FINDS: Array = [["scrap_copper_pipe", 25], ["scrap_wire_coil", 25], ["mat_electronic_parts", 20],
+	["sealed_crate", 15], ["find_brass_figurine", 15]]
+var _dig_count: int = 0
+
+
+## Shovel arm: a find comes out of the ground where he dug.
+func _on_scrappy_dug_up(at: Vector3) -> ScrapItem:
+	if yard_stashes == null:
+		return null
+	_dig_count += 1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("scrappy-dig-%d-%d" % [_dig_count, int(at.x * 10.0)])
+	var roll: int = rng.randi_range(1, 100)
+	var item_id: String = SCRAPPY_DIG_FINDS[0][0]
+	for entry: Array in SCRAPPY_DIG_FINDS:
+		roll -= int(entry[1])
+		if roll <= 0:
+			item_id = str(entry[0])
+			break
+	var item: ScrapItem = yard_stashes.spawn_found(item_id, at)
+	if item != null:
+		_dust(at, 12, 0.25)
+		_sound("rummage", -6.0)
+		feedback_toast.show_message(tr("scrappy.dig.found").format({"item": item.get_display_name()}), true)
+		if story_director != null:
+			story_director.say_event("dig")
+	return item
+
+
+## Spanner arm or toolbox body: hold actions within 4 m of him run faster.
+func scrappy_hold_speed(_target: Interactable) -> float:
+	if scrappy == null or not scrappy.is_active() or scrappy.build == null or not scrappy.build.has_assist():
+		return 1.0
+	if scrappy.life != null and scrappy.life.is_low():
+		return 1.0
+	if scrappy.global_position.distance_to(player.global_position) > SCRAPPY_ASSIST_REACH:
+		return 1.0
+	return SCRAPPY_ASSIST_SPEED
+
+
+const SCRAPPY_ASSIST_REACH := 4.0
+const SCRAPPY_ASSIST_SPEED := 1.4
+
+
+## Post box body: he tells about every new order offer.
+func _on_order_offered_for_scrappy(_order_id: String) -> void:
+	if scrappy == null or not scrappy.is_active() or scrappy.build == null or not scrappy.build.has_mail():
+		return
+	feedback_toast.show_message(tr("scrappy.mail.offer"), true)
+	_sound("scrappy_chirp", -6.0)
+	if story_director != null:
+		story_director.say_event("mail")
 
 
 func _on_scrappy_part_found(part: ScrappyPart) -> void:

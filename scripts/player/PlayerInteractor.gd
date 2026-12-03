@@ -31,6 +31,9 @@ var _candidates: Array[Interactable] = []
 var _current: Interactable
 var _enabled: bool = false
 var _hold_target: Interactable
+## Callable(target) -> float: how much faster a hold action runs (Scrappy
+## helping, docs/scrappy-modules.md); 1 = normal.
+var hold_speed_provider: Callable
 var _hold_elapsed: float = 0.0
 var _last_result_text: String = "-"
 var _last_score_reason: String = "-"
@@ -252,7 +255,8 @@ func _update_hold(delta: float) -> void:
 	if not _is_target_usable(_hold_target):
 		_cancel_hold()
 		return
-	_hold_elapsed += delta
+	var speed: float = float(hold_speed_provider.call(_hold_target)) if hold_speed_provider.is_valid() else 1.0
+	_hold_elapsed += delta * maxf(speed, 0.1)
 	var duration: float = _hold_target.get_hold_duration()
 	if _prompt != null:
 		_prompt.set_hold_progress(clampf(_hold_elapsed / duration, 0.0, 1.0))

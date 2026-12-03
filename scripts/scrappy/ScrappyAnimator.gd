@@ -77,6 +77,14 @@ func _process(delta: float) -> void:
 	_hop = maxf(0.0, _hop - delta * 2.2)
 	var hop_height: float = sin(_hop * PI) * 0.18 if _hop > 0.0 else 0.0
 	_model.position.y = hop_height + absf(sin(_time * 14.0)) * 0.01 * minf(speed, 1.0)
+	# Hover drive (S4): he floats and sways a little; the unicycle wobbles.
+	var terrain: String = _body.build.get_terrain() if "build" in _body and _body.build != null else ""
+	if terrain == "hover":
+		_model.position.y += 0.06 + sin(_time * 2.6) * 0.025
+	var drive_id: String = ""
+	if "build" in _body and _body.build != null and _body.build.get_equipped("drive") != null:
+		drive_id = _body.build.get_equipped("drive").id
+	_model.rotation.z = sin(_time * 3.1) * 0.08 if drive_id == "drive_unicycle" else 0.0
 	if _body_part != null:
 		_body_part.rotation.z = sin(_time * 9.0) * 0.03 * minf(speed, 1.0) + (speed - _previous_speed) * 0.02
 	# Moods without words (docs/scrappy-life.md): working, sleepy, content.

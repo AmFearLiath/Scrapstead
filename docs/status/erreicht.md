@@ -139,6 +139,11 @@ Hof frei um und betreibt eine kleine automatische Verarbeitungskette.
   Werkbank; Tragen, Magnetarm und Fundantenne mit Schutzregeln.
   [scrappy-modules](../scrappy-modules.md)
 
+### Scrappy S4: mehr Teile und Fähigkeiten
+- 39 Teile in sieben Plätzen (neu: Lackierung); Scrappy hilft bei
+  Halte-Aktionen, buddelt Funde aus, meldet Post, Räder mögen Wege.
+  [scrappy-modules](../scrappy-modules.md)
+
 ### Ole, der dritte Mitarbeiter
 - Kommt mit dem ersten Wrackstellplatz und kümmert sich um die Autowracks;
   jeder Mitarbeiter hat ein Hauptgebiet, weitere Aufgaben per Schalter.

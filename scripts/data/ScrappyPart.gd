@@ -9,6 +9,8 @@ const SLOT_BODY := "body"
 const SLOT_ARM := "arm"
 const SLOT_ANTENNA := "antenna"
 const SLOT_ACCESSORY := "accessory"
+## A paint job: no model, tints head and body (docs/scrappy-modules.md, S4).
+const SLOT_PAINT := "paint"
 
 @export var id: String = ""
 @export var name_key: String = ""
@@ -31,6 +33,19 @@ const SLOT_ACCESSORY := "accessory"
 @export var finder_radius: float = 0.0
 ## Arm: picks up small iron scrap near him into his cargo.
 @export var magnet: bool = false
+## Arm or body: helps the player - hold actions near him take less time.
+@export var assist: bool = false
+## Arm: now and then he digs a find out of the yard.
+@export var dig: bool = false
+## Body: tells about new order offers (the flag goes up).
+@export var mail: bool = false
+## Drive: how the ground matters - "wheels" (fast on paths, slower beside),
+## "tracks" (always the same), "legs" (slow but steady), "hover" (floats).
+@export var terrain: String = ""
+## Paint: colour multiplied onto head and body (white = unchanged).
+@export var tint: Color = Color.WHITE
+## Battery: extra drain while fitted (1 = like the magnet arm).
+@export var energy_use: float = 0.0
 
 @export_group("Sockets")
 ## Drive: height of the body's bottom.

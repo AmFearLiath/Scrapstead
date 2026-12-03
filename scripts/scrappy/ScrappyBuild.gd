@@ -103,9 +103,59 @@ func equip(slot: String, part_id: String, stored: int = 0) -> Dictionary:
 
 # --- Effects ------------------------------------------------------------------------
 
+## Drive times body (a full barrel is heavy).
 func get_speed_factor() -> float:
 	var drive: ScrappyPart = get_equipped("drive")
-	return drive.speed_factor if drive != null else 1.0
+	var body: ScrappyPart = get_equipped("body")
+	return (drive.speed_factor if drive != null else 1.0) * (body.speed_factor if body != null else 1.0)
+
+
+## How the ground changes his speed ("" = not at all).
+func get_terrain() -> String:
+	var drive: ScrappyPart = get_equipped("drive")
+	return drive.terrain if drive != null else ""
+
+
+## Factor on his speed at a spot: `on_path` = gravel path there.
+func get_ground_factor(on_path: bool) -> float:
+	match get_terrain():
+		"wheels":
+			return 1.15 if on_path else 0.85
+		"legs":
+			return 1.0
+		"hover":
+			return 1.0
+	return 1.0
+
+
+func has_assist() -> bool:
+	return _any_fitted(func(part: ScrappyPart) -> bool: return part.assist)
+
+
+func has_dig() -> bool:
+	return _any_fitted(func(part: ScrappyPart) -> bool: return part.dig)
+
+
+func has_mail() -> bool:
+	return _any_fitted(func(part: ScrappyPart) -> bool: return part.mail)
+
+
+## Extra battery drain of all fitted parts.
+func get_energy_load() -> float:
+	var total: float = 0.0
+	for slot: String in ScrappyParts.SLOTS:
+		var part: ScrappyPart = get_equipped(slot)
+		if part != null:
+			total += part.energy_use
+	return total
+
+
+func _any_fitted(test: Callable) -> bool:
+	for slot: String in ScrappyParts.SLOTS:
+		var part: ScrappyPart = get_equipped(slot)
+		if part != null and bool(test.call(part)):
+			return true
+	return false
 
 
 func get_cargo() -> int:
@@ -180,13 +230,37 @@ func assemble() -> Node3D:
 		match accessory.mount:
 			"head_top":
 				_instance(accessory, "Accessory", head, catalog.head_top_socket)
+			"head_front":
+				_instance(accessory, "Accessory", head, catalog.head_front_socket)
+			"neck":
+				_instance(accessory, "Accessory", _model, head.position)
 			"back":
 				_instance(accessory, "Accessory", body_node, body.back_socket if body != null else Vector3.ZERO)
 			_:
 				_instance(accessory, "Accessory", body_node, body.front_socket if body != null else Vector3.ZERO)
 	if chassis == null:
 		push_warning("ScrappyBuild: no drive fitted")
+	var paint: ScrappyPart = get_equipped("paint")
+	if paint != null and paint.tint != Color.WHITE:
+		_tint(head, paint.tint, ["Antenna", "Accessory"])
+		_tint(body_node, paint.tint, ["ArmL", "ArmR", "Accessory"])
 	return _model
+
+
+## Multiplies a colour onto every surface below `root` (copies the materials).
+func _tint(root: Node, colour: Color, skip: Array = []) -> void:
+	for child: Node in root.get_children():
+		if skip.has(str(child.name)):
+			continue
+		if child is MeshInstance3D:
+			var mesh_node: MeshInstance3D = child
+			for surface: int in mesh_node.get_surface_override_material_count():
+				var material: Material = mesh_node.get_active_material(surface)
+				if material is BaseMaterial3D:
+					var copy: BaseMaterial3D = (material as BaseMaterial3D).duplicate()
+					copy.albedo_color = copy.albedo_color * colour
+					mesh_node.set_surface_override_material(surface, copy)
+		_tint(child, colour, skip)
 
 
 func get_model() -> Node3D:

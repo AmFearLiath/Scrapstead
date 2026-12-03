@@ -1347,3 +1347,94 @@ scrappy.topic.recall_mira.1,"When Mira came, she walked round the truck three ti
 scrappy.topic.recall_mira.2,I respect that. I'd walk round a new paint bucket too.,Das respektiere ich. Ich würde auch dreimal um einen neuen Farbeimer laufen.
 scrappy.topic.recall_first_truck.1,Remember the first truck trip? I waved until it was round the corner.,"Weißt du noch, die erste LKW-Fahrt? Ich hab gewinkt, bis er um die Ecke war."
 scrappy.topic.recall_first_truck.2,Walt's bales used to go in a wheelbarrow. Ours go on the motorway.,Walts Ballen fuhren in der Schubkarre. Unsere fahren auf der Landstraße.
+scrappy.slot.paint,Paint,Lackierung
+scrappy.effect.assist,Helps you: hold actions near him go 40 % faster,Hilft dir: Halte-Aktionen in seiner Nähe gehen 40 % schneller
+scrappy.effect.dig,Digs up a find now and then,Buddelt ab und zu einen Fund aus
+scrappy.effect.mail,Tells you about every new order offer,Meldet jedes neue Auftragsangebot
+scrappy.effect.terrain.wheels,"fast on paths, slower beside them","schnell auf Wegen, daneben langsamer"
+scrappy.effect.terrain.tracks,same speed on any ground,auf jedem Boden gleich schnell
+scrappy.effect.terrain.legs,steady on any ground,auf jedem Boden standfest
+scrappy.effect.terrain.hover,floats over everything,schwebt über alles hinweg
+scrappy.effect.energy,uses extra battery,braucht extra Akku
+scrappy.effect.tint,Paint job,Neue Farbe
+scrappy.dig.found,Scrappy dug something up: {item}!,Scrappy hat etwas ausgebuddelt: {item}!
+scrappy.mail.offer,Scrappy: Post! A new offer is on the order board.,Scrappy: Post! Ein neues Angebot hängt am Auftragsbrett.
+scrappy.dig.1,"Dig, dig, dig - aha!","Buddel, buddel, buddel – aha!"
+scrappy.dig.2,Walt buried things everywhere. Like a squirrel. A squirrel with a pension.,Walt hat überall was vergraben. Wie ein Eichhörnchen. Ein Eichhörnchen mit Rente.
+scrappy.dig.3,Treasure! Or a pipe. Treasure pipe.,Ein Schatz! Oder ein Rohr. Ein Schatzrohr.
+scrappy.assist.1,Let me hold that. Professional grip.,Lass mich halten. Profigriff.
+scrappy.assist.2,Lefty loosey. Trust me.,Links rum geht's auf. Vertrau mir.
+scrappy.assist.3,Teamwork! Mostly my work.,Teamarbeit! Hauptsächlich meine Arbeit.
+scrappy.mail.1,Post! Flag's up!,Post! Fähnchen hoch!
+scrappy.mail.2,Someone wants something. I love being wanted.,"Jemand will was. Ich liebe es, gebraucht zu werden."
+scrappy.part.drive_cart.name,Shopping trolley wheels,Einkaufswagenrollen
+scrappy.part.drive_cart.description,Four castors from a shopping trolley. One always pulls left.,Vier Rollen von einem Einkaufswagen. Eine zieht immer nach links.
+scrappy.part.drive_cart.found,Somebody brought a whole shopping trolley to the scale. I took the good parts.,Jemand hat einen ganzen Einkaufswagen auf die Waage gestellt. Ich hab die guten Teile genommen.
+scrappy.part.drive_unicycle.name,Unicycle,Einrad
+scrappy.part.drive_unicycle.description,One wheel. He insists he has the balance for it.,"Ein Rad. Er besteht darauf, dass er das Gleichgewicht dafür hat."
+scrappy.part.drive_unicycle.found,A unicycle! The circus called. I said no.,Ein Einrad! Der Zirkus hat angerufen. Ich hab abgesagt.
+scrappy.part.drive_hover.name,Leaf-blower hover,Laubbläser-Schwebemodul
+scrappy.part.drive_hover.description,"A leaf blower upside down under a skirt. He floats a hand's width high, over gravel and sand alike. Uses battery.","Ein Laubbläser kopfüber unter einer Schürze. Er schwebt eine Handbreit hoch, über Kies wie Sand. Braucht Akku."
+scrappy.part.drive_hover.found,"I'm floating. I'm FLOATING. Walt, if you could see this.","Ich schwebe. Ich SCHWEBE. Walt, wenn du das sehen könntest."
+scrappy.part.body_toolbox.name,Toolbox,Werkzeugkasten
+scrappy.part.body_toolbox.description,"Red, heavy, full of spanners. Holds two pieces, and with it he helps you: hold actions near him go faster.","Rot, schwer, voller Schraubenschlüssel. Fasst zwei Teile, und damit hilft er dir: Halte-Aktionen in seiner Nähe gehen schneller."
+scrappy.part.body_toolbox.found,"A toolbox! Now I'm not just pretty, I'm useful. Also pretty.","Ein Werkzeugkasten! Jetzt bin ich nicht nur hübsch, sondern nützlich. Auch hübsch."
+scrappy.part.body_barrel.name,Oil barrel,Ölfass
+scrappy.part.body_barrel.description,"Six pieces fit in. Heavy, so he is a bit slower.","Sechs Teile passen hinein. Schwer, darum ist er etwas langsamer."
+scrappy.part.body_barrel.found,Ole found a barrel in a wreck. Only a little oil left. I'll take it.,Ole hat ein Fass in einem Wrack gefunden. Nur noch ein bisschen Öl drin. Ich nehm's.
+scrappy.part.body_mailbox.name,Post box,Briefkasten
+scrappy.part.body_mailbox.description,"Holds one piece, and the flag goes up for every new order offer.","Fasst ein Teil, und für jedes neue Auftragsangebot geht das Fähnchen hoch."
+scrappy.part.body_mailbox.found,A post box. I'm the yard's post office now. Stamps cost extra.,Ein Briefkasten. Ich bin jetzt die Post vom Hof. Briefmarken kosten extra.
+scrappy.part.arm_spanner.name,Spanner arm,Schraubschlüsselarm
+scrappy.part.arm_spanner.description,"A big spanner. When you take things apart, open or lift something near him, he lends a hand: it goes faster.","Ein großer Schraubenschlüssel. Wenn du in seiner Nähe etwas zerlegst, aufhebelst oder anhebst, packt er mit an: Es geht schneller."
+scrappy.part.arm_spanner.found,Hanna lent me a spanner. Permanently. She doesn't know yet.,Hanna hat mir einen Schlüssel geliehen. Dauerhaft. Sie weiß es noch nicht.
+scrappy.part.arm_broom.name,Broom arm,Besenarm
+scrappy.part.arm_broom.description,For sweeping. He mostly sweeps dust onto your boots.,Zum Fegen. Meist fegt er dir den Staub auf die Stiefel.
+scrappy.part.arm_broom.found,A broom. Finally I can tidy up after you.,Ein Besen. Endlich kann ich hinter dir aufräumen.
+scrappy.part.arm_umbrella.name,Umbrella arm,Schirmarm
+scrappy.part.arm_umbrella.description,Against rain. And sun. And Juri's stories.,Gegen Regen. Und Sonne. Und Juris Geschichten.
+scrappy.part.arm_umbrella.found,An umbrella. A gentleman is always prepared.,Ein Schirm. Ein Gentleman ist immer vorbereitet.
+scrappy.part.arm_shovel.name,Shovel arm,Schaufelarm
+scrappy.part.arm_shovel.description,A garden shovel. Every few minutes he digs a find out of the yard - more often with the radar.,Eine Gartenschaufel. Alle paar Minuten buddelt er einen Fund aus dem Hof – mit dem Radar öfter.
+scrappy.part.arm_shovel.found,A shovel! Walt buried things everywhere. I'll find them.,Eine Schaufel! Walt hat überall was vergraben. Ich find das.
+scrappy.part.antenna_radar.name,Radar dish,Radarschirm
+scrappy.part.antenna_radar.description,From a garden centre's bird scarer. Marks valuable things within 15 m and makes the shovel find more. Uses battery.,Von einer Vogelscheuche aus dem Gartencenter. Markiert Wertvolles im Umkreis von 15 m und lässt die Schaufel öfter fündig werden. Braucht Akku.
+scrappy.part.antenna_radar.found,Radar. I see everything now. Mostly birds.,Radar. Ich seh jetzt alles. Hauptsächlich Vögel.
+scrappy.part.antenna_hanger.name,Coat hanger,Kleiderbügel
+scrappy.part.antenna_hanger.description,Receives nothing. Looks very elegant.,Empfängt nichts. Sieht sehr elegant aus.
+scrappy.part.antenna_hanger.found,A coat hanger. Better reception. Probably.,Ein Kleiderbügel. Besserer Empfang. Wahrscheinlich.
+scrappy.part.acc_tophat.name,Top hat,Zylinder
+scrappy.part.acc_tophat.description,For a business that earns real money.,"Für einen Betrieb, der richtig Geld verdient."
+scrappy.part.acc_tophat.found,Two thousand credits! That calls for a top hat.,Zweitausend Credits! Das verlangt nach einem Zylinder.
+scrappy.part.acc_scarf.name,Scarf,Schal
+scrappy.part.acc_scarf.description,Red and cream. Knitted by somebody who liked him.,"Rot und creme. Gestrickt von jemandem, der ihn mochte."
+scrappy.part.acc_scarf.found,A scarf. It's not cold. I just want to look cosy.,Ein Schal. Es ist nicht kalt. Ich will nur gemütlich aussehen.
+scrappy.part.acc_sunglasses.name,Sunglasses,Sonnenbrille
+scrappy.part.acc_sunglasses.description,Two sizes too big and very cool.,Zwei Nummern zu groß und sehr cool.
+scrappy.part.acc_sunglasses.found,"Sunglasses. Don't look at me. Actually, do.","Sonnenbrille. Schau mich nicht an. Doch, schau."
+scrappy.part.acc_flower.name,Flower,Blume
+scrappy.part.acc_flower.description,From the bathtub planter. He watered it himself. Once.,Aus dem Badewannenbeet. Er hat sie selbst gegossen. Einmal.
+scrappy.part.acc_flower.found,The planter grew a flower. It's mine now. I'm a gardener.,Im Beet ist eine Blume gewachsen. Die gehört jetzt mir. Ich bin Gärtner.
+scrappy.part.acc_cape.name,Cape,Umhang
+scrappy.part.acc_cape.description,For the director of technology of an empire.,Für den technischen Leiter eines Imperiums.
+scrappy.part.acc_cape.found,An empire needs a hero. Here I am.,Ein Imperium braucht einen Helden. Hier bin ich.
+scrappy.part.acc_partyhat.name,Party hat,Partyhut
+scrappy.part.acc_partyhat.description,Twenty-five bales. That's a party.,Fünfundzwanzig Ballen. Das ist eine Party.
+scrappy.part.acc_partyhat.found,Twenty-five bales! Party! I made a hat.,Fünfundzwanzig Ballen! Party! Ich hab einen Hut gemacht.
+scrappy.part.paint_teal.name,Walt's teal,Walts Türkis
+scrappy.part.paint_teal.description,The colour Walt painted him. The original.,"Die Farbe, in der Walt ihn gestrichen hat. Das Original."
+scrappy.part.paint_rust.name,Rust red,Rostrot
+scrappy.part.paint_rust.description,Like a proper scrapyard robot.,Wie ein echter Schrottplatzroboter.
+scrappy.part.paint_rust.found,Five bales. I've earned some rust-red paint.,Fünf Ballen. Ich hab mir rostrote Farbe verdient.
+scrappy.part.paint_mustard.name,Signal yellow,Signalgelb
+scrappy.part.paint_mustard.description,Seen from far away. Like a forklift. A small one.,Von weitem zu sehen. Wie ein Gabelstapler. Ein kleiner.
+scrappy.part.paint_mustard.found,A real business has a company colour. I chose yellow.,Ein richtiger Betrieb hat eine Firmenfarbe. Ich hab Gelb gewählt.
+scrappy.part.paint_mint.name,Factory mint,Fabrikmint
+scrappy.part.paint_mint.description,"The colour of Hanna's old press, from the leftover tin.","Die Farbe von Hannas alter Presse, aus der Restdose."
+scrappy.part.paint_mint.found,Hanna had some old factory paint. Mint. Very retro.,Hanna hatte alte Fabrikfarbe. Mint. Sehr retro.
+scrappy.part.paint_plum.name,Garage plum,Werkstattpflaume
+scrappy.part.paint_plum.description,The colour of Ole's overalls. He says it hides oil.,"Die Farbe von Oles Blaumann. Er sagt, sie versteckt Öl."
+scrappy.part.paint_plum.found,Ole painted me plum. He said it suits me. He's right.,"Ole hat mich pflaumenfarben lackiert. Er sagt, das steht mir. Er hat recht."
+scrappy.part.paint_chrome.name,Chrome,Chrom
+scrappy.part.paint_chrome.description,Shiny. Very shiny. Industrial-strength shiny.,Glänzend. Sehr glänzend. Industriell glänzend.
+scrappy.part.paint_chrome.found,Chrome paint. Now I'm an industry robot.,Chromlack. Jetzt bin ich ein Industrieroboter.

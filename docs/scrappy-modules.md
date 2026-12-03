@@ -79,6 +79,54 @@ solange Scrappy mehr trägt.
   `cargo`; ältere Spielstände starten mit Walts Notgestell. Version bleibt 7.
 - Tests: `tests/integration/test_scrappy_modules.gd`.
 
+## S4: Mehr Teile und Fähigkeiten (03.12.2026, Wunsch des Nutzers)
+
+Neuer Platz **Lackierung** (Pflicht, wie Antrieb und Körper) und 24 weitere
+Teile. Alle tauchen wie bisher auf, wenn der Hof wächst; Scrappy sagt dazu einen
+Satz.
+
+| Teil | Platz | Wirkung | Fundort |
+|---|---|---|---|
+| Einkaufswagenrollen | Antrieb | Tempo +25 %, auf Wegen schnell | 3 Ladungen angekauft |
+| Einrad | Antrieb | Tempo +10 %, wackelt | 10 Aufträge |
+| Laubbläser-Schwebemodul | Antrieb | Tempo +50 %, Boden egal, braucht Akku | Betriebsstufe 3 |
+| Werkzeugkasten | Körper | trägt 2, **hilft dir** | 5 Geräte zerlegt |
+| Ölfass | Körper | trägt 6, Tempo −10 % | Wrackstellplatz steht |
+| Briefkasten | Körper | trägt 1, **meldet neue Angebote** | 5 Aufträge |
+| Schraubschlüsselarm | Arm | **hilft dir** | 3 Geräte zerlegt |
+| Schaufelarm | Arm | **buddelt Funde aus**, etwas Akku | 8 Fundstellen durchsucht |
+| Besen-, Schirmarm | Arm | nur Optik | 5 Fundstellen / Stufe 2 |
+| Radarschirm | Antenne | markiert in 15 m, Schaufel doppelt so oft, Akku | Betriebsstufe 3 |
+| Kleiderbügel | Antenne | nur Optik | 10 Fundstellen |
+| Zylinder, Schal, Sonnenbrille, Blume, Umhang, Partyhut | Accessoire | nur Optik | 2 000 Cr verdient, Stufe 2, 3 Aufträge, Badewannenbeet, Stufe 4, 25 Ballen |
+| Walts Türkis, Rostrot, Signalgelb, Fabrikmint, Werkstattpflaume, Chrom | Lackierung | färbt Kopf und Körper | Start, 5 Ballen, Stufe 1, Hanna, Ole, Stufe 3 |
+
+**Neue Fähigkeiten** (Konzept Abschnitte 6, 14, 20, 23):
+
+- **Assistieren** (Schraubschlüsselarm oder Werkzeugkasten): Steht Scrappy
+  höchstens 4 m neben dir, laufen Halte-Aktionen 40 % schneller – zerlegen,
+  aufhebeln, anheben, durchsuchen, Wrackteile abschrauben. Bei leerem Akku hilft
+  er nicht.
+- **Gelände:** Räder (Rasenmäher, Einkaufswagen, Einrad) sind auf Kieswegen
+  schneller (×1,15) und daneben langsamer (×0,85); Ketten und Federbeine
+  bleiben gleich; das Schwebemodul schwebt über alles. Das Rollbrett bleibt
+  neutral.
+- **Schatzsuche** (Schaufelarm): Etwa alle 3 Minuten, in denen er dir folgt,
+  buddelt er an Ort und Stelle einen Fund aus (Kupferrohr, Kabel,
+  Elektronikteile, verschlossene Kiste oder Messingfigur). Mit dem Radar doppelt
+  so oft. Funde werden wie Fundstellen-Funde gespeichert.
+- **Post** (Briefkasten): Bei jedem neuen Auftragsangebot meldet er sich.
+- **Akku pro Modul:** Jedes Teil hat einen eigenen Verbrauch (Magnet 1,
+  Schüssel 1, Radar 1,5, Schwebemodul 1, Schaufel 0,5). Unter 20 % ruhen die
+  Module wie bisher.
+
+Technik: neue Felder in `ScrappyPart` (`assist`, `dig`, `mail`, `terrain`,
+`tint`, `energy_use`, Halterungen `head_front` und `neck`),
+`ScrappyBuild.get_ground_factor()`, `get_energy_load()`, `has_assist()` usw.;
+Lackierung kopiert die Materialien und multipliziert die Farbe.
+`PlayerInteractor.hold_speed_provider`, `YardStashes.spawn_found()`.
+Tests: `tests/integration/test_scrappy_extras.gd`.
+
 ## Nächste Phasen
 
 - **S2 Eigenleben:** umgesetzt, siehe [scrappy-life](scrappy-life.md).

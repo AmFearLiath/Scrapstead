@@ -258,6 +258,228 @@ def build_charger():
     return root
 
 
+# --- S4: more parts (docs/scrappy-modules.md, section S4) ------------------------
+
+def build_drive_cart():
+    """Wheels and frame from a shopping trolley: one of them always pulls left."""
+    kit.seed(705)
+    root = kit.root("DriveCart")
+    box("Frame", (0, 0, 0.15), (0.36, 0.5, 0.03), "steel_light", parent=root, bevel=0.01)
+    for side, x in (("L", -0.17), ("R", 0.17)):
+        box(f"Rail{side}", (x, 0, 0.12), (0.025, 0.5, 0.025), "steel_light", parent=root, bevel=0.005)
+    for index, (x, y) in enumerate(((-0.15, -0.2), (0.15, -0.2), (-0.15, 0.2), (0.15, 0.2))):
+        box(f"Fork{index}", (x, y, 0.1), (0.04, 0.04, 0.06), "steel", parent=root, bevel=0.005)
+        wheel = group(f"Wheel{index}", location=(x, y, 0.05), parent=root)
+        cylinder(f"Castor{index}", (0, 0, 0), 0.05, 0.03, "tyre", vertices=12, rotation=(0, 90, 0), parent=wheel)
+        cylinder(f"Cap{index}", (0, 0, 0), 0.025, 0.035, "red", vertices=8, rotation=(0, 90, 0), parent=wheel)
+    box("Coin", (0.12, -0.24, 0.16), (0.06, 0.02, 0.04), "red", parent=root, bevel=0.005)
+    return root
+
+
+def build_drive_unicycle():
+    """A single big wheel. He swears he has the balance for it."""
+    kit.seed(706)
+    root = kit.root("DriveUnicycle")
+    wheel = group("Wheel0", location=(0, 0, 0.16), parent=root)
+    cylinder("Tyre", (0, 0, 0), 0.16, 0.06, "tyre", vertices=20, rotation=(0, 90, 0), parent=wheel)
+    cylinder("Rim", (0, 0, 0), 0.11, 0.065, "red", vertices=16, rotation=(0, 90, 0), parent=wheel)
+    for index in range(4):
+        box(f"Spoke{index}", (0, 0, 0), (0.07, 0.2, 0.012), "steel_light", parent=wheel,
+            rotation=(index * 45, 0, 0), bevel=0.0)
+    for side, x in (("L", -0.06), ("R", 0.06)):
+        box(f"ForkLeg{side}", (x, 0, 0.26), (0.02, 0.02, 0.22), "steel", parent=root, bevel=0.005)
+    box("Seat", (0, 0, 0.37), (0.2, 0.24, 0.04), "ink", parent=root, bevel=0.015)
+    return root
+
+
+def build_drive_hover():
+    """A leaf blower turned upside down under a skirt: he floats a hand's width high."""
+    kit.seed(707)
+    root = kit.root("DriveHover")
+    cylinder("Skirt", (0, 0, 0.1), 0.26, 0.08, "tyre", vertices=20, radius_top=0.22, parent=root)
+    cylinder("Deck", (0, 0, 0.16), 0.22, 0.04, "teal", vertices=20, parent=root)
+    torus("Bumper", (0, 0, 0.12), 0.25, 0.02, "mustard", parent=root, segments=20)
+    fan = group("Wheel0", location=(0, 0, 0.07), parent=root)
+    for index in range(3):
+        box(f"Blade{index}", (0, 0, 0), (0.34, 0.05, 0.01), "steel_light", parent=fan,
+            rotation=(0, 0, index * 60), bevel=0.0)
+    box("Blower", (0.0, 0.24, 0.2), (0.12, 0.14, 0.1), "red", parent=root, bevel=0.02)
+    cylinder("Nozzle", (0, 0.32, 0.18), 0.03, 0.12, "red", vertices=8, rotation=(90, 0, 0), parent=root)
+    return root
+
+
+def build_body_toolbox():
+    """A red toolbox: room for two pieces, and spanners for helping you."""
+    kit.seed(714)
+    root = kit.root("BodyToolbox")
+    box("Box", (0, 0, 0.13), (0.42, 0.26, 0.26), "red", parent=root, bevel=0.02)
+    box("Lid", (0, 0, 0.27), (0.43, 0.27, 0.03), "red", parent=root, bevel=0.01)
+    box("Latch", (0, -0.135, 0.22), (0.06, 0.01, 0.05), "steel_light", parent=root, bevel=0.003)
+    for index, x in enumerate((-0.12, 0.12)):
+        box(f"HandleFoot{index}", (x, 0, 0.3), (0.03, 0.03, 0.04), "steel", parent=root, bevel=0.005)
+    box("Handle", (0, 0, 0.33), (0.27, 0.03, 0.025), "ink", parent=root, bevel=0.008)
+    box("Spanner", (0.15, -0.14, 0.14), (0.03, 0.01, 0.16), "steel_light", parent=root, bevel=0.003,
+        rotation=(0, 20, 0))
+    cylinder("NeckPlate", (0, 0, 0.35), 0.06, 0.03, "steel", vertices=10, parent=root)
+    return root
+
+
+def build_body_barrel():
+    """An oil barrel: six pieces fit in. Heavy, so a little slower."""
+    kit.seed(715)
+    root = kit.root("BodyBarrel")
+    cylinder("Barrel", (0, 0, 0.22), 0.2, 0.44, "teal", vertices=18, parent=root, jitter=0.004)
+    for index, z in enumerate((0.08, 0.36)):
+        torus(f"Hoop{index}", (0, 0, z), 0.2, 0.014, "steel", parent=root, segments=18)
+    torus("RimTop", (0, 0, 0.44), 0.2, 0.012, "steel_light", parent=root, segments=18)
+    patch("BarrelLabel", (0, -0.2, 0.23), (0.16, 0.12), "mustard", parent=root, rotation=(90, 0, 0), rivets=0)
+    box("Drip", (0.08, -0.198, 0.34), (0.03, 0.01, 0.1), "ink", parent=root, bevel=0.003)
+    cylinder("NeckPlate", (0, 0, 0.45), 0.06, 0.03, "steel", vertices=10, parent=root)
+    return root
+
+
+def build_body_mailbox():
+    """A post box with a flag. When there is news, the flag goes up."""
+    kit.seed(716)
+    root = kit.root("BodyMailbox")
+    box("Box", (0, 0, 0.18), (0.3, 0.36, 0.3), "red", parent=root, bevel=0.03)
+    cylinder("Roof", (0, 0, 0.33), 0.15, 0.36, "red", vertices=16, rotation=(90, 0, 0), parent=root)
+    box("Slot", (0, -0.185, 0.26), (0.16, 0.01, 0.03), "ink", parent=root, bevel=0.002)
+    box("Sign", (0, -0.185, 0.14), (0.2, 0.005, 0.07), "mustard", parent=root, bevel=0.0)
+    flag = group("Flag", location=(0.16, 0.05, 0.3), parent=root)
+    box("FlagPole", (0, 0, 0.0), (0.015, 0.015, 0.16), "steel", parent=flag, bevel=0.0)
+    box("FlagPlate", (0, 0.05, 0.06), (0.012, 0.09, 0.06), "mustard", parent=flag, bevel=0.0)
+    cylinder("NeckPlate", (0, 0, 0.47), 0.06, 0.03, "steel", vertices=10, parent=root)
+    return root
+
+
+def build_arm_spanner():
+    kit.seed(724)
+    root = kit.root("ArmSpanner")
+    _arm_rod(root)
+    box("Spanner", (0.06, -0.02, -0.2), (0.03, 0.02, 0.16), "steel_light", parent=root, bevel=0.004)
+    torus("Jaw", (0.06, -0.02, -0.29), 0.03, 0.01, "steel_light", rotation=(90, 0, 0), parent=root, segments=10)
+    return root
+
+
+def build_arm_broom():
+    kit.seed(725)
+    root = kit.root("ArmBroom")
+    _arm_rod(root)
+    cylinder("Stick", (0.06, -0.02, -0.25), 0.012, 0.3, "wood_light", vertices=6, parent=root)
+    box("Head", (0.06, -0.02, -0.41), (0.16, 0.05, 0.04), "wood", parent=root, bevel=0.008)
+    for index in range(6):
+        box(f"Bristle{index}", (0.0 + index * 0.024, -0.02, -0.45), (0.012, 0.04, 0.05), "mustard", parent=root,
+            bevel=0.0)
+    return root
+
+
+def build_arm_umbrella():
+    kit.seed(726)
+    root = kit.root("ArmUmbrella")
+    _arm_rod(root)
+    cylinder("Shaft", (0.06, -0.02, -0.02), 0.008, 0.36, "steel", vertices=6, parent=root)
+    cylinder("Canopy", (0.06, -0.02, 0.18), 0.2, 0.08, "teal", vertices=8, radius_top=0.01, parent=root)
+    sphere("Tip", (0.06, -0.02, 0.23), 0.015, "mustard", parent=root)
+    return root
+
+
+def build_arm_shovel():
+    """A garden shovel: now and then he digs something out of the yard."""
+    kit.seed(727)
+    root = kit.root("ArmShovel")
+    _arm_rod(root)
+    cylinder("Stick", (0.06, -0.02, -0.22), 0.012, 0.24, "wood_light", vertices=6, parent=root)
+    box("Blade", (0.06, -0.03, -0.37), (0.09, 0.02, 0.11), "steel_light", parent=root, bevel=0.01)
+    return root
+
+
+def build_antenna_radar():
+    """A radar dish from a garden centre's bird scarer: sees treasure further."""
+    kit.seed(733)
+    root = kit.root("AntennaRadar")
+    cylinder("Mast", (0, 0, 0.08), 0.015, 0.16, "steel", vertices=6, parent=root)
+    dish = group("Dish", location=(0, 0, 0.18), parent=root)
+    box("Panel", (0, 0, 0.04), (0.26, 0.03, 0.12), "steel_light", parent=dish, bevel=0.01, rotation=(-15, 0, 0))
+    for index in range(4):
+        box(f"Grid{index}", (-0.09 + index * 0.06, -0.017, 0.04), (0.01, 0.005, 0.11), "steel", parent=dish,
+            bevel=0.0, rotation=(-15, 0, 0))
+    sphere("Lamp", (0, 0, 0.12), 0.02, "red", parent=dish)
+    return root
+
+
+def build_antenna_hanger():
+    kit.seed(734)
+    root = kit.root("AntennaHanger")
+    cylinder("Hook", (0, 0, 0.06), 0.008, 0.12, "steel_light", vertices=6, parent=root, bevel=0.0)
+    torus("HookCurl", (0, 0.02, 0.13), 0.025, 0.006, "steel_light", rotation=(0, 90, 0), parent=root, segments=10)
+    for side, angle in (("L", 30), ("R", -30)):
+        box(f"Arm{side}", (0.07 if side == "R" else -0.07, 0, 0.17), (0.16, 0.012, 0.012), "steel_light",
+            parent=root, bevel=0.0, rotation=(0, angle, 0))
+    box("Bar", (0, 0, 0.13), (0.28, 0.012, 0.012), "steel_light", parent=root, bevel=0.0)
+    return root
+
+
+def build_acc_tophat():
+    kit.seed(744)
+    root = kit.root("AccTophat")
+    cylinder("Brim", (0, 0, 0.0), 0.17, 0.02, "ink", vertices=18, parent=root)
+    cylinder("Crown", (0, 0, 0.1), 0.11, 0.18, "ink", vertices=18, parent=root)
+    cylinder("Band", (0, 0, 0.04), 0.112, 0.04, "red", vertices=18, parent=root)
+    return root
+
+
+def build_acc_scarf():
+    kit.seed(745)
+    root = kit.root("AccScarf")
+    torus("Loop", (0, 0.14, 0.0), 0.13, 0.03, "red", parent=root, segments=16)
+    box("TailA", (0.05, 0.0, -0.08), (0.06, 0.02, 0.16), "red", parent=root, bevel=0.01, rotation=(0, 10, 0))
+    box("TailB", (-0.03, 0.0, -0.06), (0.06, 0.02, 0.12), "cream", parent=root, bevel=0.01, rotation=(0, -12, 0))
+    return root
+
+
+def build_acc_sunglasses():
+    kit.seed(746)
+    root = kit.root("AccSunglasses")
+    for side, x in (("L", -0.085), ("R", 0.09)):
+        cylinder(f"Lens{side}", (x, 0, 0), 0.075, 0.015, "ink", vertices=14, rotation=(90, 0, 0), parent=root)
+    box("Bridge", (0, 0, 0.02), (0.06, 0.012, 0.012), "steel", parent=root, bevel=0.0)
+    return root
+
+
+def build_acc_flower():
+    kit.seed(747)
+    root = kit.root("AccFlower")
+    cylinder("Stem", (0, 0, 0.08), 0.008, 0.16, "green", vertices=6, parent=root, bevel=0.0)
+    box("Leaf", (0.03, 0, 0.08), (0.05, 0.01, 0.025), "green", parent=root, bevel=0.003, rotation=(0, -30, 0))
+    for index in range(5):
+        angle = math.radians(index * 72)
+        sphere(f"Petal{index}", (math.cos(angle) * 0.035, 0, 0.17 + math.sin(angle) * 0.035), 0.025, "red",
+               parent=root, scale=(1, 0.4, 1))
+    sphere("Centre", (0, -0.005, 0.17), 0.02, "mustard", parent=root)
+    return root
+
+
+def build_acc_cape():
+    kit.seed(748)
+    root = kit.root("AccCape")
+    box("Cape", (0, 0.02, -0.12), (0.34, 0.02, 0.3), "plum", parent=root, bevel=0.01, rotation=(-8, 0, 0))
+    box("Collar", (0, 0.0, 0.03), (0.3, 0.04, 0.03), "mustard", parent=root, bevel=0.008)
+    box("Emblem", (0, 0.035, -0.1), (0.08, 0.005, 0.08), "mustard", parent=root, bevel=0.0, rotation=(-8, 0, 45))
+    return root
+
+
+def build_acc_partyhat():
+    kit.seed(749)
+    root = kit.root("AccPartyhat")
+    cylinder("Cone", (0, 0, 0.09), 0.08, 0.18, "teal", vertices=12, radius_top=0.005, parent=root)
+    for index in range(3):
+        torus(f"Stripe{index}", (0, 0, 0.03 + index * 0.05), 0.07 - index * 0.02, 0.006, "mustard", parent=root,
+              segments=12)
+    sphere("Pompom", (0, 0, 0.19), 0.025, "red", parent=root)
+    return root
+
+
 ASSETS = {
     "scrappy_charger": (build_charger, {"focus": (0, 0.2, 0.35), "ortho_scale": 1.6}),
     "scrappy_head": (build_head, {"focus": (0, 0, 0.15), "ortho_scale": 0.8}),
@@ -276,4 +498,22 @@ ASSETS = {
     "scrappy_acc_bowtie": (build_acc_bowtie, {"focus": (0, 0, 0), "ortho_scale": 0.3}),
     "scrappy_acc_hardhat": (build_acc_hardhat, {"focus": (0, 0, 0.05), "ortho_scale": 0.6}),
     "scrappy_acc_pennant": (build_acc_pennant, {"focus": (0.03, 0, 0.3), "ortho_scale": 0.8}),
+    "scrappy_drive_cart": (build_drive_cart, {"focus": (0, 0, 0.1), "ortho_scale": 0.9}),
+    "scrappy_drive_unicycle": (build_drive_unicycle, {"focus": (0, 0, 0.2), "ortho_scale": 0.9}),
+    "scrappy_drive_hover": (build_drive_hover, {"focus": (0, 0, 0.12), "ortho_scale": 0.9}),
+    "scrappy_body_toolbox": (build_body_toolbox, {"focus": (0, 0, 0.17), "ortho_scale": 0.8}),
+    "scrappy_body_barrel": (build_body_barrel, {"focus": (0, 0, 0.23), "ortho_scale": 0.9}),
+    "scrappy_body_mailbox": (build_body_mailbox, {"focus": (0, 0, 0.23), "ortho_scale": 0.9}),
+    "scrappy_arm_spanner": (build_arm_spanner, {"focus": (0.04, 0, -0.1), "ortho_scale": 0.5}),
+    "scrappy_arm_broom": (build_arm_broom, {"focus": (0.04, 0, -0.2), "ortho_scale": 0.7}),
+    "scrappy_arm_umbrella": (build_arm_umbrella, {"focus": (0.06, 0, 0.05), "ortho_scale": 0.6}),
+    "scrappy_arm_shovel": (build_arm_shovel, {"focus": (0.04, 0, -0.18), "ortho_scale": 0.6}),
+    "scrappy_antenna_radar": (build_antenna_radar, {"focus": (0, 0, 0.18), "ortho_scale": 0.5}),
+    "scrappy_antenna_hanger": (build_antenna_hanger, {"focus": (0, 0, 0.12), "ortho_scale": 0.5}),
+    "scrappy_acc_tophat": (build_acc_tophat, {"focus": (0, 0, 0.08), "ortho_scale": 0.5}),
+    "scrappy_acc_scarf": (build_acc_scarf, {"focus": (0, 0, 0), "ortho_scale": 0.5}),
+    "scrappy_acc_sunglasses": (build_acc_sunglasses, {"focus": (0, 0, 0), "ortho_scale": 0.4}),
+    "scrappy_acc_flower": (build_acc_flower, {"focus": (0, 0, 0.1), "ortho_scale": 0.4}),
+    "scrappy_acc_cape": (build_acc_cape, {"focus": (0, 0, -0.1), "ortho_scale": 0.6}),
+    "scrappy_acc_partyhat": (build_acc_partyhat, {"focus": (0, 0, 0.1), "ortho_scale": 0.4}),
 }

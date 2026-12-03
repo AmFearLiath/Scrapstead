@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ScrappyParts" load_steps=34 format=3]
+[gd_resource type="Resource" script_class="ScrappyParts" load_steps=76 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/ScrappyPart.gd" id="1_part"]
 [ext_resource type="Script" path="res://scripts/data/ScrappyParts.gd" id="2_parts"]
@@ -18,6 +18,24 @@
 [ext_resource type="PackedScene" path="res://assets/models/scrappy_acc_bowtie.glb" id="m12"]
 [ext_resource type="PackedScene" path="res://assets/models/scrappy_acc_hardhat.glb" id="m13"]
 [ext_resource type="PackedScene" path="res://assets/models/scrappy_acc_pennant.glb" id="m14"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_drive_cart.glb" id="n0"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_drive_unicycle.glb" id="n1"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_drive_hover.glb" id="n2"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_body_toolbox.glb" id="n3"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_body_barrel.glb" id="n4"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_body_mailbox.glb" id="n5"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_arm_spanner.glb" id="n6"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_arm_broom.glb" id="n7"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_arm_umbrella.glb" id="n8"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_arm_shovel.glb" id="n9"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_antenna_radar.glb" id="n10"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_antenna_hanger.glb" id="n11"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_acc_tophat.glb" id="n12"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_acc_scarf.glb" id="n13"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_acc_sunglasses.glb" id="n14"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_acc_flower.glb" id="n15"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_acc_cape.glb" id="n16"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_acc_partyhat.glb" id="n17"]
 
 [sub_resource type="Resource" id="drive_skateboard"]
 script = ExtResource("1_part")
@@ -40,6 +58,7 @@ unlock = "searches:3"
 found_line = "scrappy.part.drive_wheels.found"
 speed_factor = 1.35
 body_height = 0.225
+terrain = "wheels"
 
 [sub_resource type="Resource" id="drive_tracks"]
 script = ExtResource("1_part")
@@ -52,6 +71,7 @@ unlock = "level:2"
 found_line = "scrappy.part.drive_tracks.found"
 speed_factor = 1.15
 body_height = 0.19
+terrain = "tracks"
 
 [sub_resource type="Resource" id="drive_legs"]
 script = ExtResource("1_part")
@@ -64,6 +84,7 @@ unlock = "hired:hanna"
 found_line = "scrappy.part.drive_legs.found"
 speed_factor = 0.85
 body_height = 0.385
+terrain = "legs"
 
 [sub_resource type="Resource" id="body_bucket"]
 script = ExtResource("1_part")
@@ -139,6 +160,7 @@ model = ExtResource("m9")
 unlock = "owns:machine_magnet_collector"
 found_line = "scrappy.part.arm_magnet.found"
 magnet = true
+energy_use = 1.0
 
 [sub_resource type="Resource" id="antenna_wire"]
 script = ExtResource("1_part")
@@ -159,6 +181,7 @@ model = ExtResource("m11")
 unlock = "hired:juri"
 found_line = "scrappy.part.antenna_dish.found"
 finder_radius = 9.0
+energy_use = 1.0
 
 [sub_resource type="Resource" id="acc_bowtie"]
 script = ExtResource("1_part")
@@ -192,15 +215,296 @@ unlock = "level:3"
 found_line = "scrappy.part.acc_pennant.found"
 mount = "back"
 
+[sub_resource type="Resource" id="drive_cart"]
+script = ExtResource("1_part")
+id = "drive_cart"
+name_key = "scrappy.part.drive_cart.name"
+description_key = "scrappy.part.drive_cart.description"
+slot = "drive"
+model = ExtResource("n0")
+unlock = "intake:3"
+found_line = "scrappy.part.drive_cart.found"
+speed_factor = 1.25
+terrain = "wheels"
+body_height = 0.165
+
+[sub_resource type="Resource" id="drive_unicycle"]
+script = ExtResource("1_part")
+id = "drive_unicycle"
+name_key = "scrappy.part.drive_unicycle.name"
+description_key = "scrappy.part.drive_unicycle.description"
+slot = "drive"
+model = ExtResource("n1")
+unlock = "orders:10"
+found_line = "scrappy.part.drive_unicycle.found"
+speed_factor = 1.1
+terrain = "wheels"
+body_height = 0.39
+
+[sub_resource type="Resource" id="drive_hover"]
+script = ExtResource("1_part")
+id = "drive_hover"
+name_key = "scrappy.part.drive_hover.name"
+description_key = "scrappy.part.drive_hover.description"
+slot = "drive"
+model = ExtResource("n2")
+unlock = "level:3"
+found_line = "scrappy.part.drive_hover.found"
+speed_factor = 1.5
+terrain = "hover"
+energy_use = 1.0
+body_height = 0.18
+
+[sub_resource type="Resource" id="body_toolbox"]
+script = ExtResource("1_part")
+id = "body_toolbox"
+name_key = "scrappy.part.body_toolbox.name"
+description_key = "scrappy.part.body_toolbox.description"
+slot = "body"
+model = ExtResource("n3")
+unlock = "dismantled:5"
+found_line = "scrappy.part.body_toolbox.found"
+cargo = 2
+assist = true
+head_socket = Vector3(0, 0.35, 0)
+arm_socket = Vector3(0.22, 0.18, 0)
+front_socket = Vector3(0, 0.2, 0.14)
+back_socket = Vector3(0, 0.2, -0.14)
+cargo_socket = Vector3(0, 0.28, 0)
+
+[sub_resource type="Resource" id="body_barrel"]
+script = ExtResource("1_part")
+id = "body_barrel"
+name_key = "scrappy.part.body_barrel.name"
+description_key = "scrappy.part.body_barrel.description"
+slot = "body"
+model = ExtResource("n4")
+unlock = "placed:wreck_bay"
+found_line = "scrappy.part.body_barrel.found"
+cargo = 6
+speed_factor = 0.9
+head_socket = Vector3(0, 0.45, 0)
+arm_socket = Vector3(0.21, 0.3, 0)
+front_socket = Vector3(0, 0.34, 0.2)
+back_socket = Vector3(0, 0.34, -0.2)
+cargo_socket = Vector3(0, 0.44, 0)
+
+[sub_resource type="Resource" id="body_mailbox"]
+script = ExtResource("1_part")
+id = "body_mailbox"
+name_key = "scrappy.part.body_mailbox.name"
+description_key = "scrappy.part.body_mailbox.description"
+slot = "body"
+model = ExtResource("n5")
+unlock = "orders:5"
+found_line = "scrappy.part.body_mailbox.found"
+cargo = 1
+mail = true
+head_socket = Vector3(0, 0.47, 0)
+arm_socket = Vector3(0.16, 0.22, 0)
+front_socket = Vector3(0, 0.2, 0.18)
+back_socket = Vector3(0, 0.25, -0.18)
+cargo_socket = Vector3(0, 0.36, 0)
+
+[sub_resource type="Resource" id="arm_spanner"]
+script = ExtResource("1_part")
+id = "arm_spanner"
+name_key = "scrappy.part.arm_spanner.name"
+description_key = "scrappy.part.arm_spanner.description"
+slot = "arm"
+model = ExtResource("n6")
+unlock = "dismantled:3"
+found_line = "scrappy.part.arm_spanner.found"
+assist = true
+
+[sub_resource type="Resource" id="arm_broom"]
+script = ExtResource("1_part")
+id = "arm_broom"
+name_key = "scrappy.part.arm_broom.name"
+description_key = "scrappy.part.arm_broom.description"
+slot = "arm"
+model = ExtResource("n7")
+unlock = "searches:5"
+found_line = "scrappy.part.arm_broom.found"
+
+[sub_resource type="Resource" id="arm_umbrella"]
+script = ExtResource("1_part")
+id = "arm_umbrella"
+name_key = "scrappy.part.arm_umbrella.name"
+description_key = "scrappy.part.arm_umbrella.description"
+slot = "arm"
+model = ExtResource("n8")
+unlock = "level:2"
+found_line = "scrappy.part.arm_umbrella.found"
+
+[sub_resource type="Resource" id="arm_shovel"]
+script = ExtResource("1_part")
+id = "arm_shovel"
+name_key = "scrappy.part.arm_shovel.name"
+description_key = "scrappy.part.arm_shovel.description"
+slot = "arm"
+model = ExtResource("n9")
+unlock = "searches:8"
+found_line = "scrappy.part.arm_shovel.found"
+dig = true
+energy_use = 0.5
+
+[sub_resource type="Resource" id="antenna_radar"]
+script = ExtResource("1_part")
+id = "antenna_radar"
+name_key = "scrappy.part.antenna_radar.name"
+description_key = "scrappy.part.antenna_radar.description"
+slot = "antenna"
+model = ExtResource("n10")
+unlock = "level:3"
+found_line = "scrappy.part.antenna_radar.found"
+finder_radius = 15.0
+energy_use = 1.5
+
+[sub_resource type="Resource" id="antenna_hanger"]
+script = ExtResource("1_part")
+id = "antenna_hanger"
+name_key = "scrappy.part.antenna_hanger.name"
+description_key = "scrappy.part.antenna_hanger.description"
+slot = "antenna"
+model = ExtResource("n11")
+unlock = "searches:10"
+found_line = "scrappy.part.antenna_hanger.found"
+
+[sub_resource type="Resource" id="acc_tophat"]
+script = ExtResource("1_part")
+id = "acc_tophat"
+name_key = "scrappy.part.acc_tophat.name"
+description_key = "scrappy.part.acc_tophat.description"
+slot = "accessory"
+model = ExtResource("n12")
+unlock = "earned:2000"
+found_line = "scrappy.part.acc_tophat.found"
+mount = "head_top"
+
+[sub_resource type="Resource" id="acc_scarf"]
+script = ExtResource("1_part")
+id = "acc_scarf"
+name_key = "scrappy.part.acc_scarf.name"
+description_key = "scrappy.part.acc_scarf.description"
+slot = "accessory"
+model = ExtResource("n13")
+unlock = "level:2"
+found_line = "scrappy.part.acc_scarf.found"
+mount = "neck"
+
+[sub_resource type="Resource" id="acc_sunglasses"]
+script = ExtResource("1_part")
+id = "acc_sunglasses"
+name_key = "scrappy.part.acc_sunglasses.name"
+description_key = "scrappy.part.acc_sunglasses.description"
+slot = "accessory"
+model = ExtResource("n14")
+unlock = "orders:3"
+found_line = "scrappy.part.acc_sunglasses.found"
+mount = "head_front"
+
+[sub_resource type="Resource" id="acc_flower"]
+script = ExtResource("1_part")
+id = "acc_flower"
+name_key = "scrappy.part.acc_flower.name"
+description_key = "scrappy.part.acc_flower.description"
+slot = "accessory"
+model = ExtResource("n15")
+unlock = "placed:decor_planter"
+found_line = "scrappy.part.acc_flower.found"
+mount = "head_top"
+
+[sub_resource type="Resource" id="acc_cape"]
+script = ExtResource("1_part")
+id = "acc_cape"
+name_key = "scrappy.part.acc_cape.name"
+description_key = "scrappy.part.acc_cape.description"
+slot = "accessory"
+model = ExtResource("n16")
+unlock = "level:4"
+found_line = "scrappy.part.acc_cape.found"
+mount = "back"
+
+[sub_resource type="Resource" id="acc_partyhat"]
+script = ExtResource("1_part")
+id = "acc_partyhat"
+name_key = "scrappy.part.acc_partyhat.name"
+description_key = "scrappy.part.acc_partyhat.description"
+slot = "accessory"
+model = ExtResource("n17")
+unlock = "bales:25"
+found_line = "scrappy.part.acc_partyhat.found"
+mount = "head_top"
+
+[sub_resource type="Resource" id="paint_teal"]
+script = ExtResource("1_part")
+id = "paint_teal"
+name_key = "scrappy.part.paint_teal.name"
+description_key = "scrappy.part.paint_teal.description"
+slot = "paint"
+unlock = "start"
+
+[sub_resource type="Resource" id="paint_rust"]
+script = ExtResource("1_part")
+id = "paint_rust"
+name_key = "scrappy.part.paint_rust.name"
+description_key = "scrappy.part.paint_rust.description"
+slot = "paint"
+unlock = "bales:5"
+found_line = "scrappy.part.paint_rust.found"
+tint = Color(1.35, 0.62, 0.5, 1)
+
+[sub_resource type="Resource" id="paint_mustard"]
+script = ExtResource("1_part")
+id = "paint_mustard"
+name_key = "scrappy.part.paint_mustard.name"
+description_key = "scrappy.part.paint_mustard.description"
+slot = "paint"
+unlock = "level:1"
+found_line = "scrappy.part.paint_mustard.found"
+tint = Color(1.35, 1.15, 0.45, 1)
+
+[sub_resource type="Resource" id="paint_mint"]
+script = ExtResource("1_part")
+id = "paint_mint"
+name_key = "scrappy.part.paint_mint.name"
+description_key = "scrappy.part.paint_mint.description"
+slot = "paint"
+unlock = "hired:hanna"
+found_line = "scrappy.part.paint_mint.found"
+tint = Color(0.8, 1.2, 1.0, 1)
+
+[sub_resource type="Resource" id="paint_plum"]
+script = ExtResource("1_part")
+id = "paint_plum"
+name_key = "scrappy.part.paint_plum.name"
+description_key = "scrappy.part.paint_plum.description"
+slot = "paint"
+unlock = "hired:ole"
+found_line = "scrappy.part.paint_plum.found"
+tint = Color(1.05, 0.65, 1.1, 1)
+
+[sub_resource type="Resource" id="paint_chrome"]
+script = ExtResource("1_part")
+id = "paint_chrome"
+name_key = "scrappy.part.paint_chrome.name"
+description_key = "scrappy.part.paint_chrome.description"
+slot = "paint"
+unlock = "level:3"
+found_line = "scrappy.part.paint_chrome.found"
+tint = Color(1.25, 1.3, 1.35, 1)
+
 [resource]
 script = ExtResource("2_parts")
-parts = Array[ExtResource("1_part")]([SubResource("drive_skateboard"), SubResource("drive_wheels"), SubResource("drive_tracks"), SubResource("drive_legs"), SubResource("body_bucket"), SubResource("body_crate"), SubResource("body_fridge"), SubResource("arm_flashlight"), SubResource("arm_claw"), SubResource("arm_magnet"), SubResource("antenna_wire"), SubResource("antenna_dish"), SubResource("acc_bowtie"), SubResource("acc_hardhat"), SubResource("acc_pennant")])
+parts = Array[ExtResource("1_part")]([SubResource("drive_skateboard"), SubResource("drive_wheels"), SubResource("drive_tracks"), SubResource("drive_legs"), SubResource("body_bucket"), SubResource("body_crate"), SubResource("body_fridge"), SubResource("arm_flashlight"), SubResource("arm_claw"), SubResource("arm_magnet"), SubResource("antenna_wire"), SubResource("antenna_dish"), SubResource("acc_bowtie"), SubResource("acc_hardhat"), SubResource("acc_pennant"), SubResource("drive_cart"), SubResource("drive_unicycle"), SubResource("drive_hover"), SubResource("body_toolbox"), SubResource("body_barrel"), SubResource("body_mailbox"), SubResource("arm_spanner"), SubResource("arm_broom"), SubResource("arm_umbrella"), SubResource("arm_shovel"), SubResource("antenna_radar"), SubResource("antenna_hanger"), SubResource("acc_tophat"), SubResource("acc_scarf"), SubResource("acc_sunglasses"), SubResource("acc_flower"), SubResource("acc_cape"), SubResource("acc_partyhat"), SubResource("paint_teal"), SubResource("paint_rust"), SubResource("paint_mustard"), SubResource("paint_mint"), SubResource("paint_plum"), SubResource("paint_chrome")])
 start_outfit = {
 "accessory": "acc_bowtie",
 "antenna": "antenna_wire",
 "arm_left": "arm_flashlight",
 "arm_right": "arm_claw",
 "body": "body_bucket",
-"drive": "drive_skateboard"
+"drive": "drive_skateboard",
+"paint": "paint_teal"
 }
 head_model = ExtResource("3_head")
