@@ -547,7 +547,7 @@ func get_mood() -> String:
 		return "sleepy"
 	if _state == State.ACTIVITY and _activity_arrived:
 		match str(_activity.get("kind", "")):
-			"project":
+			"project", "corner":
 				return "working"
 			"visit":
 				return "curious"
@@ -598,6 +598,8 @@ func _activity_velocity(delta: float) -> Vector3:
 	elif _activity_timer >= float(_activity.get("seconds", 6.0)):
 		if kind == "project" and life != null:
 			life.work_on_tower()
+		if kind == "corner" and life != null:
+			life.build_corner_stage()
 		if life != null:
 			life.spend_time(str(_activity.get("id", "")), _activity_timer)
 		end_activity()

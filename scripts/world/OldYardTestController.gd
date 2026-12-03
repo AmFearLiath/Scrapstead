@@ -735,6 +735,7 @@ func _setup_story(scrappy_state: Dictionary) -> void:
 		scrappy.setup(player, _explore_candidates)
 		var talk: ScrappyInteraction = scrappy.get_node("Talk") as ScrappyInteraction
 		talk.bind(scrappy, player, story_director)
+		talk.objects = _objects
 		talk.follow_toggled.connect(_on_follow_toggled)
 		scrappy.get_node("Animator").setup(scrappy, scrappy.get_node("VisualRoot/Model"))
 		scrappy.explored.connect(_on_scrappy_explored)
@@ -869,6 +870,21 @@ func _on_scrappy_life_event(event: String, data: Dictionary) -> void:
 		"charged":
 			if story_director != null:
 				story_director.say_event("charged")
+		"corner_built":
+			_sound("screw", -6.0)
+			feedback_toast.show_message(tr("scrappy.corner_built").format(
+				{"part": tr("scrappy.corner." + str(data.get("key", "")))}), true)
+			if story_director != null:
+				story_director.say_event("corner_" + str(data.get("key", "")))
+				story_director.remember("corner", "personal")
+			_sync_scrappy_charger()
+		"gift":
+			_sound("scrappy_chirp", -2.0)
+			scrappy.get_node("Animator").hop()
+			if story_director != null:
+				story_director.say_event("gift")
+				story_director.remember("gift", "personal")
+			_sync_scrappy_charger()
 	_update_scrappy_tower()
 
 
@@ -918,6 +934,7 @@ func _sync_scrappy_charger() -> void:
 		return
 	for node: Node3D in placed.get_nodes_of("scrappy_charger"):
 		(node as ScrappyCharger).set_charging(scrappy.life.is_charging())
+		(node as ScrappyCharger).set_corner(scrappy.life.corner_stage, scrappy.life.gifts, item_catalog)
 
 
 # --- Scrappy's modules (docs/scrappy-modules.md) ------------------------------

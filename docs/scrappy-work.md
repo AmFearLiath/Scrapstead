@@ -56,3 +56,49 @@ Meldung; R bei Scrappy zeigt seine Titel.
 - Szene: `_on_scrappy_job_done`, Zeiger `_scrappy_point_at`, Handlanger-Faktor
   in `_work_factor_at`.
 - Tests: `tests/integration/test_scrappy_work.gd`.
+
+## Etappe 2: Scrappys Ecke
+
+### Kronkorken
+
+Scrappy hat sein eigenes Geld: Kronkorken. Er findet sie wie bisher beim
+Herumstöbern (mit Radio in der Ecke etwas öfter), bekommt für jeden vierten
+erledigten Job einen und für jedes Geschenk zwei. Sein Kronkorkenturm bleibt;
+gibt er Kronkorken aus, schrumpft der Turm mit.
+
+### Die Ecke an der Ladestation
+
+Steht eine Ladestation und hat er genug Kronkorken, baut er in seiner Freizeit
+(oder wenn er wartet) selbst die nächste Stufe – der Spieler muss nichts tun:
+
+| Stufe | Kosten | Was | Wirkung |
+|---|---|---|---|
+| 1 | 5 | Pultdach mit Schild | lädt 50 % schneller |
+| 2 | 8 | Regal für Schätze | Geschenke stehen darauf |
+| 3 | 12 | Lichterkette | Stimmung |
+| 4 | 18 | Hocker und Radio | findet öfter Kronkorken |
+| 5 | 25 | Hängematte | verbraucht 20 % weniger Energie |
+| 6 | 35 | Reifen-Blumenkästen | Stimmung |
+| 7 | 50 | Autositz-Sofa | Stimmung (Gäste willkommen) |
+
+Jede fertige Stufe gibt eine Meldung, einen eigenen Spruch und einen
+Tagebucheintrag. Eine neu gebaute Ladestation zeigt zuerst nur das Pad.
+
+### Geschenke
+
+Ein Fundstück (Kategorie „collectible“) im Korb: E bei Scrappy heißt dann
+„Schenken“. Er stellt es ins Regal (höchstens 6 sichtbar), freut sich und
+bekommt zwei Kronkorken. Geschenkte Fundstücke sind aus dem Spiel (nicht mehr
+verkaufbar) – das ist die Wahl des Spielers. Bisher gibt es nur die Messingfigur;
+weitere Fundstücke kommen mit dem Raritätenkabinett (Phase 5).
+
+### Technik
+
+- `ScrappyLife`: `corner_stage`, `gifts`, `CORNER_COSTS`, `CORNER_KEYS`,
+  `can_build_corner()`, `build_corner_stage()`, `add_caps()`, `add_gift()`,
+  Tätigkeit `corner`; gespeichert als `corner` und `gifts`.
+- `ScrappyCharger.set_corner()` schaltet die Stufen des Modells
+  `scrappy_corner.glb` (Blender: `build_corner` in
+  `tools/blender/props_scrappy.py`) und stellt die Geschenke ins Regal.
+- `ScrappyInteraction`: Aktion `ui.action.scrappy_gift`.
+- Tests: `tests/integration/test_scrappy_corner.gd`.

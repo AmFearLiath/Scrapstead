@@ -1506,3 +1506,27 @@ scrappy.job_collect.1,Mine now. For the company.,Gehört jetzt mir. Also der Fir
 scrappy.job_collect.2,"Tidy yard, happy yard.","Ordentlicher Hof, glücklicher Hof."
 scrappy.job_help.1,I'll hold it. You do the hard part.,Ich halte fest. Du machst den schweren Teil.
 scrappy.job_help.2,Teamwork. My favourite kind of work.,Teamarbeit. Meine Lieblingsart von Arbeit.
+ui.action.scrappy_gift,Give it to him,Schenken
+scrappy.gift_detail,He would love the {item}.,Über {item} würde er sich freuen.
+scrappy.gift_thanks,Scrappy puts the {item} on his shelf. He's beaming.,Scrappy stellt {item} in sein Regal. Er strahlt.
+scrappy.corner_built,Scrappy has built something for his corner: {part}.,Scrappy hat seine Ecke ausgebaut: {part}.
+scrappy.corner.roof,a roof,ein Dach
+scrappy.corner.shelf,a shelf for treasures,ein Regal für Schätze
+scrappy.corner.lights,string lights,eine Lichterkette
+scrappy.corner.radio,a radio,ein Radio
+scrappy.corner.hammock,a hammock,eine Hängematte
+scrappy.corner.flowers,flower boxes,Blumenkästen
+scrappy.corner.sofa,a car-seat sofa,ein Autositz-Sofa
+scrappy.corner_status,His corner: {built}/7 · caps {caps} · next: {next} for {cost} caps,Seine Ecke: {built}/7 · Kronkorken {caps} · als Nächstes: {next} für {cost} Kronkorken
+scrappy.corner_done,His corner: complete · caps {caps},Seine Ecke: fertig · Kronkorken {caps}
+scrappy.corner_roof.1,A roof! Now I charge in style. And dry.,Ein Dach! Jetzt lade ich mit Stil. Und trocken.
+scrappy.corner_shelf.1,"A shelf. For treasures. Hint, hint.","Ein Regal. Für Schätze. Wink, wink."
+scrappy.corner_lights.1,"Fairy lights. Don't tell Hanna, she'll want some too.","Lichterkette. Sag's nicht Hanna, sonst will sie auch eine."
+scrappy.corner_radio.1,Radio! Now I can hum along. Badly. Like Walt.,Radio! Jetzt kann ich mitsummen. Schief. Wie Walt.
+scrappy.corner_hammock.1,A hammock. I'm going to rest so efficiently.,Eine Hängematte. Ich werde so effizient ausruhen.
+scrappy.corner_flowers.1,Flowers. In tyres. I call it industrial romance.,Blumen. In Reifen. Ich nenne das Industrieromantik.
+scrappy.corner_sofa.1,A sofa from a car seat. Guests welcome. Seatbelt optional.,Ein Sofa aus einem Autositz. Gäste willkommen. Anschnallen freiwillig.
+scrappy.gift.1,For me? Really? I'll put it right on the top shelf!,Für mich? Wirklich? Das kommt ganz nach oben ins Regal!
+scrappy.gift.2,Nobody's given me anything since Walt. Thank you.,Seit Walt hat mir keiner was geschenkt. Danke.
+scrappy.journal.corner,Built my own corner by the charger ({count} parts so far).,Meine eigene Ecke an der Ladestation gebaut ({count} Teile bisher).
+scrappy.journal.gift,You gave me presents ({count}).,Du hast mir Geschenke gemacht ({count}).

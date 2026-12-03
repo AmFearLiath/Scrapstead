@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/scrappy/ScrappyCharger.gd" id="1_charger"]
+[ext_resource type="PackedScene" path="res://assets/models/scrappy_corner.glb" id="9_corner"]
 [ext_resource type="PackedScene" path="res://assets/models/scrappy_charger.glb" id="2_model"]
 
 [node name="ScrappyCharger" type="Node3D" node_paths=PackedStringArray("lamp")]
@@ -15,3 +16,5 @@ visible = false
 light_color = Color(0.55, 0.9, 0.5, 1)
 light_energy = 1.4
 omni_range = 2.0
+
+[node name="Corner" parent="." instance=ExtResource("9_corner")]

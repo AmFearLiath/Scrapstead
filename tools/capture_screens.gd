@@ -930,6 +930,14 @@ func _scrappy_life_shots(scene: Node, player: Node3D) -> void:
 		await _shot("62za_scrappy_charging")
 		life.energy = 100.0
 		scrappy.end_activity(false)
+		# His corner, fully built, with presents on the shelf (Etappe 2).
+		life.corner_stage = ScrappyLife.CORNER_COSTS.size()
+		life.gifts = PackedStringArray(["find_brass_figurine", "find_brass_figurine", "find_brass_figurine"])
+		scene._sync_scrappy_charger()
+		scrappy.global_position = chargers[0].global_position + chargers[0].global_basis.z * 1.4
+		player.place(chargers[0].global_position + Vector3(2.4, 0.1, 3.0), PI * 0.8)
+		await _wait_for(func() -> bool: return false, 1.2)
+		await _shot("62zc_scrappy_corner")
 	var juri: YardWorker = scene.get_worker()
 	if not juri.is_hired():
 		if not scene.get_upgrades().is_owned("yard_entrance"):

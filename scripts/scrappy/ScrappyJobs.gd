@@ -29,6 +29,7 @@ var scene: Node
 var experience: Dictionary = {}
 var _reported: Dictionary = {}
 var _time: float = 0.0
+var _paid: int = 0
 
 
 func _init(yard: Node = null) -> void:
@@ -246,6 +247,10 @@ func finish(scrappy: Node3D, job: Dictionary) -> Dictionary:
 			count = 1
 	if count > 0 or kind == "warden":
 		experience[kind] = int(experience.get(kind, 0)) + 1
+		# Every fourth job earns him a bottle cap (his own money, Etappe 2).
+		_paid += 1
+		if _paid % 4 == 0 and scrappy.get("life") != null:
+			scrappy.life.add_caps(1)
 	return {"kind": kind, "count": count}
 
 
