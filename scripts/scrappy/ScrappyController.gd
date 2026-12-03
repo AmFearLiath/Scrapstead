@@ -12,6 +12,8 @@ signal state_changed(state: State)
 signal explored(target: Node3D)
 ## The model was rebuilt from the fitted parts.
 signal outfit_applied
+## Follow / work / free time changed (docs/scrappy-work.md).
+signal mode_changed(mode: String)
 ## Finder antenna (docs/scrappy-modules.md): the valuable things he spots now.
 signal finds_changed(targets: Array)
 ## Magnet arm: he pulled a small iron piece into his cargo.
@@ -21,6 +23,13 @@ signal dug_up(at: Vector3)
 ## An own activity started / ended (docs/scrappy-life.md).
 signal activity_started(activity: Dictionary)
 signal activity_finished(activity: Dictionary)
+
+const MODE_FOLLOW := "follow"
+const MODE_WORK := "work"
+const MODE_FREE := "free"
+const MODES: PackedStringArray = ["follow", "work", "free"]
+## Seconds between two looks for a job.
+const JOB_SECONDS := 1.2
 
 ## Seconds between two looks of the finder antenna / two magnet pulls.
 const FINDER_SECONDS := 1.5
@@ -78,6 +87,15 @@ var _finds: Array = []
 
 var _state: State = State.DORMANT
 var _follow_enabled: bool = true
+## Work mode (docs/scrappy-work.md): "follow" (Begleiten), "work"
+## (Mitarbeiten: picks small jobs himself) or "free" (Freizeit: his own life
+## around the yard, without the leash to the player).
+var mode: String = MODE_FOLLOW
+## Callable(scrappy) -> Dictionary: the next job as an activity ({} = none).
+var jobs_provider: Callable
+## Job choice and experience (set by the scene, docs/scrappy-work.md).
+var jobs: ScrappyJobs
+var _job_timer: float = 0.0
 var _player: CharacterBody3D
 var _candidates: Callable
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -122,18 +140,39 @@ func set_dormant() -> void:
 
 ## Toggles between following and waiting; returns the new follow setting.
 func toggle_follow() -> bool:
-	_follow_enabled = not _follow_enabled
+	set_mode(MODE_FREE if _follow_enabled else MODE_FOLLOW)
+	return _follow_enabled
+
+
+## Follow -> work -> free time -> follow (talking to him). Returns the new mode.
+func cycle_mode() -> String:
+	set_mode(MODES[(MODES.find(mode) + 1) % MODES.size()])
+	return mode
+
+
+func set_mode(new_mode: String) -> void:
+	if not MODES.has(new_mode):
+		return
+	mode = new_mode
+	_follow_enabled = mode == MODE_FOLLOW
 	if _state == State.ACTIVITY:
 		end_activity(false)
 	if is_active():
 		_set_state(State.FOLLOW if _follow_enabled else State.WAIT)
-	return _follow_enabled
+	_job_timer = 0.0
+	mode_changed.emit(mode)
+
+
+func is_working() -> bool:
+	return mode == MODE_WORK
 
 
 func get_save_state() -> Dictionary:
-	var data: Dictionary = {"state": "active" if is_active() else "dormant", "follow": _follow_enabled}
+	var data: Dictionary = {"state": "active" if is_active() else "dormant", "follow": _follow_enabled, "mode": mode}
 	if build != null:
 		data["build"] = build.get_save_state()
+	if jobs != null:
+		data["jobs"] = jobs.get_save_state()
 	if cargo != null:
 		data["cargo"] = cargo.get_placed_state()
 	if life != null:
@@ -149,6 +188,13 @@ func get_save_state() -> Dictionary:
 func apply_save_state(data: Dictionary) -> PackedStringArray:
 	var notes: PackedStringArray = []
 	_follow_enabled = bool(data.get("follow", true))
+	mode = str(data.get("mode", MODE_FOLLOW if _follow_enabled else MODE_FREE))
+	if not MODES.has(mode):
+		mode = MODE_FOLLOW
+	_follow_enabled = mode == MODE_FOLLOW
+	if jobs != null:
+		var saved_jobs: Variant = data.get("jobs", {})
+		jobs.apply_save_state(saved_jobs if typeof(saved_jobs) == TYPE_DICTIONARY else {})
 	if build != null:
 		var saved_build: Variant = data.get("build", {})
 		notes.append_array(build.apply_save_state(saved_build if typeof(saved_build) == TYPE_DICTIONARY else {}))
@@ -220,16 +266,20 @@ func _physics_process(delta: float) -> void:
 	to_player.y = 0.0
 	var distance: float = to_player.length()
 	var charging_away: bool = _state == State.ACTIVITY and str(_activity.get("kind", "")) == "charge"
-	if _state != State.WAIT and not charging_away and distance > teleport_distance:
+	if mode == MODE_FOLLOW and _state != State.WAIT and not charging_away and distance > teleport_distance:
 		_reappear_behind_player()
 		return
 	_update_life(delta)
 	_update_modules(delta)
+	if jobs != null:
+		jobs.tick(delta)
 	var target_velocity := Vector3.ZERO
 	match _state:
 		State.FOLLOW:
 			target_velocity = _follow_velocity(to_player, distance)
 			_update_idle(delta)
+		State.WAIT:
+			_update_own_time(delta)
 		State.EXPLORE:
 			target_velocity = _explore_velocity(delta, distance)
 		State.ACTIVITY:
@@ -268,6 +318,32 @@ func _update_idle(delta: float) -> void:
 			_start_explore()
 		else:
 			start_activity(activity)
+
+
+## Work mode: a job now and then; free time: his own activities, no leash.
+func _update_own_time(delta: float) -> void:
+	if mode == MODE_WORK:
+		_job_timer -= delta
+		if _job_timer > 0.0:
+			return
+		_job_timer = JOB_SECONDS
+		if life != null:
+			var charge: Dictionary = life.charging_activity()
+			if not charge.is_empty():
+				start_activity(charge)
+				return
+		var job: Dictionary = jobs_provider.call(self) if jobs_provider.is_valid() else {}
+		if not job.is_empty():
+			start_activity(job)
+		return
+	if mode == MODE_FREE:
+		_idle_timer += delta
+		var threshold: float = life.get_idle_seconds() if life != null else explore_after_idle
+		if _idle_timer >= minf(threshold, 20.0):
+			_idle_timer = 0.0
+			var activity: Dictionary = life.choose_activity(global_position) if life != null else {}
+			if not activity.is_empty() and str(activity.get("kind", "")) != "explore":
+				start_activity(activity)
 
 
 func _start_explore() -> void:
@@ -479,19 +555,21 @@ func get_mood() -> String:
 				return "content"
 			"charge":
 				return "sleepy"
+		if str(_activity.get("kind", "")).begins_with("job_"):
+			return "working"
 	return ""
 
 
 func _activity_velocity(delta: float) -> Vector3:
 	var kind: String = str(_activity.get("kind", ""))
-	if kind != "charge" and _player != null:
+	if kind != "charge" and _player != null and mode == MODE_FOLLOW:
 		var moved: Vector3 = _player.global_position - _activity_anchor
 		moved.y = 0.0
 		if moved.length() > ACTIVITY_LEASH:
 			end_activity(false)
 			return Vector3.ZERO
 	var target: Vector3 = _activity.get("position", global_position)
-	if kind == "visit" and _activity.has("target") and is_instance_valid(_activity["target"]):
+	if (kind == "visit" or kind == "job_help") and _activity.has("target") and is_instance_valid(_activity["target"]):
 		var member: Node3D = _activity["target"]
 		var side: Vector3 = global_position - member.global_position
 		side.y = 0.0
@@ -499,10 +577,18 @@ func _activity_velocity(delta: float) -> Vector3:
 		_activity["look"] = member.global_position
 	var to_target: Vector3 = target - global_position
 	to_target.y = 0.0
-	if not _activity_arrived and to_target.length() > 0.45:
-		return to_target.normalized() * move_speed * 0.9 * get_speed_factor()
+	# Jobs (docs/scrappy-work.md): a metre is close enough, and when a machine
+	# body is in the way he reaches over after a while instead of getting stuck.
+	var job: bool = kind.begins_with("job_")
+	var reach: float = 1.0 if job else 0.45
+	if not _activity_arrived and to_target.length() > reach:
+		_activity_timer += delta
+		if not (job and _activity_timer > 8.0):
+			return to_target.normalized() * move_speed * 0.9 * get_speed_factor()
+		_activity_timer = 0.0
 	if not _activity_arrived:
 		_activity_arrived = true
+		_activity_timer = 0.0
 		if kind == "charge" and life != null:
 			life.start_charging()
 	_activity_timer += delta

@@ -166,7 +166,9 @@ func test_scrappy_follows_waits_and_never_blocks() -> void:
 	check(distance < 4.0, "Scrappy catches up (distance %.1f)" % distance)
 	var talk: ScrappyInteraction = scrappy.get_node("Talk")
 	talk.interact(scene._context)
-	check(not scrappy.is_following(), "talking toggles to waiting")
+	check_eq(scrappy.mode, "work", "talking sends him to work (docs/scrappy-work.md)")
+	talk.interact(scene._context)
+	check(not scrappy.is_following(), "talking again gives him free time")
 	await tree.create_timer(0.8).timeout
 	var resting: Vector3 = scrappy.global_position
 	player.place(Vector3(14, 0.1, -6), PI)
@@ -176,7 +178,7 @@ func test_scrappy_follows_waits_and_never_blocks() -> void:
 	check_eq(saved["follow"], false, "follow mode saved")
 	check_eq(saved["state"], "active", "active state saved")
 	talk.interact(scene._context)
-	check(scrappy.is_following(), "toggles back to following")
+	check(scrappy.is_following(), "and back to following")
 
 
 func test_scrappy_survives_save_and_continue() -> void:

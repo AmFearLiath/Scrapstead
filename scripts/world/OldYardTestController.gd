@@ -937,6 +937,12 @@ func _setup_scrappy_modules() -> void:
 	scrappy.path_provider = func(at: Vector3) -> bool:
 		return placed != null and placed.get_ground_factor(at) > 1.0
 	scrappy.dug_up.connect(_on_scrappy_dug_up)
+	scrappy.jobs = ScrappyJobs.new(self)
+	scrappy.jobs_provider = scrappy.jobs.next_job
+	scrappy.activity_finished.connect(_on_scrappy_job_done)
+	scrappy.mode_changed.connect(func(new_mode: String) -> void:
+		if story_director != null:
+			story_director.say_event("mode_" + new_mode))
 	if _interactor != null:
 		_interactor.hold_speed_provider = scrappy_hold_speed
 	if yard_orders != null:
@@ -1087,6 +1093,69 @@ func _on_scrappy_dug_up(at: Vector3) -> ScrapItem:
 		if story_director != null:
 			story_director.say_event("dig")
 	return item
+
+
+## A job in work mode is done (docs/scrappy-work.md): effects, sounds, titles.
+func _on_scrappy_job_done(activity: Dictionary) -> Dictionary:
+	var kind: String = str(activity.get("kind", ""))
+	if not kind.begins_with("job_") or scrappy.jobs == null:
+		return {}
+	var job_kind: String = kind.trim_prefix("job_")
+	var rank_before: int = scrappy.jobs.get_rank(job_kind)
+	var result: Dictionary = scrappy.jobs.finish(scrappy, activity)
+	_show_scrappy_cargo()
+	match job_kind:
+		"warden":
+			var machine: Node3D = activity.get("machine")
+			if machine != null and is_instance_valid(machine):
+				_scrappy_point_at(machine.global_position)
+			feedback_toast.show_message(tr("scrappy.warden.report").format(
+				{"machine": tr(_machine_label(machine))}), false)
+		"deliver", "collect":
+			if int(result["count"]) > 0:
+				_sound("clink", -12.0)
+		"strip":
+			if int(result["count"]) > 0:
+				_sound("screw", -10.0)
+	if story_director != null and int(result["count"]) > 0:
+		story_director.say_event("job_" + job_kind)
+	if scrappy.jobs.get_rank(job_kind) > rank_before:
+		feedback_toast.show_message(tr("scrappy.rank_up").format({"title": scrappy.jobs.get_title(job_kind)}), true)
+		scrappy.get_node("Animator").hop()
+		_sound("scrappy_chirp", -2.0)
+	return result
+
+
+func _machine_label(machine: Node3D) -> String:
+	if machine == null or not is_instance_valid(machine):
+		return ""
+	if machine.get("profile") != null and "name_key" in machine.get("profile"):
+		return str(machine.get("profile").name_key)
+	return YardBuilding.machine_name_key(machine)
+
+
+var _point_marker: Label3D
+
+
+## A big bobbing arrow over a spot for a few seconds (machine warden).
+func _scrappy_point_at(at: Vector3) -> void:
+	if _point_marker == null:
+		_point_marker = Label3D.new()
+		_point_marker.text = "!"
+		_point_marker.font_size = 140
+		_point_marker.outline_size = 24
+		_point_marker.modulate = Color(1.0, 0.55, 0.25)
+		_point_marker.outline_modulate = Color(0.2, 0.12, 0.08)
+		_point_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_point_marker.no_depth_test = true
+		_point_marker.pixel_size = 0.006
+		_point_marker.name = "ScrappyPointer"
+		add_child(_point_marker)
+	_point_marker.global_position = at + Vector3(0, 2.6, 0)
+	_point_marker.visible = true
+	get_tree().create_timer(6.0).timeout.connect(func() -> void:
+		if is_instance_valid(_point_marker):
+			_point_marker.visible = false)
 
 
 ## Spanner arm or toolbox body: hold actions within 4 m of him run faster.
@@ -2067,9 +2136,12 @@ func _apply_building_effects() -> void:
 		yard_orders.offer_factor = offers
 
 
-## Work time factor for a worker standing at `point` (break container in reach).
+## Work time factor for a worker standing at `point` (break container in reach;
+## Scrappy holding parts for him, docs/scrappy-work.md).
 func _work_factor_at(point: Vector3) -> float:
 	var factor: float = 1.0
+	if scrappy != null and scrappy.is_active() and scrappy.get_activity().get("kind", "") == "job_help" 			and scrappy.global_position.distance_to(point) < 2.5:
+		factor *= 0.8
 	for building: YardBuilding in _buildings():
 		if building.kind == YardBuilding.Kind.BREAK_ROOM and building.covers(point):
 			factor = minf(factor, building.time_factor)

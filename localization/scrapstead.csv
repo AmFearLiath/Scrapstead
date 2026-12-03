@@ -1471,3 +1471,38 @@ build.problem.shredder_not_empty,Empty the shredder first.,Erst den Schredder le
 business.unlock.shredder,"The shredder: beams, devices and car bales become shredder scrap","Der Schredder: aus Trägern, Geräten und Autopaketen wird Schredderschrott"
 order.anon_shredded_01.title,Shredder scrap for the steelworks,Schredderschrott fürs Stahlwerk
 order.anon_shredded_01.desc,The steelworks wants clean chips. Twenty pieces.,Das Stahlwerk will saubere Schnipsel. Zwanzig Stück.
+ui.action.scrappy_to_work,Send him to work,An die Arbeit schicken
+ui.action.scrappy_free_time,Give him free time,Freizeit geben
+scrappy.mode_detail,Right now: {mode},Gerade: {mode}
+scrappy.mode.follow,comes along with you,begleitet dich
+scrappy.mode.work,works in the yard,arbeitet im Hof mit
+scrappy.mode.free,has free time,hat Freizeit
+scrappy.titles,Titles: {titles},Titel: {titles}
+scrappy.title,{rank} {job},{rank} {job}
+scrappy.rank.0,Trainee,Lehrling
+scrappy.rank.1,Journeyman,Geselle
+scrappy.rank.2,Master,Meister
+scrappy.rank.3,Grand master,Großmeister
+scrappy.job.warden,machine minder,Maschinenwart
+scrappy.job.deliver,courier,Kurier
+scrappy.job.strip,spanner man,Schrauber
+scrappy.job.collect,collector,Sammler
+scrappy.job.help,helping hand,Handlanger
+scrappy.warden.report,"Scrappy: ""{machine} needs you - the tray is full!""",Scrappy: „{machine} braucht dich – die Ablage ist voll!“
+scrappy.rank_up,Scrappy is now {title}!,Scrappy ist jetzt {title}!
+scrappy.mode_follow.1,Right behind you. Professionally.,Direkt hinter dir. Professionell.
+scrappy.mode_follow.2,"Break's over? Great, I'm coming.","Pause vorbei? Gut, ich komme."
+scrappy.mode_work.1,Work? Finally! I'll keep an eye on everything.,Arbeit? Endlich! Ich behalte alles im Blick.
+scrappy.mode_work.2,"Technical director, reporting for duty.",Technischer Leiter meldet sich zum Dienst.
+scrappy.mode_free.1,Free time! I have plans. Big plans. Mostly bottle caps.,Freizeit! Ich hab Pläne. Große Pläne. Hauptsächlich Kronkorken.
+scrappy.mode_free.2,I'll be around. Somewhere. Doing important robot things.,Ich bin in der Nähe. Irgendwo. Mache wichtige Roboterdinge.
+scrappy.job_warden.1,Tray full! I've said it. Officially.,Ablage voll! Ich hab's gesagt. Offiziell.
+scrappy.job_warden.2,This machine needs a grown-up. That's you.,Diese Maschine braucht einen Erwachsenen. Das bist du.
+scrappy.job_deliver.1,Special delivery!,Sonderzustellung!
+scrappy.job_deliver.2,Dropped off. Signed by me.,Abgegeben. Von mir unterschrieben.
+scrappy.job_strip.1,"Righty tighty, lefty loosey.","Rechts rum fest, links rum lose."
+scrappy.job_strip.2,"Ole, look! I did one!","Ole, guck! Ich hab eins geschafft!"
+scrappy.job_collect.1,Mine now. For the company.,Gehört jetzt mir. Also der Firma.
+scrappy.job_collect.2,"Tidy yard, happy yard.","Ordentlicher Hof, glücklicher Hof."
+scrappy.job_help.1,I'll hold it. You do the hard part.,Ich halte fest. Du machst den schweren Teil.
+scrappy.job_help.2,Teamwork. My favourite kind of work.,Teamarbeit. Meine Lieblingsart von Arbeit.
