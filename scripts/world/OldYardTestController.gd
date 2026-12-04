@@ -127,6 +127,8 @@ func _ready() -> void:
 	week.apply_save_state(saved_week if typeof(saved_week) == TYPE_DICTIONARY else {})
 	var saved_album: Variant = state.get("album", {})
 	album.apply_save_state(saved_album if typeof(saved_album) == TYPE_DICTIONARY else {})
+	var saved_neighbors: Variant = state.get("neighbors", {})
+	neighbors.apply_save_state(saved_neighbors if typeof(saved_neighbors) == TYPE_DICTIONARY else {})
 	MarketPrices.current = market
 	# Delivered items exist only at runtime; recreate them before their states.
 	_setup_deliveries(state.get("deliveries", {}))
@@ -292,6 +294,7 @@ func create_snapshot() -> Dictionary:
 		"market": market.get_save_state(),
 		"week": week.get_save_state(),
 		"album": album.get_save_state(),
+		"neighbors": neighbors.get_save_state(),
 	}
 
 
@@ -1249,12 +1252,14 @@ func _setup_day() -> void:
 		day_ledger.note_booking(delta, reason))
 	_setup_week()
 	_setup_album()
+	_setup_neighbors()
 	_refresh_clock_hud()
 
 
 func _update_day(delta: float) -> void:
 	clock.advance(delta)
 	_update_storm(delta)
+	_update_neighbors()
 	if scrappy != null:
 		if scrappy.days != null:
 			scrappy.days.night = clock.is_night()
@@ -1276,6 +1281,8 @@ func _on_clock_event(event: String, data: Dictionary) -> void:
 	match event:
 		"evening":
 			_close_day(int(data.get("day", clock.day)))
+			if visitor != null:
+				visitor.leave()
 		"morning":
 			feedback_toast.show_message(tr("day.morning").format({"day": clock.day,
 				"weekday": tr("day.weekday_long." + clock.get_weekday())}), true)
@@ -1314,6 +1321,7 @@ func _setup_week() -> void:
 
 ## A new morning: new prices, the day's event, maybe Benno's hint.
 func _start_day_events() -> void:
+	neighbors.plan_day(clock.day)
 	market.next_day()
 	var event: String = week.plan_day(clock.get_weekday(), clock.day)
 	week.price_offers(item_catalog)
@@ -1453,6 +1461,164 @@ func get_price_board_text() -> String:
 func _refresh_price_board() -> void:
 	if _price_board != null:
 		_price_board.text = get_price_board_text()
+
+
+# --- The neighbours (docs/neighbors.md) ----------------------------------------------
+
+var neighbors := Neighbors.new()
+var visitor: NeighborVisitor
+var _visitor_bubble: Control
+## Outside the gate, and just inside it.
+const GATE_OUTSIDE := Vector3(8.0, 0.0, 3.2)
+const GATE_INSIDE := Vector3(8.0, 0.0, -2.4)
+const NEIGHBOR_REQUIRES := "yard_entrance"
+
+
+func _setup_neighbors() -> void:
+	if neighbors.visits.is_empty() and clock.day > 1:
+		neighbors.plan_day(clock.day, clock.minute)
+	if staff_bubble != null:
+		_visitor_bubble = staff_bubble.duplicate()
+		_visitor_bubble.name = "NeighborBubble"
+		staff_bubble.get_parent().add_child(_visitor_bubble)
+
+
+## Whether neighbours drop by at all: the yard must look open.
+func neighbors_welcome() -> bool:
+	return _upgrades != null and _upgrades.is_owned(NEIGHBOR_REQUIRES)
+
+
+func _update_neighbors() -> void:
+	if visitor != null:
+		if visitor.is_gone() or not is_instance_valid(visitor):
+			_remove_visitor()
+		return
+	var visit: Dictionary = neighbors.due_visit(clock.minute)
+	if visit.is_empty():
+		return
+	if clock.minute > Neighbors.LAST_HOUR * 60.0 + 30.0 or clock.is_night() or not neighbors_welcome():
+		visit["done"] = true
+		return
+	if week.is_storming(clock.minute):
+		return
+	start_visit(visit)
+
+
+## Sends a neighbour in. Returns the visitor (null when one is already here).
+func start_visit(visit: Dictionary) -> NeighborVisitor:
+	if visitor != null:
+		return null
+	var id: String = str(visit["id"])
+	neighbors.start_visit(visit)
+	visitor = NeighborVisitor.new()
+	add_child(visitor)
+	visitor.build(id)
+	if placed != null:
+		visitor.navigation = placed.navigation
+	var target: Node3D = _visit_target(id)
+	var point: Vector3 = _visit_spot(target)
+	visitor.start(GATE_OUTSIDE, GATE_INSIDE, point, target)
+	visitor.arrived.connect(_on_visitor_arrived)
+	visitor.chatter.connect(_on_visitor_chatter)
+	visitor.talk_requested.connect(_on_visitor_talk)
+	visitor.leaving.connect(func(guest: NeighborVisitor) -> void: neighbor_say(_level_line(guest.id, "bye")))
+	var animator: Node = visitor.get_node_or_null("Animator")
+	if animator != null and animator.has_signal("footstep"):
+		animator.footstep.connect(func(_at: Vector3) -> void: _sound("step", -18.0))
+	if _visitor_bubble != null:
+		_visitor_bubble.setup(camera_rig.get_camera(), visitor.get_node("SpeechAnchor"))
+	_sound("bell", -10.0)
+	return visitor
+
+
+## Whom they came for: their favourite partner if around, else the player.
+func _visit_target(id: String) -> Node3D:
+	match str(Neighbors.PEOPLE[id]["partner"]):
+		"juri":
+			if worker != null and worker.is_hired() and worker.visible:
+				return worker
+		"scrappy":
+			if scrappy != null and scrappy.is_active():
+				return scrappy
+		"counter":
+			var counter: Interactable = _first_of_type("SellStation")
+			if counter != null:
+				return counter
+	return player
+
+
+## Where they stand: a step in front of their target, on the gate's side.
+func _visit_spot(target: Node3D) -> Vector3:
+	var at: Vector3 = target.global_position
+	if target is Interactable:
+		at = (target as Interactable).get_interaction_point()
+	var towards_gate: Vector3 = GATE_INSIDE - at
+	towards_gate.y = 0.0
+	var offset: Vector3 = towards_gate.normalized() * 1.3 if towards_gate.length() > 0.1 else Vector3(0, 0, 1.3)
+	if target is Interactable:
+		offset = offset.rotated(Vector3.UP, 0.6)
+	return Vector3(at.x, 0.0, at.z) + offset
+
+
+func _remove_visitor() -> void:
+	if visitor != null and is_instance_valid(visitor):
+		visitor.queue_free()
+	visitor = null
+	if _visitor_bubble != null:
+		_visitor_bubble.hide()
+
+
+func neighbor_say(key: String) -> void:
+	if _visitor_bubble != null and visitor != null and tr(key) != key:
+		_visitor_bubble.say(tr(key))
+
+
+## A line by acquaintance: "neighbor.<id>.<kind>.<level>".
+func _level_line(id: String, kind: String) -> String:
+	return "neighbor.%s.%s.%d" % [id, kind, neighbors.get_level(id)]
+
+
+func _on_visitor_arrived(guest: NeighborVisitor) -> void:
+	neighbor_say(_level_line(guest.id, "hello"))
+
+
+## While staying: a line about the yard, or a word with their partner who answers.
+func _on_visitor_chatter(guest: NeighborVisitor) -> void:
+	if guest.chatter_count > 3 or (_visitor_bubble != null and _visitor_bubble.is_speaking()):
+		return
+	var id: String = guest.id
+	var partner: String = ""
+	if guest.goal == worker and worker != null:
+		partner = "juri"
+	elif guest.goal == scrappy and scrappy != null:
+		partner = "scrappy"
+	if not partner.is_empty() and guest.chatter_count % 2 == 1:
+		var index: int = neighbors.randi_range(1, 2)
+		neighbor_say("neighbor.%s.to_%s.%d" % [id, partner, index])
+		get_tree().create_timer(3.6).timeout.connect(_partner_reply.bind(partner, "neighbor.%s.reply_%s.%d" % [
+			id, partner, index]))
+		return
+	neighbor_say("neighbor.%s.yard.%d" % [id, neighbors.randi_range(1, 3)])
+
+
+func _partner_reply(partner: String, key: String) -> void:
+	if visitor == null:
+		return
+	if partner == "juri" and worker != null:
+		_on_worker_remark(key, worker)
+	elif partner == "scrappy" and story_director != null:
+		story_director.say_line(key)
+
+
+func _on_visitor_talk(guest: NeighborVisitor) -> void:
+	var id: String = guest.id
+	guest.extend_stay(20.0)
+	var closer: bool = neighbors.chat(id)
+	if closer:
+		# Nothing on screen counts it - they just get warmer.
+		neighbor_say(_level_line(id, "closer"))
+	else:
+		neighbor_say("neighbor.%s.chat.%d.%d" % [id, neighbors.get_level(id), neighbors.randi_range(1, 2)])
 
 
 # --- Scrappy's photo album (docs/photo-album.md) ----------------------------------
@@ -2334,6 +2500,9 @@ func _on_order_completed(order_id: String, reward: int) -> void:
 		var definition: OrderDefinition = yard_orders.table.get_definition(order_id)
 		if definition != null:
 			title = tr(definition.title_key)
+			var neighbor_id: String = Neighbors.id_from_client(definition.client_key)
+			if not neighbor_id.is_empty():
+				neighbors.add_points(neighbor_id, Neighbors.ORDER_POINTS)
 	feedback_toast.show_message(tr("ui.order.completed").format({"title": title, "credits": reward}), true)
 
 

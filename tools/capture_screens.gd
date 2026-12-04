@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -59,6 +59,8 @@ func _run() -> void:
 			await _week_shots(scene, scene.get_node("Player"))
 		elif _only == "album":
 			await _album_shots(scene, scene.get_node("Player"))
+		elif _only == "neighbors":
+			await _neighbor_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1169,6 +1171,59 @@ func _week_shots(scene: Node, player: Node3D) -> void:
 	scene.day_lighting.flash = 1.0
 	await _frames(2)
 	await _shot("66f_lightning")
+
+
+## The neighbours (docs/neighbors.md): coming in through the gate, chatting
+## with Scrappy, Juri and at the counter.
+func _neighbor_shots(scene: Node, player: Node3D) -> void:
+	var clock: YardClock = scene.clock
+	clock.speed = 0.0
+	clock.set_time(14.0, 3)
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	scene.get_wallet().credit(300, "capture-neighbors", "test")
+	scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
+	var scrappy: Node3D = scene.scrappy
+	scrappy.activate(Vector3(4.0, 0, -6.0))
+	player.place(Vector3(6.0, 0.1, -4.0), PI)
+	scene.neighbors.visits = []
+	scene.neighbors.force_visit("lotte", clock.minute)
+	scene._update_neighbors()
+	await _wait_for(func() -> bool: return false, 2.4)
+	await _shot("68a_lotte_at_the_gate")
+	await _wait_for(func() -> bool: return scene.visitor == null or scene.visitor.is_staying(), 20.0)
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("68b_lotte_and_scrappy")
+	scene._on_visitor_talk(scene.visitor)
+	await _wait_for(func() -> bool: return false, 2.5)
+	await _shot("68c_lotte_chat")
+	scene.visitor.state = NeighborVisitor.State.GONE
+	scene._update_neighbors()
+	var juri: YardWorker = scene.get_worker()
+	juri._presence = YardWorker.Presence.AVAILABLE
+	juri.hire()
+	juri.toggle_pause()
+	await _wait_for(func() -> bool: return false, 1.0)
+	scene.neighbors.force_visit("krull", clock.minute)
+	scene._update_neighbors()
+	scene.visitor.skip_to_goal()
+	player.place(scene.visitor.global_position + Vector3(-1.2, 0.1, 2.4), PI * 0.8)
+	await _wait_for(func() -> bool: return false, 4.5)
+	scene.visitor.chatter_count = 1
+	scene._on_visitor_chatter(scene.visitor)
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("68d_benno_and_juri")
+	await _wait_for(func() -> bool: return false, 2.5)
+	await _shot("68e_juri_answers")
+	scene.visitor.state = NeighborVisitor.State.GONE
+	scene._update_neighbors()
+	scene.neighbors.force_visit("pohl", clock.minute)
+	scene._update_neighbors()
+	scene.visitor.skip_to_goal()
+	player.place(scene.visitor.global_position + Vector3(1.8, 0.1, 1.6), PI * 0.8)
+	scene.neighbors.add_points("pohl", 9)
+	scene._on_visitor_talk(scene.visitor)
+	await _wait_for(func() -> bool: return false, 2.5)
+	await _shot("68f_pohl_at_the_counter")
 
 
 ## Scrappy's photo album (docs/photo-album.md): real photos of a few moments,

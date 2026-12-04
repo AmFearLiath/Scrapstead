@@ -1798,3 +1798,81 @@ album.caption.business_level,Official now: we're a proper business. I polished t
 scrappy.photo.1,Click! That one goes in the album.,Klick! Das kommt ins Album.
 scrappy.photo.2,Hold still! ... Too late. It's art now.,Stillhalten! … Zu spät. Jetzt ist es Kunst.
 scrappy.photo.3,For the album. Walt always said: remember the good days.,Fürs Album. Walt hat immer gesagt: Merk dir die guten Tage.
+ui.action.chat,Have a chat,Plaudern
+neighbor.krull.description,"Benno ran the garage down the road for forty years. Juri was his apprentice. Says little, means all of it, and smells faintly of gear oil.","Benno hatte vierzig Jahre die Werkstatt unten an der Straße. Juri war sein Lehrling. Sagt wenig, meint alles davon und riecht ganz leicht nach Getriebeöl."
+neighbor.krull.hello.0,Hm. So you got Walt's yard.,Hm. Du hast also Walts Platz geerbt.
+neighbor.krull.hello.1,Morning. Just looking. Don't mind me.,Morgen. Ich guck nur. Lass dich nicht stören.
+neighbor.krull.hello.2,There you are. Brought my good mood. It's in the car.,Da bist du ja. Hab meine gute Laune mitgebracht. Liegt im Auto.
+neighbor.krull.hello.3,"Ah, my favourite scrapyard. Don't tell the others.","Ah, mein liebster Schrottplatz. Sag's den anderen nicht."
+neighbor.krull.chat.0.1,Walt owed me a carburettor. Since 1994. I'm not counting.,Walt schuldet mir noch einen Vergaser. Seit 1994. Ich zähl nicht mit.
+neighbor.krull.chat.0.2,Nice weather. For rust.,Schönes Wetter. Für Rost.
+neighbor.krull.chat.1.1,The press is running crooked. Hear that? No? Then it's fine.,Die Presse läuft schief. Hörst du das? Nein? Dann passt's.
+neighbor.krull.chat.1.2,Juri was the worst apprentice I ever had. And the only one I miss.,"Juri war der schlechteste Lehrling, den ich je hatte. Und der einzige, den ich vermisse."
+neighbor.krull.chat.2.1,My garage is all dust and memories now. Mostly dust.,Meine Werkstatt ist jetzt nur noch Staub und Erinnerungen. Hauptsächlich Staub.
+neighbor.krull.chat.2.2,"Walt would have liked what you did here. He'd never say it, but he would.","Walt hätte gefallen, was du hier machst. Gesagt hätte er's nie, aber gefallen schon."
+neighbor.krull.chat.3.1,"If you ever need something welded, you know where the old fool lives.","Wenn du mal was geschweißt brauchst: Du weißt, wo der alte Knacker wohnt."
+neighbor.krull.chat.3.2,"Sometimes I stand at my workbench and hum. Walt's fault. Wrong, but with devotion.","Manchmal steh ich an der Werkbank und summe. Walts Schuld. Falsch, aber mit Hingabe."
+neighbor.krull.closer.1,...Benno. Just Benno. Everybody does.,…Benno. Einfach Benno. Machen alle so.
+neighbor.krull.closer.2,You listen. That's rare. Walt listened too.,Du hörst zu. Das ist selten. Walt hat auch zugehört.
+neighbor.krull.closer.3,"You know what, kid? You'll do. You'll do just fine.",Weißt du was? Du machst das. Du machst das richtig gut.
+neighbor.krull.bye.0,Right. Off then.,So. Dann mal.
+neighbor.krull.bye.1,See you. Keep the press straight.,Bis dann. Halt die Presse gerade.
+neighbor.krull.bye.2,I'll be back. Somebody has to check on you.,Ich komm wieder. Einer muss ja nach dir sehen.
+neighbor.krull.bye.3,Look after yourself. And after the robot.,Pass auf dich auf. Und auf den Roboter.
+neighbor.krull.yard.1,Wire coils stacked like that? Walt would have shouted. Fondly.,Drahtrollen so gestapelt? Walt hätte geschrien. Liebevoll.
+neighbor.krull.yard.2,Tidy yard. Suspiciously tidy.,Ordentlicher Hof. Verdächtig ordentlich.
+neighbor.krull.yard.3,That gate still squeaks. Good. A gate should be heard.,Das Tor quietscht immer noch. Gut so. Ein Tor muss man hören.
+neighbor.krull.to_juri.1,Juri! Elbows in when you lift. How often did I tell you?,Juri! Ellbogen rein beim Heben. Wie oft hab ich dir das gesagt?
+neighbor.krull.reply_juri.1,"Every day, Benno. Twice on Mondays.","Jeden Tag, Benno. Montags zweimal."
+neighbor.krull.to_juri.2,Still got the screwdriver I gave you?,"Hast du noch den Schraubenzieher, den ich dir geschenkt hab?"
+neighbor.krull.reply_juri.2,Of course! ...Somewhere. Safe. Very safe.,Klar! …Irgendwo. Sicher. Sehr sicher.
+neighbor.pohl.description,"Mrs Pohl has been clearing out her cellar for eleven years. It keeps finding new rooms. Brings cake, asks questions, remembers the answers.","Frau Pohl räumt seit elf Jahren ihren Keller aus. Er findet immer neue Räume. Bringt Kuchen mit, stellt Fragen und merkt sich die Antworten."
+neighbor.pohl.hello.0,"Oh! Good day. I'm Mrs Pohl, from the house with the gnomes.","Oh! Guten Tag. Ich bin Frau Pohl, aus dem Haus mit den Zwergen."
+neighbor.pohl.hello.1,"Hello, dear. Don't let me keep you, I'm just having a look.","Hallo, Kindchen. Lassen Sie sich nicht aufhalten, ich schau nur."
+neighbor.pohl.hello.2,There you are! I almost brought cake. Next time.,Da sind Sie ja! Fast hätte ich Kuchen mitgebracht. Nächstes Mal.
+neighbor.pohl.hello.3,"My dear! Come here, let me look at you. Too thin. Always too thin.","Kindchen! Kommen Sie her, lassen Sie sich ansehen. Zu dünn. Immer zu dünn."
+neighbor.pohl.chat.0.1,My late husband collected copper. I collect my late husband's copper.,Mein seliger Mann hat Kupfer gesammelt. Ich sammle das Kupfer meines seligen Mannes.
+neighbor.pohl.chat.0.2,Is it true you buy anything? Even radios that only play polka?,"Stimmt es, dass Sie alles nehmen? Auch Radios, die nur noch Polka spielen?"
+neighbor.pohl.chat.1.1,I found another room in my cellar. With another cellar in it.,Ich hab noch einen Raum im Keller gefunden. Mit noch einem Keller drin.
+neighbor.pohl.chat.1.2,Your scale is very honest. I checked with a bag of sugar.,Ihre Waage ist sehr ehrlich. Ich hab's mit einer Tüte Zucker geprüft.
+neighbor.pohl.chat.2.1,"The roof of my garden shed is copper, you know. Green as a frog by now.","Das Dach von meiner Gartenlaube ist aus Kupfer, wissen Sie. Mittlerweile grün wie ein Frosch."
+neighbor.pohl.chat.2.2,"Walt used to fix my bicycle bell. It never rang again, but he tried so hard.","Walt hat immer meine Fahrradklingel repariert. Geklingelt hat sie nie wieder, aber er hat sich so bemüht."
+neighbor.pohl.chat.3.1,You're good for this street. I've told everyone. Twice.,Sie tun der Straße gut. Hab ich allen erzählt. Zweimal.
+neighbor.pohl.chat.3.2,"If you need anything - a plaster, a coat, a cake - you come to me.","Wenn Sie was brauchen – ein Pflaster, eine Jacke, einen Kuchen – kommen Sie zu mir."
+neighbor.pohl.closer.1,You're a polite one. That's rare these days.,Sie sind aber höflich. Das ist heutzutage selten.
+neighbor.pohl.closer.2,"Oh, call me Gerda. Everyone who listens to me does. Which is nobody.","Ach, sagen Sie Gerda. Das machen alle, die mir zuhören. Also niemand."
+neighbor.pohl.closer.3,"You know, my grandson never visits. You'll have to do. You do very well.","Wissen Sie, mein Enkel kommt nie vorbei. Da müssen Sie herhalten. Machen Sie sehr gut."
+neighbor.pohl.bye.0,Well then. Good day!,Na dann. Schönen Tag noch!
+neighbor.pohl.bye.1,"I must go, the cellar is waiting. It always waits.","Ich muss los, der Keller wartet. Der wartet immer."
+neighbor.pohl.bye.2,"Wear a scarf, it's draughty here!","Ziehen Sie einen Schal an, hier zieht's!"
+neighbor.pohl.bye.3,"Bye, my dear. I'll think of you while dusting.","Tschüss, Kindchen. Ich denk an Sie beim Staubwischen."
+neighbor.pohl.yard.1,So much rust. Somebody should polish all of this.,So viel Rost. Das müsste mal jemand polieren.
+neighbor.pohl.yard.2,That bell on the counter - is it new? It has a friendly ring.,Die Klingel auf der Theke – ist die neu? Die klingt so freundlich.
+neighbor.pohl.yard.3,In my day a scrapyard was a dangerous place. This one's almost cosy.,Zu meiner Zeit war ein Schrottplatz gefährlich. Der hier ist fast gemütlich.
+neighbor.lotte.description,"Lotte is nine and three quarters. Collects cans 'for the robot', asks a question every four seconds and is Scrappy's biggest fan.","Lotte ist neundreiviertel. Sammelt Dosen „für den Roboter“, stellt alle vier Sekunden eine Frage und ist Scrappys größter Fan."
+neighbor.lotte.hello.0,Hello! Is this where the robot lives? Does it bite?,Hallo! Wohnt hier der Roboter? Beißt der?
+neighbor.lotte.hello.1,Hiii! School's out! Where's Scrappy?,Hallooo! Schule ist aus! Wo ist Scrappy?
+neighbor.lotte.hello.2,I ran the whole way! Well. Most of it. Half.,Ich bin den ganzen Weg gerannt! Also. Fast. Die Hälfte.
+neighbor.lotte.hello.3,I told my whole class I work at a scrapyard. Do I? Please?,"Ich hab der ganzen Klasse erzählt, dass ich auf dem Schrottplatz arbeite. Stimmt doch, oder? Bitte?"
+neighbor.lotte.chat.0.1,Why is rust orange? Why not blue? Blue would be nicer.,Warum ist Rost orange? Warum nicht blau? Blau wär schöner.
+neighbor.lotte.chat.0.2,My mum says I mustn't climb on scrap. I'm not climbing. I'm standing high.,"Mama sagt, ich darf nicht auf Schrott klettern. Ich klettere nicht. Ich steh nur hoch."
+neighbor.lotte.chat.1.1,How much is a can worth? And ten cans? And a hundred? I'm going to be rich!,Wie viel ist eine Dose wert? Und zehn? Und hundert? Ich werde reich!
+neighbor.lotte.chat.1.2,Does Scrappy sleep? Does he dream? What does a robot dream of?,Schläft Scrappy? Träumt er? Wovon träumt ein Roboter?
+neighbor.lotte.chat.2.1,There's a flea market in the village on Wednesdays. I want a stall. A real one!,Mittwochs ist Flohmarkt im Dorf. Ich will einen Stand. Einen echten!
+neighbor.lotte.chat.2.2,I drew Scrappy. He looks a bit like a toaster in the picture. He is a bit like a toaster.,Ich hab Scrappy gemalt. Auf dem Bild sieht er ein bisschen aus wie ein Toaster. Er ist auch ein bisschen wie ein Toaster.
+neighbor.lotte.chat.3.1,When I'm big I'll have a yard like this. With TWO robots.,"Wenn ich groß bin, hab ich auch so einen Hof. Mit ZWEI Robotern."
+neighbor.lotte.chat.3.2,You're my second favourite person. Scrappy is the first. Sorry.,Du bist mein zweitliebster Lieblingsmensch. Scrappy ist der erste. Tschuldigung.
+neighbor.lotte.closer.1,You're nice. Nicer than the man at the kiosk.,Du bist nett. Netter als der Mann vom Kiosk.
+neighbor.lotte.closer.2,Can I come every day? I'll be quiet. Mostly. A bit.,Darf ich jeden Tag kommen? Ich bin auch leise. Meistens. Ein bisschen.
+neighbor.lotte.closer.3,I made you a friendship bracelet. Out of wire. It's a bit sharp.,Ich hab dir ein Freundschaftsband gemacht. Aus Draht. Es piekst ein bisschen.
+neighbor.lotte.bye.0,Bye! I have to do homework. Or not. Bye!,Tschüss! Ich muss Hausaufgaben machen. Oder auch nicht. Tschüss!
+neighbor.lotte.bye.1,"Bye, Scrappy! Bye, everyone! Bye, gate!","Tschüss, Scrappy! Tschüss, alle! Tschüss, Tor!"
+neighbor.lotte.bye.2,See you tomorrow! Or the day after! Or tomorrow!,Bis morgen! Oder übermorgen! Oder morgen!
+neighbor.lotte.bye.3,I'll bring more cans! A thousand! Bye!,Ich bring mehr Dosen! Tausend! Tschüss!
+neighbor.lotte.yard.1,This is the best place in the whole village. Officially.,Das ist der beste Ort im ganzen Dorf. Offiziell.
+neighbor.lotte.yard.2,Can I press something? Just once? A tiny can?,Darf ich mal was pressen? Nur einmal? Eine winzige Dose?
+neighbor.lotte.yard.3,I found a bolt! Is it valuable? It's valuable to me.,Ich hab eine Schraube gefunden! Ist die wertvoll? Für mich schon.
+neighbor.lotte.to_scrappy.1,Scrappy! Can you do a somersault? Pleeease?,Scrappy! Kannst du einen Purzelbaum? Bitteee?
+neighbor.lotte.reply_scrappy.1,My centre of gravity says no. My heart says almost.,Mein Schwerpunkt sagt nein. Mein Herz sagt fast.
+neighbor.lotte.to_scrappy.2,I brought you a can! It's the shiniest one!,Ich hab dir eine Dose mitgebracht! Die glänzendste!
+neighbor.lotte.reply_scrappy.2,It's perfect. I will keep it forever. Or until the press is hungry.,Sie ist perfekt. Ich behalte sie für immer. Oder bis die Presse Hunger hat.
