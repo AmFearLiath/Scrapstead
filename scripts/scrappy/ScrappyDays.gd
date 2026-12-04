@@ -20,6 +20,8 @@ extends RefCounted
 ## "newspaper", "nap", "dream", "sulk", "sulk_over", "record".
 signal days_event(event: String, data: Dictionary)
 
+## One night's sleep; he lies down again while it is still night.
+const SLEEP_SECONDS := 30.0
 const PROJECTS: Array[Dictionary] = [
 	{"id": "birdhouse", "phases": [{"scrap_wood_offcut": 2}, {"scrap_rusted_bolt": 2}, {"scrap_empty_can": 1}]},
 	{"id": "soapbox", "phases": [{"scrap_wood_offcut": 3}, {"scrap_alu_rim": 2}, {"scrap_copper_pipe": 1},
@@ -58,6 +60,8 @@ var wish: Dictionary = {}
 var record_sale: int = 0
 ## Set by the scene when a saved game is continued: he says good morning.
 var greet_pending: bool = false
+## Night on the yard's clock (docs/day-rhythm.md): he sleeps at his charger.
+var night: bool = false
 var _wish_timer: float = WISH_FIRST
 var _take_timer: float = 0.0
 var _ignored: float = 0.0
@@ -156,6 +160,12 @@ func has_bolt() -> bool:
 ## Extra options for ScrappyLife.choose_activity: [[weight, activity], ...].
 func extra_activities(life: ScrappyLife, spot: Dictionary, pad: Node3D) -> Array:
 	var options: Array = []
+	# At night he goes to sleep on his charger (docs/day-rhythm.md).
+	if night and pad != null:
+		options.append([60.0, {"kind": "nap", "id": "charger", "sleep": true,
+			"position": pad.global_position - pad.global_basis.z * 0.3,
+			"look": pad.global_position + pad.global_basis.z, "seconds": SLEEP_SECONDS}])
+		return options
 	if is_phase_ready() and not spot.is_empty():
 		options.append([8.0, {"kind": "tinker", "id": "project", "position": spot["position"],
 			"look": spot["look"], "seconds": 10.0}])
@@ -176,7 +186,7 @@ func on_activity_started(activity: Dictionary) -> void:
 		"newspaper":
 			days_event.emit("newspaper", {})
 		"nap":
-			days_event.emit("nap", {})
+			days_event.emit("sleep" if bool(activity.get("sleep", false)) else "nap", {})
 
 
 ## An activity of his own ended (finished, not interrupted).
@@ -192,6 +202,12 @@ func on_activity_finished(activity: Dictionary, life: ScrappyLife) -> void:
 
 
 # --- Moods ---------------------------------------------------------------------------
+
+## Says good morning in a moment (a new day on the clock, or a continued game).
+func greet_later(seconds: float = 2.5) -> void:
+	greet_pending = true
+	_greet_timer = seconds
+
 
 func dance() -> void:
 	_dance = DANCE_SECONDS

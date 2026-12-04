@@ -116,6 +116,10 @@ func _ready() -> void:
 	_story = StoryState.new(state.get("story", {}))
 	var saved_legacy: Variant = state.get("legacy", {})
 	_legacy.apply_save_state(saved_legacy if typeof(saved_legacy) == TYPE_DICTIONARY else {})
+	var saved_clock: Variant = state.get("clock", {})
+	clock.apply_save_state(saved_clock if typeof(saved_clock) == TYPE_DICTIONARY else {})
+	var saved_day: Variant = state.get("day", {})
+	day_ledger.apply_save_state(saved_day if typeof(saved_day) == TYPE_DICTIONARY else {})
 	# Delivered items exist only at runtime; recreate them before their states.
 	_setup_deliveries(state.get("deliveries", {}))
 	_setup_placed(state.get("placed", {}))
@@ -148,6 +152,7 @@ func _ready() -> void:
 	_setup_story(state.get("scrappy", {}))
 	# Step 9: HUD and diagnostics.
 	economy_hud.setup(_wallet, _inventory, _upgrades)
+	_setup_day()
 	if economy_hud.has_signal("tasks_requested") and task_list_panel != null:
 		economy_hud.tasks_requested.connect(_on_hud_tasks_requested)
 	if economy_hud.has_signal("letter_requested") and letter_panel != null:
@@ -274,6 +279,8 @@ func create_snapshot() -> Dictionary:
 		"placed": placed.get_save_state() if placed != null else {},
 		"business": business.get_save_state() if business != null else {},
 		"legacy": _legacy.get_save_state(),
+		"clock": clock.get_save_state(),
+		"day": day_ledger.get_save_state(),
 	}
 
 
@@ -493,6 +500,7 @@ func _show_result(result: Dictionary) -> void:
 
 func _on_sale_completed(object_ids: Array, total: int) -> void:
 	_sound("kaching")
+	day_ledger.note_sold(object_ids.size())
 	if scrappy != null and scrappy.days != null:
 		scrappy.days.note_sale(total)
 	if sound_fx != null:
@@ -1188,6 +1196,76 @@ func _on_machine_quirk(kind: String) -> void:
 		story_director.say_event("quirk_" + kind)
 
 
+# --- The yard's day (docs/day-rhythm.md) ---------------------------------------------
+
+var clock := YardClock.new()
+var day_ledger := DayLedger.new()
+var day_lighting: DayLighting
+var _clock_hud_timer: float = 0.0
+
+
+func _setup_day() -> void:
+	day_lighting = DayLighting.new()
+	day_lighting.name = "DayLighting"
+	day_lighting.sun = get_node_or_null("Sun") as DirectionalLight3D
+	day_lighting.world_environment = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	day_lighting.clock = clock
+	add_child(day_lighting)
+	day_lighting.apply()
+	clock.clock_event.connect(_on_clock_event)
+	_wallet.balance_changed.connect(func(_balance: int, delta: int, reason: String) -> void:
+		day_ledger.note_booking(delta, reason))
+	_refresh_clock_hud()
+
+
+func _update_day(delta: float) -> void:
+	clock.advance(delta)
+	if scrappy != null:
+		if scrappy.days != null:
+			scrappy.days.night = clock.is_night()
+		var animator: Node = scrappy.get_node_or_null("Animator")
+		if animator != null and day_lighting != null:
+			animator.set("night", day_lighting.get_night())
+	_clock_hud_timer -= delta
+	if _clock_hud_timer <= 0.0:
+		_clock_hud_timer = 0.5
+		_refresh_clock_hud()
+
+
+func _refresh_clock_hud() -> void:
+	if economy_hud != null and economy_hud.has_method("set_clock"):
+		economy_hud.set_clock(clock.get_label(), clock.is_night())
+
+
+func _on_clock_event(event: String, data: Dictionary) -> void:
+	match event:
+		"evening":
+			_close_day(int(data.get("day", clock.day)))
+		"morning":
+			feedback_toast.show_message(tr("day.morning").format({"day": clock.day,
+				"weekday": tr("day.weekday_long." + clock.get_weekday())}), true)
+			if scrappy != null and scrappy.days != null and scrappy.is_active():
+				scrappy.days.greet_later(3.0)
+	_refresh_clock_hud()
+
+
+## 22:00: the day report card and a word from Scrappy; the next day counts afresh.
+func _close_day(day: int) -> Dictionary:
+	var report: Dictionary = day_ledger.close_day(day)
+	var event: String = "day_record" if bool(report["record"]) else ("day_quiet" if bool(report["quiet"]) \
+		else ("day_good" if int(report["profit"]) > 0 else "day_meh"))
+	var line: String = ""
+	if story_director != null and scrappy != null and scrappy.is_active():
+		var rule: Dictionary = story_director.lines.get_rule(event) if story_director.lines != null else {}
+		var count: int = int(rule.get("count", 1))
+		line = tr("scrappy.%s.%d" % [event, randi_range(1, maxi(count, 1))])
+		if bool(report["record"]) and scrappy.days != null:
+			scrappy.days.dance()
+	economy_hud.show_day_report(report, tr("day.weekday_long." + YardClock.WEEKDAYS[(day - 1) % 7]), line)
+	_sound("paper", -6.0)
+	return report
+
+
 # --- Scrappy's days (docs/scrappy-work.md, Etappe 3) -----------------------------
 
 const PROJECT_OFFSETS: Dictionary = {"birdhouse": -0.9, "soapbox": 0.2, "bolt": 1.2}
@@ -1336,7 +1414,7 @@ func _on_scrappy_days_event(event: String, data: Dictionary) -> void:
 			if story_director != null:
 				story_director.say_event("dream")
 				story_director.remember("dream", "personal")
-		"greeting", "newspaper", "sulk", "sulk_over", "record":
+		"greeting", "newspaper", "sulk", "sulk_over", "record", "sleep":
 			if story_director != null:
 				story_director.say_event(event)
 	if story_director != null and event in ["parts_taken", "parts_complete", "phase_built", "project_done", "wish",
@@ -1653,6 +1731,7 @@ func _scrappy_part_condition(condition: String) -> bool:
 
 
 func _process(delta: float) -> void:
+	_update_day(delta)
 	_update_scrappy_days(delta)
 	_update_walt_legacy(delta)
 	_parts_check_timer -= delta
@@ -2012,6 +2091,7 @@ func _on_worker_picked_up(item: ScrapItem, member: YardWorker) -> void:
 
 
 func _on_worker_sold(count: int, total: int, wage: int, member: YardWorker) -> void:
+	day_ledger.note_sold(count)
 	_update_worker_load(member)
 	_sound("kaching", -7.0)
 	if fx != null and member.counter_spot != null:
@@ -2465,6 +2545,7 @@ func _setup_press(press: ScrapPress, uid: String) -> void:
 	press.item_spawned.connect(_on_runtime_item_spawned)
 	press.item_removed.connect(func(object_id: String) -> void: _objects.erase(object_id))
 	press.setup(_objects, uid)
+	press.bale_pressed.connect(func(_bale: ScrapItem) -> void: day_ledger.note_bale())
 	press.bale_pressed.connect(func(bale: ScrapItem) -> void:
 		_dust(bale.global_position, 10, 0.18)
 		_sound("thud", -4.0)
@@ -2532,6 +2613,7 @@ func _setup_collection_bin(bin: CollectionBin, uid: String) -> void:
 		hatch.objects = _objects
 		hatch.object_id += "_" + uid
 	bin.contents_changed.connect(func() -> void: _sound("tin", -8.0))
+	bin.collected.connect(func(_total: int, count: int, _wages: int) -> void: day_ledger.note_sold(count))
 	bin.collected.connect(func(total: int, count: int, _wages: int) -> void:
 		_sound("kaching", -4.0)
 		_sound("van_horn", -10.0)
@@ -2625,6 +2707,7 @@ func _setup_car_press(press: CarPress, uid: String) -> void:
 	press.body_pulled.connect(func(bay: WreckBay) -> void:
 		_dust(bay.global_position, 14, 0.3)
 		_sound("thud", -4.0))
+	press.bale_done.connect(func(_bale: ScrapItem) -> void: day_ledger.note_bale())
 	press.bale_done.connect(func(bale: ScrapItem) -> void:
 		_dust(bale.global_position, 12, 0.22)
 		_sound("thud", -2.0)
@@ -2670,6 +2753,7 @@ func _setup_loading_dock(dock: LoadingDock, uid: String) -> void:
 	if worker4 != null and worker4.profile != null:
 		dock.driver_wage = worker4.profile.wage_per_item
 	dock.refresh_truck()
+	dock.truck_departed.connect(func(count: int) -> void: day_ledger.note_sold(count))
 	dock.truck_departed.connect(func(count: int) -> void:
 		_sound("van_horn", -8.0)
 		_dust(dock.global_position, 14, 0.3)

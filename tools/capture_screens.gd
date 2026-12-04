@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -53,6 +53,8 @@ func _run() -> void:
 			await _scrappy_days_shots(scene, scene.get_node("Player"))
 		elif _only == "legacy":
 			await _legacy_shots(scene, scene.get_node("Player"))
+		elif _only == "day":
+			await _day_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1085,6 +1087,38 @@ func _legacy_shots(scene: Node, player: Node3D) -> void:
 		player.place(machines[0].global_position + Vector3(-3.0, 0.1, 2.2), PI * 0.85)
 	await _wait_for(func() -> bool: return false, 3.0)
 	await _shot("64f_everything_o_matic_running")
+
+
+## The yard's day (docs/day-rhythm.md): morning, noon, evening, night with a
+## floodlight, and the day report at 22:00.
+func _day_shots(scene: Node, player: Node3D) -> void:
+	var clock: YardClock = scene.clock
+	var placed: PlacedObjects = scene.get_placed()
+	scene.get_wallet().credit(200, "capture-flood", "test")
+	for near: Vector2i in [Vector2i(28, -20), Vector2i(36, -14)]:
+		_place_free(placed, "decor_floodlight", near, Callable())
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	if not scene.scrappy.is_active():
+		scene.scrappy.activate(Vector3(16, 0, -10))
+	scene.scrappy.global_position = Vector3(16, 0, -10)
+	player.place(Vector3(15.0, 0.1, -9.0), PI * 0.8)
+	scene.get_node("GameplayCamera")._target_zoom = 13.0
+	clock.speed = 0.0
+	for shot: Array in [[6.6, "65a_day_morning"], [13.0, "65b_day_noon"], [20.4, "65c_day_evening"],
+			[23.5, "65d_day_night"]]:
+		clock.set_time(float(shot[0]))
+		await _wait_for(func() -> bool: return false, 2.0)
+		await _shot(str(shot[1]))
+	scene.get_wallet().credit(340, "capture-sale", "ui.ledger.sale")
+	scene.get_wallet().debit(60, "capture-build", "ui.ledger.build")
+	scene.day_ledger.note_sold(17)
+	scene.day_ledger.note_bale()
+	clock.set_time(21.98)
+	clock.speed = 1.0
+	await _wait_for(func() -> bool: return scene.economy_hud.is_day_report_visible(), 6.0)
+	clock.speed = 0.0
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("65e_day_report")
 
 
 ## Scrappy's memory (docs/scrappy-memory.md): he wants to tell something, he

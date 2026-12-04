@@ -28,6 +28,8 @@ var _rng := RandomNumberGenerator.new()
 ## colour shows his mood, eyes that squint or droop, a newspaper and Zzz.
 var _lamp: MeshInstance3D
 var _lamp_light: OmniLight3D
+## 0 by day, 1 at night (docs/day-rhythm.md): the head lamp shines brighter.
+var night: float = 0.0
 var _lamp_material: StandardMaterial3D
 var _eyes: Array[Node3D] = []
 var _paper: Node3D
@@ -99,6 +101,7 @@ func _build_mood_props() -> void:
 	_lamp_light = OmniLight3D.new()
 	_lamp_light.omni_range = 1.3
 	_lamp_light.light_energy = 0.5
+	_lamp_light.set_meta("own_energy", true)
 	_lamp.add_child(_lamp_light)
 	# The newspaper - he holds it upside down, of course.
 	_paper = Node3D.new()
@@ -146,7 +149,7 @@ func _update_mood_props(delta: float, mood: String) -> void:
 		_lamp_material.albedo_color = colour
 		_lamp_material.emission = colour
 		_lamp_light.light_color = colour
-		_lamp_light.light_energy = 0.0 if mood in ["sleepy", "napping"] else 0.5
+		_lamp_light.light_energy = 0.0 if mood in ["sleepy", "napping"] else lerpf(0.4, 1.4, night)
 	if _paper != null:
 		_paper.visible = mood == "reading"
 	if _zzz != null:

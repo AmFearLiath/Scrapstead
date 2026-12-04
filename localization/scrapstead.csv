@@ -1704,3 +1704,41 @@ scrappy.journal.walt_machine,Walt's Everything-O-Matic under the tarpaulin.,Walt
 scrappy.journal.walt_paper,"Walt's papers, in his handwriting.","Walts Papiere, in seiner Handschrift."
 scrappy.journal.walt_machine_running,Walt's machine runs again. It wasn't his fault.,Walts Maschine läuft wieder. Es war nicht seine Schuld.
 legacy.folder_close,Close the folder,Mappe zuklappen
+day.label,{weekday} · Day {day} · {time},{weekday} · Tag {day} · {time}
+day.weekday.mon,Mon,Mo
+day.weekday.tue,Tue,Di
+day.weekday.wed,Wed,Mi
+day.weekday.thu,Thu,Do
+day.weekday.fri,Fri,Fr
+day.weekday.sat,Sat,Sa
+day.weekday.sun,Sun,So
+day.weekday_long.mon,Monday,Montag
+day.weekday_long.tue,Tuesday,Dienstag
+day.weekday_long.wed,Wednesday,Mittwoch
+day.weekday_long.thu,Thursday,Donnerstag
+day.weekday_long.fri,Friday,Freitag
+day.weekday_long.sat,Saturday,Samstag
+day.weekday_long.sun,Sunday,Sonntag
+day.morning,"Good morning! Day {day}, {weekday}.","Guten Morgen! Tag {day}, {weekday}."
+ui.day_report.title,"Day report · Day {day}, {weekday}","Tagesbericht · Tag {day}, {weekday}"
+ui.day_report.quiet,"A quiet day. Nothing sold, nothing bought. The yard enjoyed it.","Ein ruhiger Tag. Nichts verkauft, nichts gekauft. Der Hof hat es genossen."
+ui.day_report.income,Income: {credits} Cr,Einnahmen: {credits} Cr
+ui.day_report.spent,Spent: {credits} Cr,Ausgaben: {credits} Cr
+ui.day_report.profit,Left over: {credits} Cr,Übrig: {credits} Cr
+ui.day_report.sold,Pieces sold: {count},Verkaufte Teile: {count}
+ui.day_report.bales,Bales pressed: {count},Gepresste Ballen: {count}
+ui.day_report.best,Most came from: {source} ({credits} Cr),Am meisten brachte: {source} ({credits} Cr)
+ui.day_report.record,A record day!,Ein Rekordtag!
+ui.day_report.close,Put away,Weglegen
+scrappy.day_record.1,Record! I'm writing that on the wall. In big letters.,Rekord! Das schreib ich an die Wand. Ganz groß.
+scrappy.day_record.2,Best day ever. Walt would have bought ice cream.,Bester Tag überhaupt. Walt hätte Eis gekauft.
+scrappy.day_good.1,"A good day. I counted twice, to be sure.","Ein guter Tag. Ich hab zweimal nachgezählt, zur Sicherheit."
+scrappy.day_good.2,Profit! That's the word for when the jar gets fuller.,"Gewinn! So heißt das, wenn das Glas voller wird."
+scrappy.day_good.3,"Not bad, boss. Not bad at all.","Nicht schlecht, Chef. Gar nicht schlecht."
+scrappy.day_meh.1,We spent more than we earned. That's called investing. I think.,Mehr ausgegeben als eingenommen. Das heißt investieren. Glaub ich.
+scrappy.day_meh.2,Tomorrow we sell twice as much. I've decided.,Morgen verkaufen wir doppelt so viel. Hab ich beschlossen.
+scrappy.day_quiet.1,Quiet days are good for thinking. I thought about bottle caps.,Ruhige Tage sind gut zum Nachdenken. Ich hab an Kronkorken gedacht.
+scrappy.day_quiet.2,Nothing happened. I watched it closely.,Nichts passiert. Ich hab genau aufgepasst.
+scrappy.sleep.1,"Good night, yard. Good night, press. Good night, you.","Gute Nacht, Hof. Gute Nacht, Presse. Gute Nacht, du."
+scrappy.sleep.2,Charging... beep... zzz...,Lade auf… piep… zzz…
+scrappy.sleep.3,Wake me if something exciting gets delivered.,"Weck mich, wenn was Spannendes geliefert wird."

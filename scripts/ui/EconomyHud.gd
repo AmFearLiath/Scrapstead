@@ -28,6 +28,17 @@ var _displayed_credits: int = 0
 var _delta_tween: Tween
 var _count_tween: Tween
 var _business_pulse: Tween
+var _clock_label: Label
+var _report: PanelContainer
+var _report_title: Label
+var _report_body: Label
+var _report_line: Label
+var _report_tween: Tween
+
+## Seconds the day report stays before it fades by itself.
+const REPORT_SECONDS := 45.0
+const PAPER := Color(0.957, 0.91, 0.8)
+const INK := Color(0.29, 0.22, 0.16)
 
 
 func _ready() -> void:
@@ -36,6 +47,128 @@ func _ready() -> void:
 	_letter_button.pressed.connect(func() -> void: letter_requested.emit())
 	_business_button.pressed.connect(func() -> void: business_requested.emit())
 	_folder_button.pressed.connect(func() -> void: folder_requested.emit())
+	_build_clock()
+	_build_report()
+
+
+# --- The yard's day (docs/day-rhythm.md) ---------------------------------------------
+
+func _build_clock() -> void:
+	var panel := PanelContainer.new()
+	panel.name = "ClockPanel"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.position = Vector2(268, 20)
+	panel.custom_minimum_size = Vector2(200, 60)
+	_clock_label = Label.new()
+	_clock_label.name = "ClockValue"
+	_clock_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_clock_label.add_theme_font_size_override("font_size", 19)
+	_clock_label.add_theme_color_override("font_color", Color(0.976, 0.941, 0.871))
+	_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_clock_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	panel.add_child(_clock_label)
+	add_child(panel)
+
+
+## "Mi · Tag 4 · 14:30"; a cooler colour at night.
+func set_clock(text: String, night: bool) -> void:
+	if _clock_label == null:
+		return
+	_clock_label.text = text
+	_clock_label.add_theme_color_override("font_color", Color(0.72, 0.8, 1.0) if night else Color(0.976, 0.941, 0.871))
+
+
+func get_clock_text() -> String:
+	return _clock_label.text if _clock_label != null else ""
+
+
+func _build_report() -> void:
+	_report = PanelContainer.new()
+	_report.name = "DayReport"
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = PAPER
+	paper.set_corner_radius_all(6)
+	paper.set_content_margin_all(18)
+	paper.shadow_color = Color(0, 0, 0, 0.25)
+	paper.shadow_size = 6
+	_report.add_theme_stylebox_override("panel", paper)
+	_report.anchor_left = 1.0
+	_report.anchor_right = 1.0
+	_report.offset_left = -372.0
+	_report.offset_right = -24.0
+	_report.offset_top = 132.0
+	_report.rotation = 0.012
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 8)
+	_report_title = Label.new()
+	_report_title.add_theme_font_size_override("font_size", 22)
+	_report_title.add_theme_color_override("font_color", INK)
+	_report_body = Label.new()
+	_report_body.add_theme_font_size_override("font_size", 17)
+	_report_body.add_theme_color_override("font_color", INK)
+	_report_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_report_line = Label.new()
+	_report_line.add_theme_font_size_override("font_size", 16)
+	_report_line.add_theme_color_override("font_color", Color(0.62, 0.33, 0.16))
+	_report_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var close := Button.new()
+	close.text = "ui.day_report.close"
+	close.focus_mode = Control.FOCUS_NONE
+	close.size_flags_horizontal = Control.SIZE_SHRINK_END
+	close.pressed.connect(hide_day_report)
+	for child: Control in [_report_title, _report_body, _report_line, close]:
+		rows.add_child(child)
+	_report.add_child(rows)
+	_report.hide()
+	add_child(_report)
+
+
+## The day report card (does not block anything; fades by itself).
+## `report` from DayLedger.close_day(); `line` = Scrappy's comment (localized).
+func show_day_report(report: Dictionary, weekday: String, line: String) -> void:
+	_report_title.text = tr("ui.day_report.title").format({"day": int(report.get("day", 1)), "weekday": weekday})
+	var rows: PackedStringArray = []
+	if bool(report.get("quiet", false)):
+		rows.append(tr("ui.day_report.quiet"))
+	else:
+		rows.append(tr("ui.day_report.income").format({"credits": _group_digits(int(report.get("income", 0)))}))
+		rows.append(tr("ui.day_report.spent").format({"credits": _group_digits(int(report.get("spent", 0)))}))
+		rows.append(tr("ui.day_report.profit").format({"credits": _group_digits(int(report.get("profit", 0)))}))
+		if int(report.get("sold", 0)) > 0:
+			rows.append(tr("ui.day_report.sold").format({"count": int(report.get("sold", 0))}))
+		if int(report.get("bales", 0)) > 0:
+			rows.append(tr("ui.day_report.bales").format({"count": int(report.get("bales", 0))}))
+		if not str(report.get("best_source", "")).is_empty():
+			rows.append(tr("ui.day_report.best").format({"source": tr(str(report["best_source"])),
+				"credits": _group_digits(int(report.get("best_amount", 0)))}))
+		if bool(report.get("record", false)):
+			rows.append(tr("ui.day_report.record"))
+	_report_body.text = "\n".join(rows)
+	_report_line.text = line
+	_report_line.visible = not line.is_empty()
+	if _report_tween != null:
+		_report_tween.kill()
+	_report.modulate.a = 0.0
+	_report.show()
+	_report_tween = create_tween()
+	_report_tween.tween_property(_report, "modulate:a", 1.0, 0.4)
+	_report_tween.tween_interval(REPORT_SECONDS)
+	_report_tween.tween_property(_report, "modulate:a", 0.0, 1.0)
+	_report_tween.tween_callback(_report.hide)
+
+
+func hide_day_report() -> void:
+	if _report_tween != null:
+		_report_tween.kill()
+	_report.hide()
+
+
+func is_day_report_visible() -> bool:
+	return _report != null and _report.visible
+
+
+func get_day_report_text() -> String:
+	return _report_title.text + "\n" + _report_body.text if _report != null else ""
 
 
 ## Shows "Walt's folder" once the first of his papers is found.
