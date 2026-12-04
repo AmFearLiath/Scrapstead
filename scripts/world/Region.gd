@@ -39,6 +39,9 @@ var visits: Dictionary = {}
 ## `away` is false while the driver walks to the pickup.
 var trip: Dictionary = {}
 var trips_done: int = 0
+## place -> true once its community project is done (set by the scene from
+## RegionProjects; not saved here): bigger loads with better things.
+var improved: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -172,13 +175,18 @@ func roll_cargo(id: String) -> Array:
 		return []
 	var range_count: Array = place["count"]
 	var count: int = _rng.randi_range(int(range_count[0]), int(range_count[1]))
+	var table: Array = (place["cargo"] as Array).duplicate()
+	if improved.has(id):
+		var project: Dictionary = RegionProjects.PROJECTS.get(id, {})
+		count += int(project.get("extra_count", 0))
+		table.append_array(project.get("extra_cargo", []))
 	var total: int = 0
-	for entry: Array in place["cargo"]:
+	for entry: Array in table:
 		total += int(entry[1])
 	var cargo: Array = []
 	for _index: int in count:
 		var pick: int = _rng.randi_range(1, total)
-		for entry: Array in place["cargo"]:
+		for entry: Array in table:
 			pick -= int(entry[1])
 			if pick <= 0:
 				cargo.append(str(entry[0]))

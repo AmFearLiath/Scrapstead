@@ -2015,3 +2015,81 @@ ui.staff.activity.on_trip,out in the region,unterwegs in der Region
 ui.staff.activity.to_vehicle,to the pickup,zum Pritschenwagen
 neighbor.krull.region_tip,The old hall by the river? Empty for years. Nobody minds if you take what's lying around. I'll mark it on your map.,"Die alte Halle am Fluss? Steht seit Jahren leer. Da stört's keinen, wenn du mitnimmst, was rumliegt. Ich zeichne sie dir ein."
 neighbor.pohl.region_tip,My Herbert worked at the freight yard for thirty years. So much iron still lying by the sidings. Do drive over.,Mein Herbert war dreißig Jahre am Güterbahnhof. Da liegt noch so viel Eisen an den Abstellgleisen. Fahr doch mal hin.
+ui.project.heading,Community project,Gemeinschaftsprojekt
+ui.project.stage,Stage {n} of {total}: {title},Abschnitt {n} von {total}: {title}
+ui.project.needs_credits,Contribution: {credits} Cr,Beitrag: {credits} Cr
+ui.project.needs_order,Deliver at the counter: {items},An der Theke liefern: {items}
+ui.project.needs_trips,Trips there: {done} of {total},Fahrten dorthin: {done} von {total}
+ui.project.start,Join in ({credits} Cr),Mitmachen ({credits} Cr)
+ui.project.running,This stage is under way.,Dieser Abschnitt läuft schon.
+ui.project.done,Done - the place has changed.,Fertig – der Ort hat sich verändert.
+ui.project.cannot_afford,Not enough money for the contribution ({credits} Cr).,Für den Beitrag fehlt Geld ({credits} Cr).
+ui.project.started,{project}: stage {n} has started.,{project}: Abschnitt {n} hat begonnen.
+ui.project.stage_done,{project}: stage {n} done!,{project}: Abschnitt {n} geschafft!
+ui.project.note,{place}: {stage},{place}: {stage}
+ui.ledger.project,Community project,Gemeinschaftsprojekt
+project.town.title,Reopen Kowalski's workshop,Kowalskis Werkstatt wiedereröffnen
+project.farm.title,Brinkmann's barn,Brinkmanns Scheune
+project.industry.title,Clear the hall by the river,Die Halle am Fluss räumen
+project.railway.title,The station forecourt,Der Bahnhofsvorplatz
+project.town.1,New wiring for the workshop,Neue Leitungen für die Werkstatt
+project.town.2,Steel shelves - and someone to help put them up,"Stahlregale – und jemand, der beim Aufbauen hilft"
+project.town.3,A sign and a door bell,Ein Schild und eine Türglocke
+project.farm.1,Patch the barn wall,Die Scheunenwand flicken
+project.farm.2,A new barn door,Ein neues Scheunentor
+project.farm.3,Power for the electric fence,Strom für den Weidezaun
+project.industry.1,Clear it out first,Erst mal ausräumen
+project.industry.2,Patch the big gate,Das große Tor flicken
+project.industry.3,Power for the hall,Strom für die Halle
+project.railway.1,Clear the forecourt,Den Vorplatz freiräumen
+project.railway.2,Benches and railings,Bänke und Geländer
+project.railway.3,Lamps for the forecourt,Lampen für den Vorplatz
+project.town.1.done,"Kowalski: ""Light! Twenty years I worked in the dark, I swear.""","Kowalski: „Licht! Zwanzig Jahre hab ich im Dunkeln geschraubt, ehrlich.“"
+project.town.2.done,"Kowalski: ""Shelves. Proper ones. I might even find my spanners again.""",Kowalski: „Regale. Richtige. Vielleicht find ich jetzt sogar meine Schlüssel wieder.“
+project.town.3.done,"The bell rings, the sign hangs: Kowalski's workshop is open again.","Die Glocke bimmelt, das Schild hängt: Kowalskis Werkstatt hat wieder offen."
+project.farm.1.done,"Brinkmann: ""No more draught. The cows say thank you.""",Brinkmann: „Kein Durchzug mehr. Die Kühe sagen danke.“
+project.farm.2.done,"Brinkmann: ""A door that closes. Haven't had that since '98.""","Brinkmann: „Ein Tor, das zugeht. Hatte ich seit 98 nicht mehr.“"
+project.farm.3.done,"The fence hums, the barn is tidy: Brinkmann's farm is in shape again.","Der Zaun summt, die Scheune ist aufgeräumt: Der Brinkmann-Hof ist wieder in Schuss."
+project.industry.1.done,"Half the hall is empty. Under the rubble: rails, a crane, a whole history.","Die halbe Halle ist leer. Unter dem Schutt: Schienen, ein Kran, eine ganze Geschichte."
+project.industry.2.done,The big gate closes again. Hartwig's grandson came to watch.,Das große Tor schließt wieder. Hartwigs Enkel ist extra zum Zuschauen gekommen.
+project.industry.3.done,The lights are on in the old hall. Hartwig's grandson wants to sort scrap there again.,In der alten Halle brennt wieder Licht. Hartwigs Enkel will dort wieder Schrott sortieren.
+project.railway.1.done,The forecourt is clear. You can see the old paving again.,Der Vorplatz ist frei. Man sieht wieder das alte Pflaster.
+project.railway.2.done,"Benches, railings - the first commuters sit down and wait for nothing in particular.","Bänke, Geländer – die ersten Leute setzen sich hin und warten auf nichts Bestimmtes."
+project.railway.3.done,"The lamps are on. The stationmaster says: ""If you ever want a siding of your own, talk to me.""","Die Lampen brennen. Der Bahnhofsvorsteher sagt: „Wenn du mal ein eigenes Gleis willst, sprich mich an.“"
+region.town.description_done,"Kowalski's workshop is open again. Main Street brings more devices now, and on Mondays Kowalski sends a crate of things he can't fix.","Kowalskis Werkstatt hat wieder offen. Die Hauptstraße bringt jetzt mehr Geräte, und montags schickt Kowalski eine Kiste mit dem, was er nicht reparieren kann."
+region.farm.description_done,"The barn is in shape. Brinkmann gives more, and on Thursdays he brings a load of wood and old iron himself.","Die Scheune ist in Schuss. Brinkmann gibt mehr mit, und donnerstags bringt er selbst eine Fuhre Holz und altes Eisen."
+region.industry.description_done,"Hartwig's grandson sorts scrap in the hall again. More copper on every trip, and on Tuesdays he delivers.","Hartwigs Enkel sortiert in der Halle wieder Schrott. Mehr Kupfer bei jeder Fahrt, und dienstags liefert er."
+region.railway.description_done,"The forecourt shines. The stationmaster has an offer: a siding of your own, right by the yard.","Der Vorplatz glänzt. Der Bahnhofsvorsteher hat ein Angebot: ein eigenes Gleis, direkt am Hof."
+region.town.supplier,Kowalski's workshop,Kowalskis Werkstatt
+region.farm.supplier,Farmer Brinkmann,Bauer Brinkmann
+region.industry.supplier,Hartwig's hall,Hartwigs Halle
+delivery.note.supplier_town,What I can't fix anymore. Maybe you can use it.,Was ich nicht mehr hinkriege. Vielleicht kannst du's brauchen.
+delivery.note.supplier_farm,Wood and iron from the barn. As promised.,Holz und Eisen aus der Scheune. Wie versprochen.
+delivery.note.supplier_industry,Sorted out this week - grandpa would be proud.,Diese Woche aussortiert – Opa wär stolz.
+album.caption.project_town,Kowalski's workshop is open again. He let me ring the bell. Twice.,Kowalskis Werkstatt hat wieder offen. Ich durfte die Glocke läuten. Zweimal.
+album.caption.project_farm,Brinkmann's barn. The cows didn't want to be in the picture.,Brinkmanns Scheune. Die Kühe wollten nicht mit aufs Bild.
+album.caption.project_industry,Lights on in the old hall. Walt used to buy copper here.,Licht in der alten Halle. Hier hat Walt früher Kupfer gekauft.
+album.caption.project_railway,"The station forecourt, with lamps. Walt would have sat on that bench.",Der Bahnhofsvorplatz mit Lampen. Walt hätte auf der Bank gesessen.
+neighbor.krull.news.project,"Heard what you did out there. Folks are talking. Good talk, mostly.","Hab gehört, was du da draußen gemacht hast. Die Leute reden. Meistens Gutes."
+neighbor.pohl.news.project,Everyone at the baker's is talking about you! I said: I know them. Personally.,Beim Bäcker reden alle von dir! Ich hab gesagt: Die kenn ich. Persönlich.
+neighbor.lotte.news.project,Our teacher said your yard fixed something in town. I said Scrappy helped.,"Unsere Lehrerin hat gesagt, dein Hof hat was in der Stadt repariert. Ich hab gesagt, Scrappy hat geholfen."
+order.project_town_1.title,Wiring for Kowalski,Leitungen für Kowalski
+order.project_town_1.desc,Copper wire for the workshop's new wiring.,Kupferdraht für die neuen Leitungen der Werkstatt.
+order.project_town_2.title,Shelves for Kowalski,Regale für Kowalski
+order.project_town_2.desc,Two steel bales - the smith in town turns them into shelves.,Zwei Stahlballen – der Schmied in der Stadt macht Regale daraus.
+order.project_town_3.title,Sign and bell,Schild und Glocke
+order.project_town_3.desc,"Electronics for the light sign, a brass figure as the door bell.","Elektronik für das Leuchtschild, eine Messingfigur als Türglocke."
+order.project_farm_1.title,Planks for the barn,Bretter für die Scheune
+order.project_farm_1.desc,Three wood bundles to patch Brinkmann's barn wall.,"Drei Holzbündel, um Brinkmanns Scheunenwand zu flicken."
+order.project_farm_2.title,A barn door,Ein Scheunentor
+order.project_farm_2.desc,Bolts and a steel bale for the new door.,Schrauben und ein Stahlballen für das neue Tor.
+order.project_farm_3.title,Batteries for the fence,Batterien für den Zaun
+order.project_farm_3.desc,Two car batteries for the electric fence.,Zwei Autobatterien für den Weidezaun.
+order.project_industry_2.title,Steel for the gate,Stahl für das Tor
+order.project_industry_2.desc,Three steel bales to patch the hall's big gate.,"Drei Stahlballen, um das große Hallentor zu flicken."
+order.project_industry_3.title,Power for the hall,Strom für die Halle
+order.project_industry_3.desc,Copper bales and bright copper for new cables.,Kupferballen und blankes Kupfer für neue Kabel.
+order.project_railway_2.title,Benches and railings,Bänke und Geländer
+order.project_railway_2.desc,Steel and wood bales for the forecourt.,Stahl- und Holzballen für den Vorplatz.
+order.project_railway_3.title,Lamps for the forecourt,Lampen für den Vorplatz
+order.project_railway_3.desc,A copper bale and electronics for the lamps.,Ein Kupferballen und Elektronik für die Lampen.

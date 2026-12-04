@@ -30,7 +30,7 @@ const POHL_PRICE: Array[float] = [1.0, 1.0, 0.85, 0.75]
 ## Scrappy presents.
 const FAMILIAR := 2
 ## Yard events they talk about, and for how many days.
-const NEWS: PackedStringArray = ["record", "walt_machine", "storm", "flea", "machine"]
+const NEWS: PackedStringArray = ["record", "walt_machine", "storm", "flea", "machine", "project"]
 const NEWS_DAYS := 3
 ## Visits happen between these hours.
 const LAST_HOUR := 17.5

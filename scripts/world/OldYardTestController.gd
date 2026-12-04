@@ -131,6 +131,8 @@ func _ready() -> void:
 	neighbors.apply_save_state(saved_neighbors if typeof(saved_neighbors) == TYPE_DICTIONARY else {})
 	var saved_region: Variant = state.get("region", {})
 	region.apply_save_state(saved_region if typeof(saved_region) == TYPE_DICTIONARY else {})
+	var saved_projects: Variant = state.get("region_projects", {})
+	projects.apply_save_state(saved_projects if typeof(saved_projects) == TYPE_DICTIONARY else {})
 	MarketPrices.current = market
 	# Delivered items exist only at runtime; recreate them before their states.
 	_setup_deliveries(state.get("deliveries", {}))
@@ -298,6 +300,7 @@ func create_snapshot() -> Dictionary:
 		"album": album.get_save_state(),
 		"neighbors": neighbors.get_save_state(),
 		"region": region.get_save_state(),
+		"region_projects": projects.get_save_state(),
 	}
 
 
@@ -1332,6 +1335,7 @@ func _start_day_events() -> void:
 	var event: String = week.plan_day(clock.get_weekday(), clock.day)
 	neighbors.plan_day(clock.day, 0.0, _neighbor_guests())
 	_story_mornings()
+	_project_suppliers()
 	week.price_offers(item_catalog)
 	_apply_week_event()
 	if event == "flea":
@@ -1897,6 +1901,14 @@ func _setup_region() -> void:
 	var layer: Node = catalog_panel.get_parent() if catalog_panel != null else economy_hud.get_parent()
 	layer.add_child(region_panel)
 	region_panel.closed.connect(_close_modal)
+	region_panel.order_done = func(order_id: String) -> bool:
+		return yard_orders != null and yard_orders.get_completion_count(order_id) > 0
+	region_panel.order_text = _order_targets_text
+	region_panel.project_requested.connect(func(place: String) -> void:
+		var result: Dictionary = start_project(place)
+		_show_result(result)
+		_sound("clink" if result.get("success", false) else "nope", -6.0)
+		region_panel.refresh())
 	region_panel.send_requested.connect(func(place: String, driver: String) -> void:
 		var result: Dictionary = send_trip(place, driver)
 		_show_result(result)
@@ -1910,11 +1922,13 @@ func _setup_region() -> void:
 			_sync_region_props())
 	_sync_region_props()
 	_resume_trip()
+	_setup_projects()
 	if story_director != null:
 		var before: Callable = story_director.extra_notes_provider
 		story_director.extra_notes_provider = func() -> PackedStringArray:
 			var lines: PackedStringArray = before.call() if before.is_valid() else PackedStringArray()
 			lines.append_array(get_region_notes())
+			lines.append_array(get_project_notes())
 			return lines
 
 
@@ -2010,7 +2024,7 @@ func open_region_map() -> void:
 		return
 	_open_modal()
 	_sound("paper")
-	region_panel.open(region, clock.day, item_catalog, get_trip_drivers())
+	region_panel.open(region, clock.day, item_catalog, get_trip_drivers(), projects)
 
 
 ## Sends `driver` to `place` with the pickup.
@@ -2116,6 +2130,8 @@ func _trip_back() -> Dictionary:
 		"name": member.get_display_name() if member != null else "",
 		"place": tr("region.%s.from" % str(done["place"])), "count": cargo.size()}))
 	_sound("van_horn", -8.0)
+	projects.on_trip(str(done["place"]))
+	_check_project(str(done["place"]))
 	if story_director != null:
 		story_director.refresh_notes()
 	return done
@@ -2136,6 +2152,120 @@ func get_region_notes() -> PackedStringArray:
 	var lines: PackedStringArray = []
 	if owns_pickup() and region.trips_done == 0 and not region.has_trip():
 		lines.append(tr("ui.region.note_first"))
+	return lines
+
+
+# --- Community projects in the region (docs/region.md, Etappe 2) -----------------
+
+var projects := RegionProjects.new()
+
+
+func _setup_projects() -> void:
+	_sync_improved_places()
+	_restore_project_orders()
+
+
+func _sync_improved_places() -> void:
+	region.improved = {}
+	for place: String in RegionProjects.PROJECTS:
+		if projects.is_done(place):
+			region.improved[place] = true
+
+
+## "4× Copper wire, 1× Brass figure" for an order.
+func _order_targets_text(order_id: String) -> String:
+	var definition: OrderDefinition = yard_orders.table.get_definition(order_id) if yard_orders != null \
+			and yard_orders.table != null else null
+	if definition == null:
+		return order_id
+	var parts: PackedStringArray = []
+	var targets: Dictionary = definition.get_target_counts()
+	for item_id: String in targets:
+		var item: ItemDefinition = item_catalog.get_definition(item_id)
+		parts.append("%d× %s" % [int(targets[item_id]), tr(item.name_key) if item != null else item_id])
+	return ", ".join(parts)
+
+
+## A running stage's order belongs among the active orders (repairs a save).
+func _restore_project_orders() -> void:
+	if yard_orders == null:
+		return
+	for order_id: String in projects.open_orders():
+		if not yard_orders.is_active(order_id) and yard_orders.get_completion_count(order_id) == 0:
+			yard_orders.add_story_order(order_id)
+
+
+func get_project_title(place: String) -> String:
+	return tr("project.%s.title" % place)
+
+
+## Starts the next stage of a place's project: pays the contribution and puts
+## its order (if any) on the board.
+func start_project(place: String) -> Dictionary:
+	var reason: String = projects.check_start(place, region.is_known(place))
+	if not reason.is_empty():
+		return Interactable.make_result(false, reason)
+	var entry: Dictionary = projects.current(place)
+	var credits: int = int(entry["credits"])
+	if not _wallet.can_afford(credits):
+		return Interactable.make_result(false, "ui.project.cannot_afford", {"credits": credits})
+	if credits > 0:
+		_wallet.debit(credits, _wallet.next_transaction_id("project"), "ui.ledger.project")
+	projects.start(place)
+	var order_id: String = str(entry["order"])
+	if not order_id.is_empty() and yard_orders != null:
+		yard_orders.add_story_order(order_id)
+	if story_director != null:
+		story_director.refresh_notes()
+	return Interactable.make_result(true, "ui.project.started", {"project": get_project_title(place),
+		"n": projects.get_stage(place) + 1})
+
+
+## Closes the running stage of `place` when everything it asks for is there.
+func _check_project(place: String) -> bool:
+	var order_done := func(order_id: String) -> bool:
+		return yard_orders != null and yard_orders.get_completion_count(order_id) > 0
+	if not projects.stage_complete(place, order_done):
+		return false
+	var number: int = projects.get_stage(place) + 1
+	var finished: bool = projects.finish_stage(place)
+	feedback_toast.show_message(tr("ui.project.stage_done").format({"project": get_project_title(place), "n": number}),
+		true)
+	get_tree().create_timer(2.5).timeout.connect(func() -> void:
+		feedback_toast.show_message(tr("project.%s.%d.done" % [place, number]), true))
+	_sound("jingle")
+	if finished:
+		_project_finished(place)
+	if story_director != null:
+		story_director.refresh_notes()
+	return true
+
+
+func _project_finished(place: String) -> void:
+	_story.set_flag(RegionProjects.get_flag(place))
+	_sync_improved_places()
+	neighbors.add_news("project", clock.day)
+	take_photo("project_" + place, pickup.global_position if pickup != null else PICKUP_AT, 4.0)
+
+
+## Weekly loads from the places whose project is done (Monday Kowalski, ...).
+func _project_suppliers() -> void:
+	if deliveries == null:
+		return
+	for place: String in RegionProjects.PROJECTS:
+		var supplier: Dictionary = RegionProjects.PROJECTS[place]["supplier"]
+		if supplier.is_empty() or not projects.is_done(place) or str(supplier["weekday"]) != clock.get_weekday():
+			continue
+		deliveries.deliver_items(PackedStringArray(supplier["items"]), {"sender": "region.%s.supplier" % place,
+			"note": str(supplier["note"])})
+
+
+## Notes: what the running stages still need.
+func get_project_notes() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for place: String in projects.active:
+		lines.append(tr("ui.project.note").format({"place": tr(Region.get_name_key(place)),
+			"stage": tr("project.%s.%d" % [place, projects.get_stage(place) + 1])}))
 	return lines
 
 
@@ -3031,6 +3161,9 @@ func _on_order_completed(order_id: String, reward: int) -> void:
 					feedback_toast.show_message(tr("ui.neighbor.tip").format({"name": tr(definition.client_key),
 						"credits": tip}))
 			_story_order_done(order_id)
+			var project_place: String = RegionProjects.place_of_order(order_id)
+			if not project_place.is_empty():
+				_check_project(project_place)
 	feedback_toast.show_message(tr("ui.order.completed").format({"title": title, "credits": reward}), true)
 
 

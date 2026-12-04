@@ -1300,6 +1300,7 @@ func _region_shots(scene: Node, player: Node3D) -> void:
 	scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
 	scene.get_upgrades().purchase("pickup_truck", scene.get_wallet())
 	scene.neighbors.visits = []
+	scene.scrappy.activate(Vector3(6.0, 0, -6.0))
 	var juri: YardWorker = scene.get_worker()
 	juri._presence = YardWorker.Presence.AVAILABLE
 	juri.hire()
@@ -1332,6 +1333,43 @@ func _region_shots(scene: Node, player: Node3D) -> void:
 	player.place(pallet.global_position + Vector3(1.2, 0.1, -1.4), PI * 0.75)
 	await _wait_for(func() -> bool: return false, 1.0)
 	await _shot("70f_back_with_a_load")
+	# Etappe 2: community projects.
+	scene.get_wallet().credit(1500, "capture-projects", "test")
+	scene.open_region_map()
+	scene.region_panel.select_place("town")
+	await _wait_for(func() -> bool: return false, 0.6)
+	await _shot("71a_project_offer")
+	scene.region_panel.close()
+	scene.start_project("town")
+	scene.open_region_map()
+	scene.region_panel.select_place("town")
+	await _wait_for(func() -> bool: return false, 0.6)
+	await _shot("71b_project_running")
+	scene.region_panel.close()
+	for stage: int in 3:
+		if stage > 0:
+			scene.start_project("town")
+		scene.projects.trips["town"] = 5
+		var order_id: String = "project_town_%d" % (stage + 1)
+		var definition: OrderDefinition = scene.yard_orders.table.get_definition(order_id)
+		var ids: PackedStringArray = []
+		var targets: Dictionary = definition.get_target_counts()
+		for item_id: String in targets:
+			for count: int in int(targets[item_id]):
+				ids.append(item_id)
+		var items: Array[ScrapItem] = []
+		items.assign(scene.get_deliveries().deliver_items(ids))
+		scene.yard_orders.deliver_items(items, scene.get_wallet())
+	await _wait_for(func() -> bool: return scene.album.has("project_town"), 8.0)
+	await _wait_for(func() -> bool: return false, 1.0)
+	scene.open_region_map()
+	scene.region_panel.select_place("town")
+	await _wait_for(func() -> bool: return false, 0.6)
+	await _shot("71c_workshop_open_again")
+	scene.region_panel.close()
+	scene.open_album(scene.album.size() - 1)
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("71d_album_workshop")
 
 
 ## Scrappy's photo album (docs/photo-album.md): real photos of a few moments,

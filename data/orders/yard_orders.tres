@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OrderTable" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="OrderTable" load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/OrderTable.gd" id="1_table"]
 [ext_resource type="Script" path="res://scripts/data/OrderDefinition.gd" id="2_def"]
@@ -526,9 +526,184 @@ repeatable = false
 cooldown_minutes = 0.0
 unlock_conditions = PackedStringArray("flag:neighbor_story_told_in_person")
 
+[sub_resource type="Resource" id="project_town_1"]
+script = ExtResource("2_def")
+id = "project_town_1"
+client_key = "region.town"
+title_key = "order.project_town_1.title"
+description_key = "order.project_town_1.desc"
+targets = Array[Dictionary]([{
+"count": 4,
+"item": "mat_copper_wire"
+}])
+reward_credits = 50
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:region_project_in_person")
+
+[sub_resource type="Resource" id="project_town_2"]
+script = ExtResource("2_def")
+id = "project_town_2"
+client_key = "region.town"
+title_key = "order.project_town_2.title"
+description_key = "order.project_town_2.desc"
+targets = Array[Dictionary]([{
+"count": 2,
+"item": "bale_steel"
+}])
+reward_credits = 55
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:region_project_in_person")
+
+[sub_resource type="Resource" id="project_town_3"]
+script = ExtResource("2_def")
+id = "project_town_3"
+client_key = "region.town"
+title_key = "order.project_town_3.title"
+description_key = "order.project_town_3.desc"
+targets = Array[Dictionary]([{
+"count": 3,
+"item": "mat_electronic_parts"
+}, {
+"count": 1,
+"item": "find_brass_figurine"
+}])
+reward_credits = 56
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:region_project_in_person")
+
+[sub_resource type="Resource" id="project_farm_1"]
+script = ExtResource("2_def")
+id = "project_farm_1"
+client_key = "region.farm"
+title_key = "order.project_farm_1.title"
+description_key = "order.project_farm_1.desc"
+targets = Array[Dictionary]([{
+"count": 3,
+"item": "bale_wood"
+}])
+reward_credits = 64
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:region_project_in_person")
+
+[sub_resource type="Resource" id="project_farm_2"]
+script = ExtResource("2_def")
+id = "project_farm_2"
+client_key = "region.farm"
+title_key = "order.project_farm_2.title"
+description_key = "order.project_farm_2.desc"
+targets = Array[Dictionary]([{
+"count": 8,
+"item": "scrap_rusted_bolt"
+}, {
+"count": 1,
+"item": "bale_steel"
+}])
+reward_credits = 64
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:region_project_in_person")
+
+[sub_resource type="Resource" id="project_farm_3"]
+script = ExtResource("2_def")
+id = "project_farm_3"
+client_key = "region.farm"
+title_key = "order.project_farm_3.title"
+description_key = "order.project_farm_3.desc"
+targets = Array[Dictionary]([{
+"count": 2,
+"item": "car_battery"
+}])
+reward_credits = 22
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:region_project_in_person")
+
+[sub_resource type="Resource" id="project_industry_2"]
+script = ExtResource("2_def")
+id = "project_industry_2"
+client_key = "region.industry"
+title_key = "order.project_industry_2.title"
+description_key = "order.project_industry_2.desc"
+targets = Array[Dictionary]([{
+"count": 3,
+"item": "bale_steel"
+}])
+reward_credits = 82
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:region_project_in_person")
+
+[sub_resource type="Resource" id="project_industry_3"]
+script = ExtResource("2_def")
+id = "project_industry_3"
+client_key = "region.industry"
+title_key = "order.project_industry_3.title"
+description_key = "order.project_industry_3.desc"
+targets = Array[Dictionary]([{
+"count": 2,
+"item": "bale_copper"
+}, {
+"count": 2,
+"item": "mat_bright_copper"
+}])
+reward_credits = 132
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:region_project_in_person")
+
+[sub_resource type="Resource" id="project_railway_2"]
+script = ExtResource("2_def")
+id = "project_railway_2"
+client_key = "region.railway"
+title_key = "order.project_railway_2.title"
+description_key = "order.project_railway_2.desc"
+targets = Array[Dictionary]([{
+"count": 3,
+"item": "bale_steel"
+}, {
+"count": 2,
+"item": "bale_wood"
+}])
+reward_credits = 125
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:region_project_in_person")
+
+[sub_resource type="Resource" id="project_railway_3"]
+script = ExtResource("2_def")
+id = "project_railway_3"
+client_key = "region.railway"
+title_key = "order.project_railway_3.title"
+description_key = "order.project_railway_3.desc"
+targets = Array[Dictionary]([{
+"count": 1,
+"item": "bale_copper"
+}, {
+"count": 4,
+"item": "mat_electronic_parts"
+}])
+reward_credits = 100
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:region_project_in_person")
+
 [resource]
 script = ExtResource("1_table")
 max_offered = 3
 max_active = 3
 offer_interval_seconds = 45.0
-orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01"), SubResource("order_pohl_bright_copper_01"), SubResource("order_anon_bright_copper_02"), SubResource("order_kessler_alu_01"), SubResource("order_anon_car_bale_01"), SubResource("order_krull_battery_01"), SubResource("order_anon_shredded_01"), SubResource("order_freight_hartwig_steel"), SubResource("order_freight_lindner_copper"), SubResource("order_freight_ferro_alu"), SubResource("order_freight_holm_wood"), SubResource("order_freight_hartwig_cars"), SubResource("order_freight_nordpark_mixed"), SubResource("story_krull_1"), SubResource("story_krull_2"), SubResource("story_krull_3"), SubResource("story_pohl_1"), SubResource("story_pohl_2"), SubResource("story_pohl_3"), SubResource("story_lotte_1"), SubResource("story_lotte_2"), SubResource("story_lotte_3")])
+orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01"), SubResource("order_pohl_bright_copper_01"), SubResource("order_anon_bright_copper_02"), SubResource("order_kessler_alu_01"), SubResource("order_anon_car_bale_01"), SubResource("order_krull_battery_01"), SubResource("order_anon_shredded_01"), SubResource("order_freight_hartwig_steel"), SubResource("order_freight_lindner_copper"), SubResource("order_freight_ferro_alu"), SubResource("order_freight_holm_wood"), SubResource("order_freight_hartwig_cars"), SubResource("order_freight_nordpark_mixed"), SubResource("story_krull_1"), SubResource("story_krull_2"), SubResource("story_krull_3"), SubResource("story_pohl_1"), SubResource("story_pohl_2"), SubResource("story_pohl_3"), SubResource("story_lotte_1"), SubResource("story_lotte_2"), SubResource("story_lotte_3"), SubResource("project_town_1"), SubResource("project_town_2"), SubResource("project_town_3"), SubResource("project_farm_1"), SubResource("project_farm_2"), SubResource("project_farm_3"), SubResource("project_industry_2"), SubResource("project_industry_3"), SubResource("project_railway_2"), SubResource("project_railway_3")])

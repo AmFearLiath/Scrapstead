@@ -86,3 +86,39 @@ Person auf dem Hof.
 - Der Pritschenwagen fährt geradeaus aus dem Bild; eine eigene Straße gibt es
   vor dem Tor nicht.
 - Steht der Spieler im Torweg, wartet der Fahrer, bis er vorbeikommt.
+
+## Etappe 2: Gemeinschaftsprojekte
+
+Jeder Ort auf Walts Karte hat ein Projekt in drei Abschnitten. Unter der Karte
+steht, was der nächste Abschnitt braucht. **Mitmachen** zahlt den Beitrag und
+startet den Abschnitt. Danach liefert man die Waren an der Theke (ein Auftrag
+ohne Frist, die Mitarbeiter bringen Teile dafür ebenfalls hin) und/oder macht
+Fahrten dorthin. Mehrere Projekte dürfen gleichzeitig laufen, pro Ort immer
+nur ein Abschnitt. Laufende Abschnitte stehen auf dem Notizzettel.
+
+| Ort | Projekt | Abschnitt 1 | Abschnitt 2 | Abschnitt 3 | Danach |
+|---|---|---|---|---|---|
+| Stadt | Kowalskis Werkstatt wiedereröffnen | 100 Cr · 4 Kupferdraht | 150 Cr · 2 Stahlballen · 1 Fahrt | 200 Cr · 3 Elektronik, 1 Messingfigur | größere Ladungen mit mehr Elektronik und Radios; **montags** Kowalskis Kiste (Geräte, Kabel, Elektronik) |
+| Brinkmann-Hof | Brinkmanns Scheune | 100 Cr · 3 Holzbündel | 150 Cr · 8 Schrauben, 1 Stahlballen | 200 Cr · 2 Autobatterien · 1 Fahrt | größere Ladungen mit Batterien und Holz; **donnerstags** eine Fuhre Holz und Eisen |
+| Industriehalle | Die Halle am Fluss räumen | 150 Cr · 2 Fahrten | 250 Cr · 3 Stahlballen | 300 Cr · 2 Kupferballen, 2 blankes Kupfer | größere Ladungen mit Kupfer; **dienstags** Hartwigs Lieferung |
+| Güterbahnhof | Der Bahnhofsvorplatz | 200 Cr · 2 Fahrten | 300 Cr · 3 Stahl-, 2 Holzballen | 400 Cr · 1 Kupferballen, 4 Elektronik | größere Ladungen; der Bahnhofsvorsteher bietet ein eigenes Gleis an (Etappe 3) |
+
+- Die Aufträge zahlen wie jeder Auftrag etwas über dem Warenwert
+  (Balance-Band 1,10–1,40). Der Beitrag ist der eigentliche Preis des Projekts.
+- Ein Abschnitt fertig: Meldung mit einem Satz der Leute vor Ort.
+- Projekt fertig: Story-Flag `region_project_<ort>`, die Karte zeigt einen
+  Ring um den Ort und eine neue Beschreibung, Scrappy macht ein Album-Foto
+  (`project_<ort>`), und die Nachbarn reden darüber (Neuigkeit `project`).
+
+### Technik
+
+- `scripts/world/RegionProjects.gd`: Projekte, Abschnitt je Ort, laufende
+  Abschnitte, Fahrten im Abschnitt; Spielstand-Block `region_projects`.
+- Aufträge `project_<ort>_<n>` in `data/orders/yard_orders.tres` (Kunde
+  `region.<ort>`, nie von selbst angeboten). Nach dem Laden stellt
+  `_restore_project_orders` verlorene Aufträge wieder her.
+- Controller: `start_project`, `_check_project` (nach Auftrag und nach
+  Fahrt), `_project_finished`, `_project_suppliers` (morgens),
+  `get_project_notes`. `Region.improved` vergrößert die Ladungen.
+- Tests: `tests/integration/test_region_projects.gd`. Screenshots 71a–71d.
+

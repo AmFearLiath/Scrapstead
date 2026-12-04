@@ -6,6 +6,7 @@ extends Control
 
 signal closed
 signal send_requested(place: String, driver: String)
+signal project_requested(place: String)
 
 const PAPER := Color(0.957, 0.91, 0.8)
 const PAPER_DARK := Color(0.88, 0.82, 0.68)
@@ -15,11 +16,20 @@ const GOOD := Color(0.29, 0.45, 0.2)
 const ACCENT := Color(0.6, 0.29, 0.13)
 const RIVER := Color(0.45, 0.62, 0.68)
 const ROAD := Color(0.72, 0.6, 0.42)
-const MAP_SIZE := Vector2(600, 470)
+const MAP_SIZE := Vector2(600, 400)
 const PIN_COLOURS: Dictionary = {"town": Color(0.88, 0.66, 0.23), "farm": Color(0.36, 0.54, 0.31),
 	"industry": Color(0.37, 0.49, 0.55), "railway": Color(0.36, 0.27, 0.38)}
 
 var _region: Region
+var _projects: RegionProjects
+## -> bool: an order id was delivered (project stages).
+var order_done: Callable
+## order id -> "4× Copper wire, ..." (set by the scene).
+var order_text: Callable
+var _project_title: Label
+var _project_stage: Label
+var _project_needs: Label
+var _project_button: Button
 var _day: int = 1
 var _catalog: ItemCatalog
 ## [{id, name, ok}] of the staff.
@@ -64,8 +74,8 @@ func _ready() -> void:
 	sheet.anchor_bottom = 0.5
 	sheet.offset_left = -560.0
 	sheet.offset_right = 560.0
-	sheet.offset_top = -320.0
-	sheet.offset_bottom = 320.0
+	sheet.offset_top = -380.0
+	sheet.offset_bottom = 380.0
 	sheet.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	sheet.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(sheet)
@@ -82,11 +92,40 @@ func _ready() -> void:
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 22)
 	rows.add_child(columns)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 10)
+	columns.add_child(left)
 	_map = Control.new()
 	_map.name = "Map"
 	_map.custom_minimum_size = MAP_SIZE
 	_map.draw.connect(_draw_map)
-	columns.add_child(_map)
+	left.add_child(_map)
+	var project_panel := PanelContainer.new()
+	project_panel.name = "Project"
+	var project_paper := StyleBoxFlat.new()
+	project_paper.bg_color = PAPER_DARK
+	project_paper.set_corner_radius_all(4)
+	project_paper.set_content_margin_all(12)
+	project_panel.add_theme_stylebox_override("panel", project_paper)
+	left.add_child(project_panel)
+	var project_rows := VBoxContainer.new()
+	project_rows.add_theme_constant_override("separation", 4)
+	project_panel.add_child(project_rows)
+	_project_title = _label(project_rows, 19, INK)
+	_project_stage = _label(project_rows, 16, INK)
+	_project_stage.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_project_stage.custom_minimum_size = Vector2(MAP_SIZE.x - 24, 0)
+	_project_needs = _label(project_rows, 16, FADED)
+	_project_needs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_project_needs.custom_minimum_size = Vector2(MAP_SIZE.x - 24, 0)
+	_project_button = Button.new()
+	_project_button.name = "ProjectButton"
+	_project_button.focus_mode = Control.FOCUS_NONE
+	_project_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_project_button.pressed.connect(func() -> void:
+		if not _project_button.disabled:
+			project_requested.emit(_place))
+	project_rows.add_child(_project_button)
 	for id: String in Region.PLACES:
 		var pin := Button.new()
 		pin.name = "Pin_" + id
@@ -101,7 +140,7 @@ func _ready() -> void:
 	paper.set_corner_radius_all(4)
 	paper.set_content_margin_all(18)
 	side_panel.add_theme_stylebox_override("panel", paper)
-	side_panel.custom_minimum_size = Vector2(430, MAP_SIZE.y)
+	side_panel.custom_minimum_size = Vector2(430, 0)
 	columns.add_child(side_panel)
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", 10)
@@ -148,8 +187,9 @@ func _label(parent: Control, size_value: int, colour: Color) -> Label:
 
 
 ## `drivers`: [{id, name, ok}] - who could drive right now.
-func open(region: Region, day: int, catalog: ItemCatalog, drivers: Array) -> void:
+func open(region: Region, day: int, catalog: ItemCatalog, drivers: Array, projects: RegionProjects = null) -> void:
 	_region = region
+	_projects = projects
 	_day = day
 	_catalog = catalog
 	_drivers = drivers
@@ -197,6 +237,14 @@ func get_text() -> String:
 	return "\n".join([_title.text, _description.text, _cargo.text, _duration.text, _status.text, _trip.text])
 
 
+func get_project_text() -> String:
+	return "\n".join([_project_title.text, _project_stage.text, _project_needs.text, _project_button.text])
+
+
+func is_project_enabled() -> bool:
+	return _project_button.visible and not _project_button.disabled
+
+
 func is_send_enabled() -> bool:
 	return not _send.disabled
 
@@ -236,7 +284,8 @@ func refresh() -> void:
 		_status.text = ""
 	else:
 		_title.text = tr(Region.get_name_key(_place))
-		_description.text = tr("region.%s.description" % _place)
+		var done: bool = _projects != null and _projects.is_done(_place)
+		_description.text = tr("region.%s.description%s" % [_place, "_done" if done else ""])
 		_cargo.text = tr("ui.region.brings").format({"items": _cargo_names(_place)})
 		_duration.text = tr("ui.region.duration").format({"minutes": roundi(float(place["minutes"]))})
 		if _region.is_ready(_place, _day):
@@ -266,6 +315,7 @@ func refresh() -> void:
 		button.pressed.connect(select_driver.bind(str(entry["id"])))
 		_driver_row.add_child(button)
 	_driver_hint.text = tr("ui.region.who") if not _drivers.is_empty() else tr("ui.region.nobody")
+	_refresh_project(known)
 	var reason: String = _region.check_trip(_place, _day)
 	_send.disabled = not reason.is_empty() or _driver.is_empty()
 	_send.text = tr("ui.region.send").format({"place": tr("region.%s.to" % _place)}) if known \
@@ -280,6 +330,41 @@ func refresh() -> void:
 			"minutes": maxi(10, roundi(_region.get_minutes_left() / 10.0) * 10)})
 	else:
 		_trip.text = tr("ui.region.no_trip")
+
+
+func _refresh_project(known: bool) -> void:
+	_project_title.text = tr("ui.project.heading")
+	_project_button.visible = false
+	_project_needs.text = ""
+	if _projects == null or not known:
+		_project_stage.text = ""
+		return
+	_project_title.text = "%s: %s" % [tr("ui.project.heading"), tr("project.%s.title" % _place)]
+	if _projects.is_done(_place):
+		_project_stage.text = tr("ui.project.done")
+		return
+	var total: int = RegionProjects.stage_count(_place)
+	var number: int = _projects.get_stage(_place) + 1
+	var entry: Dictionary = _projects.current(_place)
+	_project_stage.text = tr("ui.project.stage").format({"n": number, "total": total,
+		"title": tr("project.%s.%d" % [_place, number])})
+	var needs: PackedStringArray = []
+	var order_id: String = str(entry["order"])
+	if not order_id.is_empty():
+		var items: String = str(order_text.call(order_id)) if order_text.is_valid() else order_id
+		var delivered: bool = order_done.is_valid() and bool(order_done.call(order_id))
+		needs.append(("✓ " if delivered else "") + tr("ui.project.needs_order").format({"items": items}))
+	if int(entry["trips"]) > 0:
+		needs.append(tr("ui.project.needs_trips").format({"done": _projects.get_trips(_place),
+			"total": int(entry["trips"])}))
+	if _projects.is_active(_place):
+		needs.append(tr("ui.project.running"))
+	else:
+		needs.insert(0, tr("ui.project.needs_credits").format({"credits": int(entry["credits"])}))
+		_project_button.visible = true
+		_project_button.disabled = false
+		_project_button.text = tr("ui.project.start").format({"credits": int(entry["credits"])})
+	_project_needs.text = "\n".join(needs)
 
 
 ## A place's spot on the map (local to the map control).
@@ -323,6 +408,8 @@ func _draw_map() -> void:
 		_map.draw_dashed_line(yard, target, ROAD if known else Color(ROAD, 0.4), 4.0, 12.0)
 		_map.draw_circle(target, 9.0, PIN_COLOURS.get(id, INK) if known else FADED)
 		_map.draw_circle(target, 9.0, INK, false, 2.0)
+		if _projects != null and _projects.is_done(id):
+			_map.draw_circle(target, 15.0, Color(0.85, 0.66, 0.23), false, 3.0)
 	if _region != null and _region.is_away():
 		var place_at: Vector2 = place_point(_region.get_trip_place())
 		var total: float = float(_region.trip.get("total", 1.0))
