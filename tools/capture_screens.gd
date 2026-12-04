@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -63,6 +63,8 @@ func _run() -> void:
 			await _neighbor_shots(scene, scene.get_node("Player"))
 		elif _only == "stories":
 			await _story_shots(scene, scene.get_node("Player"))
+		elif _only == "region":
+			await _region_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1283,6 +1285,53 @@ func _story_shots(scene: Node, player: Node3D) -> void:
 	scene.open_album(scene.album.size() - 1)
 	await _wait_for(func() -> bool: return false, 1.0)
 	await _shot("69e_album_benno")
+
+
+## The region (docs/region.md): pickup and map at the gate, the map, a driver
+## on the way, the load on the pallet.
+func _region_shots(scene: Node, player: Node3D) -> void:
+	var clock: YardClock = scene.clock
+	clock.speed = 0.0
+	clock.set_time(10.0, 4)
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	scene._story.set_flag("business_level_1")
+	scene._story.set_flag("business_level_2")
+	scene.get_wallet().credit(1300, "capture-region", "test")
+	scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
+	scene.get_upgrades().purchase("pickup_truck", scene.get_wallet())
+	scene.neighbors.visits = []
+	var juri: YardWorker = scene.get_worker()
+	juri._presence = YardWorker.Presence.AVAILABLE
+	juri.hire()
+	juri._search_stashes = false
+	player.place(Vector3(10.5, 0.1, -3.0), PI * 0.8)
+	await _wait_for(func() -> bool: return false, 1.5)
+	await _shot("70a_pickup_and_map_at_the_gate")
+	scene.open_region_map()
+	scene.region_panel.select_place("farm")
+	await _wait_for(func() -> bool: return false, 0.8)
+	await _shot("70b_walts_map")
+	scene.region_panel.close()
+	scene.send_trip("farm", "juri")
+	await _wait_for(func() -> bool: return juri.global_position.z > 1.5, 20.0)
+	await _shot("70c_juri_walks_to_the_pickup")
+	await _wait_for(func() -> bool: return scene.region.is_away(), 20.0)
+	clock.speed = 1.0
+	await _wait_for(func() -> bool: return false, 1.2)
+	await _shot("70d_off_to_the_farm")
+	scene.region.reveal("industry")
+	scene.open_region_map()
+	scene.region_panel.select_place("industry")
+	await _wait_for(func() -> bool: return false, 0.8)
+	await _shot("70e_map_trip_running")
+	scene.region_panel.close()
+	scene.region.trip["left"] = 2.0
+	await _wait_for(func() -> bool: return not scene.region.has_trip(), 20.0)
+	clock.speed = 0.0
+	var pallet: Node3D = scene.get_deliveries()
+	player.place(pallet.global_position + Vector3(1.2, 0.1, -1.4), PI * 0.75)
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("70f_back_with_a_load")
 
 
 ## Scrappy's photo album (docs/photo-album.md): real photos of a few moments,

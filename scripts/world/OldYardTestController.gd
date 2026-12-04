@@ -129,6 +129,8 @@ func _ready() -> void:
 	album.apply_save_state(saved_album if typeof(saved_album) == TYPE_DICTIONARY else {})
 	var saved_neighbors: Variant = state.get("neighbors", {})
 	neighbors.apply_save_state(saved_neighbors if typeof(saved_neighbors) == TYPE_DICTIONARY else {})
+	var saved_region: Variant = state.get("region", {})
+	region.apply_save_state(saved_region if typeof(saved_region) == TYPE_DICTIONARY else {})
 	MarketPrices.current = market
 	# Delivered items exist only at runtime; recreate them before their states.
 	_setup_deliveries(state.get("deliveries", {}))
@@ -295,6 +297,7 @@ func create_snapshot() -> Dictionary:
 		"week": week.get_save_state(),
 		"album": album.get_save_state(),
 		"neighbors": neighbors.get_save_state(),
+		"region": region.get_save_state(),
 	}
 
 
@@ -498,6 +501,8 @@ func _on_interaction_finished(target_id: String, result: Dictionary) -> void:
 				_open_modal()
 				_sound("paper")
 				intake_panel.open(data["intake"])
+		"region":
+			open_region_map()
 		"scrappy":
 			if scrappy_panel != null and scrappy != null:
 				_open_modal()
@@ -1254,6 +1259,7 @@ func _setup_day() -> void:
 	_setup_week()
 	_setup_album()
 	_setup_neighbors()
+	_setup_region()
 	_refresh_clock_hud()
 
 
@@ -1611,6 +1617,8 @@ func _on_visitor_arrived(guest: NeighborVisitor) -> void:
 		neighbor_say("story.%s.%d.hint" % [id, neighbors.stories.get_chapter(id) + 1])
 		guest.extend_stay(90.0)
 		return
+	if _region_tip(guest):
+		return
 	var event: String = neighbors.take_news(id, clock.day) if neighbors.get_level(id) >= 1 else ""
 	if not event.is_empty():
 		neighbor_say("neighbor.%s.news.%s" % [id, event])
@@ -1858,6 +1866,276 @@ func get_story_notes() -> PackedStringArray:
 		if definition != null:
 			lines.append(tr("story.note").format({"name": tr(Neighbors.get_name_key(id)),
 				"title": tr(definition.title_key)}))
+	return lines
+
+
+# --- The region and salvage trips (docs/region.md) ----------------------------------
+
+const PICKUP_WARE := "pickup_truck"
+const PICKUP_MODEL := "res://assets/models/pickup_truck.glb"
+const REGION_BOARD_MODEL := "res://assets/models/region_board.glb"
+## The pickup parks outside the gate, the map board stands beside it.
+const PICKUP_AT := Vector3(12.8, 0.0, 3.8)
+const REGION_BOARD_AT := Vector3(15.3, 0.0, 2.4)
+## On the road: where the pickup is out of sight.
+const PICKUP_ROAD_END := Vector3(12.8, 0.0, 40.0)
+const PICKUP_DRIVE_SPEED := 5.0
+## Way to the pickup: through the gate (via the yard's paths), then to its door.
+const PICKUP_ROUTE: Array[Vector3] = [Vector3(8.0, 0.0, -1.6), Vector3(8.4, 0.0, 2.4), Vector3(11.5, 0.0, 4.3)]
+var region := Region.new()
+var region_panel: RegionMapPanel
+var pickup: Node3D
+var region_board: RegionBoard
+## Real seconds of the pickup's drive out / in (presentation).
+var _pickup_drive: float = 0.0
+var _pickup_leaving: bool = false
+
+
+func _setup_region() -> void:
+	region_panel = RegionMapPanel.new()
+	region_panel.name = "RegionMapPanel"
+	var layer: Node = catalog_panel.get_parent() if catalog_panel != null else economy_hud.get_parent()
+	layer.add_child(region_panel)
+	region_panel.closed.connect(_close_modal)
+	region_panel.send_requested.connect(func(place: String, driver: String) -> void:
+		var result: Dictionary = send_trip(place, driver)
+		_show_result(result)
+		if result.get("success", false):
+			_sound("van_horn", -10.0)
+			region_panel.close()
+		else:
+			_sound("nope", -4.0))
+	_upgrades.upgrade_purchased.connect(func(definition: UpgradeDefinition) -> void:
+		if definition.id == PICKUP_WARE:
+			_sync_region_props())
+	_sync_region_props()
+	_resume_trip()
+	if story_director != null:
+		var before: Callable = story_director.extra_notes_provider
+		story_director.extra_notes_provider = func() -> PackedStringArray:
+			var lines: PackedStringArray = before.call() if before.is_valid() else PackedStringArray()
+			lines.append_array(get_region_notes())
+			return lines
+
+
+func owns_pickup() -> bool:
+	return _upgrades != null and _upgrades.is_owned(PICKUP_WARE)
+
+
+## Pickup and map board appear once the pickup is bought.
+func _sync_region_props() -> void:
+	if pickup != null or not owns_pickup():
+		return
+	pickup = StaticBody3D.new()
+	pickup.name = "PickupTruck"
+	(pickup as StaticBody3D).collision_layer = 1
+	(pickup as StaticBody3D).collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.9, 1.6, 4.6)
+	shape.shape = box
+	shape.position = Vector3(0, 0.8, 0)
+	pickup.add_child(shape)
+	var model_scene: PackedScene = load(PICKUP_MODEL) as PackedScene
+	if model_scene != null:
+		var model: Node3D = model_scene.instantiate() as Node3D
+		model.name = "Model"
+		pickup.add_child(model)
+	add_child(pickup)
+	_park_pickup()
+	region_board = RegionBoard.new()
+	region_board.name = "RegionBoard"
+	region_board.object_id = "region_board"
+	region_board.name_key = "ui.region.board"
+	region_board.description_key = "ui.region.board_description"
+	region_board.collision_layer = 4 | 1
+	region_board.collision_mask = 0
+	region_board.status_provider = get_pickup_status
+	var board_shape := CollisionShape3D.new()
+	var board_box := BoxShape3D.new()
+	board_box.size = Vector3(1.8, 1.9, 0.3)
+	board_shape.shape = board_box
+	board_shape.position = Vector3(0, 0.95, 0)
+	region_board.add_child(board_shape)
+	var board_scene: PackedScene = load(REGION_BOARD_MODEL) as PackedScene
+	if board_scene != null:
+		region_board.add_child(board_scene.instantiate())
+	var point := Marker3D.new()
+	point.name = "InteractionPoint"
+	point.position = Vector3(0, 0, 0.8)
+	region_board.add_child(point)
+	add_child(region_board)
+	region_board.global_position = REGION_BOARD_AT
+
+
+func _park_pickup() -> void:
+	if pickup == null:
+		return
+	pickup.global_position = PICKUP_AT
+	pickup.rotation = Vector3.ZERO
+	pickup.visible = true
+	(pickup as StaticBody3D).collision_layer = 1
+
+
+## One line for the board's prompt.
+func get_pickup_status() -> String:
+	if not region.has_trip():
+		return tr("ui.region.pickup_ready")
+	var member: YardWorker = _staff_by_id(region.get_trip_driver())
+	var driver_name: String = member.get_display_name() if member != null else ""
+	var key: String = "ui.region.trip_away" if region.is_away() else "ui.region.trip_boarding"
+	return tr(key).format({"name": driver_name, "place": tr("region.%s.to" % region.get_trip_place()),
+		"minutes": maxi(10, roundi(region.get_minutes_left() / 10.0) * 10)})
+
+
+func _staff_by_id(id: String) -> YardWorker:
+	for member: YardWorker in get_staff():
+		if member.profile != null and member.profile.id == id:
+			return member
+	return null
+
+
+## [{id, name, ok}] of the hired staff for the map.
+func get_trip_drivers() -> Array:
+	var drivers: Array = []
+	for member: YardWorker in get_staff():
+		if member.profile != null and member.is_hired():
+			drivers.append({"id": member.profile.id, "name": member.get_display_name(),
+				"ok": member.can_go_on_trip() and not region.has_trip()})
+	return drivers
+
+
+func open_region_map() -> void:
+	if region_panel == null or region_panel.visible:
+		return
+	_open_modal()
+	_sound("paper")
+	region_panel.open(region, clock.day, item_catalog, get_trip_drivers())
+
+
+## Sends `driver` to `place` with the pickup.
+func send_trip(place: String, driver: String) -> Dictionary:
+	if not owns_pickup():
+		return Interactable.make_result(false, "ui.region.no_pickup")
+	var reason: String = region.check_trip(place, clock.day)
+	if not reason.is_empty():
+		return Interactable.make_result(false, reason, {"day": region.get_ready_day(place)})
+	var member: YardWorker = _staff_by_id(driver)
+	if member == null or not member.can_go_on_trip():
+		return Interactable.make_result(false, "ui.region.driver_busy")
+	region.plan_trip(place, driver, clock.day)
+	member.go_on_trip(PICKUP_ROUTE)
+	return Interactable.make_result(true, "ui.region.sent", {"name": member.get_display_name(),
+		"place": tr("region.%s.to" % place)})
+
+
+## After loading: the driver walks to the pickup again or is still away.
+func _resume_trip() -> void:
+	if not region.has_trip():
+		return
+	var member: YardWorker = _staff_by_id(region.get_trip_driver())
+	if member == null or not member.is_hired() or not owns_pickup():
+		region.cancel()
+		return
+	if region.is_away():
+		member.start_trip()
+		if pickup != null:
+			pickup.visible = false
+			(pickup as StaticBody3D).collision_layer = 0
+	else:
+		member.go_on_trip(PICKUP_ROUTE)
+
+
+func _connect_trip_driver(member: YardWorker) -> void:
+	member.trip_boarded.connect(func() -> void:
+		if region.has_trip() and not region.is_away() and member.profile != null \
+				and member.profile.id == region.get_trip_driver():
+			region.depart()
+			_pickup_leaving = true
+			_pickup_drive = 0.0
+			_sound("van_horn", -10.0)
+		else:
+			member.end_trip(PICKUP_ROUTE[0]))
+
+
+func _update_region(delta: float) -> void:
+	if not region.has_trip():
+		return
+	var member: YardWorker = _staff_by_id(region.get_trip_driver())
+	if member == null or not member.is_hired():
+		region.cancel()
+		_park_pickup()
+		return
+	if not region.is_away():
+		return
+	_animate_pickup(delta)
+	if region.advance(delta * clock.speed * clock.get_rate()):
+		_trip_back()
+
+
+## Drives out of sight down the road; comes back for the last stretch.
+func _animate_pickup(delta: float) -> void:
+	if pickup == null:
+		return
+	var distance: float = PICKUP_AT.distance_to(PICKUP_ROAD_END)
+	var drive_minutes: float = distance / PICKUP_DRIVE_SPEED * clock.get_rate()
+	(pickup as StaticBody3D).collision_layer = 0
+	if _pickup_leaving:
+		_pickup_drive += delta * clock.speed
+		var weight: float = clampf(_pickup_drive * PICKUP_DRIVE_SPEED / distance, 0.0, 1.0)
+		pickup.global_position = PICKUP_AT.lerp(PICKUP_ROAD_END, weight)
+		pickup.rotation.y = 0.0
+		pickup.visible = weight < 1.0
+		if weight >= 1.0:
+			_pickup_leaving = false
+		return
+	var left: float = region.get_minutes_left()
+	if left > drive_minutes:
+		pickup.visible = false
+		return
+	var back: float = clampf(left / maxf(drive_minutes, 0.01), 0.0, 1.0)
+	pickup.visible = true
+	pickup.global_position = PICKUP_AT.lerp(PICKUP_ROAD_END, back)
+	pickup.rotation.y = PI
+
+
+## The pickup is back: the load goes onto the pallet, the driver back to work.
+func _trip_back() -> Dictionary:
+	var done: Dictionary = region.finish(clock.day)
+	if done.is_empty():
+		return done
+	_park_pickup()
+	_pickup_leaving = false
+	var member: YardWorker = _staff_by_id(str(done["driver"]))
+	if member != null:
+		member.end_trip(PICKUP_ROUTE[0])
+	var cargo: PackedStringArray = done["cargo"]
+	if deliveries != null and not cargo.is_empty():
+		deliveries.deliver_items(cargo, {"region": done["place"]})
+	feedback_toast.show_message(tr("ui.region.back").format({
+		"name": member.get_display_name() if member != null else "",
+		"place": tr("region.%s.from" % str(done["place"])), "count": cargo.size()}))
+	_sound("van_horn", -8.0)
+	if story_director != null:
+		story_director.refresh_notes()
+	return done
+
+
+## A neighbour tells about a place on the map (once the pickup is there).
+func _region_tip(guest: NeighborVisitor) -> bool:
+	var place: String = Region.tip_of(guest.id)
+	if place.is_empty() or region.is_known(place) or not owns_pickup() or neighbors.get_level(guest.id) < 1:
+		return false
+	region.reveal(place)
+	neighbor_say("neighbor.%s.region_tip" % guest.id)
+	feedback_toast.show_message(tr("ui.region.revealed").format({"place": tr(Region.get_name_key(place))}))
+	return true
+
+
+func get_region_notes() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if owns_pickup() and region.trips_done == 0 and not region.has_trip():
+		lines.append(tr("ui.region.note_first"))
 	return lines
 
 
@@ -2525,6 +2803,7 @@ func _scrappy_part_condition(condition: String) -> bool:
 
 func _process(delta: float) -> void:
 	_update_day(delta)
+	_update_region(delta)
 	_update_scrappy_days(delta)
 	_update_walt_legacy(delta)
 	_parts_check_timer -= delta
@@ -2801,6 +3080,7 @@ func _setup_worker(saved: Dictionary, saved2: Dictionary = {}, saved3: Dictionar
 func _setup_one_worker(member: YardWorker, saved: Dictionary) -> void:
 	member.claims = _work_claims
 	member.setup(_wallet, _objects, deliveries)
+	_connect_trip_driver(member)
 	member.stashes = yard_stashes
 	member.orders = yard_orders
 	member.rest_provider = _bench_rest_spot

@@ -29,11 +29,13 @@ signal dismantled(input: ScrapItem, outputs: Array)
 signal fed_machine(machine: Node3D, count: int)
 ## A one-liner (localization key) for his speech bubble.
 signal remark(line_key: String)
+## He reached the pickup and is off on a salvage trip (docs/region.md).
+signal trip_boarded
 
 enum Presence { ABSENT, AVAILABLE, HIRED }
 enum Task { IDLE, TO_ITEM, PICKING, TO_COUNTER, SELLING, TO_REST, TO_STATION, DISMANTLING, TO_TOOL, TO_TOOL_RETURN,
 	PRYING, HOISTING, TO_MACHINE, FEEDING, TO_STASH, SEARCHING, TO_STORAGE, STORING, TAKING, TO_WRECK, STRIPPING,
-	TO_DOCK, LOADING, DRIVING, TO_BIN, DUMPING }
+	TO_DOCK, LOADING, DRIVING, TO_BIN, DUMPING, TO_VEHICLE }
 
 ## Tools he can fetch: the handcart (pushed), the crowbar and the hoist (in hand).
 const TOOL_CART := "cart"
@@ -146,6 +148,11 @@ var docks_provider: Callable
 var _dock_target: LoadingDock
 var _driving: bool = false
 var _bay_target: WreckBay
+## Salvage trips (docs/region.md): the way to the pickup (first point via the
+## yard's paths, the rest walked straight; empty: no trip planned) and whether
+## he is out in the region right now.
+var _trip_route: Array[Vector3] = []
+var _on_trip: bool = false
 ## Callable() -> Array of CollectionBin; set by the scene (docs/collection-bin.md).
 var bins_provider: Callable
 var _bin_target: CollectionBin
@@ -428,6 +435,8 @@ func hire() -> Dictionary:
 func toggle_pause() -> Dictionary:
 	if _presence != Presence.HIRED:
 		return Interactable.make_result(false, "ui.interaction.unavailable")
+	if is_on_trip():
+		return Interactable.make_result(false, "ui.staff.on_trip", {"name": get_display_name()})
 	_paused = not _paused
 	_path.clear()
 	_blocked = false
@@ -451,6 +460,8 @@ func dismiss() -> Dictionary:
 		claims.release_all(self, "wreck:")
 	if _presence != Presence.HIRED:
 		return Interactable.make_result(false, "ui.interaction.unavailable")
+	if is_on_trip():
+		return Interactable.make_result(false, "ui.staff.on_trip", {"name": get_display_name()})
 	_return_carried_items()
 	_set_tool("")
 	_paused = false
@@ -554,10 +565,11 @@ func _physics_process(delta: float) -> void:
 		_last_task = _task
 		_refresh_label()
 	var target_velocity := Vector3.ZERO
-	if _task == Task.TO_REST and _presence == Presence.HIRED and not _paused and (_find_item() != null or _has_drive_job()):
+	if _task == Task.TO_REST and _presence == Presence.HIRED and not _paused and (_find_item() != null or _has_drive_job()
+			or not _trip_route.is_empty()):
 		_next_task()
 	match _task:
-		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE, 				Task.TO_STASH, Task.TO_STORAGE, Task.TO_WRECK, Task.TO_DOCK, Task.TO_BIN:
+		Task.TO_ITEM, Task.TO_COUNTER, Task.TO_REST, Task.TO_STATION, Task.TO_TOOL, Task.TO_TOOL_RETURN, Task.TO_MACHINE, 				Task.TO_STASH, Task.TO_STORAGE, Task.TO_WRECK, Task.TO_DOCK, Task.TO_BIN, Task.TO_VEHICLE:
 			target_velocity = _follow_path(delta)
 			if _path.is_empty():
 				_arrived()
@@ -608,7 +620,9 @@ func _physics_process(delta: float) -> void:
 				else:
 					_next_task()
 		Task.DRIVING:
-			if _dock_target == null or not is_instance_valid(_dock_target) or not _dock_target.is_truck_away():
+			if _on_trip:
+				pass
+			elif _dock_target == null or not is_instance_valid(_dock_target) or not _dock_target.is_truck_away():
 				_stop_driving()
 		Task.IDLE:
 			_idle(delta)
@@ -652,9 +666,23 @@ func _next_task() -> void:
 	if _presence == Presence.AVAILABLE:
 		_walk_to(_marker_position(wait_spot), Task.TO_REST)
 		return
+	if _on_trip:
+		_task = Task.DRIVING
+		return
 	if _presence != Presence.HIRED or _paused:
 		# Paused on the road: the trip still ends at home.
 		_task = Task.DRIVING if _driving else Task.IDLE
+		return
+	if not _trip_route.is_empty() and _carrying.is_empty() and not _driving:
+		# Hands free first, tools back to the shed, then off to the pickup.
+		if _tool != "":
+			_go_return_tool()
+			return
+		_set_missing_tool("")
+		_arrive_distance = 0.4
+		_path = _path_to(_trip_route[0])
+		_path.append_array(_trip_route.slice(1))
+		_task = Task.TO_VEHICLE
 		return
 	if profile.focus == "freight" and _go_drive():
 		return
@@ -848,6 +876,12 @@ func _arrived() -> void:
 				_task = Task.LOADING
 				_face_point(_dock_target.global_position)
 				_say("loads")
+			else:
+				_next_task()
+		Task.TO_VEHICLE:
+			if not _trip_route.is_empty():
+				start_trip()
+				trip_boarded.emit()
 			else:
 				_next_task()
 		Task.TO_TOOL:
@@ -1327,7 +1361,7 @@ func _idle(delta: float) -> void:
 	if _presence != Presence.HIRED:
 		return
 	if not _paused:
-		if _find_item() != null or _find_stash() != null or _has_drive_job():
+		if _find_item() != null or _find_stash() != null or _has_drive_job() or not _trip_route.is_empty():
 			_next_task()
 			return
 	_idle_timer += delta
@@ -1587,6 +1621,68 @@ func _stop_driving() -> void:
 	_next_task()
 
 
+# --- Salvage trips (docs/region.md) -----------------------------------------------
+
+## Can he be sent on a salvage trip right now?
+func can_go_on_trip() -> bool:
+	return _presence == Presence.HIRED and not _paused and not _driving and not is_on_trip()
+
+
+func is_on_trip() -> bool:
+	return _on_trip or not _trip_route.is_empty()
+
+
+## Whether he is out in the region (not only on his way to the pickup).
+func is_away_on_trip() -> bool:
+	return _on_trip
+
+
+## Plans a trip: he finishes what is in his hands and walks along `route`
+## (the first point through the yard, then straight on) to the pickup.
+func go_on_trip(route: Array[Vector3]) -> void:
+	if route.is_empty():
+		return
+	_trip_route = route.duplicate()
+	if _task in [Task.IDLE, Task.TO_REST]:
+		_next_task()
+
+
+## The trip is called off before he left.
+func cancel_trip() -> void:
+	if _on_trip or _trip_route.is_empty():
+		return
+	_trip_route.clear()
+	if _task == Task.TO_VEHICLE:
+		_next_task()
+
+
+## In the pickup and off (also after loading a save with the trip under way).
+func start_trip() -> void:
+	_trip_route.clear()
+	_on_trip = true
+	_task = Task.DRIVING
+	_path.clear()
+	velocity = Vector3.ZERO
+	if claims != null:
+		claims.release_all(self, "item:")
+		claims.release_all(self, "stash:")
+		claims.release_all(self, "storage:")
+		claims.release_all(self, "wreck:")
+	_apply_presence()
+
+
+## Back from the trip at `at`; work goes on.
+func end_trip(at: Vector3) -> void:
+	_trip_route.clear()
+	if not _on_trip:
+		return
+	_on_trip = false
+	global_position = at
+	reset_physics_interpolation()
+	_apply_presence()
+	_next_task()
+
+
 func _face_point(point: Vector3) -> void:
 	var flat := Vector3(point.x - global_position.x, 0.0, point.z - global_position.z)
 	if flat.length() > 0.05:
@@ -1820,10 +1916,10 @@ func _set_presence(presence: Presence) -> void:
 
 
 func _apply_presence() -> void:
-	visible = _presence != Presence.ABSENT and not _driving
+	visible = _presence != Presence.ABSENT and not _driving and not _on_trip
 	var talk: CollisionObject3D = get_node_or_null("Talk") as CollisionObject3D
 	if talk != null:
-		talk.collision_layer = 0 if _presence == Presence.ABSENT or _driving else 4
+		talk.collision_layer = 0 if _presence == Presence.ABSENT or _driving or _on_trip else 4
 		(talk as Interactable).interaction_state_changed.emit(talk)
 	_update_status()
 	_refresh_label()
@@ -1909,7 +2005,9 @@ func _get_activity_description() -> String:
 		Task.LOADING:
 			return tr("ui.staff.activity.loading")
 		Task.DRIVING:
-			return tr("ui.staff.activity.driving")
+			return tr("ui.staff.activity.on_trip" if _on_trip else "ui.staff.activity.driving")
+		Task.TO_VEHICLE:
+			return tr("ui.staff.activity.to_vehicle")
 		_:
 			return tr("ui.staff.status." + _status)
 

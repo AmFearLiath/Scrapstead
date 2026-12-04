@@ -149,6 +149,7 @@ docs/          Konzept, Spezifikationen, Decision Log, Abnahme
 - [Standard für Lokalisierung und Internationalisierung](docs/localization.md)
 - [Spezifikation des Begleiters Scrappy](docs/scrappy-companion.md)
 - [Anlieferungen der Nachbarn (Nachschub)](docs/deliveries.md)
+- [Region, Bergungsfahrten und Gleisanschluss](docs/region.md)
 - [Erster Mitarbeiter (P3a)](docs/first-employee.md)
 - [Erste Maschine (P3b)](docs/first-machine.md)
 - [Vertical Slice (P4)](docs/p4-vertical-slice.md) · [Playtest-Leitfaden](docs/playtest-guide.md)

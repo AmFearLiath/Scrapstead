@@ -1962,3 +1962,56 @@ ui.neighbor.tip,{name} adds a tip: +{credits} Cr,{name} legt Trinkgeld drauf: +{
 ui.neighbor.extra,{name} put something extra on top: {item},{name} hat noch etwas dazugelegt: {item}
 ui.ledger.neighbor_tip,Tip from a neighbour,Trinkgeld von Nachbarn
 story.note,{name} waits for: {title},{name} wartet auf: {title}
+upgrade.pickup_truck.name,Pickup,Pritschenwagen
+upgrade.pickup_truck.description,"Kowalski's old pickup, rust-red with a yellow door. Parks outside the gate; Walt's map of the valley comes with it.","Kowalskis alter Pritschenwagen, rostrot mit gelber Tür. Parkt vor dem Tor, dazu gibt es Walts Karte vom Tal."
+upgrade.pickup_truck.effect,Salvage trips: send your staff out into the region for loads,"Bergungsfahrten: Schick deine Leute in die Region, sie bringen Ladungen mit"
+ui.action.region_map,Look at the map,Karte ansehen
+ui.region.board,Walt's map,Walts Landkarte
+ui.region.board_description,Walt's hand-drawn map of the valley. A pin for every place worth a trip.,"Walts handgezeichnete Karte vom Tal. Eine Nadel für jeden Ort, der eine Fahrt lohnt."
+ui.region.title,Walt's map of the valley,Walts Karte vom Tal
+ui.region.close,Close,Schließen
+ui.region.yard,Yard,Hof
+region.town,Town,Stadt
+region.farm,Brinkmann's farm,Brinkmann-Hof
+region.industry,Factory hall,Industriehalle
+region.railway,Freight yard,Güterbahnhof
+region.town.to,into town,in die Stadt
+region.farm.to,to Brinkmann's farm,zum Brinkmann-Hof
+region.industry.to,to the factory hall,zur Industriehalle
+region.railway.to,to the freight yard,zum Güterbahnhof
+region.town.from,from town,aus der Stadt
+region.farm.from,from Brinkmann's farm,vom Brinkmann-Hof
+region.industry.from,from the factory hall,von der Industriehalle
+region.railway.from,from the freight yard,vom Güterbahnhof
+region.town.description,"Main Street and its back yards. People put out broken devices and old cans, and the second-hand shop gives away what it can't sell.","Die Hauptstraße und ihre Hinterhöfe. Die Leute stellen kaputte Geräte und alte Dosen raus, und der Trödelladen gibt ab, was er nicht verkauft."
+region.farm.description,"Old Brinkmann is clearing out his barn bit by bit: wood offcuts, rusty bolts, sometimes a tractor battery.","Der alte Brinkmann räumt nach und nach seine Scheune aus: Holzreste, rostige Schrauben, manchmal eine Traktorbatterie."
+region.industry.description,"Hartwig's old factory hall by the river. Copper pipes, cable, now and then a whole steel beam. Further out, so the trip takes longer.","Hartwigs alte Industriehalle am Fluss. Kupferrohre, Kabel, ab und zu ein ganzer Stahlträger. Weiter draußen, die Fahrt dauert länger."
+region.railway.description,Sidings full of forgotten iron and the old goods shed. The longest trip - and sometimes a sealed crate nobody ever collected.,"Abstellgleise voller vergessenem Eisen und der alte Güterschuppen. Die längste Fahrt – und manchmal eine verschlossene Kiste, die nie jemand abgeholt hat."
+ui.region.brings,Usually brings: {items},Bringt meist: {items}
+ui.region.duration,There and back: about {minutes} min,Hin und zurück: etwa {minutes} Min.
+ui.region.ready,Worth a trip today.,Heute lohnt sich eine Fahrt.
+ui.region.cleared_until,Cleared out - worth it again on day {day}.,Abgeräumt – ab Tag {day} lohnt es sich wieder.
+ui.region.cleared,Cleared out - worth it again on day {day}.,Abgeräumt – ab Tag {day} lohnt es sich wieder.
+ui.region.busy,The pickup is already out.,Der Pritschenwagen ist schon unterwegs.
+ui.region.unknown_place,Nobody has told you about this place yet.,Von diesem Ort hat dir noch niemand erzählt.
+ui.region.unknown_title,An empty pin,Eine leere Nadel
+ui.region.unknown_hint,Walt marked something here but didn't write it down. Maybe one of the neighbours knows more.,"Walt hat hier etwas markiert, aber nichts dazugeschrieben. Vielleicht weiß einer der Nachbarn mehr."
+ui.region.who,Who drives?,Wer fährt?
+ui.region.nobody,Nobody on the staff yet - hire someone first.,Noch niemand angestellt – erst jemanden einstellen.
+ui.region.send,Go {place}!,"Los, {place}!"
+ui.region.send_unknown,Unknown place,Unbekannter Ort
+ui.region.trip_boarding,{name} is heading for the pickup ({place}).,{name} geht zum Pritschenwagen ({place}).
+ui.region.trip_away,"{name} is on the way {place}, back in about {minutes} min.","{name} ist unterwegs {place}, zurück in etwa {minutes} Min."
+ui.region.no_trip,The pickup is parked at the gate.,Der Pritschenwagen steht am Tor.
+ui.region.pickup_ready,Pickup ready,Pritschenwagen bereit
+ui.region.no_pickup,There is no pickup yet.,Noch kein Pritschenwagen da.
+ui.region.driver_busy,This person can't leave right now.,Diese Person kann gerade nicht weg.
+ui.region.sent,{name} is off {place}.,{name} fährt {place}.
+ui.region.back,{name} is back {place}: {count} pieces on the pallet.,{name} ist {place} zurück: {count} Teile auf der Palette.
+ui.region.revealed,New on Walt's map: {place},Neu auf Walts Karte: {place}
+ui.region.note_first,Send someone out with the pickup (Walt's map at the gate).,Schick jemanden mit dem Pritschenwagen los (Walts Karte am Tor).
+ui.staff.on_trip,{name} is out with the pickup.,{name} ist mit dem Pritschenwagen unterwegs.
+ui.staff.activity.on_trip,out in the region,unterwegs in der Region
+ui.staff.activity.to_vehicle,to the pickup,zum Pritschenwagen
+neighbor.krull.region_tip,The old hall by the river? Empty for years. Nobody minds if you take what's lying around. I'll mark it on your map.,"Die alte Halle am Fluss? Steht seit Jahren leer. Da stört's keinen, wenn du mitnimmst, was rumliegt. Ich zeichne sie dir ein."
+neighbor.pohl.region_tip,My Herbert worked at the freight yard for thirty years. So much iron still lying by the sidings. Do drive over.,Mein Herbert war dreißig Jahre am Güterbahnhof. Da liegt noch so viel Eisen an den Abstellgleisen. Fahr doch mal hin.
