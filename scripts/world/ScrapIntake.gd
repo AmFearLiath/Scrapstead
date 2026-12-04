@@ -84,6 +84,10 @@ func _process(delta: float) -> void:
 
 
 ## A seller arrives now (also used by tests and the screenshot tour).
+## Seller id -> factor on the price (neighbours who know you well, docs/neighbors.md).
+var price_factor: Callable
+
+
 func make_offer(seller_id: String = "") -> Dictionary:
 	if table == null or table.sellers.is_empty():
 		return {}
@@ -101,6 +105,8 @@ func make_offer(seller_id: String = "") -> Dictionary:
 	items.sort()
 	var value: int = _direct_value(items)
 	var share: float = rng.randf_range(float(seller["price_min"]), float(seller["price_max"]))
+	if price_factor.is_valid():
+		share *= float(price_factor.call(str(seller["id"])))
 	var notes: Array = seller["notes"]
 	_offer = {"seller": str(seller["id"]), "name": str(seller["name"]),
 		"note": str(notes[rng.randi_range(0, notes.size() - 1)]), "items": items, "value": value,

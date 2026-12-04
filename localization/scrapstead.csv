@@ -1940,3 +1940,25 @@ ui.ledger.repair,Benno's repairs,Bennos Reparaturen
 album.caption.story_krull,Benno's workshop is open again. He let me hold the torch.,Bennos Werkstatt ist wieder offen. Ich durfte die Lampe halten.
 album.caption.story_pohl,Plum cake for everyone. I got the crumbs. Best crumbs ever.,Zwetschgenkuchen für alle. Ich hab die Krümel gekriegt. Beste Krümel.
 album.caption.story_lotte,My business partner. Seventy-thirty. For her.,Meine Geschäftspartnerin. Siebzig-dreißig. Für sie.
+neighbor.krull.news.record,Heard you had a record day. Walt's best was a Tuesday in '88. Don't tell anyone I told you.,"Hab gehört, du hattest einen Rekordtag. Walts bester war ein Dienstag '88. Sag keinem, dass ich's dir erzählt hab."
+neighbor.krull.news.walt_machine,You got Walt's machine running. I heard it from my garage. Had to sit down for a moment.,Du hast Walts Maschine zum Laufen gebracht. Hab sie bis in meine Werkstatt gehört. Musste mich kurz hinsetzen.
+neighbor.krull.news.storm,That storm. My garage door rattled all night. Your yard still standing? Good.,Das Gewitter. Mein Garagentor hat die ganze Nacht geklappert. Dein Hof steht noch? Gut.
+neighbor.krull.news.flea,Flea market today. Half the village sells what you sold them last year.,"Heute Flohmarkt. Das halbe Dorf verkauft, was du ihnen letztes Jahr verkauft hast."
+neighbor.krull.news.machine,"New machine, eh? Let me see. Hm. Decent welds. Who did those?","Neue Maschine, was? Lass mal sehen. Hm. Ordentliche Schweißnähte. Wer hat die gemacht?"
+neighbor.pohl.news.record,"The whole street is talking about your record day! Well, I am. To the whole street.","Die ganze Straße redet von deinem Rekordtag! Also, ich. Mit der ganzen Straße."
+neighbor.pohl.news.walt_machine,Walt's old machine is running again? He'd have put on his good shirt for that.,Walts alte Maschine läuft wieder? Dafür hätte er sein gutes Hemd angezogen.
+neighbor.pohl.news.storm,After that storm my cellar was full of water. And of course full of everything else.,Nach dem Gewitter stand mein Keller unter Wasser. Und natürlich voller allem anderen.
+neighbor.pohl.news.flea,Flea market! I'll go and look. Only look. I always say that.,Flohmarkt! Ich geh nur gucken. Nur gucken. Sag ich jedes Mal.
+neighbor.pohl.news.machine,"Oh, a new machine! Does it make a lot of noise? My husband would have loved it.","Oh, eine neue Maschine! Macht die viel Lärm? Mein Mann hätte sie geliebt."
+neighbor.lotte.news.record,A RECORD! Did you get a medal? You should get a medal. I'll make you one.,Ein REKORD! Hast du eine Medaille gekriegt? Du solltest eine kriegen. Ich bastel dir eine.
+neighbor.lotte.news.walt_machine,The big old machine is ALIVE! Scrappy told me. He was very loud about it.,Die große alte Maschine LEBT! Scrappy hat's mir erzählt. Er war sehr laut dabei.
+neighbor.lotte.news.storm,Were you scared in the storm? I wasn't. Only a bit. Under the blanket.,Hattest du Angst beim Gewitter? Ich nicht. Nur ein bisschen. Unter der Decke.
+neighbor.lotte.news.flea,Flea market day! Best day of the week. Except Saturday. And holidays.,Flohmarkttag! Bester Tag der Woche. Außer Samstag. Und Ferien.
+neighbor.lotte.news.machine,You have a new machine! Can I press the button? Just once? Please?,Du hast eine neue Maschine! Darf ich mal auf den Knopf drücken? Nur einmal? Bitte?
+neighbor.lotte.gift.1,"Scrappy, I brought you something! A golden man. He's for your shelf. Guard him well.","Scrappy, ich hab dir was mitgebracht! Ein goldenes Männchen. Für dein Regal. Pass gut auf ihn auf."
+neighbor.lotte.gift.2,Scrappy! I painted a can for you. It has flowers. And a robot. That's you.,Scrappy! Ich hab dir eine Dose angemalt. Mit Blumen. Und einem Roboter. Das bist du.
+neighbor.lotte.gift.3,"For you, Scrappy: a wire flower. It never wilts. Like you.","Für dich, Scrappy: eine Drahtblume. Die welkt nie. Wie du."
+ui.neighbor.tip,{name} adds a tip: +{credits} Cr,{name} legt Trinkgeld drauf: +{credits} Cr
+ui.neighbor.extra,{name} put something extra on top: {item},{name} hat noch etwas dazugelegt: {item}
+ui.ledger.neighbor_tip,Tip from a neighbour,Trinkgeld von Nachbarn
+story.note,{name} waits for: {title},{name} wartet auf: {title}

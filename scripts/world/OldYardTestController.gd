@@ -1197,6 +1197,7 @@ func _complete_walt_machine() -> void:
 		_dust(machine.global_position + Vector3(0, 0.4, 2.0), 30, 0.6)
 		feedback_toast.show_message(tr("legacy.machine_running"), true)
 		take_photo("walt_machine", machine.global_position, 2.5)
+		neighbors.add_news("walt_machine", clock.day)
 	else:
 		feedback_toast.show_message(tr("legacy.machine_in_storage"), true)
 	_sound("van_horn", -10.0)
@@ -1327,6 +1328,8 @@ func _start_day_events() -> void:
 	_story_mornings()
 	week.price_offers(item_catalog)
 	_apply_week_event()
+	if event == "flea":
+		neighbors.add_news("flea", clock.day)
 	if not event.is_empty():
 		feedback_toast.show_message(tr("events.%s.announce" % event), true)
 		if event == "trader":
@@ -1480,17 +1483,28 @@ const NEIGHBOR_REQUIRES := "yard_entrance"
 func _setup_neighbors() -> void:
 	if neighbors.visits.is_empty() and clock.day > 1:
 		neighbors.plan_day(clock.day, clock.minute, _neighbor_guests())
-	# A told chapter's request belongs among the active orders.
-	if yard_orders != null:
-		for order_id: String in neighbors.stories.open_orders():
-			if not yard_orders.is_active(order_id) and yard_orders.get_completion_count(order_id) == 0:
-				yard_orders.add_story_order(order_id)
+	_restore_story_orders()
 	_sync_repair_box()
+	if story_director != null:
+		var before: Callable = story_director.extra_notes_provider
+		story_director.extra_notes_provider = func() -> PackedStringArray:
+			var lines: PackedStringArray = before.call() if before.is_valid() else PackedStringArray()
+			lines.append_array(get_story_notes())
+			return lines
 	if staff_bubble != null:
 		_visitor_bubble = staff_bubble.duplicate()
 		_visitor_bubble.name = "NeighborBubble"
 		# Right after the staff bubble: under panels like the album.
 		staff_bubble.add_sibling(_visitor_bubble)
+
+
+## A told chapter's request belongs among the active orders (repairs a save).
+func _restore_story_orders() -> void:
+	if yard_orders == null:
+		return
+	for order_id: String in neighbors.stories.open_orders():
+		if not yard_orders.is_active(order_id) and yard_orders.get_completion_count(order_id) == 0:
+			yard_orders.add_story_order(order_id)
 
 
 ## Whether neighbours drop by at all: the yard must look open.
@@ -1597,6 +1611,10 @@ func _on_visitor_arrived(guest: NeighborVisitor) -> void:
 		neighbor_say("story.%s.%d.hint" % [id, neighbors.stories.get_chapter(id) + 1])
 		guest.extend_stay(90.0)
 		return
+	var event: String = neighbors.take_news(id, clock.day) if neighbors.get_level(id) >= 1 else ""
+	if not event.is_empty():
+		neighbor_say("neighbor.%s.news.%s" % [id, event])
+		return
 	neighbor_say(_level_line(id, "hello"))
 
 
@@ -1605,6 +1623,8 @@ func _on_visitor_chatter(guest: NeighborVisitor) -> void:
 	if guest.chatter_count > 3 or (_visitor_bubble != null and _visitor_bubble.is_speaking()):
 		return
 	var id: String = guest.id
+	if id == "lotte" and guest.chatter_count == 2 and _lotte_gift(guest):
+		return
 	var partner: String = ""
 	if guest.goal == worker and worker != null:
 		partner = "juri"
@@ -1675,7 +1695,8 @@ func _story_mornings() -> void:
 			feedback_toast.show_message(tr("ui.repair.paid").format(paid), true)
 			_sound("coins", -6.0)
 	if _story_done("pohl") and clock.get_weekday() == "sat" and deliveries != null:
-		deliveries.deliver_items(POHL_CELLAR, {"sender": "neighbor.pohl", "note": "delivery.note.pohl_cellar"})
+		deliveries.deliver_items(POHL_CELLAR, {"sender": "neighbor.pohl", "note": "delivery.note.pohl_cellar",
+			"story": true})
 
 
 ## A thank-you for the chapter just done; the last one ends the story with a
@@ -1713,7 +1734,7 @@ func _story_tell(guest: NeighborVisitor) -> bool:
 		for item_id: Variant in gift:
 			ids.append(str(item_id))
 		deliveries.deliver_items(ids, {"sender": Neighbors.get_name_key(id),
-			"note": "delivery.note.story_%s_%d" % [id, number]})
+			"note": "delivery.note.story_%s_%d" % [id, number], "story": true})
 	if story_director != null:
 		story_director.refresh_notes()
 	return true
@@ -1784,6 +1805,60 @@ func _sync_repair_box() -> void:
 	repair_box.deposited.connect(func(_count: int) -> void:
 		neighbors.repairs.assign(repair_box.waiting)
 		_sound("clink", -6.0))
+
+
+# --- Familiarity at work (docs/neighbors.md, Etappe 3) -------------------------
+
+## What familiar neighbours put on top of a delivery, by level.
+const NEIGHBOR_EXTRAS: Dictionary = {
+	2: ["scrap_copper_pipe", "scrap_wire_coil"],
+	3: ["mat_copper_wire", "mat_electronic_parts", "find_brass_figurine"],
+}
+## Lotte's presents for Scrappy's shelf.
+const LOTTE_GIFTS: PackedStringArray = ["find_brass_figurine", "scrap_empty_can", "scrap_wire_coil"]
+
+
+## A neighbour who knows you well adds something better to their delivery.
+func _neighbor_extra(entry: Dictionary) -> void:
+	var id: String = Neighbors.id_from_client(str(entry.get("sender", "")))
+	if id.is_empty() or bool(entry.get("story", false)) or deliveries == null:
+		return
+	var level: int = neighbors.get_level(id)
+	if level < Neighbors.FAMILIAR:
+		return
+	var pool: Array = NEIGHBOR_EXTRAS[level]
+	var item_id: String = str(pool[neighbors.randi_range(0, pool.size() - 1)])
+	deliveries.deliver_items(PackedStringArray([item_id]))
+	feedback_toast.show_message(tr("ui.neighbor.extra").format({"name": tr(Neighbors.get_name_key(id)),
+		"item": tr(item_catalog.get_definition(item_id).name_key)}))
+
+
+## Lotte, when she knows you well, brings Scrappy a present (once a day at most).
+func _lotte_gift(guest: NeighborVisitor) -> bool:
+	if guest.goal != scrappy or scrappy == null or scrappy.life == null:
+		return false
+	if neighbors.get_level("lotte") < Neighbors.FAMILIAR or neighbors.gift_day == clock.day:
+		return false
+	neighbors.gift_day = clock.day
+	var index: int = neighbors.randi_range(0, LOTTE_GIFTS.size() - 1)
+	neighbor_say("neighbor.lotte.gift.%d" % (index + 1))
+	scrappy.life.add_gift(LOTTE_GIFTS[index])
+	return true
+
+
+## Pinned notes: whose request from a story is still open.
+func get_story_notes() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if yard_orders == null or yard_orders.table == null:
+		return lines
+	for id: String in NeighborStories.CHAPTERS:
+		if not neighbors.stories.is_told(id):
+			continue
+		var definition: OrderDefinition = yard_orders.table.get_definition(neighbors.stories.current_order(id))
+		if definition != null:
+			lines.append(tr("story.note").format({"name": tr(Neighbors.get_name_key(id)),
+				"title": tr(definition.title_key)}))
+	return lines
 
 
 # --- Scrappy's photo album (docs/photo-album.md) ----------------------------------
@@ -1907,6 +1982,7 @@ func _update_storm(delta: float) -> void:
 func _storm_begins() -> void:
 	feedback_toast.show_message(tr("events.storm.begins"), true)
 	take_photo("storm", player.global_position, 4.0)
+	neighbors.add_news("storm", clock.day)
 	if story_director != null:
 		story_director.say_event("storm")
 	if yard_stashes == null:
@@ -1977,6 +2053,7 @@ func _close_day(day: int) -> Dictionary:
 			scrappy.days.dance()
 	if bool(report["record"]):
 		take_photo("first_record", player.global_position)
+		neighbors.add_news("record", day)
 	economy_hud.show_day_report(report, tr("day.weekday_long." + YardClock.WEEKDAYS[(day - 1) % 7]), line)
 	_sound("paper", -6.0)
 	return report
@@ -2611,6 +2688,7 @@ func _on_delivery_arrived(entry: Dictionary, items: Array) -> void:
 	get_tree().create_timer(0.6).timeout.connect(_sound.bind("delivery", -4.0))
 	if story_director != null:
 		story_director.on_delivery()
+	_neighbor_extra(entry)
 
 
 # --- Searchable yard fixtures (block 4) ----------------------------------------
@@ -2667,7 +2745,12 @@ func _on_order_completed(order_id: String, reward: int) -> void:
 			title = tr(definition.title_key)
 			var neighbor_id: String = Neighbors.id_from_client(definition.client_key)
 			if not neighbor_id.is_empty():
+				var tip: int = roundi(reward * neighbors.get_order_tip(neighbor_id))
 				neighbors.add_points(neighbor_id, Neighbors.ORDER_POINTS)
+				if tip > 0:
+					_wallet.credit(tip, _wallet.next_transaction_id("tip"), "ui.ledger.neighbor_tip")
+					feedback_toast.show_message(tr("ui.neighbor.tip").format({"name": tr(definition.client_key),
+						"credits": tip}))
 			_story_order_done(order_id)
 	feedback_toast.show_message(tr("ui.order.completed").format({"title": title, "credits": reward}), true)
 
@@ -3079,6 +3162,9 @@ func _access_points() -> Array:
 
 
 func _on_object_placed(uid: String, node: Node3D) -> void:
+	if not _restoring and (node is ScrapPress or node is SortingMachine or node is CableStripper or node is CarPress
+			or node is ShredderMachine or node is MagnetCollector or node is WreckBay):
+		neighbors.add_news("machine", clock.day)
 	if node is MagnetCollector:
 		_setup_magnet(node as MagnetCollector)
 	elif node is ScrapPress:
@@ -3452,6 +3538,9 @@ func _setup_sorter(sorter: SortingMachine, uid: String) -> void:
 func _setup_intake(intake: ScrapIntake, uid: String) -> void:
 	intake.setup(_wallet, deliveries, uid)
 	intake.level_provider = placed.get_business_level
+	# Mrs Pohl lets her cellar finds go cheaper to people she knows well.
+	intake.price_factor = func(seller_id: String) -> float:
+		return Neighbors.POHL_PRICE[neighbors.get_level("pohl")] if seller_id == "pohl" else 1.0
 	intake.offer_arrived.connect(func(offer: Dictionary) -> void:
 		_sound("bell", -8.0)
 		_dust(intake.global_position + Vector3(0, 0.3, 0.2), 8, 0.16)

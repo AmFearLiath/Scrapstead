@@ -131,3 +131,22 @@ dem Laden, wird er wiederhergestellt.
   (`tools/blender/props_neighbors.py`)
 - Tests: `tests/integration/test_neighbor_stories.gd`
 - Screenshots: `capture_screens.gd -- --only=stories` (69a–69e)
+
+## Etappe 3: Vertrautheit wirkt
+
+Was die Bekanntschaft bringt, merkt man an Taten, nicht an einer Anzeige.
+
+| Wirkung | Ab Stufe | Details |
+|---|---|---|
+| Trinkgeld auf ihre Aufträge | vertraut (2) | +10 %, befreundet +20 % (Kassenbuch „Trinkgeld von Nachbarn“) |
+| Etwas extra in ihren Lieferungen | vertraut (2) | ein Kupferrohr oder eine Drahtrolle; befreundet: Kupferdraht, Elektronik oder eine Messingfigur. Lieferungen aus Geschichten bleiben, wie sie sind. |
+| Frau Pohl verkauft Kellerfunde günstiger | vertraut (2) | Ankaufpreis × 0,85, befreundet × 0,75 (`ScrapIntake.price_factor`) |
+| Lotte bringt Scrappy Geschenke | vertraut (2) | beim zweiten Plaudern mit Scrappy, höchstens einmal am Tag: Messingmännchen, bemalte Dose oder Drahtblume fürs Regal (`ScrappyLife.add_gift`) |
+| Sie reden über den Hof | bekannt (1) | Rekordtag, Walts Maschine, Gewitter, Flohmarkt, neue Maschine: statt der Begrüßung (`neighbor.<id>.news.<ereignis>`), jede Neuigkeit einmal pro Person, höchstens 3 Tage alt. Kapitel und Dank gehen vor. |
+| Notizen erinnern an offene Bitten | – | „Benno wartet auf: Licht für Bennos Werkstatt“ auf dem Notizzettel |
+
+Gespeichert unter `neighbors`: `news` (Ereignis → Tag), `told_news`, `gift_day`.
+
+- Tests: `tests/integration/test_neighbor_familiarity.gd`
+- Szene: `OldYardTestController.gd`, Abschnitt „Familiarity at work“
+  (`_neighbor_extra`, `_lotte_gift`, `get_story_notes`)

@@ -217,7 +217,7 @@ func test_story_saved_and_translated() -> void:
 	check(scene.get_restore_notes().is_empty(), "no repairs: %s" % ", ".join(scene.get_restore_notes()))
 	# A save that lost the order gets it back.
 	scene.yard_orders.apply_save_state({})
-	scene._setup_neighbors()
+	scene._restore_story_orders()
 	check(scene.yard_orders.is_active("story_lotte_1"), "lost request restored")
 	for id: String in NeighborStories.CHAPTERS:
 		for number: int in range(1, NeighborStories.chapter_count(id) + 1):

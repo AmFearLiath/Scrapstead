@@ -22,6 +22,16 @@ const LEVEL_KEYS: PackedStringArray = ["stranger", "known", "familiar", "friend"
 ## Points for a chat (once per visit) and a finished order of theirs.
 const CHAT_POINTS := 1
 const ORDER_POINTS := 3
+## Familiarity at work (Etappe 3), by level: tips on their orders, Mrs
+## Pohl's price factor for her cellar finds at the intake.
+const ORDER_TIP: Array[float] = [0.0, 0.0, 0.1, 0.2]
+const POHL_PRICE: Array[float] = [1.0, 1.0, 0.85, 0.75]
+## From this level their deliveries hold something extra and Lotte brings
+## Scrappy presents.
+const FAMILIAR := 2
+## Yard events they talk about, and for how many days.
+const NEWS: PackedStringArray = ["record", "walt_machine", "storm", "flea", "machine"]
+const NEWS_DAYS := 3
 ## Visits happen between these hours.
 const LAST_HOUR := 17.5
 
@@ -37,6 +47,11 @@ var visit_count: Dictionary = {}
 var stories := NeighborStories.new()
 ## Broken devices waiting in Benno's repair box (item ids).
 var repairs: Array[String] = []
+## Yard news: event -> day it happened; "id:event" -> true once they spoke of it.
+var news: Dictionary = {}
+var told_news: Dictionary = {}
+## Day of Lotte's last present for Scrappy.
+var gift_day: int = 0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -65,6 +80,32 @@ func get_level(id: String) -> int:
 		if get_points(id) >= LEVEL_POINTS[index]:
 			level = index
 	return level
+
+
+func get_order_tip(id: String) -> float:
+	return ORDER_TIP[get_level(id)] if PEOPLE.has(id) else 0.0
+
+
+## Something happened on the yard; the neighbours will mention it.
+func add_news(event: String, day: int) -> void:
+	if not NEWS.has(event):
+		return
+	news[event] = day
+	for id: String in PEOPLE:
+		told_news.erase("%s:%s" % [id, event])
+
+
+## The newest yard news `id` has not talked about yet ("" if none); marks it told.
+func take_news(id: String, day: int) -> String:
+	var best: String = ""
+	for event: String in news:
+		if day - int(news[event]) > NEWS_DAYS or told_news.has("%s:%s" % [id, event]):
+			continue
+		if best.is_empty() or int(news[event]) > int(news[best]):
+			best = event
+	if not best.is_empty():
+		told_news["%s:%s" % [id, best]] = true
+	return best
 
 
 ## Adds acquaintance; returns true when a new level is reached.
@@ -163,7 +204,8 @@ func randi_range(from: int, to: int) -> int:
 
 func get_save_state() -> Dictionary:
 	return {"points": points.duplicate(), "visits": visits.duplicate(true), "visit_count": visit_count.duplicate(),
-		"stories": stories.get_save_state(), "repairs": repairs.duplicate()}
+		"stories": stories.get_save_state(), "repairs": repairs.duplicate(),
+		"news": news.duplicate(), "told_news": told_news.keys(), "gift_day": gift_day}
 
 
 func apply_save_state(state: Dictionary) -> void:
@@ -184,6 +226,18 @@ func apply_save_state(state: Dictionary) -> void:
 	var saved_stories: Variant = state.get("stories", {})
 	stories.apply_save_state(saved_stories if typeof(saved_stories) == TYPE_DICTIONARY else {})
 	repairs.clear()
+	news = {}
+	var saved_news: Variant = state.get("news", {})
+	if typeof(saved_news) == TYPE_DICTIONARY:
+		for event: Variant in saved_news:
+			if NEWS.has(str(event)):
+				news[str(event)] = int(saved_news[event])
+	told_news = {}
+	var saved_told: Variant = state.get("told_news", [])
+	if typeof(saved_told) == TYPE_ARRAY:
+		for key: Variant in saved_told:
+			told_news[str(key)] = true
+	gift_day = maxi(0, int(state.get("gift_day", 0)))
 	var saved_repairs: Variant = state.get("repairs", [])
 	if typeof(saved_repairs) == TYPE_ARRAY:
 		for item_id: Variant in saved_repairs:
