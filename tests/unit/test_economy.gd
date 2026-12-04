@@ -12,10 +12,10 @@ func before_each() -> void:
 
 func test_catalog_data_is_valid() -> void:
 	check(_items.validate().is_empty(), "item catalog valid: %s" % ", ".join(_items.validate()))
-	check_eq(_items.items.size(), 21, "P1, P1b, deepening, P3 item definitions (toaster, nailed crate), bales, bright copper, car parts, shredder scrap")
+	check_eq(_items.items.size(), 22, "P1, P1b, deepening, P3 item definitions (toaster, nailed crate), bales, bright copper, car parts, shredder scrap, Walt's papers")
 	var loose: int = 0
 	for definition: ItemDefinition in _items.items:
-		check(definition.sell_value > 0, "%s has a value" % definition.id)
+		check(definition.sell_value > 0 or definition.category == "document", "%s has a value" % definition.id)
 		check(not definition.name_key.is_empty() and tr(definition.name_key) != definition.name_key,
 			"%s name is localized" % definition.id)
 		if definition.category == "loose_scrap":

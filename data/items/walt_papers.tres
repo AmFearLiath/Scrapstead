@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemDefinition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/models/walt_papers.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = "walt_papers"
+name_key = "item.walt_papers.name"
+description_key = "item.walt_papers.description"
+category = "document"
+handling_class = 0
+sell_value = 0
+carry_size = 1
+pickup_sound = "paper"
+model = ExtResource("2_model")

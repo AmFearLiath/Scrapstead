@@ -114,6 +114,8 @@ func _ready() -> void:
 	var state: Dictionary = GameSession.get_current_state()
 	_create_economy(state)
 	_story = StoryState.new(state.get("story", {}))
+	var saved_legacy: Variant = state.get("legacy", {})
+	_legacy.apply_save_state(saved_legacy if typeof(saved_legacy) == TYPE_DICTIONARY else {})
 	# Delivered items exist only at runtime; recreate them before their states.
 	_setup_deliveries(state.get("deliveries", {}))
 	_setup_placed(state.get("placed", {}))
@@ -271,6 +273,7 @@ func create_snapshot() -> Dictionary:
 		"employee4": worker4.get_save_state() if worker4 != null else {},
 		"placed": placed.get_save_state() if placed != null else {},
 		"business": business.get_save_state() if business != null else {},
+		"legacy": _legacy.get_save_state(),
 	}
 
 
@@ -742,6 +745,7 @@ func _setup_story(scrappy_state: Dictionary) -> void:
 		scrappy.get_node("Animator").setup(scrappy, scrappy.get_node("VisualRoot/Model"))
 		scrappy.explored.connect(_on_scrappy_explored)
 		_setup_scrappy_modules()
+		_setup_walt_legacy()
 		if scrappy.days != null:
 			# Continuing a game: he says good morning (docs/scrappy-work.md, Etappe 3).
 			scrappy.days.greet_pending = _story.has_flag(StoryDirector.FLAG_RESTORED) and not scrappy_state.is_empty()
@@ -942,6 +946,246 @@ func _sync_scrappy_charger() -> void:
 	for node: Node3D in placed.get_nodes_of("scrappy_charger"):
 		(node as ScrappyCharger).set_charging(scrappy.life.is_charging())
 		(node as ScrappyCharger).set_corner(scrappy.life.corner_stage, scrappy.life.gifts, item_catalog)
+
+
+# --- Walt's legacy (docs/walts-legacy.md) --------------------------------------------
+
+const WALT_SITE_UID := "yard_walt_machine_site"
+var _legacy := WaltLegacy.new()
+var walt_site: WaltMachineSite
+
+
+func _prepare_walt_site() -> void:
+	walt_site = get_node_or_null("TestObjects/WaltMachineSite") as WaltMachineSite
+	if walt_site == null:
+		return
+	if _legacy.is_running():
+		_retire_walt_site()
+		return
+	# Older saves may have built something where the ruin stands: it moves aside.
+	var definition: PlaceableDefinition = placed.catalog.get_definition("everything_o_matic")
+	var anchor: Vector2i = BuildGrid.anchor_for(definition, walt_site.global_position, 0)
+	if _site_free(definition, anchor):
+		return
+	for distance: int in range(1, 60):
+		for dx: int in range(-distance, distance + 1):
+			for dy: int in range(-distance, distance + 1):
+				if maxi(absi(dx), absi(dy)) != distance:
+					continue
+				var candidate: Vector2i = anchor + Vector2i(dx, dy)
+				if _site_free(definition, candidate):
+					walt_site.global_position = BuildGrid.object_center(definition, candidate, 0)
+					_note("walt's machine moved aside to %s" % candidate)
+					return
+
+
+func _site_free(definition: PlaceableDefinition, anchor: Vector2i) -> bool:
+	var area: Rect2 = placed.buildable_area
+	for cell: Vector2i in BuildGrid.footprint_cells(definition, anchor, 0):
+		var at: Vector3 = BuildGrid.cell_center(cell)
+		if not area.has_point(Vector2(at.x, at.z)) or not placed.get_uid_at(cell).is_empty():
+			return false
+	return true
+
+
+## The ruin leaves the yard: the machine stands there now.
+func _retire_walt_site() -> void:
+	walt_site.visible = false
+	walt_site.collision_layer = 0
+	(walt_site.get_node("Solid") as CollisionObject3D).collision_layer = 0
+	walt_site.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _setup_walt_legacy() -> void:
+	_legacy.legacy_event.connect(_on_legacy_event)
+	if walt_site != null:
+		walt_site.legacy = _legacy
+		walt_site.scrappy = scrappy
+		walt_site.wallet = _wallet
+		walt_site.objects = _objects
+		walt_site.sync_visuals()
+		walt_site.stage_finished.connect(_on_walt_stage_finished)
+	_inventory.changed.connect(_file_walt_papers)
+	if economy_hud != null and economy_hud.has_signal("folder_requested"):
+		economy_hud.folder_requested.connect(func() -> void: _open_walt_folder(-1))
+		economy_hud.set_folder_visible.call_deferred(not _legacy.docs.is_empty())
+	if story_director != null:
+		var days_lines: Callable = story_director.extra_notes_provider
+		story_director.extra_notes_provider = func() -> PackedStringArray:
+			var lines: PackedStringArray = days_lines.call() if days_lines.is_valid() else PackedStringArray()
+			var line: String = _legacy.get_note_line(_wallet.get_balance(), walt_site != null and walt_site.scrappy_near())
+			if not line.is_empty():
+				lines.append(line)
+			return lines
+
+
+func _update_walt_legacy(delta: float) -> void:
+	if walt_site == null or _story == null or not _story.has_flag(StoryDirector.FLAG_RESTORED):
+		return
+	if not _legacy.discovered and walt_site.visible \
+			and player.global_position.distance_to(walt_site.global_position) < WaltLegacy.DISCOVER_REACH:
+		_legacy.discover()
+	if _legacy.tick(delta) and _walt_papers_lying() == null:
+		_scrappy_remembers_papers()
+
+
+func _walt_papers_lying() -> ScrapItem:
+	for target: Variant in _objects.values():
+		var item: ScrapItem = target as ScrapItem
+		if item != null and is_instance_valid(item) and item.get_item_id() == "walt_papers" \
+				and item.get_state() == ScrapItem.State.IN_WORLD:
+			return item
+	return null
+
+
+## A paper of Walt's turns up there (never two at once).
+func _spawn_walt_papers(at: Vector3) -> ScrapItem:
+	if yard_stashes == null or not _legacy.wants_paper() or _walt_papers_lying() != null:
+		return null
+	var item: ScrapItem = yard_stashes.spawn_found("walt_papers", at)
+	if item != null:
+		_sound("paper", -4.0)
+		feedback_toast.show_message(tr("legacy.papers_turned_up"), true)
+		if story_director != null:
+			story_director.say_event("papers_turned_up")
+	return item
+
+
+## Nothing turned up for a while: Scrappy remembers where Walt put something.
+func _scrappy_remembers_papers() -> void:
+	var places: Array[Vector3] = []
+	for place: String in ["workbench", "nail_heap"]:
+		var at: Variant = _walt_place(place)
+		if at is Vector3:
+			places.append(at)
+	if walt_site != null:
+		places.append(walt_site.get_interaction_point() + Vector3(1.5, 0, 0))
+	if places.is_empty():
+		return
+	var spot: Vector3 = places[_legacy.docs.size() % places.size()] + Vector3(0.9, 0.1, 0.9)
+	var item: ScrapItem = _spawn_walt_papers(spot)
+	if item != null and scrappy != null and scrappy.is_active():
+		_scrappy_point_at(item.global_position)
+		if story_director != null:
+			story_director.say_event("papers_remembered", true)
+
+
+## Papers in the basket are filed in Walt's folder at once and read.
+func _file_walt_papers() -> void:
+	for entry: Dictionary in _inventory.get_entries():
+		var item: ScrapItem = _objects.get(entry["object_id"]) as ScrapItem
+		if item == null or item.get_item_id() != "walt_papers":
+			continue
+		_inventory.remove(item.object_id)
+		item.set_state(ScrapItem.State.SOLD)
+		if _legacy.add_doc().is_empty():
+			feedback_toast.show_message(tr("legacy.papers_nothing_new"))
+
+
+## Walt's folder: every paper read so far; `index` -1 = the newest.
+func _open_walt_folder(index: int) -> void:
+	if _legacy.docs.is_empty() or letter_panel == null:
+		return
+	var pages: Array = []
+	for doc: String in _legacy.docs:
+		pages.append({"title": tr("legacy.doc.%s.title" % doc), "body": tr("legacy.doc.%s.body" % doc),
+			"signature": tr("legacy.doc.%s.signature" % doc) if doc in ["note", "last"] else ""})
+	_letter_from_pause = false
+	if not letter_panel.visible:
+		_open_modal()
+	_sound("paper")
+	letter_panel.open_pages(pages, index)
+
+
+func _on_legacy_event(event: String, data: Dictionary) -> void:
+	match event:
+		"discovered":
+			_sound("clink", -6.0)
+			feedback_toast.show_message(tr("legacy.discovered"), true)
+			if story_director != null:
+				story_director.say_event("machine_seen", true)
+				story_director.remember("walt_machine", "personal")
+		"paper":
+			var doc: String = str(data.get("doc", ""))
+			economy_hud.set_folder_visible(true)
+			feedback_toast.show_message(tr("legacy.paper_filed").format({"title": tr("legacy.doc.%s.title" % doc)}), true)
+			if story_director != null:
+				story_director.remember("walt_paper", "personal")
+				if doc != "last":
+					story_director.say_event("doc_" + doc, true)
+			_open_walt_folder(_legacy.docs.size() - 1)
+		"stage_done":
+			_sound("screw", -2.0)
+			if walt_site != null:
+				_dust(walt_site.global_position + Vector3(0, 0.5, 2.2), 22, 0.45)
+			if story_director != null and str(data.get("id", "")) != "safety":
+				story_director.say_event("stage_" + str(data.get("id", "")), true)
+		"repaired":
+			_complete_walt_machine()
+	if story_director != null:
+		story_director.refresh_notes()
+
+
+func _on_walt_stage_finished(_stage_id: String) -> void:
+	if walt_site != null:
+		walt_site.sync_visuals()
+
+
+## The last stage: the ruin becomes the real machine at the same place.
+func _complete_walt_machine() -> void:
+	_story.set_flag(WaltLegacy.FLAG_RUNNING)
+	var spot: Dictionary = placed.get_fixture_spot(WALT_SITE_UID)
+	placed.release(WALT_SITE_UID)
+	_fixtures.erase(WALT_SITE_UID)
+	if walt_site != null:
+		_retire_walt_site()
+	placed.grant("everything_o_matic")
+	var definition: PlaceableDefinition = placed.catalog.get_definition("everything_o_matic")
+	var anchor: Vector2i = spot.get("anchor", BuildGrid.anchor_for(definition, walt_site.global_position, 0)) \
+		if walt_site != null else Vector2i.ZERO
+	var rot: int = int(spot.get("rot", 0))
+	# The ruin's own keep-free spot is gone; loose pieces on its ground are
+	# pushed out in front, so the machine can stand exactly where the ruin was.
+	_after_layout_change()
+	var footprint: Array[Vector2i] = BuildGrid.footprint_cells(definition, anchor, rot)
+	var front: Vector3 = BuildGrid.object_center(definition, anchor, rot) \
+		+ Vector3(0, 0.1, definition.get_size(rot).y * BuildGrid.CELL * 0.5 + 0.8)
+	for target: Interactable in _objects.values():
+		var item: ScrapItem = target as ScrapItem
+		if item != null and item.get_state() == ScrapItem.State.IN_WORLD and item.is_inside_tree() \
+				and footprint.has(BuildGrid.world_to_cell(item.global_position)):
+			item.global_position = front + Vector3(randf_range(-1.5, 1.5), 0, randf_range(0.0, 0.6))
+	var result: Dictionary = placed.place("everything_o_matic", anchor, rot)
+	for distance: int in range(1, 30):
+		if result.get("ok", false):
+			break
+		for offset: Vector2i in [Vector2i(distance, 0), Vector2i(-distance, 0), Vector2i(0, distance), Vector2i(0, -distance)]:
+			result = placed.place("everything_o_matic", anchor + offset, rot)
+			if result.get("ok", false):
+				break
+	await get_tree().physics_frame
+	placed.rebuild_navigation()
+	if result.get("ok", false):
+		var machine: Node3D = placed.get_node_for(str(result["uid"]))
+		_dust(machine.global_position + Vector3(0, 0.4, 2.0), 30, 0.6)
+		feedback_toast.show_message(tr("legacy.machine_running"), true)
+	else:
+		feedback_toast.show_message(tr("legacy.machine_in_storage"), true)
+	_sound("van_horn", -10.0)
+	if story_director != null:
+		story_director.remember("walt_machine_running", "personal")
+		for index: int in range(1, 4):
+			story_director.say_line("scrappy.legacy_end.%d" % index)
+
+
+## A quirk of Walt's machine: a line from Scrappy now and then.
+func _on_machine_quirk(kind: String) -> void:
+	if kind == "dust":
+		var machines: Array[Node3D] = placed.get_nodes_of("everything_o_matic")
+		if not machines.is_empty():
+			_dust(machines[0].global_position + Vector3(-1.6, 2.4, -1.0), 8, 0.2)
+	if story_director != null:
+		story_director.say_event("quirk_" + kind)
 
 
 # --- Scrappy's days (docs/scrappy-work.md, Etappe 3) -----------------------------
@@ -1156,7 +1400,7 @@ func _scrappy_finds(center: Vector3, radius: float) -> Array:
 		var owner_node: Node = item.get_parent()
 		if owner_node != null and owner_node.has_method("holds_output") and owner_node.holds_output(item):
 			continue
-		if item.definition.sell_value >= 8 or item.definition.category in ["device", "collectible", "sealed"] \
+		if item.definition.sell_value >= 8 or item.definition.category in ["device", "collectible", "sealed", "document"] \
 				or item is SalvageableScrap:
 			result.append(item)
 	if yard_stashes != null and yard_stashes.table != null:
@@ -1258,6 +1502,12 @@ func _on_scrappy_dug_up(at: Vector3) -> ScrapItem:
 	if yard_stashes == null:
 		return null
 	_dig_count += 1
+	# Walt's papers come first (docs/walts-legacy.md).
+	if _legacy.paper_from("dig", 0.0) and _walt_papers_lying() == null:
+		var papers: ScrapItem = _spawn_walt_papers(at)
+		if papers != null:
+			_dust(at, 12, 0.25)
+			return papers
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("scrappy-dig-%d-%d" % [_dig_count, int(at.x * 10.0)])
 	var roll: int = rng.randi_range(1, 100)
@@ -1404,6 +1654,7 @@ func _scrappy_part_condition(condition: String) -> bool:
 
 func _process(delta: float) -> void:
 	_update_scrappy_days(delta)
+	_update_walt_legacy(delta)
 	_parts_check_timer -= delta
 	if _parts_check_timer <= 0.0:
 		_parts_check_timer = 2.0
@@ -1578,7 +1829,11 @@ func _setup_stashes(saved: Dictionary) -> void:
 	yard_stashes.setup(self, player)
 
 
-func _on_stash_searched(_stash_id: String, items: Array) -> void:
+func _on_stash_searched(stash_id: String, items: Array) -> void:
+	if _legacy.paper_from("stash", randf()):
+		var body: Node3D = yard_stashes.get_body(stash_id)
+		if body != null:
+			_spawn_walt_papers(body.global_position + Vector3(0.6, 0.1, 0.6))
 	for item: Variant in items:
 		if item is Node3D:
 			_dust((item as Node3D).global_position, 5, 0.12)
@@ -1942,6 +2197,7 @@ const YARD_FIXTURES: Array = [
 	["TestObjects/source_rusted_drum_01", "yard.source_drum", true],
 	["TestObjects/ScrappyHeadSite", "yard.head_heap", true],
 	["TestObjects/RedToolbox", "yard.red_toolbox", true],
+	["TestObjects/WaltMachineSite", "legacy.site.name", true, Vector2i(12, 8)],
 	["DropOffSpot", "yard.drop_off", false, Vector2i(6, 4)],
 	["NailHeap", "yard.nail_heap", false, Vector2i(4, 4)],
 	["DeliveryArea/tool_crowbar", "yard.tool_crowbar", false, Vector2i(2, 2)],
@@ -1956,9 +2212,10 @@ var _spot_links: Dictionary = {}
 
 
 func _adopt_yard() -> void:
+	_prepare_walt_site()
 	for fixture: Array in YARD_FIXTURES:
 		var node: Node3D = get_node_or_null(str(fixture[0])) as Node3D
-		if node == null:
+		if node == null or (node == walt_site and _legacy.is_running()):
 			continue
 		var uid: String = "yard_" + node.name.to_snake_case()
 		var size: Vector2i = fixture[3] if fixture.size() > 3 else Vector2i.ZERO
@@ -2041,6 +2298,9 @@ func _on_object_placed(uid: String, node: Node3D) -> void:
 		_setup_building(node as YardBuilding, uid)
 	elif node is CollectionBin:
 		_setup_collection_bin(node as CollectionBin, uid)
+	elif node is EverythingOMatic:
+		_setup_shredder(node as ShredderMachine, uid)
+		(node as EverythingOMatic).quirk.connect(_on_machine_quirk)
 	elif node is ShredderMachine:
 		_setup_shredder(node as ShredderMachine, uid)
 	for storage: Node in node.find_children("*", "PlacedStorage", true, false):
@@ -2085,6 +2345,7 @@ func _chain_machines() -> Array[Node3D]:
 	machines.append_array(_press_nodes())
 	machines.append_array(placed.get_nodes_of("cable_stripper"))
 	machines.append_array(placed.get_nodes_of("shredder"))
+	machines.append_array(placed.get_nodes_of("everything_o_matic"))
 	# The sorting machine only makes sense for Juri when a belt takes something
 	# away from it; otherwise its bins would just fill up.
 	for sorter: Node3D in placed.get_nodes_of("sorter"):
@@ -2127,7 +2388,7 @@ func _chain_outputs() -> Array[ScrapItem]:
 	for car_press: Node3D in placed.get_nodes_of("car_press"):
 		if _linked_channels(car_press).is_empty():
 			items.append_array((car_press as CarPress).get_output_items())
-	for shredder: Node3D in placed.get_nodes_of("shredder"):
+	for shredder: Node3D in placed.get_nodes_of("shredder") + placed.get_nodes_of("everything_o_matic"):
 		if _linked_channels(shredder).is_empty():
 			items.append_array((shredder as ShredderMachine).get_output_items())
 	for sorter: Node3D in placed.get_nodes_of("sorter"):
@@ -2344,6 +2605,8 @@ func _setup_wreck_bay(bay: WreckBay, uid: String) -> void:
 		_sound("van_horn", -8.0)
 		feedback_toast.show_message(tr("ui.wreck.arrived").format({"tow": tr(bay.table.tow_name_key)})))
 	bay.part_removed.connect(func(item: ScrapItem) -> void:
+		if _legacy.paper_from("wreck", randf()):
+			_spawn_walt_papers(bay.parts_mat.global_position + Vector3(0.3, 0.1, 0.3))
 		if story_director != null:
 			story_director.remember("wreck", "long")
 		_sound("clink", -8.0)
@@ -2479,6 +2742,8 @@ func _build_protected() -> Array:
 		if target is ScrapItem or not target.is_inside_tree():
 			continue
 		if placed != null and placed.is_ancestor_of(target):
+			continue
+		if target == walt_site and _legacy.is_running():
 			continue
 		_protect_circle(cells, target.get_interaction_point(), 0.7, "station", owners, _fixture_uid_of(target))
 	return [cells, owners]

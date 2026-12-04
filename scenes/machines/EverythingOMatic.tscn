@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/legacy/EverythingOMatic.gd" id="1_machine"]
+[ext_resource type="Resource" path="res://data/machines/everything_o_matic.tres" id="2_profile"]
+[ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="3_items"]
+[ext_resource type="PackedScene" path="res://scenes/interaction/ScrapItem.tscn" id="4_item"]
+[ext_resource type="PackedScene" path="res://assets/models/everything_o_matic.glb" id="5_model"]
+[ext_resource type="Script" path="res://scripts/world/ShredderControls.gd" id="6_controls"]
+
+[sub_resource type="BoxShape3D" id="controls_shape"]
+size = Vector3(1.3, 2.0, 1.5)
+
+[sub_resource type="BoxShape3D" id="hopper_shape"]
+size = Vector3(1.5, 1.4, 1.5)
+
+[node name="EverythingOMatic" type="Node3D" node_paths=PackedStringArray("propeller", "lamps", "tray", "hopper_point", "rotor")]
+script = ExtResource("1_machine")
+propeller = NodePath("Model/Prop")
+lamps = NodePath("Model/Lamps")
+profile = ExtResource("2_profile")
+item_catalog = ExtResource("3_items")
+item_scene = ExtResource("4_item")
+tray = NodePath("Tray")
+hopper_point = NodePath("HopperPoint")
+rotor = NodePath("Model/Drum")
+
+[node name="Model" parent="." instance=ExtResource("5_model")]
+
+[node name="NameLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.6, -1.69)
+pixel_size = 0.004
+text = "EVERYTHING-O-MATIC 3000"
+font_size = 56
+outline_size = 0
+modulate = Color(0.17, 0.13, 0.106, 1)
+auto_translate_mode = 2
+
+[node name="HopperPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 2.4, -1.0)
+
+[node name="Controls" type="StaticBody3D" parent="." node_paths=PackedStringArray("machine")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("6_controls")
+machine = NodePath("..")
+object_id = "machine_everything_controls"
+name_key = "machine.everything_o_matic.name"
+action_key = "ui.action.machine_off"
+description_key = "machine.everything_o_matic.description"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Controls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 1.2, -0.7)
+shape = SubResource("controls_shape")
+
+[node name="InteractionPoint" type="Marker3D" parent="Controls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -0.3)
+
+[node name="Hopper" type="StaticBody3D" parent="." node_paths=PackedStringArray("machine")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("6_controls")
+machine = NodePath("..")
+role = 1
+object_id = "machine_everything_hopper"
+name_key = "machine.everything_o_matic.hopper"
+action_key = "ui.action.feed"
+description_key = "machine.everything_o_matic.description"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hopper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 2.2, -1.0)
+shape = SubResource("hopper_shape")
+
+[node name="InteractionPoint" type="Marker3D" parent="Hopper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, -1.0)
+
+[node name="Tray" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0.36, 1.55)
+
+[node name="Slot0" type="Marker3D" parent="Tray"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, -0.18)
+
+[node name="Slot1" type="Marker3D" parent="Tray"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, -0.18)
+
+[node name="Slot2" type="Marker3D" parent="Tray"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, -0.18)
+
+[node name="Slot3" type="Marker3D" parent="Tray"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, -0.18)
+
+[node name="Slot4" type="Marker3D" parent="Tray"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, 0.18)
+
+[node name="Slot5" type="Marker3D" parent="Tray"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, 0.18)
+
+[node name="Slot6" type="Marker3D" parent="Tray"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0.18)
+
+[node name="Slot7" type="Marker3D" parent="Tray"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 0.18)

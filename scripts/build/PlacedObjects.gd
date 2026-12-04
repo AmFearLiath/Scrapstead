@@ -419,6 +419,30 @@ func apply_yard_state(yard: Dictionary) -> PackedStringArray:
 	return notes
 
 
+## Lets go of an adopted fixture (it left the yard, e.g. Walt's ruin became a
+## machine - docs/walts-legacy.md). The node itself is the caller's business.
+func release(uid: String) -> bool:
+	if not is_adopted(uid):
+		return false
+	_entries.erase(uid)
+	changed.emit()
+	return true
+
+
+## Puts a piece into storage for free (a reward); it can then be placed.
+func grant(placeable_id: String, count: int = 1) -> void:
+	if catalog.get_definition(placeable_id) != null and count > 0:
+		_stored[placeable_id] = int(_stored.get(placeable_id, 0)) + count
+		changed.emit()
+
+
+## Where an adopted fixture stands: {"anchor", "rot"} or {}.
+func get_fixture_spot(uid: String) -> Dictionary:
+	if not _entries.has(uid):
+		return {}
+	return {"anchor": _entries[uid]["anchor"], "rot": _entries[uid]["rot"]}
+
+
 func is_adopted(uid: String) -> bool:
 	return _entries.has(uid) and _entries[uid].get("adopted", false)
 

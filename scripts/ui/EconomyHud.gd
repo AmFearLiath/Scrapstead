@@ -6,12 +6,15 @@ signal tasks_requested
 signal letter_requested
 ## The business sheet (docs/business-levels.md).
 signal business_requested
+## Walt's papers (docs/walts-legacy.md).
+signal folder_requested
 
 @onready var _credits_value: Label = %CreditsValue
 @onready var _credits_delta: Label = %CreditsDelta
 @onready var _tasks_button: Button = %TasksButton
 @onready var _letter_button: Button = %LetterButton
 @onready var _business_button: Button = %BusinessButton
+@onready var _folder_button: Button = %FolderButton
 @onready var _carry_value: Label = %CarryValue
 @onready var _carry_slots: HBoxContainer = %CarrySlots
 @onready var _carry_list: VBoxContainer = %CarryList
@@ -32,6 +35,12 @@ func _ready() -> void:
 	_tasks_button.pressed.connect(func() -> void: tasks_requested.emit())
 	_letter_button.pressed.connect(func() -> void: letter_requested.emit())
 	_business_button.pressed.connect(func() -> void: business_requested.emit())
+	_folder_button.pressed.connect(func() -> void: folder_requested.emit())
+
+
+## Shows "Walt's folder" once the first of his papers is found.
+func set_folder_visible(shown: bool) -> void:
+	_folder_button.visible = shown
 
 
 ## Lights up the business button while the next level can be registered.

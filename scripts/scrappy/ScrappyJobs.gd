@@ -167,7 +167,7 @@ func _collectable(item: ScrapItem) -> bool:
 		return false
 	if item.definition == null or item.definition.carry_size > 1 or item is SalvageableScrap:
 		return false
-	if item.definition.category in ["collectible", "sealed"]:
+	if item.definition.category in ["collectible", "sealed", "document"]:
 		return false
 	var owner_node: Node = item.get_parent()
 	if owner_node != null and (owner_node.has_method("holds_output") or owner_node.has_method("offers_pickup")):

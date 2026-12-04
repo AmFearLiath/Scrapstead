@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ShredderProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ShredderProfile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+id = "everything_o_matic"
+name_key = "machine.everything_o_matic.name"
+description_key = "machine.everything_o_matic.description"
+recipes = Array[Dictionary]([{"input": "scrap_rusted_bolt", "outputs": PackedStringArray("mat_shredded_steel")}, {"input": "scrap_empty_can", "outputs": PackedStringArray("mat_shredded_steel")}, {"input": "scrap_wire_coil", "outputs": PackedStringArray("mat_bright_copper")}, {"input": "scrap_copper_pipe", "outputs": PackedStringArray("mat_bright_copper")}, {"input": "scrap_alu_rim", "outputs": PackedStringArray("mat_shredded_steel", "mat_shredded_steel")}, {"input": "device_broken_radio", "outputs": PackedStringArray("mat_electronic_parts", "mat_electronic_parts", "mat_copper_wire")}, {"input": "device_broken_toaster", "outputs": PackedStringArray("mat_electronic_parts", "mat_shredded_steel")}, {"input": "car_battery", "outputs": PackedStringArray("mat_shredded_steel", "mat_copper_wire")}, {"input": "bulk_metal_beam", "outputs": PackedStringArray("mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel", "mat_shredded_steel")}, {"input": "scrap_wood_offcut", "outputs": PackedStringArray("scrap_wood_offcut")}])
+cycle_seconds = 5.0
+hopper_capacity = 6
+tray_capacity = 20

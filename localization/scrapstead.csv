@@ -1570,3 +1570,137 @@ scrappy.sulk_over.1,Oh! You do remember me. All forgiven.,Oh! Du kennst mich ja 
 scrappy.sulk_over.2,I wasn't sulking. I was... recalibrating.,Ich hab nicht geschmollt. Ich hab… nachjustiert.
 scrappy.record.1,A new record! I have to dance. It's the law.,Neuer Rekord! Da muss ich tanzen. Ist Vorschrift.
 scrappy.record.2,Look at that number! Look at my moves!,Guck dir die Zahl an! Guck dir meine Moves an!
+item.walt_papers.name,Walt's papers,Walts Papiere
+item.walt_papers.description,"Pages in Walt's handwriting, a bit oily. They go straight into Walt's folder.","Seiten in Walts Handschrift, etwas ölig. Sie wandern sofort in Walts Mappe."
+item.category.document,Document,Schriftstück
+machine.everything_o_matic.name,Everything-O-Matic 3000,Everything-O-Matic 3000
+machine.everything_o_matic.hopper,Everything-O-Matic hopper,Trichter des Everything-O-Matic
+machine.everything_o_matic.description,"Walt's masterpiece: sorts, strips and shreds almost anything in one go. Wood becomes ""particularly stubborn dust"". Sometimes a piece comes back. Sometimes there is one more than expected.","Walts Meisterstück: sortiert, entkleidet und zerkleinert fast alles in einem Rutsch. Holz wird zu „besonders hartnäckigem Staub“. Manchmal kommt ein Teil zurück. Manchmal ist es eins mehr als gedacht."
+placeable.everything_o_matic.description,"Walt's Everything-O-Matic 3000, repaired. Takes cans, bolts, wire, rims, radios, toasters, batteries and beams and makes shredder scrap, bright copper and electronic parts. Feed it by hand, by belt or let the workers and Scrappy do it.","Walts Everything-O-Matic 3000, repariert. Nimmt Dosen, Schrauben, Draht, Felgen, Radios, Toaster, Batterien und Träger und macht daraus Schredderschrott, blankes Kupfer und Elektronikteile. Füttern von Hand, per Band oder durch Mitarbeiter und Scrappy."
+legacy.site.name,Something under a tarpaulin,Etwas unter einer Plane
+legacy.site.description,"Walt's Everything-O-Matic 3000. Or what is left of it. Somebody painted ""DO NOT TOUCH"" on the tarpaulin - in Walt's handwriting.",Walts Everything-O-Matic 3000. Oder was davon übrig ist. Auf die Plane hat jemand „NICHT ANFASSEN“ gemalt – in Walts Handschrift.
+legacy.stage.tarp,Pull off the tarpaulin,Plane abnehmen
+legacy.stage.frame,Straighten the frame,Rahmen richten
+legacy.stage.drive,Drive,Antrieb
+legacy.stage.sensors,Sensors,Sensoren
+legacy.stage.safety,Safety,Sicherheit
+legacy.note.items,Walt's machine ({stage}): still missing {parts},Walts Maschine ({stage}): fehlt noch {parts}
+legacy.note.docs,Walt's machine: read more of Walt's papers first ({found}/{needed}),Walts Maschine: erst mehr von Walts Papieren lesen ({found}/{needed})
+legacy.note.scrappy,Walt's machine: only Scrappy knows which part goes where - bring him along,"Walts Maschine: Nur Scrappy weiß, welches Teil wohin gehört – nimm ihn mit"
+legacy.note.credits,Walt's machine ({stage}): {credits} Cr for the repair,Walts Maschine ({stage}): {credits} Cr für die Reparatur
+legacy.note.ready,Walt's machine: {stage} can be done now,Walts Maschine: {stage} geht jetzt
+legacy.detail.build_in,Build in {count} pieces ({stage}),{count} Teile einbauen ({stage})
+legacy.detail.tarp,Hold E to pull off the tarpaulin,"E halten, um die Plane abzuziehen"
+legacy.detail.repair,{stage}: repair for {credits} Cr,{stage}: für {credits} Cr reparieren
+legacy.need.items,Nothing in the basket that fits here.,"Nichts im Korb, was hier passt."
+legacy.need.docs,Walt wrote something about this. Find more of his papers first.,Dazu hat Walt etwas aufgeschrieben. Erst mehr von seinen Papieren finden.
+legacy.need.scrappy,Which cable goes where? Only Scrappy knows. Bring him here.,Welches Kabel wohin? Das weiß nur Scrappy. Hol ihn her.
+legacy.need.credits,Not enough credits for the repair.,Nicht genug Credits für die Reparatur.
+legacy.need.running,It is running.,Sie läuft.
+legacy.built_in,{count} pieces built in.,{count} Teile eingebaut.
+legacy.stage_done,Done: {stage},Erledigt: {stage}
+legacy.with_scrappy,with Scrappy,mit Scrappy
+legacy.papers_found,Walt's papers found: {found} of {total},Walts Papiere gefunden: {found} von {total}
+legacy.reason,Repair of Walt's machine,Reparatur von Walts Maschine
+ui.action.legacy_tarp,Pull off tarpaulin,Plane abziehen
+ui.action.legacy_build_in,Build in,Einbauen
+ui.action.legacy_repair,Repair,Reparieren
+ui.hud.walts_folder,Walt's Folder,Walts Mappe
+legacy.discovered,Something big under a tarpaulin. Scrappy has gone very quiet.,Etwas Großes unter einer Plane. Scrappy ist ganz still geworden.
+legacy.paper_filed,Filed in Walt's folder: {title},In Walts Mappe abgelegt: {title}
+legacy.papers_turned_up,A paper in Walt's handwriting!,Ein Zettel in Walts Handschrift!
+legacy.papers_nothing_new,Just a shopping list. Nothing new about the machine.,Nur ein Einkaufszettel. Nichts Neues zur Maschine.
+legacy.machine_running,The Everything-O-Matic 3000 is running again!,Der Everything-O-Matic 3000 läuft wieder!
+legacy.machine_in_storage,The Everything-O-Matic is running - it is waiting in the storage for a free spot.,Der Everything-O-Matic läuft – er wartet im Lager auf einen freien Platz.
+legacy.doc.warning.title,Sign on the tarpaulin,Schild an der Plane
+legacy.doc.warning.body,"EVERYTHING-O-MATIC 3000
+
+Do not touch.
+Do not switch on.
+Also not the second switch.
+Especially not the second switch.
+
+The sorting works. The rest is under investigation.","EVERYTHING-O-MATIC 3000
+
+Nicht anfassen.
+Nicht einschalten.
+Auch nicht den zweiten Schalter.
+Vor allem nicht den zweiten Schalter.
+
+Das Sortieren klappt. Der Rest wird untersucht."
+legacy.doc.log.title,"Test log, page 4","Testprotokoll, Seite 4"
+legacy.doc.log.body,"Test 15: cans. Sorted. Very good.
+Test 16: wood. Dust. Particularly stubborn dust.
+Automatic test 17. Result: amazing.
+(Two cans went in. Three came out. I have no idea where the third one is from.)
+Test 18: the return feed works excellently. Where to is under investigation.","Test 15: Dosen. Sortiert. Sehr gut.
+Test 16: Holz. Staub. Besonders hartnäckiger Staub.
+Automatiktest 17. Ergebnis: erstaunlich.
+(Zwei Dosen rein. Drei raus. Woher die dritte kommt, weiß ich nicht.)
+Test 18: Die Rückführung funktioniert hervorragend. Wohin, wird untersucht."
+legacy.doc.note.title,Note on the fridge,Zettel am Kühlschrank
+legacy.doc.note.body,"Almost done!
+The little one helped today. He handed me every screw before I even asked. Sometimes I think he knows the machine better than I do.
+
+Tomorrow: the drive. Then a test run under my full supervision.","Fast fertig!
+Der Kleine hat heute geholfen. Er hat mir jede Schraube gereicht, bevor ich gefragt habe. Manchmal glaube ich, er kennt die Maschine besser als ich.
+
+Morgen: der Antrieb. Dann ein Probelauf unter meiner gesamten Führung."
+legacy.doc.note.signature,- W.,– W.
+legacy.doc.parts.title,Parts list,Teileliste
+legacy.doc.parts.body,"Frame: shredder scrap, steel bales. Straighten, don't hit.
+Drive: two car batteries, plenty of copper wire.
+Sensors: electronic parts, two old radios.
+Safety: bright copper, an aluminium bale.
+
+The colour of the cables: Scrappy knows which.","Rahmen: Schredderschrott, Stahlpakete. Richten, nicht schlagen.
+Antrieb: zwei Autobatterien, viel Kupferdraht.
+Sensoren: Elektronikteile, zwei alte Radios.
+Sicherheit: blankes Kupfer, ein Alupaket.
+
+Welche Kabelfarbe wohin: Scrappy weiß welche."
+legacy.doc.report.title,Torn report,Zerrissener Bericht
+legacy.doc.report.body,"... test run started at 4:10 pm ...
+... safety interlock temporarily bridged, otherwise the rotor would not ...
+... the little one was pulling at my sleeve the whole time ...
+... after that the yard was very quiet.","... Probelauf um 16:10 Uhr gestartet ...
+... Sicherheitsverriegelung vorläufig überbrückt, sonst läuft der Rotor nicht ...
+... der Kleine hat die ganze Zeit an meinem Ärmel gezogen ...
+... danach war es sehr still auf dem Hof."
+legacy.doc.last.title,Walt's last page,Walts letzte Seite
+legacy.doc.last.body,"Whoever reads this got the old thing running again. Then you did what I didn't: you listened to the little one.
+
+It was an accident, not his fault. I bridged the interlock because I was impatient. He tried to stop me. He has been afraid of that machine ever since, and of himself a bit too.
+
+Tell him it was never his fault. And look after the little one.","Wer das liest, hat das alte Ding wieder zum Laufen gebracht. Dann hast du gemacht, was ich nicht gemacht habe: auf den Kleinen gehört.
+
+Es war ein Unfall, nicht seine Schuld. Ich habe die Verriegelung überbrückt, weil ich ungeduldig war. Er wollte mich aufhalten. Seitdem hat er Angst vor der Maschine, und ein bisschen vor sich selbst.
+
+Sag ihm, dass es nie seine Schuld war. Und pass auf den Kleinen auf."
+legacy.doc.last.signature,Walt,Walt
+scrappy.machine_seen.1,That's... I know that tarpaulin. Walt said: never touch it.,Das ist... die Plane kenne ich. Walt hat gesagt: niemals anfassen.
+scrappy.papers_turned_up.1,That's Walt's handwriting! Nobody else makes their sevens like little chairs.,Das ist Walts Schrift! Keiner sonst macht seine Siebenen wie kleine Stühle.
+scrappy.papers_turned_up.2,"Paper! Walt paper! Careful, it's oily.","Papier! Walt-Papier! Vorsicht, ölig."
+scrappy.papers_remembered.1,Wait. Walt always put things there. Over there! Look!,Moment. Walt hat immer Sachen dorthin gelegt. Da drüben! Guck!
+scrappy.doc_warning.1,"""Especially not the second switch."" I always wanted to press the second switch.",„Vor allem nicht den zweiten Schalter.“ Ich wollte immer den zweiten Schalter drücken.
+scrappy.doc_log.1,"Test 17 was my fault. I put a can in when he wasn't looking. Amazing, though.","Test 17 war ich. Ich hab eine Dose reingeworfen, als er nicht hingesehen hat. Erstaunlich war es trotzdem."
+scrappy.doc_note.1,He wrote about me. On the fridge. I... need a moment.,Er hat über mich geschrieben. Am Kühlschrank. Ich... brauch kurz.
+scrappy.doc_parts.1,"Red to the left, blue to the top, green never. I know which. I always knew.","Rot nach links, blau nach oben, grün nie. Ich weiß welche. Wusste ich immer."
+scrappy.doc_report.1,I pulled his sleeve. I pulled really hard. Can we not talk about it?,Ich hab an seinem Ärmel gezogen. Ganz fest. Können wir nicht darüber reden?
+scrappy.stage_tarp.1,There it is. Still dusty. Still big. Still... his.,Da ist sie. Immer noch staubig. Immer noch groß. Immer noch... seine.
+scrappy.stage_frame.1,"Straightened, not hit. Walt would approve.","Gerichtet, nicht geschlagen. Walt wäre einverstanden."
+scrappy.stage_drive.1,It hums! Did you hear it? It hums like before.,Sie brummt! Hast du's gehört? Sie brummt wie früher.
+scrappy.stage_sensors.1,"Red left, blue up. See? I told you. Green never.","Rot links, blau oben. Siehst du? Hab ich doch gesagt. Grün nie."
+scrappy.quirk_dust.1,Particularly stubborn dust. Exactly as documented.,Besonders hartnäckiger Staub. Genau wie dokumentiert.
+scrappy.quirk_dust.2,That was wood. Now it's a philosophy.,Das war Holz. Jetzt ist es eine Philosophie.
+scrappy.quirk_returned.1,The return feed works excellently.,Die Rückführung funktioniert hervorragend.
+scrappy.quirk_returned.2,It gave it back. It doesn't like that one.,Sie hat's zurückgegeben. Das mag sie nicht.
+scrappy.quirk_amazing.1,Result: amazing!,Ergebnis: erstaunlich!
+scrappy.quirk_amazing.2,One more than went in. Don't ask. Walt never asked.,Eins mehr als rein. Nicht fragen. Walt hat auch nie gefragt.
+scrappy.legacy_end.1,It's running. With the interlock. Properly this time.,Sie läuft. Mit Verriegelung. Diesmal richtig.
+scrappy.legacy_end.2,He wrote it wasn't my fault. Do you think he meant it?,"Er hat geschrieben, es war nicht meine Schuld. Glaubst du, er hat das so gemeint?"
+scrappy.legacy_end.3,...Thank you. For listening to me. Walt would say: it'll do. That means very good.,...Danke. Fürs Zuhören. Walt würde sagen: Passt schon. Das heißt: sehr gut.
+scrappy.journal.walt_machine,Walt's Everything-O-Matic under the tarpaulin.,Walts Everything-O-Matic unter der Plane.
+scrappy.journal.walt_paper,"Walt's papers, in his handwriting.","Walts Papiere, in seiner Handschrift."
+scrappy.journal.walt_machine_running,Walt's machine runs again. It wasn't his fault.,Walts Maschine läuft wieder. Es war nicht seine Schuld.
+legacy.folder_close,Close the folder,Mappe zuklappen

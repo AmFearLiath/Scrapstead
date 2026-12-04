@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -51,6 +51,8 @@ func _run() -> void:
 			await _freight_shots(scene, scene.get_node("Player"))
 		elif _only == "scrappydays":
 			await _scrappy_days_shots(scene, scene.get_node("Player"))
+		elif _only == "legacy":
+			await _legacy_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1025,6 +1027,64 @@ func _scrappy_days_shots(scene: Node, player: Node3D) -> void:
 		player.place(Vector3(11.0, 0.1, -12.0), PI * 0.8)
 		await _wait_for(func() -> bool: return false, 2.0)
 		await _shot("62zg_overview_bench")
+
+
+## Walt's legacy (docs/walts-legacy.md): the ruin under its tarpaulin, half
+## repaired, Walt's folder and the running Everything-O-Matic 3000.
+func _legacy_shots(scene: Node, player: Node3D) -> void:
+	var scrappy: Node = scene.scrappy
+	var legacy: WaltLegacy = scene._legacy
+	var site: WaltMachineSite = scene.walt_site
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	var camera: Node = scene.get_node("GameplayCamera")
+	camera._target_zoom = 9.0
+	player.place(site.global_position + Vector3(-3.0, 0.1, 2.2), PI * 0.85)
+	if not scrappy.is_active():
+		scrappy.activate(site.global_position + Vector3(-1.5, 0, 4.0))
+	scrappy.global_position = site.global_position + Vector3(-4.0, 0, 3.0)
+	await _wait_for(func() -> bool: return false, 3.0)
+	await _shot("64a_walt_ruin_tarp")
+	site.interact(scene._context)
+	await _frames(30)
+	await _shot("64b_walts_folder_warning")
+	scene.letter_panel.close()
+	for step: int in 2:
+		for item_id: String in legacy.missing_items():
+			for count: int in int(legacy.missing_items().get(item_id, 0)):
+				legacy.deliver(item_id)
+		while legacy.docs.size() < legacy.docs_needed():
+			legacy.add_doc()
+			scene.letter_panel.close()
+		legacy.finish_stage()
+	site.sync_visuals()
+	scene.letter_panel.close()
+	await _frames(40)
+	await _shot("64c_walt_machine_half_repaired")
+	scene._open_walt_folder(1)
+	await _frames(30)
+	await _shot("64d_walts_folder_log")
+	scene.letter_panel.close()
+	while not legacy.is_running():
+		for item_id: String in legacy.missing_items():
+			for count: int in int(legacy.missing_items().get(item_id, 0)):
+				legacy.deliver(item_id)
+		while legacy.docs.size() < legacy.docs_needed():
+			legacy.add_doc()
+			scene.letter_panel.close()
+		legacy.finish_stage()
+	await _frames(20)
+	await _shot("64e_walts_last_page")
+	scene.letter_panel.close()
+	var machines: Array[Node3D] = scene.get_placed().get_nodes_of("everything_o_matic")
+	if not machines.is_empty():
+		var machine: EverythingOMatic = machines[0] as EverythingOMatic
+		for index: int in 4:
+			machine.accept_item(scene.get_deliveries().deliver_items(PackedStringArray(["scrap_rusted_bolt"]))[0])
+		if not machine.is_switched_on():
+			machine.toggle()
+		player.place(machines[0].global_position + Vector3(-3.0, 0.1, 2.2), PI * 0.85)
+	await _wait_for(func() -> bool: return false, 3.0)
+	await _shot("64f_everything_o_matic_running")
 
 
 ## Scrappy's memory (docs/scrappy-memory.md): he wants to tell something, he

@@ -86,6 +86,7 @@
 [ext_resource type="Script" path="res://scripts/world/YardBusiness.gd" id="80_business"]
 [ext_resource type="Resource" path="res://data/business/business_levels.tres" id="81_business_levels"]
 [ext_resource type="PackedScene" path="res://ui/hud/IntakePanel.tscn" id="82_intake_panel"]
+[ext_resource type="PackedScene" path="res://scenes/legacy/WaltMachineSite.tscn" id="83_walt_site"]
 
 [sub_resource type="BoxMesh" id="reserved_post"]
 size = Vector3(0.07, 1.1, 0.07)
@@ -350,6 +351,9 @@ starts_pending = true
 
 [node name="ScrappyHeadSite" parent="TestObjects" instance=ExtResource("60_head")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.4, 0, -28.8)
+
+[node name="WaltMachineSite" parent="TestObjects" instance=ExtResource("83_walt_site")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -23.5)
 
 [node name="RedToolbox" parent="TestObjects" instance=ExtResource("61_redbox")]
 transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, 12.5, 0, -14.3)
