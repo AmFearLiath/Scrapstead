@@ -246,7 +246,7 @@ func _refresh_inventory() -> void:
 		var line := Label.new()
 		line.add_theme_font_size_override("font_size", 17)
 		line.text = tr("ui.hud.carry_line").format({"name": tr(definition.name_key), "count": group["count"],
-			"value": definition.sell_value * int(group["count"])})
+			"value": MarketPrices.price_of(definition) * int(group["count"])})
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_carry_list.add_child(line)
 	_drop_hint.text = tr("ui.hud.drop_hint").format({"key": InputHints.key_name(&"drop_item")})

@@ -11,6 +11,7 @@ description_key = "item.mat_electronic_parts.description"
 category = "material"
 handling_class = 0
 sell_value = 8
+market_group = "electronics"
 carry_size = 1
 pickup_sound = "pop"
 model = ExtResource("2_model")

@@ -57,7 +57,7 @@ func get_value() -> int:
 	for item_id: String in _items:
 		var definition: ItemDefinition = item_catalog.get_definition(item_id) if item_catalog != null else null
 		if definition != null:
-			total += definition.sell_value
+			total += MarketPrices.price_of(definition)
 	return total
 
 

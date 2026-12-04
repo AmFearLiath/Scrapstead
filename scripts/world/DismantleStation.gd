@@ -77,7 +77,7 @@ func get_prompt_detail(context: InteractionContext) -> String:
 		shown = get_profile_for((_inputs[input_id] as ScrapItem).get_item_id())
 	var args: Dictionary = {
 		"input": tr(shown.input_item.name_key),
-		"direct": shown.input_item.sell_value,
+		"direct": MarketPrices.price_of(shown.input_item),
 		"outputs": _output_names(shown),
 		"value": shown.get_output_value(),
 		"seconds": NumberFormat.decimal(shown.seconds, 1),

@@ -11,6 +11,7 @@ description_key = "item.device_broken_radio.description"
 category = "device"
 handling_class = 1
 sell_value = 12
+market_group = "electronics"
 carry_size = 2
 pickup_sound = "box"
 model = ExtResource("2_model")

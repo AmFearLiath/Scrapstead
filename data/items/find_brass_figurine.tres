@@ -11,6 +11,7 @@ description_key = "item.find_brass_figurine.description"
 category = "collectible"
 handling_class = 0
 sell_value = 15
+market_group = "collectibles"
 carry_size = 1
 pickup_sound = "brass"
 model = ExtResource("2_model")

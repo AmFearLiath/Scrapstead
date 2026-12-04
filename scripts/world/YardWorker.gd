@@ -1304,7 +1304,7 @@ func _finish_sale() -> void:
 			regular_items.assign(order_res["remaining_items"])
 		var regular_total: int = 0
 		for item: ScrapItem in regular_items:
-			regular_total += item.definition.sell_value
+			regular_total += MarketPrices.price_of(item.definition)
 		var wage: int = mini(profile.wage_per_item * regular_items.size(), regular_total)
 		if regular_total > 0:
 			_wallet.credit(regular_total, _wallet.next_transaction_id("staff_sale"), "ui.ledger.staff_sale")

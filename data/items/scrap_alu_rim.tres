@@ -11,6 +11,7 @@ description_key = "item.scrap_alu_rim.description"
 category = "loose_scrap"
 handling_class = 0
 sell_value = 6
+market_group = "aluminium"
 carry_size = 1
 pickup_sound = "clink"
 model = ExtResource("2_model")

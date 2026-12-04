@@ -11,6 +11,7 @@ description_key = "item.bale_aluminium.description"
 category = "bulk_scrap"
 handling_class = 0
 sell_value = 34
+market_group = "aluminium"
 carry_size = 2
 pickup_sound = "thud"
 model = ExtResource("2_model")

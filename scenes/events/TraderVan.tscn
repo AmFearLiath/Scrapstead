@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/TraderStand.gd" id="1_stand"]
+[ext_resource type="PackedScene" path="res://assets/models/trader_van.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="reach_shape"]
+size = Vector3(4.6, 3.0, 4.8)
+
+[sub_resource type="BoxShape3D" id="solid_shape"]
+size = Vector3(4.6, 2.2, 1.9)
+
+[node name="TraderVan" type="StaticBody3D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_stand")
+object_id = "event_trader_van"
+name_key = "events.trader.name"
+action_key = "ui.action.trader"
+description_key = "events.trader.description"
+highlight_radius = 1.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -1.5)
+shape = SubResource("reach_shape")
+
+[node name="Solid" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("solid_shape")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="NameLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+pixel_size = 0.004
+billboard = 1
+text = "events.trader.sign"
+font_size = 64
+outline_size = 12
+modulate = Color(0.96, 0.85, 0.45, 1)
+
+[node name="InteractionPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.2)

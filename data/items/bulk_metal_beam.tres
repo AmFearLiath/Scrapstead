@@ -11,6 +11,7 @@ description_key = "item.bulk_metal_beam.description"
 category = "bulk_scrap"
 handling_class = 1
 sell_value = 20
+market_group = "steel"
 carry_size = 3
 pickup_sound = "thud"
 model = ExtResource("2_model")

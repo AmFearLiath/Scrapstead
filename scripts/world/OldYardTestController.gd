@@ -120,6 +120,12 @@ func _ready() -> void:
 	clock.apply_save_state(saved_clock if typeof(saved_clock) == TYPE_DICTIONARY else {})
 	var saved_day: Variant = state.get("day", {})
 	day_ledger.apply_save_state(saved_day if typeof(saved_day) == TYPE_DICTIONARY else {})
+	var saved_market: Variant = state.get("market", {})
+	if typeof(saved_market) == TYPE_DICTIONARY and not saved_market.is_empty():
+		market.apply_save_state(saved_market)
+	var saved_week: Variant = state.get("week", {})
+	week.apply_save_state(saved_week if typeof(saved_week) == TYPE_DICTIONARY else {})
+	MarketPrices.current = market
 	# Delivered items exist only at runtime; recreate them before their states.
 	_setup_deliveries(state.get("deliveries", {}))
 	_setup_placed(state.get("placed", {}))
@@ -281,6 +287,8 @@ func create_snapshot() -> Dictionary:
 		"legacy": _legacy.get_save_state(),
 		"clock": clock.get_save_state(),
 		"day": day_ledger.get_save_state(),
+		"market": market.get_save_state(),
+		"week": week.get_save_state(),
 	}
 
 
@@ -1202,6 +1210,21 @@ var clock := YardClock.new()
 var day_ledger := DayLedger.new()
 var day_lighting: DayLighting
 var _clock_hud_timer: float = 0.0
+var market := MarketPrices.new()
+var week := WeekEvents.new()
+var trader_van: TraderStand
+var _price_board: Label3D
+var _rain: GPUParticles3D
+var _rain_loop: AudioStreamPlayer
+var _thunder_timer: float = 6.0
+const TRADER_VAN_SCENE: PackedScene = preload("res://scenes/events/TraderVan.tscn")
+const TRADER_VAN_AT := Vector3(1.6, 0.0, 2.7)
+const PRICE_ARROWS: Dictionary = {1: "↑", 0: "→", -1: "↓"}
+
+
+func _exit_tree() -> void:
+	if MarketPrices.current == market:
+		MarketPrices.current = null
 
 
 func _setup_day() -> void:
@@ -1215,11 +1238,13 @@ func _setup_day() -> void:
 	clock.clock_event.connect(_on_clock_event)
 	_wallet.balance_changed.connect(func(_balance: int, delta: int, reason: String) -> void:
 		day_ledger.note_booking(delta, reason))
+	_setup_week()
 	_refresh_clock_hud()
 
 
 func _update_day(delta: float) -> void:
 	clock.advance(delta)
+	_update_storm(delta)
 	if scrappy != null:
 		if scrappy.days != null:
 			scrappy.days.night = clock.is_night()
@@ -1244,9 +1269,256 @@ func _on_clock_event(event: String, data: Dictionary) -> void:
 		"morning":
 			feedback_toast.show_message(tr("day.morning").format({"day": clock.day,
 				"weekday": tr("day.weekday_long." + clock.get_weekday())}), true)
+			_start_day_events()
 			if scrappy != null and scrappy.days != null and scrappy.is_active():
 				scrappy.days.greet_later(3.0)
 	_refresh_clock_hud()
+
+
+# --- Prices and the week (docs/day-rhythm.md, Etappe 2) ----------------------------
+
+func _setup_week() -> void:
+	MarketPrices.current = market
+	week.price_offers(item_catalog)
+	trader_van = TRADER_VAN_SCENE.instantiate() as TraderStand
+	trader_van.position = TRADER_VAN_AT
+	add_child(trader_van)
+	trader_van.week = week
+	trader_van.catalog = item_catalog
+	trader_van.wallet = _wallet
+	trader_van.drop_item = func(item_id: String, at: Vector3) -> ScrapItem:
+		_sound("box", -4.0)
+		return yard_stashes.spawn_found(item_id, at) if yard_stashes != null else null
+	trader_van.offers_requested.connect(_open_trader)
+	_apply_week_event()
+	_build_price_board()
+	if story_director != null:
+		var before: Callable = story_director.extra_notes_provider
+		story_director.extra_notes_provider = func() -> PackedStringArray:
+			var lines: PackedStringArray = before.call() if before.is_valid() else PackedStringArray()
+			var line: String = get_event_note()
+			if not line.is_empty():
+				lines.insert(0, line)
+			return lines
+
+
+## A new morning: new prices, the day's event, maybe Benno's hint.
+func _start_day_events() -> void:
+	market.next_day()
+	var event: String = week.plan_day(clock.get_weekday(), clock.day)
+	week.price_offers(item_catalog)
+	_apply_week_event()
+	if not event.is_empty():
+		feedback_toast.show_message(tr("events.%s.announce" % event), true)
+		if event == "trader":
+			_sound("van_horn", -6.0)
+	var hint: Dictionary = market.get_hint()
+	if not hint.is_empty() and randf() < 0.5:
+		feedback_toast.show_message(tr("events.hint." + ("up" if hint["up"] else "down")).format(
+			{"group": tr("market.group." + str(hint["group"]))}))
+	_refresh_price_board()
+	if story_director != null:
+		story_director.refresh_notes()
+
+
+## Applies today's event to the yard (also after loading).
+func _apply_week_event() -> void:
+	if week.today == "flea":
+		for category: String in WeekEvents.FLEA_CATEGORIES:
+			market.category_bonus[category] = WeekEvents.FLEA_BONUS
+	if trader_van != null:
+		var here: bool = week.has_trader()
+		trader_van.visible = here
+		trader_van.collision_layer = 4 if here else 0
+		(trader_van.get_node("Solid") as CollisionObject3D).collision_layer = 1 if here else 0
+	if week.today == "bulky" and not week.bulky_done:
+		_drop_bulky_pile()
+
+
+func _drop_bulky_pile() -> void:
+	if yard_stashes == null:
+		return
+	week.bulky_done = true
+	var gate: Vector3 = Vector3(5.2, 0.0, -1.7)
+	var spot: Node3D = get_node_or_null("DropOffSpot") as Node3D
+	if spot != null:
+		gate = spot.global_position
+	var index: int = 0
+	for item_id: String in week.roll_pile():
+		var angle: float = index * 0.9
+		var at: Vector3 = gate + Vector3(cos(angle) * (1.0 + index * 0.18), 0.1, -1.2 - absf(sin(angle)) * 1.2)
+		yard_stashes.spawn_found(item_id, at)
+		index += 1
+	_dust(gate + Vector3(0, 0, -1.6), 14, 0.4)
+
+
+func _open_trader(stand: TraderStand) -> void:
+	if catalog_panel == null or not catalog_panel.has_method("open_offers"):
+		return
+	_open_modal()
+	_sound("bell", -4.0)
+	catalog_panel.open_offers(tr("events.trader.name"), tr("events.trader.subtitle"), stand.get_panel_offers(),
+		func(offer_id: String) -> Dictionary:
+			var result: Dictionary = stand.buy(offer_id)
+			catalog_panel.refresh_offers(stand.get_panel_offers())
+			if result.get("success", false):
+				_sound("coins", -4.0)
+			return result)
+
+
+## Today's event (and the price of the moment) for the pinned note.
+func get_event_note() -> String:
+	if week.today.is_empty():
+		return ""
+	if week.today == "storm" and not week.is_storming(clock.minute) and clock.minute > week.storm_start:
+		return ""
+	return tr("events.%s.note" % week.today)
+
+
+func _build_price_board() -> void:
+	var counter: Node3D = get_node_or_null("TestObjects/SellStation") as Node3D
+	if counter == null:
+		return
+	# A chalkboard on two posts beside the counter, turned to the camera.
+	var board := Node3D.new()
+	board.name = "PriceBoardStand"
+	counter.add_child(board)
+	board.global_position = counter.to_global(Vector3(-2.1, 0.0, 1.5))
+	board.global_rotation = Vector3(0.0, deg_to_rad(-45.0), 0.0)
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.45, 0.3, 0.18)
+	wood.roughness = 0.9
+	var slate := StandardMaterial3D.new()
+	slate.albedo_color = Color(0.16, 0.2, 0.18)
+	slate.roughness = 1.0
+	for side: float in [-0.85, 0.85]:
+		var post := MeshInstance3D.new()
+		var post_mesh := BoxMesh.new()
+		post_mesh.size = Vector3(0.09, 2.3, 0.09)
+		post_mesh.material = wood
+		post.mesh = post_mesh
+		post.position = Vector3(side, 1.15, -0.04)
+		board.add_child(post)
+	var frame := MeshInstance3D.new()
+	var frame_mesh := BoxMesh.new()
+	frame_mesh.size = Vector3(1.95, 1.6, 0.05)
+	frame_mesh.material = wood
+	frame.mesh = frame_mesh
+	frame.position = Vector3(0.0, 1.45, 0.0)
+	board.add_child(frame)
+	var face := MeshInstance3D.new()
+	var face_mesh := BoxMesh.new()
+	face_mesh.size = Vector3(1.8, 1.45, 0.02)
+	face_mesh.material = slate
+	face.mesh = face_mesh
+	face.position = Vector3(0.0, 1.45, 0.03)
+	board.add_child(face)
+	_price_board = Label3D.new()
+	_price_board.name = "PriceBoard"
+	_price_board.pixel_size = 0.0026
+	_price_board.font_size = 56
+	_price_board.outline_size = 0
+	_price_board.modulate = Color(0.96, 0.94, 0.86)
+	_price_board.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_price_board.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_price_board.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_price_board.width = 650.0
+	_price_board.line_spacing = -4.0
+	_price_board.position = Vector3(0.0, 2.12, 0.05)
+	board.add_child(_price_board)
+	_refresh_price_board()
+
+
+func get_price_board_text() -> String:
+	var lines: PackedStringArray = [tr("market.board.title")]
+	for group: String in MarketPrices.GROUPS:
+		lines.append("%s %d %% %s" % [tr("market.group." + group), market.get_percent(group),
+			PRICE_ARROWS[market.get_trend(group)]])
+	if week.today == "flea":
+		lines.append(tr("market.board.flea"))
+	return "\n".join(lines)
+
+
+func _refresh_price_board() -> void:
+	if _price_board != null:
+		_price_board.text = get_price_board_text()
+
+
+# --- The storm ------------------------------------------------------------------
+
+func _update_storm(delta: float) -> void:
+	if day_lighting == null:
+		return
+	var storming: bool = week.is_storming(clock.minute)
+	day_lighting.overcast = move_toward(day_lighting.overcast, 1.0 if storming else 0.0, delta * 0.25)
+	if storming and not week.storm_done:
+		week.storm_done = true
+		_storm_begins()
+	_set_rain(day_lighting.overcast > 0.3)
+	if storming:
+		_thunder_timer -= delta
+		if _thunder_timer <= 0.0:
+			_thunder_timer = week.randf_range(7.0, 18.0)
+			day_lighting.flash = 1.0
+			_sound("thunder", -8.0)
+
+
+func _storm_begins() -> void:
+	feedback_toast.show_message(tr("events.storm.begins"), true)
+	if story_director != null:
+		story_director.say_event("storm")
+	if yard_stashes == null:
+		return
+	var centre: Vector3 = Vector3(14.0, 0.0, -12.0)
+	for item_id: String in week.roll_wind():
+		var at: Vector3 = centre + Vector3(week.randf_range(-6.0, 6.0), 0.1, week.randf_range(-5.0, 5.0))
+		yard_stashes.spawn_found(item_id, at)
+
+
+func _set_rain(on: bool) -> void:
+	if on and _rain == null:
+		_rain = _make_rain()
+		player.add_child(_rain)
+		if sound_fx != null:
+			_rain_loop = sound_fx.start_loop("rain", -10.0)
+	elif not on and _rain != null:
+		_rain.queue_free()
+		_rain = null
+		if sound_fx != null and _rain_loop != null:
+			sound_fx.stop_loop(_rain_loop)
+		_rain_loop = null
+
+
+func is_raining() -> bool:
+	return _rain != null
+
+
+static func _make_rain() -> GPUParticles3D:
+	var rain := GPUParticles3D.new()
+	rain.name = "Rain"
+	rain.amount = 900
+	rain.lifetime = 0.9
+	rain.position = Vector3(0, 9, 0)
+	rain.visibility_aabb = AABB(Vector3(-16, -12, -16), Vector3(32, 16, 32))
+	var process := ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = Vector3(14, 0.5, 14)
+	process.direction = Vector3(0.15, -1, 0.1)
+	process.spread = 2.0
+	process.initial_velocity_min = 13.0
+	process.initial_velocity_max = 16.0
+	process.gravity = Vector3(0, -9.8, 0)
+	rain.process_material = process
+	var streak := QuadMesh.new()
+	streak.size = Vector2(0.025, 0.45)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(0.78, 0.84, 0.95, 0.45)
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	streak.material = material
+	rain.draw_pass_1 = streak
+	return rain
 
 
 ## 22:00: the day report card and a word from Scrappy; the next day counts afresh.

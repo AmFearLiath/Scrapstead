@@ -658,6 +658,28 @@ def sfx_pry(variant):
     return finish(reverb(out, 0.5, 0.15), peak_db=-6)
 
 
+def sfx_thunder(variant):
+    """Distant, friendly thunder: a soft crack, then a long low rumble."""
+    seconds = 3.2 + 0.4 * variant
+    out = np.zeros(int(seconds * SR))
+    crack = bandpass(noise(0.25), 300, 2500) * env_exp(0.25, 0.06)
+    mix_into(out, crack, 0.05, 0.35 + 0.1 * variant)
+    for index in range(5):
+        roll = lowpass(noise(1.4), 140 + 30 * index) * env_exp(1.4, 0.5, attack=0.15)
+        mix_into(out, roll, 0.15 + index * 0.35 + 0.1 * variant, 0.9 - index * 0.12)
+    return finish(reverb(out, 1.2, 0.25), peak_db=-5)
+
+
+def sfx_rain(_variant):
+    """3 s loop: soft rain on dust and tin roofs."""
+    seconds = 3.0
+    out = lowpass(noise(seconds), 2600) * 0.35 + bandpass(noise(seconds), 3000, 9000) * 0.12
+    for index in range(70):
+        drop = bandpass(noise(0.02), 2500, 7000) * env_exp(0.02, 0.004)
+        mix_into(out, drop, (index * 0.0427) % (seconds - 0.03), 0.25)
+    return finish(out, peak_db=-12, fade_out=0.0, fade_in=0.0)
+
+
 SFX = {
     "step": (sfx_footstep, 4), "clink": (sfx_clink, 3), "tin": (sfx_tin, 2), "wire": (sfx_wire, 2),
     "wood": (sfx_wood, 2), "brass": (sfx_brass, 1), "box": (sfx_box, 2), "basket": (sfx_basket, 2),
@@ -668,8 +690,9 @@ SFX = {
     "creak": (sfx_creak, 1), "scrappy_chirp": (sfx_scrappy_chirp, 4), "scrappy_wake": (sfx_scrappy_wake, 1),
     "spark": (sfx_spark, 2), "head_beep": (sfx_head_beep, 2),
     "van_horn": (sfx_van_horn, 1), "magnet_hum": (sfx_magnet_hum, 1), "pry": (sfx_pry, 2),
+    "thunder": (sfx_thunder, 2), "rain": (sfx_rain, 1),
 }
-LOOPS = {"rummage", "hoist", "screw", "magnet_hum"}
+LOOPS = {"rummage", "hoist", "screw", "magnet_hum", "rain"}
 
 
 def write_library(entries):

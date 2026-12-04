@@ -11,6 +11,7 @@ description_key = "item.car_battery.description"
 category = "material"
 handling_class = 0
 sell_value = 9
+market_group = "electronics"
 carry_size = 2
 pickup_sound = "thud"
 model = ExtResource("2_model")

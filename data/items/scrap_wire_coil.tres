@@ -11,6 +11,7 @@ description_key = "item.scrap_wire_coil.description"
 category = "loose_scrap"
 handling_class = 0
 sell_value = 7
+market_group = "copper"
 carry_size = 1
 pickup_sound = "wire"
 model = ExtResource("2_model")

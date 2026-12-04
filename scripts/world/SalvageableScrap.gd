@@ -37,9 +37,9 @@ func get_prompt_detail(context: InteractionContext) -> String:
 		return super(context)
 	if not _has_tool(context):
 		return tr("ui.salvage.needs_tool").format({"tool": tr(UpgradeProgress.tool_name_key(required_tool)),
-			"value": definition.sell_value})
+			"value": MarketPrices.price_of(definition)})
 	var detail: String = tr("ui.salvage.requirement").format({"size": definition.carry_size,
-		"value": definition.sell_value})
+		"value": MarketPrices.price_of(definition)})
 	if context != null and context.inventory != null and not context.inventory.can_add(definition.id):
 		detail += "  ·  " + tr("ui.inventory.full_short")
 	return detail
@@ -67,7 +67,7 @@ func interact(context: InteractionContext) -> Dictionary:
 	_set_salvaged(true)
 	set_state(State.CARRIED)
 	return make_result(true, "ui.salvage.done", {"name": get_display_name(),
-		"value": definition.sell_value})
+		"value": MarketPrices.price_of(definition)})
 
 
 ## Hold feedback: the stuck object rattles while being pried loose.

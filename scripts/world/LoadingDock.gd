@@ -258,7 +258,7 @@ func _arrive_home() -> void:
 	for item_id: Variant in rest:
 		var definition: ItemDefinition = item_catalog.get_definition(str(item_id)) if item_catalog != null else null
 		if definition != null:
-			sale += roundi(definition.sell_value * price_factor)
+			sale += roundi(MarketPrices.price_of(definition) * price_factor)
 	var wage: int = mini(driver_wage * _load.size(), sale + int(result["order_credits"]))
 	if wallet != null:
 		if sale > 0:

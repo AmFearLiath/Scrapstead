@@ -1742,3 +1742,35 @@ scrappy.day_quiet.2,Nothing happened. I watched it closely.,Nichts passiert. Ich
 scrappy.sleep.1,"Good night, yard. Good night, press. Good night, you.","Gute Nacht, Hof. Gute Nacht, Presse. Gute Nacht, du."
 scrappy.sleep.2,Charging... beep... zzz...,Lade auf… piep… zzz…
 scrappy.sleep.3,Wake me if something exciting gets delivered.,"Weck mich, wenn was Spannendes geliefert wird."
+market.group.steel,Steel,Stahl
+market.group.copper,Copper,Kupfer
+market.group.aluminium,Aluminium,Alu
+market.group.electronics,Electronics,Elektronik
+market.group.collectibles,Collectibles,Sammlerstücke
+market.board.title,PRICES TODAY,PREISE HEUTE
+market.board.flea,Flea market: devices & collectibles +50 %,Flohmarkt: Altgeräte & Sammlerstücke +50 %
+events.bulky.announce,Bulky-waste day! Somebody left a pile of junk at the gate - free to take.,Sperrmülltag! Jemand hat einen Haufen Kram am Tor abgestellt – zum Mitnehmen.
+events.bulky.note,Bulky-waste day: free junk at the gate,Sperrmülltag: Kram umsonst am Tor
+events.flea.announce,Flea market in the village! Old devices and collectibles fetch 50 % more today.,Flohmarkt im Dorf! Altgeräte und Sammlerstücke bringen heute 50 % mehr.
+events.flea.note,Flea market: old devices and collectibles +50 % today,Flohmarkt: Altgeräte und Sammlerstücke heute +50 %
+events.trader.announce,Honk honk! The travelling trader has parked at the gate.,Hup hup! Der fahrende Händler steht am Tor.
+events.trader.note,The travelling trader is at the gate until tonight,Der fahrende Händler steht bis heute Abend am Tor
+events.storm.announce,Thunderstorms are forecast for today. Nothing to worry about - the wind brings things.,Für heute sind Gewitter angesagt. Kein Grund zur Sorge – der Wind bringt Sachen.
+events.storm.note,Thunderstorm today: the wind blows scrap into the yard,Gewitter heute: Der Wind weht Schrott in den Hof
+events.storm.begins,Rain! And the wind has blown some scrap over the fence.,Regen! Und der Wind hat Schrott über den Zaun geweht.
+events.hint.up,Benno says: {group} will go up tomorrow.,Benno meint: {group} zieht morgen an.
+events.hint.down,Benno says: {group} will drop tomorrow.,Benno meint: {group} gibt morgen nach.
+events.trader.name,Travelling trader,Fahrender Händler
+events.trader.description,Comes on Fridays with things nobody else has. Never says where they are from.,"Kommt freitags mit Sachen, die sonst keiner hat. Sagt nie, woher."
+events.trader.sign,TRADER,HÄNDLER
+events.trader.detail,{count} offers left,Noch {count} Angebote
+events.trader.subtitle,"Today only. Cash, no receipts, no questions.","Nur heute. Bar, ohne Quittung, ohne Fragen."
+events.trader.offer,{description} (Fetches {value} Cr with us.),{description} (Bringt bei uns {value} Cr.)
+events.trader.sold_out,Already gone.,Schon weg.
+events.trader.bought,Bought {name} for {price} Cr - it's in front of the van.,{name} für {price} Cr gekauft – liegt vor dem Wagen.
+ui.action.trader,Look at the offers,Angebote ansehen
+ui.catalog.status.buy,Buy,Kaufen
+ui.catalog.status.sold,Sold,Verkauft
+ui.ledger.trader,Travelling trader,Fahrender Händler
+scrappy.storm.1,Rain! My joints are waterproof. Mostly.,Regen! Meine Gelenke sind wasserdicht. Meistens.
+scrappy.storm.2,Thunder is just the sky dropping a bale. Walt said.,"Donner ist nur der Himmel, der einen Ballen fallen lässt. Sagt Walt."

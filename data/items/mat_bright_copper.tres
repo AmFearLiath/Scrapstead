@@ -11,6 +11,7 @@ description_key = "item.mat_bright_copper.description"
 category = "material"
 handling_class = 0
 sell_value = 13
+market_group = "copper"
 carry_size = 1
 pickup_sound = "wire"
 model = ExtResource("2_model")

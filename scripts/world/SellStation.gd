@@ -125,9 +125,10 @@ func _calculate(context: InteractionContext, excluded: Dictionary = {}) -> Dicti
 		var definition: ItemDefinition = context.item_catalog.get_definition(item_id)
 		var ids: Array = grouped_ids[item_id]
 		var selected: bool = not excluded.has("item:" + item_id)
-		var line_total: int = definition.sell_value * ids.size()
+		var unit_value: int = MarketPrices.price_of(definition)
+		var line_total: int = unit_value * ids.size()
 		lines.append({"key": "item:" + item_id, "item_id": definition.id, "name_key": definition.name_key,
-			"count": ids.size(), "unit_value": definition.sell_value, "total": line_total, "selected": selected,
+			"count": ids.size(), "unit_value": unit_value, "total": line_total, "selected": selected,
 			"order": false})
 		if selected:
 			regular_object_ids.append_array(ids)

@@ -88,3 +88,60 @@ Kunst-Runde notiert.
 - Szene: `OldYardTestController.gd`, Abschnitt „The yard's day“
 - Tests: `tests/integration/test_day_rhythm.gd`
 - Screenshots: `capture_screens.gd -- --only=day` (65a–65e)
+
+## Etappe 2: Tagespreise und Wochenereignisse
+
+### Tagespreise
+
+Jeden Morgen bekommt jede Warengruppe einen neuen Kurs zwischen 80 und 130 %.
+Es gibt fünf Gruppen: Stahl, Kupfer, Alu, Elektronik und Sammlerstücke. Der
+Kurs wandert jeden Tag ein Stück weiter (höchstens ±9 %) und zieht leicht
+zurück zu 100 %. Große Sprünge gibt es also nicht.
+
+- **Welche Ware zu welcher Gruppe gehört**, steht in `ItemDefinition.market_group`.
+- **Ohne Gruppe** (Holz, Dokumente usw.) bleibt der Katalogpreis fest.
+- **`MarketPrices.price_of(definition)`** liefert den Tagespreis. Diese
+  Stellen nutzen ihn:
+  - die Verkaufstheke und die Sammelkiste,
+  - der Mitarbeiter-Verkauf und der Frachttruck,
+  - das direkte Zerlegen,
+  - die Wertanzeige an Teilen und die Tragekorb-Zeile.
+- **Ankaufspreise** an der Annahme bleiben fest. Das ist bewusst so, damit der
+  Wareneingang planbar bleibt.
+- **Preistafel:** Eine Kreidetafel neben der Verkaufstheke zeigt die Kurse von
+  heute, mit Pfeil gegenüber gestern.
+- **Benno:** Morgens gibt er manchmal (50 %) einen Tipp, welche Gruppe morgen
+  steigt oder fällt. Der Tipp stimmt immer, denn „morgen“ wird einen Tag im
+  Voraus ausgewürfelt und mit gespeichert.
+
+### Wochenereignisse
+
+Pro Tag gibt es höchstens ein Ereignis. Es wird morgens angekündigt und steht
+in den Notizen. Tag 1 eines neuen Spiels bleibt ruhig.
+
+| Tag | Ereignis | Was passiert |
+|---|---|---|
+| Mo | Sperrmüll | Ein Haufen von 7 Teilen liegt gratis am Abladeplatz. |
+| Mi | Flohmarkt | Altgeräte und Sammlerstücke bringen +50 %. Das steht auch auf der Tafel. |
+| Fr | Fahrender Händler | Ein lila Wagen parkt links vom Tor und hat drei Angebote aus seinem Sortiment (Figur, Kiste, Batterie, Radio, Kupfer, Elektronik). Mit E siehst du die Angebote. Gekaufte Ware liegt vor dem Wagen. |
+| sonst | Gewitter (22 %) | Zwischen 10 und 17 Uhr kommt für 90 Spielminuten ein Gewitter: Regen, dunkleres Licht, Donner und Blitze. Der Wind weht 4 Teile in den Hof. Kaputt geht nichts. |
+
+**Gespeichert** unter `market` (Kurse heute, morgen und gestern sowie Boni)
+und `week`: Ereignis, Angebote, Gewitterbeginn und ob Haufen oder Wind schon
+kamen. Kaputte Werte werden beim Laden begrenzt oder verworfen.
+
+### Nicht umgesetzt
+
+Die Preise erscheinen noch nicht im Betriebs-Fenster, sondern nur auf der
+Tafel.
+
+### Dateien und Tests
+
+- Logik: `scripts/economy/MarketPrices.gd`, `scripts/world/WeekEvents.gd`
+- Händler: `scripts/world/TraderStand.gd` und `scenes/events/TraderVan.tscn`.
+  Das Modell entsteht mit `tools/blender/props_events.py`.
+- Angebotsfenster: der generische Modus von `CatalogPanel.open_offers`
+- Szene: `OldYardTestController.gd`, Abschnitte „Prices and the week“ und „The storm“
+- Ton: `thunder` und `rain` (Schleife) in `tools/audio/synth_audio.py`
+- Tests: `tests/integration/test_market_week.gd`
+- Screenshots: `capture_screens.gd -- --only=week` (66a–66f)

@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -55,6 +55,8 @@ func _run() -> void:
 			await _legacy_shots(scene, scene.get_node("Player"))
 		elif _only == "day":
 			await _day_shots(scene, scene.get_node("Player"))
+		elif _only == "week":
+			await _week_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1119,6 +1121,52 @@ func _day_shots(scene: Node, player: Node3D) -> void:
 	clock.speed = 0.0
 	await _wait_for(func() -> bool: return false, 1.0)
 	await _shot("65e_day_report")
+
+
+## The yard's week (docs/day-rhythm.md, Etappe 2): the trader at the gate and
+## his offers, the price board, the bulky-waste pile and a thunderstorm.
+func _week_shots(scene: Node, player: Node3D) -> void:
+	var clock: YardClock = scene.clock
+	clock.speed = 0.0
+	clock.set_time(11.0, 5)
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	var camera: Node = scene.get_node("GameplayCamera")
+	camera._target_zoom = 10.0
+	scene.week.force("trader")
+	scene.week.price_offers(scene.item_catalog)
+	scene._apply_week_event()
+	scene.get_wallet().credit(120, "capture-trader", "test")
+	player.place(Vector3(1.6, 0.1, -1.4), PI)
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("66a_trader_at_the_gate")
+	scene._open_trader(scene.trader_van)
+	await _frames(20)
+	await _shot("66b_trader_offers")
+	scene.catalog_panel.close()
+	scene.market.next_day()
+	scene.market.next_day()
+	scene._refresh_price_board()
+	var counter: Node3D = scene.get_node("TestObjects/SellStation")
+	player.place(counter.global_position + Vector3(-1.5, 0.1, 2.6), PI * 0.8)
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("66c_price_board")
+	scene.week.force("bulky")
+	scene._apply_week_event()
+	player.place(Vector3(6.5, 0.1, -5.0), PI * 0.8)
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("66d_bulky_pile")
+	scene.week.force("storm")
+	scene._apply_week_event()
+	clock.set_time(12.2)
+	camera._target_zoom = 13.0
+	player.place(Vector3(14.0, 0.1, -9.0), PI * 0.8)
+	for step: int in 12:
+		scene._update_storm(0.5)
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("66e_thunderstorm")
+	scene.day_lighting.flash = 1.0
+	await _frames(2)
+	await _shot("66f_lightning")
 
 
 ## Scrappy's memory (docs/scrappy-memory.md): he wants to tell something, he

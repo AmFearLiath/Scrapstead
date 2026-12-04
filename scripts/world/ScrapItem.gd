@@ -84,10 +84,10 @@ func get_prompt_detail(context: InteractionContext) -> String:
 			contents.append(tr(content.name_key))
 		var key: String = "ui.item.open_detail" if can_be_opened() else "ui.item.needs_tool_detail"
 		return tr(key).format({"tool": tr(UpgradeProgress.tool_name_key(definition.open_tool)),
-			"value": definition.sell_value, "contents": ", ".join(contents)})
+			"value": MarketPrices.price_of(definition), "contents": ", ".join(contents)})
 	var detail: String = tr("ui.item.detail").format({
 		"category": tr(definition.get_category_key()),
-		"value": definition.sell_value,
+		"value": MarketPrices.price_of(definition),
 		"size": definition.carry_size,
 	})
 	if context != null and context.inventory != null and not context.inventory.can_add(definition.id):

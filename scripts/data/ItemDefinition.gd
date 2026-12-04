@@ -14,6 +14,8 @@ enum HandlingClass { HAND, CARRY, TOOL }
 @export var handling_class: HandlingClass = HandlingClass.HAND
 ## Fixed direct-sale value in credits (P1: no dynamic prices).
 @export_range(0, 100000) var sell_value: int = 1
+## Price group of the day (MarketPrices.GROUPS); "" = a fixed price.
+@export var market_group: String = ""
 ## Carry slots the item occupies.
 @export_range(1, 16) var carry_size: int = 1
 ## Sound played when picked up (name in data/audio/sound_library.tres).

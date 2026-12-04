@@ -11,6 +11,12 @@ signal closed
 @onready var _close_button: Button = %CloseButton
 
 var _station: OrderDesk
+## Generic offers (the travelling trader, docs/day-rhythm.md):
+## [{id, name, description, price, status}] and buy(id) -> result.
+var _generic: Array = []
+var _generic_buy: Callable
+@onready var _title: Label = $PanelContainer/Content/Title
+@onready var _subtitle: Label = $PanelContainer/Content/Subtitle
 
 
 func _ready() -> void:
@@ -20,8 +26,28 @@ func _ready() -> void:
 
 func open(station: OrderDesk) -> void:
 	_station = station
+	_generic = []
+	_title.text = tr("ui.catalog.title")
+	_subtitle.text = tr("ui.catalog.subtitle")
 	_rebuild()
 	show()
+
+
+## Opens with plain offers instead of the order catalog (already localized texts).
+func open_offers(title: String, subtitle: String, offers: Array, buy: Callable) -> void:
+	_station = null
+	_generic = offers
+	_generic_buy = buy
+	_title.text = title
+	_subtitle.text = subtitle
+	_rebuild()
+	show()
+
+
+func refresh_offers(offers: Array) -> void:
+	_generic = offers
+	if visible and _station == null:
+		_rebuild()
 
 
 func close() -> void:
@@ -29,6 +55,7 @@ func close() -> void:
 		return
 	hide()
 	_station = null
+	_generic = []
 	closed.emit()
 
 
@@ -41,6 +68,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _rebuild() -> void:
 	for child: Node in _offers.get_children():
 		child.queue_free()
+	if _station == null:
+		_rebuild_generic()
+		return
 	var first_available: Button
 	for offer: Dictionary in _station.get_offers():
 		var definition: UpgradeDefinition = offer["definition"]
@@ -128,3 +158,50 @@ func _on_buy_pressed(button: Button, upgrade_id: String) -> void:
 	button.disabled = true
 	action_result.emit(_station.buy(upgrade_id))
 	_rebuild()
+
+
+func _rebuild_generic() -> void:
+	var first_available: Button
+	for offer: Dictionary in _generic:
+		var card := HBoxContainer.new()
+		card.add_theme_constant_override("separation", 16)
+		var text_column := VBoxContainer.new()
+		text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var title := Label.new()
+		title.text = str(offer.get("name", ""))
+		title.add_theme_font_size_override("font_size", 22)
+		title.add_theme_color_override("font_color", Color(0.878, 0.663, 0.231))
+		text_column.add_child(title)
+		var description := Label.new()
+		description.text = str(offer.get("description", ""))
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		description.custom_minimum_size = Vector2(430, 0)
+		description.add_theme_font_size_override("font_size", 17)
+		description.add_theme_color_override("font_color", Color(0.949, 0.902, 0.812, 0.8))
+		text_column.add_child(description)
+		card.add_child(text_column)
+		var buy_column := VBoxContainer.new()
+		buy_column.alignment = BoxContainer.ALIGNMENT_CENTER
+		var price := Label.new()
+		price.text = tr("ui.credits_amount").format({"credits": int(offer.get("price", 0))})
+		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		price.add_theme_font_size_override("font_size", 22)
+		buy_column.add_child(price)
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(170, 0)
+		var status: String = str(offer.get("status", "buy"))
+		button.text = tr("ui.catalog.status." + status)
+		button.disabled = status != "buy"
+		var offer_id: String = str(offer.get("id", ""))
+		button.pressed.connect(func() -> void:
+			if button.disabled or not _generic_buy.is_valid():
+				return
+			button.disabled = true
+			action_result.emit(_generic_buy.call(offer_id)))
+		buy_column.add_child(button)
+		card.add_child(buy_column)
+		_offers.add_child(card)
+		_offers.add_child(HSeparator.new())
+		if first_available == null and not button.disabled:
+			first_available = button
+	(first_available if first_available != null else _close_button).grab_focus()

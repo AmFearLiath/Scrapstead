@@ -11,6 +11,7 @@ description_key = "item.scrap_empty_can.description"
 category = "loose_scrap"
 handling_class = 0
 sell_value = 2
+market_group = "steel"
 carry_size = 1
 pickup_sound = "tin"
 model = ExtResource("2_model")

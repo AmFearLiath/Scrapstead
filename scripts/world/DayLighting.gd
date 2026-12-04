@@ -33,6 +33,10 @@ const META_BASE := "day_base_energy"
 @export var world_environment: WorldEnvironment
 
 var clock: YardClock
+## 0 = clear, 1 = a thunderstorm overhead (dimmer, greyer light).
+var overcast: float = 0.0
+## A lightning flash, decays by itself.
+var flash: float = 0.0
 var _sun_basis: Basis
 var _lamp_timer: float = 0.0
 var _lamps: Array[Light3D] = []
@@ -51,6 +55,7 @@ func get_night() -> float:
 func _process(delta: float) -> void:
 	if clock == null:
 		return
+	flash = maxf(0.0, flash - delta * 5.0)
 	apply()
 	_lamp_timer -= delta
 	if _lamp_timer <= 0.0:
@@ -61,13 +66,13 @@ func _process(delta: float) -> void:
 
 ## Sets sun, sky and ambient light for the clock's time.
 func apply() -> void:
-	var daylight: float = clock.get_daylight()
+	var daylight: float = clock.get_daylight() * lerpf(1.0, 0.42, overcast)
 	var low: float = clock.get_sun_low() * clock.get_sun_low()
 	var day_colour: Color = SUN_DAY.lerp(SUN_LOW, low)
 	var day_energy: float = lerpf(SUN_ENERGY, SUN_LOW_ENERGY, low)
 	if sun != null:
 		sun.light_color = MOON.lerp(day_colour, daylight)
-		sun.light_energy = lerpf(MOON_ENERGY, day_energy, daylight)
+		sun.light_energy = lerpf(MOON_ENERGY, day_energy, daylight) + flash * 3.5
 		# Morning sun from the east, evening sun from the west, a bit lower.
 		var hour: float = clampf(clock.minute / 60.0, 6.0, 22.0)
 		var turn: float = (hour - 14.0) / 8.0 * 0.55 * daylight
@@ -77,10 +82,12 @@ func apply() -> void:
 	if environment == null:
 		return
 	var day_ambient: Color = AMBIENT_DAY.lerp(AMBIENT_LOW, low)
-	environment.ambient_light_color = AMBIENT_NIGHT.lerp(day_ambient, daylight)
-	environment.ambient_light_energy = lerpf(AMBIENT_NIGHT_ENERGY, AMBIENT_DAY_ENERGY, daylight)
+	environment.ambient_light_color = AMBIENT_NIGHT.lerp(day_ambient, daylight).lerp(Color(0.62, 0.66, 0.72), overcast * 0.6)
+	environment.ambient_light_energy = lerpf(AMBIENT_NIGHT_ENERGY, AMBIENT_DAY_ENERGY, daylight) \
+		* lerpf(1.0, 0.8, overcast) + flash * 1.5
 	environment.fog_light_color = FOG_NIGHT.lerp(FOG_DAY, daylight)
-	environment.tonemap_exposure = lerpf(EXPOSURE_NIGHT, EXPOSURE_DAY, daylight)
+	environment.tonemap_exposure = lerpf(EXPOSURE_NIGHT, EXPOSURE_DAY, daylight) * lerpf(1.0, 0.88, overcast) \
+		+ flash * 0.5
 	var sky: ProceduralSkyMaterial = environment.sky.sky_material as ProceduralSkyMaterial \
 		if environment.sky != null else null
 	if sky != null:
@@ -108,7 +115,7 @@ func _scan_lamps() -> void:
 
 
 func _apply_lamps() -> void:
-	var share: float = lerpf(LAMP_DAY, 1.0, get_night())
+	var share: float = lerpf(LAMP_DAY, 1.0, maxf(get_night(), overcast * 0.7))
 	for lamp: Light3D in _lamps:
 		if is_instance_valid(lamp):
 			lamp.light_energy = float(lamp.get_meta(META_BASE, lamp.light_energy)) * share
