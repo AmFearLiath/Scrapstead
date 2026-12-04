@@ -9,6 +9,7 @@ events = {
 "magnet": {"chance": 0.35, "cooldown": 90.0, "count": 3},
 "finder": {"chance": 0.5, "cooldown": 120.0, "count": 3},
 "rebuilt": {"count": 4, "cooldown": 4.0, "priority": true},
+"photo": {"count": 3},
 "storm": {"count": 2, "priority": true},
 "day_record": {"count": 2, "priority": true},
 "day_good": {"count": 3, "priority": true},

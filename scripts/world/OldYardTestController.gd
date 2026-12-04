@@ -125,6 +125,8 @@ func _ready() -> void:
 		market.apply_save_state(saved_market)
 	var saved_week: Variant = state.get("week", {})
 	week.apply_save_state(saved_week if typeof(saved_week) == TYPE_DICTIONARY else {})
+	var saved_album: Variant = state.get("album", {})
+	album.apply_save_state(saved_album if typeof(saved_album) == TYPE_DICTIONARY else {})
 	MarketPrices.current = market
 	# Delivered items exist only at runtime; recreate them before their states.
 	_setup_deliveries(state.get("deliveries", {}))
@@ -289,6 +291,7 @@ func create_snapshot() -> Dictionary:
 		"day": day_ledger.get_save_state(),
 		"market": market.get_save_state(),
 		"week": week.get_save_state(),
+		"album": album.get_save_state(),
 	}
 
 
@@ -508,6 +511,8 @@ func _show_result(result: Dictionary) -> void:
 
 func _on_sale_completed(object_ids: Array, total: int) -> void:
 	_sound("kaching")
+	var sale_counter: Interactable = _first_of_type("SellStation")
+	take_photo("first_sale", sale_counter.global_position if sale_counter != null else player.global_position)
 	day_ledger.note_sold(object_ids.size())
 	if scrappy != null and scrappy.days != null:
 		scrappy.days.note_sale(total)
@@ -905,6 +910,7 @@ func _on_scrappy_life_event(event: String, data: Dictionary) -> void:
 			if scrappy.days != null and int(data.get("stage", 0)) >= ScrappyLife.CORNER_COSTS.size():
 				scrappy.days.dance()
 			_sync_scrappy_charger()
+			take_photo("corner", scrappy.global_position)
 		"gift":
 			_sound("scrappy_chirp", -2.0)
 			scrappy.get_node("Animator").hop()
@@ -912,6 +918,7 @@ func _on_scrappy_life_event(event: String, data: Dictionary) -> void:
 				story_director.say_event("gift")
 				story_director.remember("gift", "personal")
 			_sync_scrappy_charger()
+			take_photo("gift", scrappy.global_position)
 	_update_scrappy_tower()
 
 
@@ -962,6 +969,7 @@ func _sync_scrappy_charger() -> void:
 	for node: Node3D in placed.get_nodes_of("scrappy_charger"):
 		(node as ScrappyCharger).set_charging(scrappy.life.is_charging())
 		(node as ScrappyCharger).set_corner(scrappy.life.corner_stage, scrappy.life.gifts, item_catalog)
+	_sync_photo_walls()
 
 
 # --- Walt's legacy (docs/walts-legacy.md) --------------------------------------------
@@ -1185,6 +1193,7 @@ func _complete_walt_machine() -> void:
 		var machine: Node3D = placed.get_node_for(str(result["uid"]))
 		_dust(machine.global_position + Vector3(0, 0.4, 2.0), 30, 0.6)
 		feedback_toast.show_message(tr("legacy.machine_running"), true)
+		take_photo("walt_machine", machine.global_position, 2.5)
 	else:
 		feedback_toast.show_message(tr("legacy.machine_in_storage"), true)
 	_sound("van_horn", -10.0)
@@ -1239,6 +1248,7 @@ func _setup_day() -> void:
 	_wallet.balance_changed.connect(func(_balance: int, delta: int, reason: String) -> void:
 		day_ledger.note_booking(delta, reason))
 	_setup_week()
+	_setup_album()
 	_refresh_clock_hud()
 
 
@@ -1363,6 +1373,7 @@ func _open_trader(stand: TraderStand) -> void:
 			catalog_panel.refresh_offers(stand.get_panel_offers())
 			if result.get("success", false):
 				_sound("coins", -4.0)
+				take_photo("trader", stand.global_position + Vector3(0, 0, -1.5), 0.8)
 			return result)
 
 
@@ -1444,6 +1455,105 @@ func _refresh_price_board() -> void:
 		_price_board.text = get_price_board_text()
 
 
+# --- Scrappy's photo album (docs/photo-album.md) ----------------------------------
+
+var album := PhotoAlbum.new()
+var album_panel: PhotoAlbumPanel
+## moment -> Texture2D (loaded once).
+var _album_textures: Dictionary = {}
+var _photo_pending: Dictionary = {}
+
+
+func _setup_album() -> void:
+	album.clear_orphans()
+	album_panel = PhotoAlbumPanel.new()
+	album_panel.name = "PhotoAlbumPanel"
+	var layer: Node = catalog_panel.get_parent() if catalog_panel != null else economy_hud.get_parent()
+	layer.add_child(album_panel)
+	album_panel.closed.connect(_close_modal)
+	if economy_hud.has_signal("album_requested"):
+		economy_hud.album_requested.connect(open_album)
+	_refresh_album()
+
+
+func _refresh_album() -> void:
+	if economy_hud != null and economy_hud.has_method("set_album_visible"):
+		economy_hud.set_album_visible(album.size() > 0)
+	_sync_photo_walls()
+
+
+func _sync_photo_walls() -> void:
+	if placed == null:
+		return
+	var textures: Array = []
+	for entry: Dictionary in album.entries:
+		var moment: String = str(entry["moment"])
+		if not _album_textures.has(moment):
+			_album_textures[moment] = PhotoAlbum.load_texture(entry)
+		textures.append(_album_textures[moment])
+	for node: Node3D in placed.get_nodes_of("scrappy_charger"):
+		var wall: PhotoWall = (node as ScrappyCharger).set_photos(textures)
+		if not wall.album_requested.is_connected(open_album):
+			wall.album_requested.connect(open_album)
+
+
+func open_album(start: int = -1) -> void:
+	if album.size() == 0 or album_panel == null or album_panel.visible:
+		return
+	_open_modal()
+	_sound("page", -6.0)
+	album_panel.open(album.entries, start)
+
+
+## Scrappy takes a picture of a special moment (once per game). `subject` is
+## what the photo is centred on; `delay` lets the moment unfold first.
+func take_photo(moment: String, subject: Vector3, delay: float = 1.2) -> void:
+	if album.has(moment) or _photo_pending.has(moment) or not PhotoAlbum.MOMENTS.has(moment):
+		return
+	# It's Scrappy's album: no photos before he is awake.
+	if scrappy == null or not scrappy.is_active():
+		return
+	_photo_pending[moment] = true
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	if not is_inside_tree():
+		return
+	var image: Image = await _snap(subject)
+	_photo_pending.erase(moment)
+	if album.add(moment, clock.day, image).is_empty():
+		return
+	_sound("shutter", -4.0)
+	feedback_toast.show_message(tr("album.new_photo").format({"count": album.size()}))
+	if story_director != null:
+		story_director.say_event("photo")
+	_refresh_album()
+
+
+## Renders the yard around `subject` with a camera of its own (no HUD, works
+## wherever the player is). Null without a renderer (headless tests).
+func _snap(subject: Vector3) -> Image:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var viewport := SubViewport.new()
+	viewport.size = PhotoAlbum.SIZE
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	viewport.msaa_3d = Viewport.MSAA_4X
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 9.0
+	camera.far = 120.0
+	camera.basis = Basis.from_euler(Vector3(deg_to_rad(-35.0), deg_to_rad(-45.0), 0.0))
+	camera.position = subject + Vector3(0, 0.8, 0) + camera.basis.z * 40.0
+	viewport.add_child(camera)
+	add_child(viewport)
+	camera.current = true
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var image: Image = viewport.get_texture().get_image()
+	viewport.queue_free()
+	return image
+
+
 # --- The storm ------------------------------------------------------------------
 
 func _update_storm(delta: float) -> void:
@@ -1465,6 +1575,7 @@ func _update_storm(delta: float) -> void:
 
 func _storm_begins() -> void:
 	feedback_toast.show_message(tr("events.storm.begins"), true)
+	take_photo("storm", player.global_position, 4.0)
 	if story_director != null:
 		story_director.say_event("storm")
 	if yard_stashes == null:
@@ -1533,6 +1644,8 @@ func _close_day(day: int) -> Dictionary:
 		line = tr("scrappy.%s.%d" % [event, randi_range(1, maxi(count, 1))])
 		if bool(report["record"]) and scrappy.days != null:
 			scrappy.days.dance()
+	if bool(report["record"]):
+		take_photo("first_record", player.global_position)
 	economy_hud.show_day_report(report, tr("day.weekday_long." + YardClock.WEEKDAYS[(day - 1) % 7]), line)
 	_sound("paper", -6.0)
 	return report
@@ -2111,6 +2224,7 @@ func _on_scrappy_restored() -> void:
 	var to_player: Vector3 = player.global_position - spot
 	scrappy.activate(spot, atan2(to_player.x, to_player.z))
 	scrappy.get_node("Animator").hop()
+	take_photo("scrappy_awake", spot, 2.0)
 	_dust(spot, 10, 0.2)
 	if story_director != null:
 		story_director.play_wake_sequence()
@@ -2407,6 +2521,7 @@ func _on_staff_result(result: Dictionary) -> void:
 			_check_staff_arrivals()
 			if story_director != null:
 				story_director.on_staff_hired()
+			take_photo("first_worker", player.global_position)
 		"ui.staff.dismissed":
 			_sound("thud", -6.0)
 			if story_director != null:
@@ -2506,6 +2621,7 @@ func _open_expansion() -> void:
 	placed.rebuild_navigation()
 	_after_layout_change()
 	feedback_toast.show_message(tr("ui.expansion.opened"), true)
+	take_photo("expansion", Vector3(expansion.land_area.position.x + 4.0, 0, -8.0), 1.5)
 	for index: int in 8:
 		_dust(Vector3(expansion.land_area.position.x, 0, -2.0 - index * 4.5), 10, 0.3)
 	_sound("thud", -2.0)
@@ -2820,6 +2936,7 @@ func _setup_press(press: ScrapPress, uid: String) -> void:
 	press.bale_pressed.connect(func(_bale: ScrapItem) -> void: day_ledger.note_bale())
 	press.bale_pressed.connect(func(bale: ScrapItem) -> void:
 		_dust(bale.global_position, 10, 0.18)
+		take_photo("first_bale", bale.global_position)
 		_sound("thud", -4.0)
 		if story_director != null:
 			story_director.on_bale_pressed()
@@ -3102,6 +3219,10 @@ func _build_protected() -> Array:
 		if target == walt_site and _legacy.is_running():
 			continue
 		_protect_circle(cells, target.get_interaction_point(), 0.7, "station", owners, _fixture_uid_of(target))
+	# The price board beside the counter (docs/day-rhythm.md, Etappe 2) moves with it.
+	if _price_board != null and _price_board.is_inside_tree():
+		var stand: Node3D = _price_board.get_parent() as Node3D
+		_protect_circle(cells, stand.global_position, 1.0, "station", owners, _fixture_uid_of(stand))
 	return [cells, owners]
 
 
@@ -3271,6 +3392,7 @@ func _on_business_levelled_up(level: int) -> void:
 		_dust(business.sign.global_position + Vector3(0, 1.2, 0), 18, 0.3)
 	feedback_toast.show_message(tr("ui.business.levelled_up").format(
 		{"name": tr(business.progress.get_name_key())}), true)
+	take_photo("business_level", business.sign.global_position if business.sign != null else player.global_position)
 	if story_director != null:
 		story_director.remember("level_%d" % level, "long")
 		story_director.say_event("business_level_%d" % level, true)

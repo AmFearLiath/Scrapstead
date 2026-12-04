@@ -8,6 +8,8 @@ signal letter_requested
 signal business_requested
 ## Walt's papers (docs/walts-legacy.md).
 signal folder_requested
+## Scrappy's photo album (docs/photo-album.md).
+signal album_requested
 
 @onready var _credits_value: Label = %CreditsValue
 @onready var _credits_delta: Label = %CreditsDelta
@@ -34,6 +36,7 @@ var _report_title: Label
 var _report_body: Label
 var _report_line: Label
 var _report_tween: Tween
+var _album_button: Button
 
 ## Seconds the day report stays before it fades by itself.
 const REPORT_SECONDS := 45.0
@@ -49,6 +52,7 @@ func _ready() -> void:
 	_folder_button.pressed.connect(func() -> void: folder_requested.emit())
 	_build_clock()
 	_build_report()
+	_build_album_button()
 
 
 # --- The yard's day (docs/day-rhythm.md) ---------------------------------------------
@@ -169,6 +173,27 @@ func is_day_report_visible() -> bool:
 
 func get_day_report_text() -> String:
 	return _report_title.text + "\n" + _report_body.text if _report != null else ""
+
+
+func _build_album_button() -> void:
+	_album_button = _folder_button.duplicate(0) as Button
+	_album_button.name = "AlbumButton"
+	_album_button.unique_name_in_owner = false
+	_album_button.text = tr("ui.hud.album")
+	_album_button.visible = false
+	_folder_button.get_parent().add_child(_album_button)
+	_folder_button.get_parent().move_child(_album_button, _folder_button.get_index() + 1)
+	_album_button.pressed.connect(func() -> void: album_requested.emit())
+
+
+## Shows the album button once Scrappy has taken his first photo.
+func set_album_visible(shown: bool) -> void:
+	if _album_button != null:
+		_album_button.visible = shown
+
+
+func is_album_visible() -> bool:
+	return _album_button != null and _album_button.visible
 
 
 ## Shows "Walt's folder" once the first of his papers is found.

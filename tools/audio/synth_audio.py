@@ -680,6 +680,17 @@ def sfx_rain(_variant):
     return finish(out, peak_db=-12, fade_out=0.0, fade_in=0.0)
 
 
+def sfx_shutter(_variant):
+    """Scrappy's camera (docs/photo-album.md): click, a short film wind."""
+    out = np.zeros(int(0.45 * SR))
+    mix_into(out, highpass(noise(0.02), 2500) * env_exp(0.02, 0.005), 0.0, 0.9)
+    mix_into(out, highpass(noise(0.015), 1800) * env_exp(0.015, 0.004), 0.07, 0.6)
+    t = t_axis(0.22)
+    whir = np.sin(2 * np.pi * np.cumsum(900 + 500 * t / 0.22) / SR) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 60 * t)))
+    mix_into(out, whir * np.minimum(1, t / 0.02) * np.exp(-t / 0.15), 0.16, 0.12)
+    return finish(out, peak_db=-8)
+
+
 SFX = {
     "step": (sfx_footstep, 4), "clink": (sfx_clink, 3), "tin": (sfx_tin, 2), "wire": (sfx_wire, 2),
     "wood": (sfx_wood, 2), "brass": (sfx_brass, 1), "box": (sfx_box, 2), "basket": (sfx_basket, 2),
@@ -690,7 +701,7 @@ SFX = {
     "creak": (sfx_creak, 1), "scrappy_chirp": (sfx_scrappy_chirp, 4), "scrappy_wake": (sfx_scrappy_wake, 1),
     "spark": (sfx_spark, 2), "head_beep": (sfx_head_beep, 2),
     "van_horn": (sfx_van_horn, 1), "magnet_hum": (sfx_magnet_hum, 1), "pry": (sfx_pry, 2),
-    "thunder": (sfx_thunder, 2), "rain": (sfx_rain, 1),
+    "thunder": (sfx_thunder, 2), "rain": (sfx_rain, 1), "shutter": (sfx_shutter, 1),
 }
 LOOPS = {"rummage", "hoist", "screw", "magnet_hum", "rain"}
 

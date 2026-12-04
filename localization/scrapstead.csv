@@ -1774,3 +1774,27 @@ ui.catalog.status.sold,Sold,Verkauft
 ui.ledger.trader,Travelling trader,Fahrender Händler
 scrappy.storm.1,Rain! My joints are waterproof. Mostly.,Regen! Meine Gelenke sind wasserdicht. Meistens.
 scrappy.storm.2,Thunder is just the sky dropping a bale. Walt said.,"Donner ist nur der Himmel, der einen Ballen fallen lässt. Sagt Walt."
+album.title,Scrappy's photo album,Scrappys Fotoalbum
+album.no_picture,(the picture didn't come out),(das Bild ist nichts geworden)
+album.close,Close the album,Album zuklappen
+album.day,Day {day},Tag {day}
+album.new_photo,Click! Scrappy took a photo for his album ({count}).,Klick! Scrappy hat ein Foto fürs Album gemacht ({count}).
+album.wall_name,Scrappy's photo board,Scrappys Fotowand
+album.wall_detail,{count} photos,{count} Fotos
+ui.action.album,Look at the album,Album ansehen
+ui.hud.album,Album,Album
+album.caption.scrappy_awake,"The first thing I saw. You, a bit blurry. Walt would have said: good start.","Das Erste, was ich gesehen habe. Du, etwas unscharf. Walt hätte gesagt: guter Anfang."
+album.caption.first_sale,"Our first sale! I wanted to frame the coin, but we needed it.","Unser erster Verkauf! Ich wollte die Münze einrahmen, aber wir brauchten sie."
+album.caption.first_bale,"Our first bale. Square, honest, heavy. Like Walt.","Unser erster Ballen. Eckig, ehrlich, schwer. Wie Walt."
+album.caption.first_worker,Someone new on the yard! I counted: now we are three. With me.,Jemand Neues auf dem Hof! Ich hab gezählt: Jetzt sind wir drei. Mit mir.
+album.caption.first_record,Record day! I am not saying I helped. But I helped.,"Rekordtag! Ich sag nicht, dass ich geholfen habe. Aber ich habe geholfen."
+album.caption.walt_machine,"Walt's machine is running again. He would have hummed. Wrongly, but with devotion.","Walts Maschine läuft wieder. Er hätte gesummt. Falsch, aber mit Hingabe."
+album.caption.storm,"My first thunderstorm with you. The sky dropped a bale, and the wind brought presents.","Mein erstes Gewitter mit dir. Der Himmel hat einen Ballen fallen lassen, und der Wind brachte Geschenke."
+album.caption.trader,The travelling trader. Never says where his things come from. I like him anyway.,"Der fahrende Händler. Sagt nie, woher seine Sachen sind. Ich mag ihn trotzdem."
+album.caption.corner,"My corner! Built it myself, from bottle caps. Mostly.","Meine Ecke! Selbst gebaut, aus Kronkorken. Größtenteils."
+album.caption.gift,You gave me something. It's on the shelf now. Nobody touches it.,Du hast mir was geschenkt. Es steht jetzt im Regal. Keiner fasst es an.
+album.caption.expansion,The yard got bigger. More room for scrap. And for us.,Der Hof ist größer geworden. Mehr Platz für Schrott. Und für uns.
+album.caption.business_level,Official now: we're a proper business. I polished the sign. Twice.,Jetzt offiziell: Wir sind ein richtiger Betrieb. Ich hab das Schild poliert. Zweimal.
+scrappy.photo.1,Click! That one goes in the album.,Klick! Das kommt ins Album.
+scrappy.photo.2,Hold still! ... Too late. It's art now.,Stillhalten! … Zu spät. Jetzt ist es Kunst.
+scrappy.photo.3,For the album. Walt always said: remember the good days.,Fürs Album. Walt hat immer gesagt: Merk dir die guten Tage.

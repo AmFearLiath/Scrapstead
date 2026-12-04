@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -57,6 +57,8 @@ func _run() -> void:
 			await _day_shots(scene, scene.get_node("Player"))
 		elif _only == "week":
 			await _week_shots(scene, scene.get_node("Player"))
+		elif _only == "album":
+			await _album_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1167,6 +1169,69 @@ func _week_shots(scene: Node, player: Node3D) -> void:
 	scene.day_lighting.flash = 1.0
 	await _frames(2)
 	await _shot("66f_lightning")
+
+
+## Scrappy's photo album (docs/photo-album.md): real photos of a few moments,
+## the board at his corner and the album itself.
+func _album_shots(scene: Node, player: Node3D) -> void:
+	var clock: YardClock = scene.clock
+	clock.speed = 0.0
+	clock.set_time(10.0, 3)
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	var scrappy: Node3D = scene.scrappy
+	scrappy.activate(player.global_position + Vector3(1.0, 0, 0))
+	var counter: Node3D = scene.get_node("TestObjects/SellStation")
+	player.place(counter.global_position + Vector3(-1.0, 0.1, 2.2), PI * 0.8)
+	scrappy.global_position = counter.global_position + Vector3(0.6, 0, 2.6)
+	await _wait_for(func() -> bool: return false, 1.0)
+	await scene.take_photo("first_sale", counter.global_position + Vector3(0, 0, 1.5), 0.0)
+	clock.set_time(14.0, 5)
+	scene.week.force("trader")
+	scene.week.price_offers(scene.item_catalog)
+	scene._apply_week_event()
+	player.place(Vector3(1.6, 0.1, -1.4), PI)
+	await _wait_for(func() -> bool: return false, 1.0)
+	await scene.take_photo("trader", scene.trader_van.global_position + Vector3(0, 0, -1.5), 0.0)
+	scene.week.force("storm")
+	clock.set_time(12.2, 6)
+	for step: int in 12:
+		scene._update_storm(0.5)
+	await _wait_for(func() -> bool: return false, 1.5)
+	await scene.take_photo("storm", player.global_position, 0.0)
+	scene.week.force("")
+	for step: int in 12:
+		scene._update_storm(0.5)
+	clock.set_time(17.5, 7)
+	var placed: PlacedObjects = scene.get_placed()
+	scene.get_wallet().credit(200, "capture-charger", "test")
+	# Away from the price board, so it does not hide the photo board.
+	var board_at: Vector3 = scene.get_node("TestObjects/SellStation/PriceBoardStand").global_position
+	if placed.get_nodes_of("scrappy_charger").is_empty():
+		_place_free(placed, "scrappy_charger", Vector2i(16, -18), func(uid: String) -> bool:
+			return placed.get_node_for(uid).global_position.distance_to(board_at) > 5.0)
+	var chargers: Array[Node3D] = placed.get_nodes_of("scrappy_charger")
+	if chargers.is_empty():
+		push_error("no charger for the album shots")
+		return
+	var life: ScrappyLife = scrappy.life
+	life.corner_stage = 4
+	scene._sync_scrappy_charger()
+	scrappy.global_position = chargers[0].global_position + chargers[0].global_basis.z * 1.2
+	await _wait_for(func() -> bool: return false, 1.0)
+	await scene.take_photo("corner", chargers[0].global_position, 0.0)
+	scene.get_node("GameplayCamera")._target_zoom = 4.0
+	player.place(chargers[0].global_position + Vector3(1.9, 0.1, 1.6), PI * 0.8)
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("67a_photo_board")
+	scene.open_album()
+	await _frames(20)
+	await _shot("67b_album_newest")
+	scene.album_panel.turn(-3)
+	await _frames(5)
+	await _shot("67c_album_first_sale")
+	scene.album_panel.turn(1)
+	await _frames(5)
+	await _shot("67d_album_trader")
 
 
 ## Scrappy's memory (docs/scrappy-memory.md): he wants to tell something, he
