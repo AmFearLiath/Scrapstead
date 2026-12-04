@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OrderTable" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="OrderTable" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/OrderTable.gd" id="1_table"]
 [ext_resource type="Script" path="res://scripts/data/OrderDefinition.gd" id="2_def"]
@@ -382,9 +382,153 @@ repeatable = true
 cooldown_minutes = 8.0
 unlock_conditions = PackedStringArray("placed:shredder")
 
+[sub_resource type="Resource" id="story_krull_1"]
+script = ExtResource("2_def")
+id = "story_krull_1"
+client_key = "neighbor.krull"
+title_key = "order.story_krull_1.title"
+description_key = "order.story_krull_1.desc"
+targets = Array[Dictionary]([{
+"count": 3,
+"item": "scrap_wire_coil"
+}])
+reward_credits = 38
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:neighbor_story_told_in_person")
+
+[sub_resource type="Resource" id="story_krull_2"]
+script = ExtResource("2_def")
+id = "story_krull_2"
+client_key = "neighbor.krull"
+title_key = "order.story_krull_2.title"
+description_key = "order.story_krull_2.desc"
+targets = Array[Dictionary]([{
+"count": 1,
+"item": "bulk_metal_beam"
+}])
+reward_credits = 26
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:neighbor_story_told_in_person")
+
+[sub_resource type="Resource" id="story_krull_3"]
+script = ExtResource("2_def")
+id = "story_krull_3"
+client_key = "neighbor.krull"
+title_key = "order.story_krull_3.title"
+description_key = "order.story_krull_3.desc"
+targets = Array[Dictionary]([{
+"count": 2,
+"item": "mat_electronic_parts"
+}])
+reward_credits = 26
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:neighbor_story_told_in_person")
+
+[sub_resource type="Resource" id="story_pohl_1"]
+script = ExtResource("2_def")
+id = "story_pohl_1"
+client_key = "neighbor.pohl"
+title_key = "order.story_pohl_1.title"
+description_key = "order.story_pohl_1.desc"
+targets = Array[Dictionary]([{
+"count": 3,
+"item": "scrap_copper_pipe"
+}])
+reward_credits = 38
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:neighbor_story_told_in_person")
+
+[sub_resource type="Resource" id="story_pohl_2"]
+script = ExtResource("2_def")
+id = "story_pohl_2"
+client_key = "neighbor.pohl"
+title_key = "order.story_pohl_2.title"
+description_key = "order.story_pohl_2.desc"
+targets = Array[Dictionary]([{
+"count": 1,
+"item": "bale_copper"
+}])
+reward_credits = 50
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:neighbor_story_told_in_person")
+
+[sub_resource type="Resource" id="story_pohl_3"]
+script = ExtResource("2_def")
+id = "story_pohl_3"
+client_key = "neighbor.pohl"
+title_key = "order.story_pohl_3.title"
+description_key = "order.story_pohl_3.desc"
+targets = Array[Dictionary]([{
+"count": 2,
+"item": "scrap_alu_rim"
+}])
+reward_credits = 15
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:neighbor_story_told_in_person")
+
+[sub_resource type="Resource" id="story_lotte_1"]
+script = ExtResource("2_def")
+id = "story_lotte_1"
+client_key = "neighbor.lotte"
+title_key = "order.story_lotte_1.title"
+description_key = "order.story_lotte_1.desc"
+targets = Array[Dictionary]([{
+"count": 5,
+"item": "scrap_empty_can"
+}])
+reward_credits = 23
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:neighbor_story_told_in_person")
+
+[sub_resource type="Resource" id="story_lotte_2"]
+script = ExtResource("2_def")
+id = "story_lotte_2"
+client_key = "neighbor.lotte"
+title_key = "order.story_lotte_2.title"
+description_key = "order.story_lotte_2.desc"
+targets = Array[Dictionary]([{
+"count": 1,
+"item": "device_broken_radio"
+}])
+reward_credits = 15
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:neighbor_story_told_in_person")
+
+[sub_resource type="Resource" id="story_lotte_3"]
+script = ExtResource("2_def")
+id = "story_lotte_3"
+client_key = "neighbor.lotte"
+title_key = "order.story_lotte_3.title"
+description_key = "order.story_lotte_3.desc"
+targets = Array[Dictionary]([{
+"count": 1,
+"item": "find_brass_figurine"
+}])
+reward_credits = 19
+time_limit_minutes = 0.0
+repeatable = false
+cooldown_minutes = 0.0
+unlock_conditions = PackedStringArray("flag:neighbor_story_told_in_person")
+
 [resource]
 script = ExtResource("1_table")
 max_offered = 3
 max_active = 3
 offer_interval_seconds = 45.0
-orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01"), SubResource("order_pohl_bright_copper_01"), SubResource("order_anon_bright_copper_02"), SubResource("order_kessler_alu_01"), SubResource("order_anon_car_bale_01"), SubResource("order_krull_battery_01"), SubResource("order_anon_shredded_01"), SubResource("order_freight_hartwig_steel"), SubResource("order_freight_lindner_copper"), SubResource("order_freight_ferro_alu"), SubResource("order_freight_holm_wood"), SubResource("order_freight_hartwig_cars"), SubResource("order_freight_nordpark_mixed")])
+orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01"), SubResource("order_pohl_bright_copper_01"), SubResource("order_anon_bright_copper_02"), SubResource("order_kessler_alu_01"), SubResource("order_anon_car_bale_01"), SubResource("order_krull_battery_01"), SubResource("order_anon_shredded_01"), SubResource("order_freight_hartwig_steel"), SubResource("order_freight_lindner_copper"), SubResource("order_freight_ferro_alu"), SubResource("order_freight_holm_wood"), SubResource("order_freight_hartwig_cars"), SubResource("order_freight_nordpark_mixed"), SubResource("story_krull_1"), SubResource("story_krull_2"), SubResource("story_krull_3"), SubResource("story_pohl_1"), SubResource("story_pohl_2"), SubResource("story_pohl_3"), SubResource("story_lotte_1"), SubResource("story_lotte_2"), SubResource("story_lotte_3")])

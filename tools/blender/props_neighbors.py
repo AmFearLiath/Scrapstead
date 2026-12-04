@@ -156,7 +156,32 @@ def build_lotte():
     return root
 
 
+def build_repair_box():
+    """Benno's repair box at the gate (end of his story): an open wooden crate
+    on two bricks, a hand-painted board 'Benno repariert' on a stake and a
+    broken radio waiting inside. Front faces -Y."""
+    kit.seed(304)
+    root = kit.root("RepairBox")
+    for side, x in (("L", -0.28), ("R", 0.28)):
+        box(f"Brick{side}", (x, 0, 0.05), (0.18, 0.4, 0.1), "rust_light", parent=root, bevel=0.01, jitter=0.004)
+    box("Floor", (0, 0, 0.12), (0.8, 0.5, 0.04), "wood_dark", parent=root, bevel=0.01)
+    for index, z in enumerate((0.2, 0.33)):
+        box(f"Front{index}", (0, -0.24, z), (0.8, 0.03, 0.11), "wood_light", parent=root, bevel=0.01, jitter=0.004)
+        box(f"Back{index}", (0, 0.24, z), (0.8, 0.03, 0.11), "wood", parent=root, bevel=0.01, jitter=0.004)
+        box(f"SideL{index}", (-0.39, 0, z), (0.03, 0.46, 0.11), "wood", parent=root, bevel=0.01)
+        box(f"SideR{index}", (0.39, 0, z), (0.03, 0.46, 0.11), "wood", parent=root, bevel=0.01)
+    box("Radio", (-0.12, 0.02, 0.27), (0.3, 0.16, 0.2), "mustard", parent=root, bevel=0.03, rotation=(0, 0, 12))
+    cylinder("Speaker", (-0.17, -0.07, 0.28), 0.055, 0.02, "ink", vertices=12, parent=root, rotation=(90, 0, 12))
+    cylinder("Antenna", (-0.02, 0.05, 0.47), 0.008, 0.26, "steel_light", vertices=6, parent=root, rotation=(0, 28, 0))
+    box("Toaster", (0.2, 0.04, 0.24), (0.2, 0.14, 0.16), "steel_light", parent=root, bevel=0.03)
+    cylinder("Stake", (0.3, 0.3, 0.5), 0.025, 1.0, "wood_dark", vertices=6, parent=root)
+    box("Board", (0.3, 0.27, 0.86), (0.5, 0.03, 0.26), "cream", parent=root, bevel=0.02)
+    box("Stripe", (0.3, 0.255, 0.955), (0.44, 0.01, 0.022), "red", parent=root, bevel=0.0)
+    return root
+
+
 ASSETS = {
+    "repair_box": (build_repair_box, {"focus": (0, 0, 0.4), "ortho_scale": 1.6}),
     "benno_model": (build_benno, {"focus": (0, 0, 0.85), "ortho_scale": 2.2}),
     "pohl_model": (build_pohl, {"focus": (0, 0, 0.8), "ortho_scale": 2.2}),
     "lotte_model": (build_lotte, {"focus": (0, 0, 0.6), "ortho_scale": 1.8}),

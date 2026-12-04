@@ -1321,9 +1321,10 @@ func _setup_week() -> void:
 
 ## A new morning: new prices, the day's event, maybe Benno's hint.
 func _start_day_events() -> void:
-	neighbors.plan_day(clock.day)
 	market.next_day()
 	var event: String = week.plan_day(clock.get_weekday(), clock.day)
+	neighbors.plan_day(clock.day, 0.0, _neighbor_guests())
+	_story_mornings()
 	week.price_offers(item_catalog)
 	_apply_week_event()
 	if not event.is_empty():
@@ -1342,8 +1343,10 @@ func _start_day_events() -> void:
 ## Applies today's event to the yard (also after loading).
 func _apply_week_event() -> void:
 	if week.today == "flea":
+		# Lotte sells along once her story is told (docs/neighbors.md).
+		var bonus: float = WeekEvents.FLEA_BONUS + (LOTTE_FLEA_EXTRA if _story_done("lotte") else 0.0)
 		for category: String in WeekEvents.FLEA_CATEGORIES:
-			market.category_bonus[category] = WeekEvents.FLEA_BONUS
+			market.category_bonus[category] = bonus
 	if trader_van != null:
 		var here: bool = week.has_trader()
 		trader_van.visible = here
@@ -1454,7 +1457,7 @@ func get_price_board_text() -> String:
 		lines.append("%s %d %% %s" % [tr("market.group." + group), market.get_percent(group),
 			PRICE_ARROWS[market.get_trend(group)]])
 	if week.today == "flea":
-		lines.append(tr("market.board.flea"))
+		lines.append(tr("market.board.flea_lotte" if _story_done("lotte") else "market.board.flea"))
 	return "\n".join(lines)
 
 
@@ -1476,11 +1479,18 @@ const NEIGHBOR_REQUIRES := "yard_entrance"
 
 func _setup_neighbors() -> void:
 	if neighbors.visits.is_empty() and clock.day > 1:
-		neighbors.plan_day(clock.day, clock.minute)
+		neighbors.plan_day(clock.day, clock.minute, _neighbor_guests())
+	# A told chapter's request belongs among the active orders.
+	if yard_orders != null:
+		for order_id: String in neighbors.stories.open_orders():
+			if not yard_orders.is_active(order_id) and yard_orders.get_completion_count(order_id) == 0:
+				yard_orders.add_story_order(order_id)
+	_sync_repair_box()
 	if staff_bubble != null:
 		_visitor_bubble = staff_bubble.duplicate()
 		_visitor_bubble.name = "NeighborBubble"
-		staff_bubble.get_parent().add_child(_visitor_bubble)
+		# Right after the staff bubble: under panels like the album.
+		staff_bubble.add_sibling(_visitor_bubble)
 
 
 ## Whether neighbours drop by at all: the yard must look open.
@@ -1579,7 +1589,15 @@ func _level_line(id: String, kind: String) -> String:
 
 
 func _on_visitor_arrived(guest: NeighborVisitor) -> void:
-	neighbor_say(_level_line(guest.id, "hello"))
+	var id: String = guest.id
+	if _story_thanks(guest):
+		return
+	if neighbors.stories.can_tell(id, clock.day, neighbors.get_level(id)):
+		# They have something on their mind: E to hear it.
+		neighbor_say("story.%s.%d.hint" % [id, neighbors.stories.get_chapter(id) + 1])
+		guest.extend_stay(90.0)
+		return
+	neighbor_say(_level_line(id, "hello"))
 
 
 ## While staying: a line about the yard, or a word with their partner who answers.
@@ -1614,11 +1632,158 @@ func _on_visitor_talk(guest: NeighborVisitor) -> void:
 	var id: String = guest.id
 	guest.extend_stay(20.0)
 	var closer: bool = neighbors.chat(id)
+	if _story_tell(guest):
+		return
 	if closer:
 		# Nothing on screen counts it - they just get warmer.
 		neighbor_say(_level_line(id, "closer"))
 	else:
 		neighbor_say("neighbor.%s.chat.%d.%d" % [id, neighbors.get_level(id), neighbors.randi_range(1, 2)])
+
+
+# --- The neighbours' stories (docs/neighbors.md, Etappe 2) ----------------------
+
+## Lotte at the flea market: devices and collectibles fetch this much more.
+const LOTTE_FLEA_EXTRA := 0.25
+## Benno's repair box, just inside the gate.
+const REPAIR_BOX_AT := Vector3(9.8, 0.0, -1.2)
+const REPAIR_BOX_MODEL := "res://assets/models/repair_box.glb"
+## Mrs Pohl's cellar finds every Saturday.
+const POHL_CELLAR: PackedStringArray = ["find_brass_figurine", "device_broken_radio", "scrap_copper_pipe"]
+var repair_box: RepairBox
+
+
+func _story_done(id: String) -> bool:
+	return _story != null and _story.has_flag(NeighborStories.get_flag(id))
+
+
+## Who comes for sure today: Lotte on flea market days, once she sells along.
+func _neighbor_guests() -> Array:
+	if _story_done("lotte") and clock.get_weekday() == "wed":
+		return ["lotte"]
+	return []
+
+
+## Morning effects of finished stories: Benno pays for repairs, Mrs Pohl
+## sends her cellar finds on Saturdays.
+func _story_mornings() -> void:
+	if repair_box != null and not repair_box.waiting.is_empty():
+		var paid: Dictionary = repair_box.collect(item_catalog)
+		neighbors.repairs.clear()
+		if int(paid["credits"]) > 0:
+			_wallet.credit(int(paid["credits"]), _wallet.next_transaction_id("repair"), "ui.ledger.repair")
+			feedback_toast.show_message(tr("ui.repair.paid").format(paid), true)
+			_sound("coins", -6.0)
+	if _story_done("pohl") and clock.get_weekday() == "sat" and deliveries != null:
+		deliveries.deliver_items(POHL_CELLAR, {"sender": "neighbor.pohl", "note": "delivery.note.pohl_cellar"})
+
+
+## A thank-you for the chapter just done; the last one ends the story with a
+## photo. Returns whether something was said.
+func _story_thanks(guest: NeighborVisitor) -> bool:
+	var id: String = guest.id
+	var number: int = neighbors.stories.take_thanks(id)
+	if number <= 0:
+		return false
+	neighbor_say("story.%s.%d.thanks" % [id, number])
+	if number >= NeighborStories.chapter_count(id):
+		guest.extend_stay(45.0)
+		take_photo("story_" + id, guest.global_position, 2.0)
+	return true
+
+
+## E while they have a chapter on their mind: they tell it and the request
+## becomes an order (no deadline). Returns whether a chapter was told.
+func _story_tell(guest: NeighborVisitor) -> bool:
+	var id: String = guest.id
+	if not neighbors.stories.can_tell(id, clock.day, neighbors.get_level(id)) or yard_orders == null:
+		return false
+	var number: int = neighbors.stories.get_chapter(id) + 1
+	var chapter: Dictionary = neighbors.stories.tell(id)
+	neighbor_say("story.%s.%d.ask" % [id, number])
+	guest.extend_stay(30.0)
+	yard_orders.add_story_order(str(chapter["order"]))
+	var definition: OrderDefinition = yard_orders.table.get_definition(str(chapter["order"]))
+	if definition != null:
+		feedback_toast.show_message(tr("ui.story.request").format({"name": tr(Neighbors.get_name_key(id)),
+			"title": tr(definition.title_key)}), true)
+	var gift: Array = chapter.get("gift", [])
+	if not gift.is_empty() and deliveries != null:
+		var ids: PackedStringArray = []
+		for item_id: Variant in gift:
+			ids.append(str(item_id))
+		deliveries.deliver_items(ids, {"sender": Neighbors.get_name_key(id),
+			"note": "delivery.note.story_%s_%d" % [id, number]})
+	if story_director != null:
+		story_director.refresh_notes()
+	return true
+
+
+## A story order is done: the chapter is over (thanks on their next visit,
+## or right away if they are here); the last one changes the yard.
+func _story_order_done(order_id: String) -> void:
+	var result: Dictionary = neighbors.stories.complete_order(order_id, clock.day)
+	if result.is_empty():
+		return
+	var id: String = str(result["id"])
+	if bool(result["finished"]):
+		_story.set_flag(NeighborStories.get_flag(id))
+		feedback_toast.show_message(tr("story.%s.finished" % id), true)
+		match id:
+			"krull":
+				_sync_repair_box()
+			"lotte":
+				_apply_week_event()
+				_refresh_price_board()
+	if visitor != null and visitor.id == id and not visitor.is_gone():
+		_story_thanks(visitor)
+
+
+## Benno's repair box stands at the gate once his workshop is open again.
+func _sync_repair_box() -> void:
+	if repair_box != null or not _story_done("krull"):
+		return
+	repair_box = RepairBox.new()
+	repair_box.name = "RepairBox"
+	repair_box.object_id = "repair_box"
+	repair_box.name_key = "ui.repair.name"
+	repair_box.description_key = "ui.repair.description"
+	repair_box.collision_layer = 4 | 1
+	repair_box.collision_mask = 0
+	repair_box.objects = _objects
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.85, 0.5, 0.55)
+	shape.shape = box
+	shape.position = Vector3(0, 0.25, 0)
+	repair_box.add_child(shape)
+	var model_scene: PackedScene = load(REPAIR_BOX_MODEL) as PackedScene
+	if model_scene != null:
+		repair_box.add_child(model_scene.instantiate())
+	var sign := Label3D.new()
+	sign.name = "Sign"
+	sign.text = tr("ui.repair.sign")
+	sign.pixel_size = 0.0022
+	sign.font_size = 48
+	sign.modulate = Color("2b211b")
+	sign.outline_size = 0
+	sign.autowrap_mode = TextServer.AUTOWRAP_WORD
+	sign.width = 200.0
+	sign.position = Vector3(0.3, 0.83, -0.24)
+	sign.double_sided = true
+	sign.shaded = true
+	repair_box.add_child(sign)
+	var point := Marker3D.new()
+	point.name = "InteractionPoint"
+	point.position = Vector3(0, 0, -0.7)
+	repair_box.add_child(point)
+	add_child(repair_box)
+	repair_box.global_position = REPAIR_BOX_AT
+	repair_box.rotation_degrees = Vector3(0, 180, 0)
+	repair_box.waiting.assign(neighbors.repairs)
+	repair_box.deposited.connect(func(_count: int) -> void:
+		neighbors.repairs.assign(repair_box.waiting)
+		_sound("clink", -6.0))
 
 
 # --- Scrappy's photo album (docs/photo-album.md) ----------------------------------
@@ -2503,6 +2668,7 @@ func _on_order_completed(order_id: String, reward: int) -> void:
 			var neighbor_id: String = Neighbors.id_from_client(definition.client_key)
 			if not neighbor_id.is_empty():
 				neighbors.add_points(neighbor_id, Neighbors.ORDER_POINTS)
+			_story_order_done(order_id)
 	feedback_toast.show_message(tr("ui.order.completed").format({"title": title, "credits": reward}), true)
 
 
@@ -3388,6 +3554,8 @@ func _build_protected() -> Array:
 		if target == walt_site and _legacy.is_running():
 			continue
 		_protect_circle(cells, target.get_interaction_point(), 0.7, "station", owners, _fixture_uid_of(target))
+	if repair_box != null and repair_box.is_inside_tree():
+		_protect_circle(cells, repair_box.global_position, 0.8, "station", owners)
 	# The price board beside the counter (docs/day-rhythm.md, Etappe 2) moves with it.
 	if _price_board != null and _price_board.is_inside_tree():
 		var stand: Node3D = _price_board.get_parent() as Node3D

@@ -1876,3 +1876,67 @@ neighbor.lotte.to_scrappy.1,Scrappy! Can you do a somersault? Pleeease?,Scrappy!
 neighbor.lotte.reply_scrappy.1,My centre of gravity says no. My heart says almost.,Mein Schwerpunkt sagt nein. Mein Herz sagt fast.
 neighbor.lotte.to_scrappy.2,I brought you a can! It's the shiniest one!,Ich hab dir eine Dose mitgebracht! Die glänzendste!
 neighbor.lotte.reply_scrappy.2,It's perfect. I will keep it forever. Or until the press is hungry.,Sie ist perfekt. Ich behalte sie für immer. Oder bis die Presse Hunger hat.
+order.story_krull_1.title,Light for Benno's workshop,Licht für Bennos Werkstatt
+order.story_krull_1.desc,The old wiring is rotten. Three coils of wire and I'll have light in there again.,"Die alten Leitungen sind hin. Drei Drahtrollen, dann hab ich da wieder Licht."
+order.story_krull_2.title,A beam for the workshop roof,Ein Träger fürs Werkstattdach
+order.story_krull_2.desc,"One beam is sagging. A proper steel beam, and the roof stays up another forty years.","Ein Träger hängt durch. Ein ordentlicher Stahlträger, und das Dach hält noch mal vierzig Jahre."
+order.story_krull_3.title,Benno's test bench,Bennos Prüfbank
+order.story_krull_3.desc,"My old test bench needs parts. Two handfuls of electronics, salvaged from old devices.","Meine alte Prüfbank braucht Teile. Zwei Hände voll Elektronik, aus alten Geräten geholt."
+story.krull.1.hint,Got a minute? It's about my workshop.,Hast du mal 'ne Minute? Geht um meine Werkstatt.
+story.krull.1.ask,"I closed my workshop when Walt died. Couldn't look at it. Maybe it's time. The wiring's rotten, though. Bring me three coils of wire?","Ich hab die Werkstatt zugemacht, als Walt starb. Konnte sie nicht ansehen. Vielleicht wird's Zeit. Nur die Leitungen sind hin. Bringst du mir drei Drahtrollen?"
+story.krull.1.thanks,Light's on again. First time in two years. Smelled of old oil. Good smell.,Licht brennt wieder. Zum ersten Mal seit zwei Jahren. Roch nach altem Öl. Guter Geruch.
+story.krull.2.hint,The workshop again. Got another problem.,Wieder die Werkstatt. Hab noch ein Problem.
+story.krull.2.ask,With the light on I saw the roof. One beam is sagging. Walt and I put it up in '79. Find me a steel beam?,Mit Licht hab ich das Dach gesehen. Ein Träger hängt durch. Den haben Walt und ich '79 eingezogen. Findest du mir einen Stahlträger?
+story.krull.2.thanks,The beam's in. Didn't even swear. Much.,Der Träger ist drin. Hab nicht mal geflucht. Kaum.
+story.krull.3.hint,One last thing for the workshop. Then I'm done asking.,Ein Letztes für die Werkstatt. Dann frag ich nicht mehr.
+story.krull.3.ask,"My test bench. Without it I can't repair anything. It needs electronics. Two handfuls, from radios or toasters. You know how to take them apart.","Meine Prüfbank. Ohne die kann ich nichts reparieren. Die braucht Elektronik. Zwei Hände voll, aus Radios oder Toastern. Du weißt ja, wie man die auseinandernimmt."
+story.krull.3.thanks,"The workshop's open again. I put a box at your gate. Broken devices go in, I fix them and pay you. Walt would have liked that.","Die Werkstatt ist wieder offen. Ich hab dir eine Kiste ans Tor gestellt. Kaputte Geräte rein, ich repariere sie und zahl dich aus. Hätte Walt gefallen."
+story.krull.finished,Benno's workshop is open again. His repair box stands at the gate.,Bennos Werkstatt ist wieder offen. Seine Reparaturkiste steht am Tor.
+order.story_pohl_1.title,Mrs Pohl's gutter,Frau Pohls Regenrinne
+order.story_pohl_1.desc,The gutter drips straight onto my geraniums. Three copper pipes would mend it.,Die Regenrinne tropft genau auf meine Geranien. Drei Kupferrohre würden reichen.
+order.story_pohl_2.title,The old copper roof,Das alte Kupferdach
+order.story_pohl_2.desc,The roofer takes scrap in payment. Press one proper copper bale from the old roof.,Der Dachdecker nimmt Schrott in Zahlung. Press aus dem alten Dach einen ordentlichen Kupferballen.
+order.story_pohl_3.title,Sheets for the new roof,Bleche fürs neue Dach
+order.story_pohl_3.desc,The new roof will be aluminium. The roofer wants two old aluminium rims for the sheets.,Das neue Dach wird aus Aluminium. Der Dachdecker will zwei alte Alufelgen für die Bleche.
+story.pohl.1.hint,"Oh, there you are! I have a little favour to ask.","Ach, da bist du ja! Ich hätte da eine Kleinigkeit."
+story.pohl.1.ask,"My gutter drips onto the geraniums. My husband always fixed that. With copper, he said, only copper. Three copper pipes?","Meine Regenrinne tropft auf die Geranien. Das hat immer mein Mann gemacht. Mit Kupfer, sagte er, nur Kupfer. Drei Kupferrohre?"
+story.pohl.1.thanks,"The geraniums are dry again. The roofer looked at the roof, though. He made a face.",Die Geranien sind wieder trocken. Der Dachdecker hat sich aber das Dach angesehen. Er hat ein Gesicht gemacht.
+story.pohl.2.hint,"The roofer's face, you remember? Now I know why.","Das Gesicht vom Dachdecker, weißt du noch? Jetzt weiß ich, warum."
+story.pohl.2.ask,"The whole copper roof has to come off. I had it brought to you, it's on your pallet. The roofer takes a copper bale in payment. Would you press one for me?","Das ganze Kupferdach muss runter. Ich hab es dir bringen lassen, es liegt auf deiner Palette. Der Dachdecker nimmt einen Kupferballen in Zahlung. Presst du mir einen?"
+story.pohl.2.thanks,"He took the bale and actually smiled. The rest of the copper is yours, dear. Don't argue.",Er hat den Ballen genommen und tatsächlich gelächelt. Der Rest vom Kupfer gehört dir. Keine Widerrede.
+story.pohl.3.hint,"Last thing for the roof, I promise. Then there's cake.","Das Letzte fürs Dach, versprochen. Dann gibt's Kuchen."
+story.pohl.3.ask,"The new roof will be aluminium. Lighter, he says. He needs two old aluminium rims for the sheets. You have rims, don't you? You have everything.","Das neue Dach wird aus Aluminium. Leichter, sagt er. Für die Bleche braucht er zwei alte Alufelgen. Felgen hast du doch? Du hast doch alles."
+story.pohl.3.thanks,"The roof is finished! I brought plum cake for everyone. And from now on my cellar finds go to you, every Saturday.","Das Dach ist fertig! Ich hab Zwetschgenkuchen für alle mitgebracht. Und meine Kellerfunde gehen ab jetzt an dich, jeden Samstag."
+story.pohl.finished,Mrs Pohl's roof is done. Her cellar finds arrive every Saturday now.,Frau Pohls Dach ist fertig. Ihre Kellerfunde kommen jetzt jeden Samstag.
+delivery.note.story_pohl_2,My old copper roof. Before the roofer melts it down for himself!,Mein altes Kupferdach. Bevor der Dachdecker es selbst einschmilzt!
+delivery.note.pohl_cellar,"Cellar finds, as promised. And a slice of cake under the cloth.","Kellerfunde, wie versprochen. Und ein Stück Kuchen unter dem Tuch."
+order.story_lotte_1.title,Can telephones for Lotte,Dosentelefone für Lotte
+order.story_lotte_1.desc,"For the flea market stand: five empty cans. Clean ones! Well, cleanish.","Für den Flohmarktstand: fünf leere Dosen. Saubere! Na ja, ziemlich saubere."
+order.story_lotte_2.title,A radio for the stand,Ein Radio für den Stand
+order.story_lotte_2.desc,"Lotte wants a broken radio. Grandpa can fix it, she says.","Lotte will ein kaputtes Radio. Opa kann das reparieren, sagt sie."
+order.story_lotte_3.title,The centrepiece,Das Schmuckstück
+order.story_lotte_3.desc,Something beautiful for the middle of the stand. A brass figurine would be perfect.,Etwas Schönes für die Mitte vom Stand. Eine Messingfigur wäre perfekt.
+story.lotte.1.hint,"I have a PLAN. Press E, it's a secret!","Ich hab einen PLAN. Drück E, ist geheim!"
+story.lotte.1.ask,I'm getting a stand at the village flea market! On Wednesdays! I'll sell can telephones. I need five empty cans. Do you have five? You have a thousand.,Ich krieg einen Stand auf dem Dorfflohmarkt! Mittwochs! Ich verkauf Dosentelefone. Dafür brauch ich fünf leere Dosen. Hast du fünf? Du hast tausend.
+story.lotte.1.thanks,I made three telephones and sold one to Grandpa. Business is booming!,Ich hab drei Telefone gebaut und eins an Opa verkauft. Das Geschäft brummt!
+story.lotte.2.hint,Phase two of the plan. Very important. Press E.,Phase zwei vom Plan. Sehr wichtig. Drück E.
+story.lotte.2.ask,Grandpa says real stands have real things. He can fix radios. Can I have a broken one? Then we sell it and split it. Seventy-thirty. For me.,"Opa sagt, echte Stände haben echte Sachen. Er kann Radios reparieren. Krieg ich ein kaputtes? Dann verkaufen wir's und teilen. Siebzig-dreißig. Für mich."
+story.lotte.2.thanks,"The radio plays again! Only one station, but it's the one with the songs.","Das Radio spielt wieder! Nur ein Sender, aber der mit den Liedern."
+story.lotte.3.hint,Last phase! The best phase!,Letzte Phase! Die beste Phase!
+story.lotte.3.ask,My stand needs something sparkly in the middle. Like a treasure. A brass figure! Do you have a brass figure? Scrappy says you do.,"Mein Stand braucht was Glitzerndes in der Mitte. Wie ein Schatz. Eine Messingfigur! Hast du eine Messingfigur? Scrappy sagt, du hast eine."
+story.lotte.3.thanks,"Everybody stopped at my stand because of the figure! From now on I sell your stuff too, every Wednesday. Scrappy, you're my partner!","Alle sind wegen der Figur an meinem Stand stehen geblieben! Ab jetzt verkauf ich jeden Mittwoch auch deine Sachen mit. Scrappy, du bist mein Partner!"
+story.lotte.finished,Lotte sells along at the flea market now: on Wednesdays it brings a bit more.,Lotte verkauft jetzt auf dem Flohmarkt mit: Mittwochs bringt er etwas mehr.
+market.board.flea_lotte,Flea market with Lotte: devices & collectibles +75 %,Flohmarkt mit Lotte: Altgeräte & Sammlerstücke +75 %
+ui.story.request,{name} asks: {title},{name} bittet: {title}
+ui.action.repair_box,Put in devices,Geräte hineinlegen
+ui.repair.name,Benno's repair box,Bennos Reparaturkiste
+ui.repair.description,"Put broken devices in. Benno fetches them in the evening, repairs them and pays twice their scrap price the next morning.","Kaputte Geräte hinein. Benno holt sie abends, repariert sie und zahlt am nächsten Morgen das Doppelte vom Schrottpreis."
+ui.repair.detail,{count} waiting for Benno,{count} warten auf Benno
+ui.repair.nothing,You aren't carrying any broken devices.,Du trägst keine kaputten Geräte.
+ui.repair.deposited,{count} devices in Benno's box.,{count} Geräte in Bennos Kiste.
+ui.repair.paid,Benno repaired {count} devices and sold them: +{credits} Cr,Benno hat {count} Geräte repariert und verkauft: +{credits} Cr
+ui.repair.sign,Benno repairs,Benno repariert
+ui.ledger.repair,Benno's repairs,Bennos Reparaturen
+album.caption.story_krull,Benno's workshop is open again. He let me hold the torch.,Bennos Werkstatt ist wieder offen. Ich durfte die Lampe halten.
+album.caption.story_pohl,Plum cake for everyone. I got the crumbs. Best crumbs ever.,Zwetschgenkuchen für alle. Ich hab die Krümel gekriegt. Beste Krümel.
+album.caption.story_lotte,My business partner. Seventy-thirty. For her.,Meine Geschäftspartnerin. Siebzig-dreißig. Für sie.

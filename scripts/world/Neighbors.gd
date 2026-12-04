@@ -33,6 +33,10 @@ var visits: Array = []
 var chatted: Dictionary = {}
 ## id -> number of visits so far.
 var visit_count: Dictionary = {}
+## Their stories in chapters (Etappe 2).
+var stories := NeighborStories.new()
+## Broken devices waiting in Benno's repair box (item ids).
+var repairs: Array[String] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -80,15 +84,26 @@ static func id_from_client(client_key: String) -> String:
 
 ## Plans the visits of a day: one or two neighbours, never the same twice,
 ## between their first hour and the late afternoon. `from_minute` skips times
-## already passed (a game loaded at noon).
-func plan_day(day: int, from_minute: float = 0.0) -> Array:
+## already passed (a game loaded at noon). Who has a chapter to tell or a
+## thank-you to say usually comes first; `guests` come for sure (Lotte on
+## flea market days).
+func plan_day(day: int, from_minute: float = 0.0, guests: Array = []) -> Array:
 	visits = []
 	chatted = {}
 	if day <= 1:
 		return visits
 	var ids: Array = PEOPLE.keys()
 	_shuffle(ids)
+	var eager: Array = []
+	for id: String in ids:
+		if stories.wants_visit(id, day, get_level(id)) and _rng.randf() < 0.75:
+			eager.append(id)
+	for id: String in eager + guests:
+		if PEOPLE.has(id):
+			ids.erase(id)
+			ids.push_front(id)
 	var count: int = 2 if _rng.randf() < 0.45 else 1
+	count = maxi(count, mini(guests.size(), 2))
 	var used_minutes: Array[float] = []
 	for id: String in ids.slice(0, count):
 		var start: float = float(PEOPLE[id]["after"]) * 60.0
@@ -147,7 +162,8 @@ func randi_range(from: int, to: int) -> int:
 
 
 func get_save_state() -> Dictionary:
-	return {"points": points.duplicate(), "visits": visits.duplicate(true), "visit_count": visit_count.duplicate()}
+	return {"points": points.duplicate(), "visits": visits.duplicate(true), "visit_count": visit_count.duplicate(),
+		"stories": stories.get_save_state(), "repairs": repairs.duplicate()}
 
 
 func apply_save_state(state: Dictionary) -> void:
@@ -165,3 +181,11 @@ func apply_save_state(state: Dictionary) -> void:
 				visits.append({"id": str(entry["id"]), "minute": clampf(float(entry.get("minute", 0.0)), 0.0, 1440.0),
 					"done": bool(entry.get("done", false))})
 	chatted = {}
+	var saved_stories: Variant = state.get("stories", {})
+	stories.apply_save_state(saved_stories if typeof(saved_stories) == TYPE_DICTIONARY else {})
+	repairs.clear()
+	var saved_repairs: Variant = state.get("repairs", [])
+	if typeof(saved_repairs) == TYPE_ARRAY:
+		for item_id: Variant in saved_repairs:
+			if typeof(item_id) == TYPE_STRING and not str(item_id).is_empty():
+				repairs.append(str(item_id))

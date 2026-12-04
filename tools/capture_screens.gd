@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -61,6 +61,8 @@ func _run() -> void:
 			await _album_shots(scene, scene.get_node("Player"))
 		elif _only == "neighbors":
 			await _neighbor_shots(scene, scene.get_node("Player"))
+		elif _only == "stories":
+			await _story_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1224,6 +1226,63 @@ func _neighbor_shots(scene: Node, player: Node3D) -> void:
 	scene._on_visitor_talk(scene.visitor)
 	await _wait_for(func() -> bool: return false, 2.5)
 	await _shot("68f_pohl_at_the_counter")
+
+
+## The neighbours' stories (docs/neighbors.md, Etappe 2): Benno has something
+## on his mind, asks, Mrs Pohl's copper roof arrives, the repair box at the
+## gate and the photo at the end.
+func _story_shots(scene: Node, player: Node3D) -> void:
+	var clock: YardClock = scene.clock
+	clock.speed = 0.0
+	clock.set_time(11.0, 3)
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	scene.get_wallet().credit(300, "capture-stories", "test")
+	scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
+	scene.scrappy.activate(Vector3(4.0, 0, -6.0))
+	player.place(Vector3(7.2, 0.1, -4.6), PI)
+	scene.neighbors.add_points("krull", 3)
+	scene.neighbors.add_points("pohl", 3)
+	scene.neighbors.visits = []
+	scene.neighbors.force_visit("krull", clock.minute)
+	scene._update_neighbors()
+	await _wait_for(func() -> bool: return scene.visitor == null or scene.visitor.is_staying(), 20.0)
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("69a_benno_has_something_on_his_mind")
+	scene._on_visitor_talk(scene.visitor)
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("69b_benno_asks")
+	scene.visitor.state = NeighborVisitor.State.GONE
+	scene._update_neighbors()
+	scene.neighbors.stories.chapter["pohl"] = 1
+	scene.neighbors.force_visit("pohl", clock.minute)
+	scene._update_neighbors()
+	scene.visitor.skip_to_goal()
+	scene._on_visitor_talk(scene.visitor)
+	var pallet: Node3D = scene.get_deliveries()
+	player.place(pallet.global_position + Vector3(-1.6, 0.1, -1.8), PI * 0.75)
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("69c_pohls_copper_roof")
+	scene.visitor.state = NeighborVisitor.State.GONE
+	scene._update_neighbors()
+	scene.yard_orders.apply_save_state({})
+	scene.neighbors.stories.chapter["krull"] = 2
+	scene.neighbors.stories.told["krull"] = false
+	scene.neighbors.stories.ready_day["krull"] = 0
+	scene.neighbors.force_visit("krull", clock.minute)
+	scene._update_neighbors()
+	scene.visitor.skip_to_goal()
+	player.place(scene.REPAIR_BOX_AT + Vector3(-1.4, 0.1, -2.2), PI * 0.8)
+	scene.visitor.global_position = scene.REPAIR_BOX_AT + Vector3(-1.3, 0, -0.9)
+	scene.visitor.goal = player
+	scene._on_visitor_talk(scene.visitor)
+	await _wait_for(func() -> bool: return false, 0.5)
+	scene._story_order_done("story_krull_3")
+	await _wait_for(func() -> bool: return scene.album.has("story_krull"), 6.0)
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("69d_repair_box_and_thanks")
+	scene.open_album(scene.album.size() - 1)
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("69e_album_benno")
 
 
 ## Scrappy's photo album (docs/photo-album.md): real photos of a few moments,

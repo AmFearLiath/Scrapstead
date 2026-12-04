@@ -128,6 +128,28 @@ func accept_order(order_id: String) -> bool:
 	return true
 
 
+## A neighbour's story chapter (docs/neighbors.md): the request is accepted
+## right in the conversation, beyond the usual limit. False if unknown,
+## already active or done.
+func add_story_order(order_id: String) -> bool:
+	if table == null or table.get_definition(order_id) == null or is_active(order_id):
+		return false
+	if int(_completed.get(order_id, 0)) > 0:
+		return false
+	_offered.erase(order_id)
+	var delivered: Dictionary = {}
+	for item_id: String in table.get_definition(order_id).get_target_counts():
+		delivered[item_id] = 0
+	_active.append({"id": order_id, "delivered": delivered, "remaining_seconds": -1.0})
+	order_accepted.emit(order_id)
+	orders_changed.emit()
+	return true
+
+
+func is_active(order_id: String) -> bool:
+	return not _find_active(order_id).is_empty()
+
+
 func get_max_active() -> int:
 	return (table.max_active if table != null else 0) + extra_slots
 

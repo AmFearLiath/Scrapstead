@@ -64,3 +64,70 @@ der beim Speichern lief, ist nach dem Laden vorbei.
   durchgehende Randbarriere, das Tor ist dort nur Kulisse.
 - Tests: `tests/integration/test_neighbors.gd`
 - Screenshots: `capture_screens.gd -- --only=neighbors` (68a–68f)
+
+## Etappe 2: Geschichten in Kapiteln
+
+Jeder Nachbar erzählt eine Geschichte in drei Kapiteln. Ein Kapitel ist ein
+Besuch mit Gespräch und einer Bitte; die Bitte ist ein gewöhnlicher Auftrag
+**ohne Frist**, geliefert wird wie immer an der Theke.
+
+### Ablauf
+
+1. Sobald du jemanden **kennst** (Stufe 1), hat er beim nächsten Besuch etwas
+   auf dem Herzen: statt der Begrüßung kommt ein Hinweis („Hast du mal 'ne
+   Minute?“, `story.<id>.<n>.hint`), und er bleibt länger.
+2. **E** – er erzählt das Kapitel (`ask`), der Auftrag ist sofort angenommen
+   (auch über die übliche Auftragsgrenze hinaus). Meldung: „Benno bittet: …“.
+3. Ist der Auftrag erfüllt, bedankt er sich beim nächsten Besuch (`thanks`) –
+   oder gleich, wenn er gerade auf dem Hof ist.
+4. Das nächste Kapitel ist frühestens am Folgetag dran. Wer ein Kapitel zu
+   erzählen oder sich zu bedanken hat, kommt meist (75 %) an diesem Tag.
+
+Aufträge der Geschichten tauchen nie von selbst am Hinweisbrett auf
+(Freischaltung über eine Flagge, die nie gesetzt wird).
+
+### Die drei Geschichten
+
+| Nachbar | Kapitel 1 | Kapitel 2 | Kapitel 3 | Danach |
+|---|---|---|---|---|
+| **Bennos alte Werkstatt** | Licht: 3 Drahtrollen | Dachträger: 1 Stahlträger | Prüfbank: 2 Elektronikteile | Reparaturkiste am Tor |
+| **Frau Pohls Kupferdach** | Regenrinne: 3 Kupferrohre | Das alte Dach kommt als Lieferung (4 Kupferrohre, 2 Drahtrollen); Bitte: 1 Kupferballen | Neues Aludach: 2 Alufelgen | Kuchen für alle, samstags Kellerfunde |
+| **Lotte sammelt für den Dorfflohmarkt** | Dosentelefone: 5 leere Dosen | Radio für den Stand: 1 kaputtes Radio | Das Schmuckstück: 1 Messingfigur | Lotte verkauft mittwochs mit |
+
+Jedes Ende setzt die Story-Flagge `neighbor_story_<id>`, meldet es im Toast und
+Scrappy macht beim Dank ein Foto fürs Album (`story_krull`, `story_pohl`,
+`story_lotte`; das Album hat damit 15 Momente, die Pinnwand zeigt weiter
+höchstens 12).
+
+### Was sich danach ändert
+
+- **Bennos Reparaturkiste** steht im Torbereich (immer freigehalten). E legt
+  alle kaputten Geräte aus dem Tragekorb hinein; Benno holt sie abends und zahlt
+  am nächsten Morgen das **Doppelte des Schrottpreises** (Kassenbuch: „Bennos
+  Reparaturen“). Wartende Geräte werden gespeichert.
+- **Frau Pohls Kellerfunde:** jeden Samstagmorgen eine Lieferung auf die
+  Palette (Messingfigur, kaputtes Radio, Kupferrohr).
+- **Lotte auf dem Flohmarkt:** mittwochs bringen Altgeräte und Sammlerstücke
+  +75 % statt +50 %, die Preistafel sagt „Flohmarkt mit Lotte“, und Lotte kommt
+  an Flohmarkttagen sicher vorbei.
+
+### Gespeichert
+
+Unter `neighbors.stories`: Kapitel, ob erzählt, ab welchem Tag das nächste
+dran ist, ausstehender Dank; unter `neighbors.repairs` die Geräte in Bennos
+Kiste. Der offene Auftrag liegt wie jeder Auftrag unter `orders`; fehlt er nach
+dem Laden, wird er wiederhergestellt.
+
+### Technik
+
+- Logik: `scripts/world/NeighborStories.gd` (Kapitel, Zustand, Speicherstand),
+  in `Neighbors.stories`
+- Szene: `OldYardTestController.gd`, Abschnitt „The neighbours' stories“
+  (`_story_tell`, `_story_thanks`, `_story_order_done`, `_story_mornings`,
+  `_sync_repair_box`)
+- Aufträge: `data/orders/yard_orders.tres` (`story_<id>_<n>`),
+  `YardOrders.add_story_order`
+- Reparaturkiste: `scripts/world/RepairBox.gd`, Modell `repair_box`
+  (`tools/blender/props_neighbors.py`)
+- Tests: `tests/integration/test_neighbor_stories.gd`
+- Screenshots: `capture_screens.gd -- --only=stories` (69a–69e)

@@ -8,7 +8,8 @@ extends RefCounted
 ## an empty polaroid instead.
 
 const MOMENTS: PackedStringArray = ["scrappy_awake", "first_sale", "first_bale", "first_worker", "first_record",
-	"walt_machine", "storm", "trader", "corner", "gift", "expansion", "business_level"]
+	"walt_machine", "storm", "trader", "corner", "gift", "expansion", "business_level", "story_krull", "story_pohl",
+	"story_lotte"]
 const DIR := "user://album"
 ## Size of the pictures in pixels.
 const SIZE := Vector2i(640, 400)
