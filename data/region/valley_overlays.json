@@ -1,0 +1,87 @@
+{
+ "_comment": "Written by tools/blender/valley_map_post.py: overlay pieces in map pixels [x, y, w, h] on assets/ui/map/valley_base.png.",
+ "size": [
+  1800,
+  1200
+ ],
+ "overlays": {
+  "outpost_industry_1": [
+   628,
+   146,
+   66,
+   45
+  ],
+  "outpost_industry_2": [
+   628,
+   146,
+   66,
+   45
+  ],
+  "outpost_industry_3": [
+   626,
+   146,
+   68,
+   50
+  ],
+  "outpost_quarry_1": [
+   155,
+   428,
+   61,
+   57
+  ],
+  "outpost_quarry_2": [
+   103,
+   428,
+   113,
+   57
+  ],
+  "outpost_quarry_3": [
+   102,
+   428,
+   133,
+   100
+  ],
+  "outpost_town_1": [
+   1048,
+   507,
+   58,
+   48
+  ],
+  "outpost_town_2": [
+   1048,
+   507,
+   59,
+   48
+  ],
+  "outpost_town_3": [
+   1043,
+   505,
+   66,
+   60
+  ],
+  "project_farm": [
+   364,
+   820,
+   57,
+   85
+  ],
+  "project_industry": [
+   485,
+   250,
+   90,
+   58
+  ],
+  "project_railway": [
+   1343,
+   184,
+   72,
+   43
+  ],
+  "project_town": [
+   1242,
+   486,
+   75,
+   52
+  ]
+ }
+}

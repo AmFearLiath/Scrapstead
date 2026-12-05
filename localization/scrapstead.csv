@@ -2358,3 +2358,18 @@ ui.ledger.dev,Developer tools,Developer-Tools
 ui.hud.build,Build,Bauen
 ui.hud.menu,Menu,Menü
 ui.hud.notes_toggle,Notes (click to fold),Notizen (Klick zum Einklappen)
+region.greenbelt,Green belt,Grüngürtel
+region.quarry,Gravel pit,Kiesgrube
+region.greenbelt.to,to the green belt,in den Grüngürtel
+region.quarry.to,to the gravel pit,zur Kiesgrube
+region.greenbelt.from,from the green belt,aus dem Grüngürtel
+region.quarry.from,from the gravel pit,von der Kiesgrube
+region.greenbelt.description,"The woods by the pond. Picnickers leave cans behind, and in the undergrowth lie things people would rather not drive to the tip.","Der Wald am Weiher. Ausflügler lassen Dosen liegen, und im Unterholz liegt, was manche lieber nicht zur Deponie fahren."
+region.quarry.description,"The old gravel pit west of the river. Work stopped years ago; rusty rails, beams and a broken conveyor are still lying around.","Die alte Kiesgrube westlich vom Fluss. Seit Jahren steht dort alles still; rostige Schienen, Träger und ein kaputtes Förderband liegen noch herum."
+neighbor.lotte.region_tip,"Do you know the pond in the green belt? People dump all sorts of things there. I'll draw it on your map - with a heart, look!","Kennst du den Weiher im Grüngürtel? Da werfen die Leute alles Mögliche hin. Ich mal ihn dir auf die Karte - mit Herz, guck!"
+ui.region.quarry_revealed,New on Walt's map: the gravel pit. Walt circled it twice.,Neu auf Walts Karte: die Kiesgrube. Walt hat sie zweimal eingekreist.
+ui.project.none,No community project here.,Hier gibt es kein Gemeinschaftsprojekt.
+ui.region.zoom_hint,Mouse wheel: zoom · drag: move,Mausrad: zoomen · Ziehen: verschieben
+ui.region.layer.routes,Roads,Wege
+ui.region.layer.projects,Projects,Projekte
+ui.region.layer.outposts,Outposts,Standorte

@@ -1,33 +1,42 @@
 class_name Region
 extends RefCounted
-## The valley around the yard (docs/region.md): four places on Walt's old map
+## The valley around the yard (docs/region.md): six places on Walt's old map
 ## that the staff drive to with the pickup. Each trip brings a load that
 ## matches the place; a cleared place needs a day or two to fill up again.
 ## This is the bookkeeping: known places, the trip under way, save state.
 
 ## id -> {name_key, minutes (one way and back, game minutes), refill (days until
 ## worth a trip again), count [min, max], cargo [[item id, weight], ...],
-## told_by (neighbour who tells about it; "" = known from the start), map (0..1)}
+## told_by (neighbour who tells about it; "" = known from the start; QUARRY_TIP = with business
+## level 3)}. Where the places are on the map: ValleyLayout.
+## The quarry is not told by a neighbour: it shows up on the map with
+## business level 3 (docs/region.md, Talkarte).
+const QUARRY_TIP := "business_level_3"
+## id -> {name_key, ...} (see above).
 const PLACES: Dictionary = {
 	"town": {"name_key": "region.town", "minutes": 90.0, "refill": 1, "count": [5, 7], "told_by": "",
-		"map": Vector2(0.66, 0.42),
 		"cargo": [["device_broken_radio", 3], ["device_broken_toaster", 3], ["scrap_empty_can", 4],
 			["scrap_wire_coil", 2], ["find_brass_figurine", 1]]},
 	"farm": {"name_key": "region.farm", "minutes": 120.0, "refill": 1, "count": [6, 8], "told_by": "",
-		"map": Vector2(0.24, 0.7),
 		"cargo": [["scrap_wood_offcut", 5], ["scrap_rusted_bolt", 4], ["scrap_empty_can", 2],
 			["car_battery", 1], ["scrap_alu_rim", 1]]},
 	"industry": {"name_key": "region.industry", "minutes": 150.0, "refill": 2, "count": [6, 8],
-		"told_by": "krull", "map": Vector2(0.3, 0.24),
+		"told_by": "krull",
 		"cargo": [["scrap_copper_pipe", 4], ["scrap_wire_coil", 4], ["bulk_metal_beam", 1],
 			["mat_electronic_parts", 2], ["scrap_alu_rim", 2]]},
 	"railway": {"name_key": "region.railway", "minutes": 180.0, "refill": 2, "count": [7, 9],
-		"told_by": "pohl", "map": Vector2(0.74, 0.14),
+		"told_by": "pohl",
 		"cargo": [["bulk_metal_beam", 2], ["scrap_rusted_bolt", 4], ["scrap_copper_pipe", 3],
 			["sealed_crate", 1], ["find_brass_figurine", 1]]},
+	"greenbelt": {"name_key": "region.greenbelt", "minutes": 120.0, "refill": 1, "count": [5, 7],
+		"told_by": "lotte",
+		"cargo": [["scrap_wood_offcut", 4], ["scrap_empty_can", 4], ["scrap_rusted_bolt", 2],
+			["car_battery", 1], ["scrap_alu_rim", 1], ["find_brass_figurine", 1]]},
+	"quarry": {"name_key": "region.quarry", "minutes": 160.0, "refill": 2, "count": [6, 8],
+		"told_by": QUARRY_TIP,
+		"cargo": [["bulk_metal_beam", 2], ["scrap_rusted_bolt", 5], ["scrap_copper_pipe", 1],
+			["mat_shredded_steel", 2], ["sealed_crate", 1]]},
 }
-## Where the yard lies on the map.
-const YARD_ON_MAP := Vector2(0.48, 0.62)
 
 ## Extra parts per trip (the cabinet's valley collection, set by the scene).
 var extra_count: int = 0

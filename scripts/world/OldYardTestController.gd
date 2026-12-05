@@ -1944,11 +1944,13 @@ func _setup_region() -> void:
 			_sound("nope", -4.0))
 	_upgrades.upgrade_purchased.connect(func(definition: UpgradeDefinition) -> void:
 		if definition.id == PICKUP_WARE:
-			_sync_region_props())
+			_sync_region_props()
+			_check_quarry_tip())
 	_sync_region_props()
 	_resume_trip()
 	_setup_projects()
 	_check_rail_offer()
+	_check_quarry_tip()
 	if story_director != null:
 		var before: Callable = story_director.extra_notes_provider
 		story_director.extra_notes_provider = func() -> PackedStringArray:
@@ -2177,6 +2179,16 @@ func _region_tip(guest: NeighborVisitor) -> bool:
 	region.reveal(place)
 	neighbor_say("neighbor.%s.region_tip" % guest.id)
 	feedback_toast.show_message(tr("ui.region.revealed").format({"place": tr(Region.get_name_key(place))}))
+	return true
+
+
+## The gravel pit shows up on Walt's map with business level 3 and the pickup
+## (docs/region.md, Talkarte); no neighbour tells about it.
+func _check_quarry_tip() -> bool:
+	if region.is_known("quarry") or not owns_pickup() or not _story.has_flag(Region.QUARRY_TIP):
+		return false
+	region.reveal("quarry")
+	feedback_toast.show_message(tr("ui.region.quarry_revealed"))
 	return true
 
 
@@ -5106,6 +5118,7 @@ func _on_business_levelled_up(level: int) -> void:
 		{"name": tr(business.progress.get_name_key())}), true)
 	take_photo("business_level", business.sign.global_position if business.sign != null else player.global_position)
 	_check_rail_offer()
+	_check_quarry_tip()
 	if story_director != null:
 		story_director.remember("level_%d" % level, "long")
 		story_director.say_event("business_level_%d" % level, true)

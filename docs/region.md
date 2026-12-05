@@ -174,3 +174,68 @@ rail_siding_offered`).
 - Nicht von Hand gespielt; geprüft über Tests und Screenshots.
 - Der Wagen hat keine Lok; er rollt allein an die Rampe.
 - Bahnaufträge teilen sich die zwei Großauftrags-Plätze mit den LKW-Aufträgen.
+
+## Phase 6, T1: Die Talkarte
+
+Walts Karte ist jetzt ein Bild des Tals statt Nadeln auf Papierfarbe: ein
+kleines Diorama, in Blender von oben gerendert und danach wie eine alte
+Papierkarte bearbeitet (Papierkorn, Tuschekanten, dunkler Rand, Kompassrose).
+
+### Was man sieht
+
+- Den Hof in der Mitte, die Landstraße nach Süden, den Fluss mit Brücken, die
+  Bahnstrecke oben mit dem eigenen Gleis zum Hof, Felder, Wälder und Hügel.
+- Die sechs Orte: Stadt, Brinkmann-Hof, Industriehalle, Güterbahnhof und neu
+  **Grüngürtel** (Wald am Weiher) und **Kiesgrube** (stillgelegt, westlich vom
+  Fluss).
+- **Nebel** über Orten, von denen noch niemand erzählt hat; die Nadel zeigt „?“.
+- Die **Straße** zum gewählten Ort ist hervorgehoben, die anderen bekannten
+  Wege sind blass eingezeichnet. Der Pritschenwagen fährt sichtbar auf der
+  Straße hin und zurück.
+- **Fertige Gemeinschaftsprojekte** verändern das Bild: Kowalskis Werkstatt
+  bekommt ein neues Dach und ein Schild, Brinkmanns Scheune ein ganzes Dach,
+  die Halle am Fluss einen sauberen Vorplatz, der Bahnhofsvorplatz Beete und
+  eine Bank.
+- **Ebenen** oben links: Wege, Projekte, Standorte (für T2) lassen sich
+  ausblenden. **Zoom** mit dem Mausrad oder + / −, bis 3-fach; ziehen
+  verschiebt die Karte.
+
+### Die neuen Orte
+
+| Ort | Bekannt | Hin und zurück | Wieder lohnend | Ladung | Bringt meist |
+|---|---|---|---|---|---|
+| Grüngürtel (`greenbelt`) | Lotte erzählt davon | 120 Min. | nach 1 Tag | 5–7 Teile | Holzreste, Dosen, rostige Schrauben, selten Batterie, Felge oder Messingfigur |
+| Kiesgrube (`quarry`) | ab Betriebsstufe 3 (mit Pritschenwagen) | 160 Min. | nach 2 Tagen | 6–8 Teile | rostige Schrauben, Stahlträger, Schredderstahl, ab und zu eine verschlossene Kiste |
+
+Die Kiesgrube erzählt kein Nachbar: Sie erscheint mit Betriebsstufe 3 auf der
+Karte („Walt hat sie zweimal eingekreist“). Beide Orte haben kein
+Gemeinschaftsprojekt; das Feld unter der Karte sagt das.
+
+### Technik
+
+- `data/region/valley_layout.json`: Lage von Hof und Orten, Straßen (als
+  Strecken vom Hof aus), Fluss, Bahn, Wälder, Hügel, Felder in Kartenmaßen
+  0..1. Blender und Spiel lesen dieselbe Datei.
+- `tools/blender/valley_map.py` baut das Diorama und rendert es von oben
+  (1800 × 1200), dazu für jede Überlagerung das Bild mit ihr.
+  `tools/blender/valley_map_post.py` (System-Python mit Pillow und NumPy)
+  macht daraus die Papierkarte `assets/ui/map/valley_base.png` und schneidet
+  die Überlagerungen per Bildvergleich aus (`assets/ui/map/overlays/`,
+  Positionen in `data/region/valley_overlays.json`).
+- `scripts/world/ValleyLayout.gd`: liest beide Dateien (als JSON-Ressourcen,
+  damit sie im Export landen), Punkte, Straßen, `along()` für den Wagen,
+  Überlagerungen.
+- `RegionMapPanel`: Karte mit Zoom (`zoom_by`, `center_on`), Ebenen
+  (`set_layer`), `get_shown_overlays()`, `map_overlays` (Callable der Szene für
+  die Standorte aus T2). `place_point()` bleibt die Stelle im Kartenfenster.
+- Controller: `_check_quarry_tip()` beim Laden, beim Kauf des Wagens und beim
+  Stufenaufstieg.
+- Tests: `tests/integration/test_valley_map.gd`. Screenshots: `--only=region`
+  (70b, 70e, 71c, 71e).
+
+Neu bauen:
+
+```
+F:\_blender\blender.exe -b -P tools/blender/valley_map.py -- --out <Ordner>
+python tools/blender/valley_map_post.py <Ordner>
+```

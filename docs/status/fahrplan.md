@@ -1,6 +1,6 @@
 # Fahrplan der Hauptentwicklung
 
-**Stand:** 29.11.2026 · Bezug: [Produktionsfahrplan Phase 4](../production-scope-and-roadmap.md),
+**Stand:** 05.12.2026 · Bezug: [Produktionsfahrplan Phase 4](../production-scope-and-roadmap.md),
 [erreicht.md](erreicht.md), [agenten-aufgaben.md](agenten-aufgaben.md)
 
 Phase 4 („Der vollständige eigene Betrieb“) ist weit: Maschinen, Bausystem,
@@ -17,6 +17,26 @@ visuelle Entwicklung des Betriebs. Die Reihenfolge:
 | 5 | **Abschluss Phase 4**: Abnahme gegen die Prüffragen, Spielanleitung, Leistungsmessung | Hauptentwicklung + Agenten (Q4, Q5) | Grundlage, um Phase 5 (Region) zu beginnen. |
 
 Agenten arbeiten parallel an F11–F18 und Q1–Q6 (ohne Grafik).
+
+## Phase 6: „Das Tal wird groß“ (beschlossen 05.12.2026)
+
+Wunsch des Nutzers: die Vorschläge zu Karte und Standorten, Wetter,
+Lebendigkeit, Fotomodus und Hofgestaltung umsetzen, die Reihenfolge ist frei.
+Leitplanke bleibt der [Produktionsfahrplan](../production-scope-and-roadmap.md):
+ein zentraler Schrottplatz, Außenstandorte als Erweiterung des eigenen
+Betriebs (kein zweites Managementspiel), höchstens ein begehbarer
+Spezialstandort.
+
+| # | Etappe | Inhalt | Stand |
+|---|---|---|---|
+| T1 | **Talkarte** | Walts Karte wird eine gezeichnete, zoombare Karte des Tals (in Blender gerendert): Stadt, Industriehalle, Güterbahnhof, Brinkmann-Hof, neu der Grüngürtel und die Kiesgrube. Unbekanntes liegt im Nebel, Fahrten fahren sichtbar über die Straßen, fertige Gemeinschaftsprojekte sind auf der Karte zu sehen, Ebenen lassen sich ein- und ausblenden. | offen |
+| T2 | **Außenstandorte** | Auf der Karte kaufbar, jeweils mit klarer Aufgabe und drei Ausbaustufen: Sammelstelle in der Stadt (Nachbarn geben Schrott ab), Werkstatt in der Industriehalle (repariert kaputte Geräte), Kiesgrube (Stahl und große Bergungen). Jeder Standort hat eine Betreuerin oder einen Betreuer vor Ort; abgeholt wird mit den Fahrten. Ausgebaute Standorte erscheinen als kleine Dioramen auf der Karte. | offen |
+| T3 | **Wetter und Jahreszeiten** | Regen, Morgennebel, Gewitterabend; Jahreszeiten im Wochenwechsel mit Laub und Schnee. Leichte, nie strafende Wirkungen auf Preise, Fundstücke und Besuche. Jacken für die Angestellten. | offen |
+| T4 | **Lebendigkeit** | Partikel an Maschinen, fliegende Münzen, Vögel und eine Hofkatze, Leerlauf-Gesten der Angestellten, Laternen und Fensterlicht am Abend, neue Musikstücke für Morgen, Abend, Regen und Fest. | offen |
+| T5 | **Fotomodus und Hofgestaltung** | Fotomodus (HUD aus, freie Kamera, Filter, Bild speichern, ins Album). Mehr Deko, bemalbare Container, baubare Zäune. | offen |
+| T6 | **Restaurieren, Nachbarn, Komfort** | Seltene Funde an der Werkbank herrichten. Benno, Frau Pohl und Lotte im neuen Figurenstil. Vitrine zeigt, was fehlt und wo es zu finden ist; Tagespreise im Betriebsfenster; Einstellungen und mehrere Spielstände prüfen. | offen |
+| T7 | **Kiesgrube begehbar, Spiel nach dem Ende** | Die Kiesgrube als begehbarer Spezialstandort. Nach dem Hauptziel wöchentliche Herausforderungen. | offen |
+| T8 | **Abschluss** | Balance-Durchgang, Leistungsmessung, englische Texte im Spiel durchsehen, Spielanleitung. | offen |
 
 ## Nächster Block: „Der Betrieb wächst“ (beschlossen 29.11.)
 

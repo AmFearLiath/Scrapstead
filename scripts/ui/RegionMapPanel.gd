@@ -2,7 +2,10 @@ class_name RegionMapPanel
 extends Control
 ## Walt's map of the valley (docs/region.md): the yard, the places the staff
 ## can drive to with the pickup, what each place usually brings and who goes.
-## Built in code, like the photo album.
+## Built in code, like the photo album. The map itself is a picture of the
+## valley (ValleyLayout, rendered in Blender) that can be zoomed and moved,
+## with finished projects and outposts drawn on top and the pickup driving
+## along the real roads.
 
 signal closed
 signal send_requested(place: String, driver: String)
@@ -16,9 +19,14 @@ const GOOD := Color(0.29, 0.45, 0.2)
 const ACCENT := Color(0.6, 0.29, 0.13)
 const RIVER := Color(0.45, 0.62, 0.68)
 const ROAD := Color(0.72, 0.6, 0.42)
-const MAP_SIZE := Vector2(600, 400)
+## The visible part of the map in the window.
+const MAP_SIZE := Vector2(660, 440)
+const ZOOM_MIN := 1.0
+const ZOOM_MAX := 3.0
 const PIN_COLOURS: Dictionary = {"town": Color(0.88, 0.66, 0.23), "farm": Color(0.36, 0.54, 0.31),
-	"industry": Color(0.37, 0.49, 0.55), "railway": Color(0.36, 0.27, 0.38)}
+	"industry": Color(0.37, 0.49, 0.55), "railway": Color(0.36, 0.27, 0.38),
+	"greenbelt": Color(0.42, 0.6, 0.36), "quarry": Color(0.66, 0.55, 0.4)}
+const LAYERS: Array[String] = ["routes", "projects", "outposts"]
 
 var _region: Region
 var _projects: RegionProjects
@@ -38,6 +46,20 @@ var _place: String = ""
 var _driver: String = ""
 var _map: Control
 var _pins: Dictionary = {}
+var _texture: Texture2D
+## 1 = the whole valley fits; up to ZOOM_MAX.
+var _zoom: float = 1.0
+## Top left of the map picture inside the window (pixels).
+var _pan: Vector2 = Vector2.ZERO
+var _drag_from: Vector2 = Vector2.ZERO
+var _dragging: bool = false
+## layer id -> shown
+var _layers: Dictionary = {"routes": true, "projects": true, "outposts": true}
+var _layer_buttons: Dictionary = {}
+var _overlay_textures: Dictionary = {}
+## -> Array of overlay names to draw on the map besides finished projects
+## (outposts, set by the scene).
+var map_overlays: Callable
 var _title: Label
 var _description: Label
 var _cargo: Label
@@ -72,8 +94,8 @@ func _ready() -> void:
 	sheet.anchor_right = 0.5
 	sheet.anchor_top = 0.5
 	sheet.anchor_bottom = 0.5
-	sheet.offset_left = -560.0
-	sheet.offset_right = 560.0
+	sheet.offset_left = -600.0
+	sheet.offset_right = 600.0
 	sheet.offset_top = -380.0
 	sheet.offset_bottom = 380.0
 	sheet.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -98,8 +120,13 @@ func _ready() -> void:
 	_map = Control.new()
 	_map.name = "Map"
 	_map.custom_minimum_size = MAP_SIZE
+	_map.clip_contents = true
+	_map.mouse_filter = Control.MOUSE_FILTER_STOP
 	_map.draw.connect(_draw_map)
+	_map.gui_input.connect(_on_map_input)
 	left.add_child(_map)
+	_texture = load(ValleyLayout.MAP_TEXTURE) as Texture2D
+	_build_map_controls()
 	var project_panel := PanelContainer.new()
 	project_panel.name = "Project"
 	var project_paper := StyleBoxFlat.new()
@@ -273,9 +300,7 @@ func refresh() -> void:
 		pin.add_theme_stylebox_override("hover", style)
 		pin.add_theme_stylebox_override("pressed", style)
 		pin.reset_size()
-		var map_point: Vector2 = (place_point(id))
-		pin.position = map_point - pin.size * 0.5 + Vector2(0, -26)
-	_map.queue_redraw()
+	_layout_pins()
 	if not known:
 		_title.text = tr("ui.region.unknown_title")
 		_description.text = tr("ui.region.unknown_hint")
@@ -339,6 +364,9 @@ func _refresh_project(known: bool) -> void:
 	if _projects == null or not known:
 		_project_stage.text = ""
 		return
+	if not RegionProjects.PROJECTS.has(_place):
+		_project_stage.text = tr("ui.project.none")
+		return
 	_project_title.text = "%s: %s" % [tr("ui.project.heading"), tr("project.%s.title" % _place)]
 	if _projects.is_done(_place):
 		_project_stage.text = tr("ui.project.done")
@@ -369,8 +397,158 @@ func _refresh_project(known: bool) -> void:
 
 ## A place's spot on the map (local to the map control).
 func place_point(id: String) -> Vector2:
-	var at: Vector2 = Region.PLACES.get(id, {}).get("map", Vector2(0.5, 0.5))
-	return at * MAP_SIZE
+	return _to_view(ValleyLayout.place(id))
+
+
+func _scale() -> float:
+	return MAP_SIZE.x / ValleyLayout.map_size().x * _zoom
+
+
+## Map units (0..1) -> pixels in the map control.
+func _to_view(point: Vector2) -> Vector2:
+	return _pan + point * ValleyLayout.map_size() * _scale()
+
+
+func get_zoom() -> float:
+	return _zoom
+
+
+func is_layer_shown(layer: String) -> bool:
+	return bool(_layers.get(layer, false))
+
+
+func set_layer(layer: String, shown: bool) -> void:
+	if not _layers.has(layer):
+		return
+	_layers[layer] = shown
+	if _layer_buttons.has(layer):
+		(_layer_buttons[layer] as Button).set_pressed_no_signal(shown)
+	_map.queue_redraw()
+
+
+## Zooms by `factor`, keeping the point `at` (map control pixels) in place.
+func zoom_by(factor: float, at: Vector2 = MAP_SIZE * 0.5) -> void:
+	var before: float = _scale()
+	_zoom = clampf(_zoom * factor, ZOOM_MIN, ZOOM_MAX)
+	_pan = at - (at - _pan) * (_scale() / before)
+	_clamp_pan()
+	_layout_pins()
+
+
+## Moves the map so `id` sits in the middle (as far as the edges allow).
+func center_on(id: String) -> void:
+	_pan += MAP_SIZE * 0.5 - place_point(id)
+	_clamp_pan()
+	_layout_pins()
+
+
+func _clamp_pan() -> void:
+	var shown: Vector2 = ValleyLayout.map_size() * _scale()
+	_pan.x = clampf(_pan.x, MAP_SIZE.x - shown.x, 0.0)
+	_pan.y = clampf(_pan.y, MAP_SIZE.y - shown.y, 0.0)
+
+
+func _layout_pins() -> void:
+	for id: String in _pins:
+		var pin: Button = _pins[id]
+		pin.position = place_point(id) - pin.size * 0.5 + Vector2(0, -26)
+	_map.queue_redraw()
+
+
+func _on_map_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var button := event as InputEventMouseButton
+		if button.pressed and button.button_index == MOUSE_BUTTON_WHEEL_UP:
+			zoom_by(1.15, button.position)
+			_map.accept_event()
+		elif button.pressed and button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			zoom_by(1.0 / 1.15, button.position)
+			_map.accept_event()
+		elif button.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = button.pressed
+			_drag_from = button.position
+			_map.accept_event()
+	elif event is InputEventMouseMotion and _dragging:
+		var motion := event as InputEventMouseMotion
+		_pan += motion.position - _drag_from
+		_drag_from = motion.position
+		_clamp_pan()
+		_layout_pins()
+		_map.accept_event()
+
+
+## Zoom buttons, layer switches and the hint, laid over the map.
+func _build_map_controls() -> void:
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color(PAPER, 0.88)
+	paper.set_corner_radius_all(4)
+	paper.set_content_margin_all(4)
+	paper.border_color = INK
+	paper.set_border_width_all(1)
+	var layers := HBoxContainer.new()
+	layers.name = "Layers"
+	layers.position = Vector2(8, 8)
+	layers.add_theme_constant_override("separation", 4)
+	_map.add_child(layers)
+	for layer: String in LAYERS:
+		var toggle := CheckBox.new()
+		toggle.name = "Layer_" + layer
+		toggle.text = tr("ui.region.layer." + layer)
+		toggle.button_pressed = true
+		toggle.focus_mode = Control.FOCUS_NONE
+		toggle.add_theme_font_size_override("font_size", 14)
+		toggle.add_theme_color_override("font_color", INK)
+		toggle.add_theme_color_override("font_hover_color", ACCENT)
+		toggle.add_theme_color_override("font_pressed_color", INK)
+		toggle.add_theme_stylebox_override("normal", paper)
+		toggle.add_theme_stylebox_override("hover", paper)
+		toggle.add_theme_stylebox_override("pressed", paper)
+		toggle.toggled.connect(func(shown: bool) -> void: set_layer(layer, shown))
+		layers.add_child(toggle)
+		_layer_buttons[layer] = toggle
+	var zoom := VBoxContainer.new()
+	zoom.name = "Zoom"
+	zoom.position = Vector2(MAP_SIZE.x - 46, 8)
+	zoom.add_theme_constant_override("separation", 4)
+	_map.add_child(zoom)
+	for entry: Array in [["+", 1.3], ["−", 1.0 / 1.3]]:
+		var button := Button.new()
+		button.text = str(entry[0])
+		button.custom_minimum_size = Vector2(38, 34)
+		button.focus_mode = Control.FOCUS_NONE
+		button.add_theme_font_size_override("font_size", 20)
+		var factor: float = float(entry[1])
+		button.pressed.connect(func() -> void: zoom_by(factor))
+		zoom.add_child(button)
+	var hint := Label.new()
+	hint.name = "ZoomHint"
+	hint.text = tr("ui.region.zoom_hint")
+	hint.position = Vector2(10, MAP_SIZE.y - 28)
+	hint.add_theme_font_size_override("font_size", 13)
+	hint.add_theme_color_override("font_color", Color(INK, 0.85))
+	hint.add_theme_color_override("font_outline_color", Color(PAPER, 0.9))
+	hint.add_theme_constant_override("outline_size", 4)
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_map.add_child(hint)
+
+
+func _overlay(name: String) -> Texture2D:
+	if not _overlay_textures.has(name):
+		_overlay_textures[name] = ValleyLayout.overlay_texture(name)
+	return _overlay_textures[name]
+
+
+## Names of the overlay pieces shown right now (finished projects, outposts).
+func get_shown_overlays() -> PackedStringArray:
+	var names: PackedStringArray = []
+	if _layers["projects"] and _projects != null:
+		for place: String in RegionProjects.PROJECTS:
+			if _projects.is_done(place):
+				names.append("project_" + place)
+	if _layers["outposts"] and map_overlays.is_valid():
+		for name: Variant in map_overlays.call():
+			names.append(str(name))
+	return names
 
 
 func _cargo_names(id: String) -> String:
@@ -388,38 +566,61 @@ func _on_send() -> void:
 		send_requested.emit(_place, _driver)
 
 
-## The hand-drawn valley: paper, river, woods, roads from the yard.
+## The valley picture, overlays, roads, fog over unknown places and the pickup.
 func _draw_map() -> void:
-	var size_value: Vector2 = MAP_SIZE
-	_map.draw_rect(Rect2(Vector2.ZERO, size_value), PAPER)
-	_map.draw_rect(Rect2(Vector2(6, 6), size_value - Vector2(12, 12)), PAPER_DARK, false, 2.0)
-	var river := PackedVector2Array([Vector2(0, 0.36), Vector2(0.22, 0.42), Vector2(0.45, 0.36), Vector2(0.62, 0.52),
-		Vector2(0.84, 0.5), Vector2(1.0, 0.6)])
-	for index: int in river.size():
-		river[index] *= size_value
-	_map.draw_polyline(river, RIVER, 7.0, true)
-	for wood: Vector2 in [Vector2(0.1, 0.15), Vector2(0.14, 0.2), Vector2(0.08, 0.24), Vector2(0.88, 0.82),
-			Vector2(0.92, 0.76), Vector2(0.84, 0.88), Vector2(0.4, 0.88), Vector2(0.45, 0.92)]:
-		_map.draw_circle(wood * size_value, 13.0, Color(0.48, 0.6, 0.38, 0.8))
-	var yard: Vector2 = Region.YARD_ON_MAP * size_value
-	for id: String in Region.PLACES:
-		var target: Vector2 = place_point(id)
-		var known: bool = _region != null and _region.is_known(id)
-		_map.draw_dashed_line(yard, target, ROAD if known else Color(ROAD, 0.4), 4.0, 12.0)
-		_map.draw_circle(target, 9.0, PIN_COLOURS.get(id, INK) if known else FADED)
-		_map.draw_circle(target, 9.0, INK, false, 2.0)
-		if _projects != null and _projects.is_done(id):
-			_map.draw_circle(target, 15.0, Color(0.85, 0.66, 0.23), false, 3.0)
+	var scale_value: float = _scale()
+	var map_pixels: Vector2 = ValleyLayout.map_size()
+	_map.draw_set_transform(_pan, 0.0, Vector2(scale_value, scale_value))
+	if _texture != null:
+		_map.draw_texture_rect(_texture, Rect2(Vector2.ZERO, map_pixels), false)
+	else:
+		_map.draw_rect(Rect2(Vector2.ZERO, map_pixels), PAPER)
+	for name: String in get_shown_overlays():
+		var texture: Texture2D = _overlay(name)
+		var rect: Rect2 = ValleyLayout.overlay_rect(name)
+		if texture != null and rect.size != Vector2.ZERO:
+			_map.draw_texture_rect(texture, rect, false)
+	var line_width: float = 5.0 / scale_value
+	if _layers["routes"] and _region != null:
+		for id: String in Region.PLACES:
+			if not _region.is_known(id) or id == _place:
+				continue
+			_map.draw_polyline(_map_points(ValleyLayout.route(id)), Color(INK, 0.45), line_width * 0.7, true)
+		if _region.is_known(_place):
+			_map.draw_polyline(_map_points(ValleyLayout.route(_place)), Color(ACCENT, 0.85), line_width, true)
+	# Fog over what nobody told about yet.
+	if _region != null:
+		for id: String in Region.PLACES:
+			if _region.is_known(id):
+				continue
+			var at: Vector2 = ValleyLayout.place(id) * map_pixels
+			for index: int in 7:
+				var angle: float = float(index) / 7.0 * TAU
+				_map.draw_circle(at + Vector2(cos(angle), sin(angle)) * 70.0, 85.0, Color(PAPER, 0.55))
+			_map.draw_circle(at, 95.0, Color(PAPER_DARK, 0.7))
+	# The pickup on its way: out and back along the road.
 	if _region != null and _region.is_away():
-		var place_at: Vector2 = place_point(_region.get_trip_place())
 		var total: float = float(_region.trip.get("total", 1.0))
 		var gone: float = 1.0 - _region.get_minutes_left() / maxf(total, 1.0)
-		# Out and back: the pickup is furthest away halfway through.
 		var along: float = 1.0 - absf(gone * 2.0 - 1.0)
-		_map.draw_circle(yard.lerp(place_at, along), 7.0, Color(0.72, 0.25, 0.17))
-	_map.draw_rect(Rect2(yard - Vector2(13, 13), Vector2(26, 26)), Color(0.72, 0.25, 0.17))
-	_map.draw_string(get_theme_default_font(), yard + Vector2(-30, 34), tr("ui.region.yard"),
-		HORIZONTAL_ALIGNMENT_CENTER, 60, 16, INK)
+		var at: Vector2 = ValleyLayout.along(ValleyLayout.route(_region.get_trip_place()), along) * map_pixels
+		_map.draw_circle(at, 9.0 / scale_value * 1.6, INK)
+		_map.draw_circle(at, 7.5 / scale_value * 1.6, Color(0.72, 0.25, 0.17))
+	_map.draw_set_transform(Vector2.ZERO)
+	var yard: Vector2 = _to_view(ValleyLayout.yard())
+	var font: Font = get_theme_default_font()
+	_map.draw_string_outline(font, yard + Vector2(-40, 34), tr("ui.region.yard"), HORIZONTAL_ALIGNMENT_CENTER, 80,
+		17, 5, Color(PAPER, 0.95))
+	_map.draw_string(font, yard + Vector2(-40, 34), tr("ui.region.yard"), HORIZONTAL_ALIGNMENT_CENTER, 80, 17, INK)
+	_map.draw_rect(Rect2(Vector2.ZERO, MAP_SIZE), INK, false, 2.0)
+
+
+func _map_points(points: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var map_pixels: Vector2 = ValleyLayout.map_size()
+	for point: Vector2 in points:
+		out.append(point * map_pixels)
+	return out
 
 
 func close() -> void:
