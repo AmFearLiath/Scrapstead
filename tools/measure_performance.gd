@@ -2,15 +2,22 @@ extends SceneTree
 ## Development tool (P4): measures frame times in the full Old Yard - Scrappy
 ## following, Juri working, the magnetic collector running, deliveries on
 ## the pallet - in the real window with the real renderer.
-##   godot --path . -s res://tools/measure_performance.gd
-## Prints average FPS, the 1 % low, frame time percentiles and render stats.
+##   godot --path . -s res://tools/measure_performance.gd [-- --quality=low]
+## Prints average FPS, the 1 % low, frame time percentiles and render stats,
+## and how long the landscape took to grow its plants. --quality applies a
+## graphics quality level (docs/graphics.md) without changing the setting.
 ## Uses an isolated save directory; never touches the player's save game.
 
 const WARMUP_SECONDS := 4.0
 const MEASURE_SECONDS := 15.0
 
+var _quality: String = ""
+
 
 func _initialize() -> void:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--quality="):
+			_quality = argument.trim_prefix("--quality=")
 	_run.call_deferred()
 
 
@@ -24,6 +31,8 @@ func _run() -> void:
 	session.start_new_game()
 	await _seconds(1.0)
 	var scene: Node = current_scene
+	if not _quality.is_empty():
+		GraphicsQuality.apply(scene, _quality)
 	_fill_the_yard(scene)
 	await _seconds(WARMUP_SECONDS)
 	var frame_times: Array[float] = []
@@ -54,6 +63,10 @@ func _run() -> void:
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
 	print("PERF gpu=%s window=%s" % [RenderingServer.get_video_adapter_name(), DisplayServer.window_get_size()])
+	var landscape := get_first_node_in_group(Landscape.GROUP) as Landscape
+	if landscape != null:
+		print("PERF quality=%s plants=%d grow_ms=%d" % [_quality if not _quality.is_empty() else "setting",
+			landscape.get_instance_count(), landscape.get_grow_msec()])
 	save_service.delete_save()
 	quit()
 

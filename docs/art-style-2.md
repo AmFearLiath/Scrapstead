@@ -6,6 +6,11 @@ and `tools/configure_model_imports.gd` were removed. `SCRAP_STYLE=1` still
 builds flat-coloured models for quick geometry checks, but they are not used
 in the game.
 
+Since 05.12.2026, ground, landscape, light, atmosphere and the quality
+levels are described in [graphics.md](graphics.md); this document still
+covers the models and their bake. The sections "Ground and lighting",
+"Paths" and "Graphics quality" below are kept as history.
+
 ![Before and after](images/art_style_2_before_after.jpg)
 
 ![Scenery outside the fence](images/art_style_2_scenery.jpg)
@@ -50,7 +55,7 @@ Lessons from the sample:
 - Fractal noise with high detail reads as terrazzo speckle at game distance.
   All weathering noise uses low detail (2–3) and large scales.
 
-## Ground and lighting
+## Ground and lighting (superseded, see graphics.md)
 
 - `assets/shaders/ground_sand.gdshader`: world-space desert sand with drifts,
   grain, wind ripples, compacted patches and pebbles. Materials:
@@ -98,12 +103,12 @@ baked with `style2.CHARACTER` set: clothes become fabric with a fine weave and
 soft folds, skin stays clean with a faint blush, metal parts do not rust and
 the texture density is doubled. Scrappy is a scrap robot and keeps his rust.
 
-## Paths
+## Paths (superseded, see graphics.md)
 
 Paths use the sand shader with darker, compacted colours and
 `pebble_density` 0.55 (gravel), so they read clearly without hard edges.
 
-## Graphics quality
+## Graphics quality (superseded, see graphics.md)
 
 `scripts/core/GraphicsQuality.gd`, stored by GameSession as
 `graphics_quality` (main menu and pause menu settings):

@@ -7,6 +7,8 @@ extends SceneTree
 var _out: String = "res://tests/_output/screens"
 ## --only=wrecks: start a new game and take only that group of shots.
 var _only: String = ""
+## --view=night: with --only=look/persp, take only the views whose name contains it.
+var _view: String = ""
 
 
 func _initialize() -> void:
@@ -15,6 +17,8 @@ func _initialize() -> void:
 			_out = argument.trim_prefix("--out=")
 		if argument.begins_with("--only="):
 			_only = argument.trim_prefix("--only=")
+		if argument.begins_with("--view="):
+			_view = argument.trim_prefix("--view=")
 	_run.call_deferred()
 
 
@@ -32,7 +36,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail", "cabinet", "book", "finale", "fixtures", "people"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail", "cabinet", "book", "finale", "fixtures", "people", "look", "persp"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -77,6 +81,10 @@ func _run() -> void:
 			await _fixture_shots(scene, scene.get_node("Player"))
 		elif _only == "people":
 			await _people_shots(scene, scene.get_node("Player"))
+		elif _only == "look":
+			await _look_shots(scene, scene.get_node("Player"))
+		elif _only == "persp":
+			await _perspective_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1779,6 +1787,85 @@ func _expansion_shots(scene: Node, player: Node3D) -> void:
 
 
 ## Waits real time (physics runs at its own rate) until the condition holds.
+## The look of the game (docs/graphics.md): the same views every time, to
+## compare before and after a graphics change. A furnished mid-game yard, the
+## staff and Scrappy at work; overview, close-ups and the times of day, with
+## and without the HUD.
+func _look_shots(scene: Node, player: Node3D, perspective: bool = false) -> void:
+	var placed: PlacedObjects = scene.get_placed()
+	for level: int in [1, 2, 3, 4]:
+		scene._story.set_flag("business_level_%d" % level)
+	scene.get_wallet().credit(20000, "capture-look", "test")
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	if not scene.scrappy.is_active():
+		scene.scrappy.activate(Vector3(16, 0, -10))
+	var press_uid: String = _place_free(placed, "scrap_press", Vector2i(14, -26), Callable())
+	var press: Node3D = placed.get_node_for(press_uid) if not press_uid.is_empty() else null
+	if press != null:
+		_place_free(placed, "workshop", BuildGrid.world_to_cell(press.global_position) + Vector2i(9, 0),
+			func(uid: String) -> bool: return (placed.get_node_for(uid) as YardBuilding).covers(press.global_position))
+	_place_free(placed, "break_container", Vector2i(10, -14), Callable())
+	_place_free(placed, "office_container", Vector2i(4, -20), Callable())
+	for entry: Array in [["decor_floodlight", Vector2i(18, -16)], ["decor_floodlight", Vector2i(8, -24)],
+			["decor_planter", Vector2i(12, -11)], ["decor_bench", Vector2i(14, -12)], ["storage_pallets", Vector2i(20, -22)],
+			["storage_barrels", Vector2i(22, -18)], ["decor_tyres", Vector2i(6, -16)], ["decor_wheelbarrow", Vector2i(16, -14)]]:
+		_place_free(placed, str(entry[0]), entry[1], Callable())
+	var tools: Node = scene.get_node_or_null("HUD/DevTools")
+	if tools == null:
+		for node: Node in scene.find_children("DevTools", "", true, false):
+			tools = node
+	if tools != null:
+		tools.hire_all()
+	var clock: YardClock = scene.clock
+	clock.speed = 0.0
+	var camera: Node = scene.get_node("GameplayCamera")
+	var hud: Node = scene.get_node("HUD")
+	var views: Array = [
+		["look_01_overview", Vector3(16, 0.1, -16), 19.0, 11.0],
+		["look_02_closeup", Vector3(13, 0.1, -18), 9.0, 10.0],
+		["look_03_morning", Vector3(15, 0.1, -14), 13.0, 6.8],
+		["look_04_noon", Vector3(15, 0.1, -14), 13.0, 13.0],
+		["look_05_evening", Vector3(15, 0.1, -14), 13.0, 20.3],
+		["look_06_night", Vector3(15, 0.1, -14), 13.0, 23.2],
+		["look_07_gate", Vector3(8, 0.1, -2), 14.0, 16.5],
+		["look_08_outside", Vector3(40, 0.1, -33), 17.0, 15.0],
+		["look_10_northwest", Vector3(2, 0.1, -33), 19.0, 10.0],
+		["look_11_gate_night", Vector3(4, 0.1, -1), 15.0, 22.6],
+		["look_12_pond_night", Vector3(2, 0.1, -24), 15.0, 23.4],
+		["look_13_gate_fire_night", Vector3(2, 0.1, -1), 9.0, 22.8],
+	]
+	if perspective:
+		views = [
+			["persp_01_same_angle", Vector3(15, 0.1, -14), 14.0, 13.0, [-35.0, -45.0, 30.0, 35.0]],
+			["persp_02_low_angle", Vector3(14, 0.1, -20), 14.0, 10.5, [-20.0, -35.0, 22.0, 50.0]],
+			["persp_03_north_creek", Vector3(24, 0.1, -33), 14.0, 9.5, [-24.0, -20.0, 20.0, 50.0]],
+			["persp_04_third_person", Vector3(9, 0.1, -9), 14.0, 17.5, [-12.0, -40.0, 8.5, 60.0]],
+			["persp_05_evening_gate", Vector3(9, 0.1, -3), 14.0, 19.6, [-18.0, -60.0, 16.0, 50.0]],
+		]
+	for view: Array in views:
+		if not _view.is_empty() and not str(view[0]).contains(_view):
+			continue
+		player.place(view[1], PI * 0.8)
+		if perspective:
+			var setting: Array = view[4]
+			_perspective_view(scene, setting[0], setting[1], setting[2], setting[3])
+		camera._target_zoom = float(view[2])
+		clock.set_time(float(view[3]))
+		if hud != null:
+			hud.visible = false
+		await _wait_for(func() -> bool: return false, 2.0)
+		await _shot(str(view[0]))
+	if hud != null:
+		hud.visible = true
+	if not _view.is_empty():
+		return
+	player.place(Vector3(15, 0.1, -14), PI * 0.8)
+	camera._target_zoom = 14.0
+	clock.set_time(11.0)
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("look_09_with_hud")
+
+
 func _wait_for(condition: Callable, seconds: float) -> void:
 	var deadline: int = Time.get_ticks_msec() + int(seconds * 1000.0)
 	while not condition.call() and Time.get_ticks_msec() < deadline:
@@ -1868,3 +1955,18 @@ func _shot(shot_name: String) -> void:
 	var image: Image = root.get_texture().get_image()
 	image.save_png(ProjectSettings.globalize_path(_out.path_join(shot_name + ".png")))
 	print("captured ", shot_name)
+
+
+## Look-dev: the same yard through a perspective camera (question: "3D view?").
+func _perspective_shots(scene: Node, player: Node3D) -> void:
+	await _look_shots(scene, player, true)
+
+
+func _perspective_view(scene: Node, pitch: float, yaw: float, distance: float, fov: float) -> void:
+	var rig: Node = scene.get_node("GameplayCamera")
+	var camera: Camera3D = rig.get_camera()
+	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+	camera.fov = fov
+	camera.far = 260.0
+	var view_basis := Basis.from_euler(Vector3(deg_to_rad(pitch), deg_to_rad(yaw), 0.0))
+	camera.transform = Transform3D(view_basis, view_basis.z * distance)

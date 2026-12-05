@@ -12,6 +12,10 @@ var _on: bool = true
 
 func _ready() -> void:
 	_switch.object_id = name + "_switch"
+	var beam := LightBeam.new()
+	beam.name = "Beam"
+	beam.length = 6.0
+	_light.add_child(beam)
 	_apply()
 
 

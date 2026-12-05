@@ -1,8 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu/MenuBackdrop.gd" id="1_backdrop"]
 [ext_resource type="Environment" path="res://assets/environment/yard_environment.tres" id="2_env"]
 [ext_resource type="PackedScene" path="res://scenes/world/YardBlockout.tscn" id="3_yard"]
+[ext_resource type="PackedScene" path="res://scenes/world/OutsideScenery.tscn" id="6_scenery"]
 [ext_resource type="PackedScene" path="res://assets/models/sell_counter.glb" id="4_counter"]
 [ext_resource type="PackedScene" path="res://assets/models/workbench.glb" id="5_bench"]
 
@@ -50,6 +51,8 @@ shadow_enabled = true
 directional_shadow_max_distance = 120.0
 
 [node name="YardBlockout" parent="." instance=ExtResource("3_yard")]
+
+[node name="OutsideScenery" parent="." instance=ExtResource("6_scenery")]
 
 [node name="Props" type="Node3D" parent="."]
 

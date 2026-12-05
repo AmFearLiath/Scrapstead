@@ -101,6 +101,10 @@ func test_offer_wagon_and_departure() -> void:
 	check(scene.owns_rail_siding(), "bought")
 	check(scene.rail_ramp != null and scene.rail_ramp.is_inside_tree(), "the ramp stands")
 	check(not (scene.get_node("LevelGeometry/Boundaries/FenceNorth/Panel5") as Node3D).visible, "gap in the fence")
+	var rail_bed: Node3D = scene.get_node_or_null("OutsideScenery/RailBed") as Node3D
+	check(rail_bed != null and rail_bed.get_child_count() > 0, "junk lies on the old railway bed")
+	check(rail_bed != null and not rail_bed.visible, "the junk is cleared for the track")
+	check(scene.get_node_or_null("OutsideScenery/RailBridge") != null, "a bridge carries the bed over the stream")
 	check(not scene._chain_machines().has(scene.rail_ramp), "staff bring bales only while the wagon is in")
 	var day: int = scene.clock.day
 	scene.clock.set_time(6.5, day + 1)

@@ -18,6 +18,8 @@ signal opened
 @export var buildable_area: Rect2 = Rect2(0.5, -35.5, 71.0, 35.0)
 ## Land area (world X/Z) of this expansion, for the ground.
 @export var land_area: Rect2 = Rect2(48.0, -36.0, 24.0, 36.0)
+## The yard before the purchase (world X/Z): grass grows in along its fence.
+@export var plot_area: Rect2 = Rect2(0.0, -36.0, 48.0, 36.0)
 ## Nodes of the old boundary that disappear (paths below the scene root).
 @export var old_boundary: PackedStringArray = ["LevelGeometry/Boundaries/FenceEast",
 	"LevelGeometry/Boundaries/BarrierEast"]
@@ -106,6 +108,11 @@ func _apply_visuals() -> void:
 			(shape as CollisionShape3D).disabled = _owned
 	if _ground != null:
 		_ground.material_override = yard_ground if _owned else wild_ground
+	# The yard ground shows grass along the fence of the current yard.
+	var area: Rect2 = plot_area.merge(land_area) if _owned else plot_area
+	if yard_ground is ShaderMaterial:
+		(yard_ground as ShaderMaterial).set_shader_parameter("yard_rect",
+			Vector4(area.position.x, area.position.y, area.size.x, area.size.y))
 
 
 func _build_ground() -> void:

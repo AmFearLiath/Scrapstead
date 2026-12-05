@@ -38,6 +38,14 @@ Spezialstandort.
 | T7 | **Kiesgrube begehbar, Spiel nach dem Ende** | Die Kiesgrube als begehbarer Spezialstandort. Nach dem Hauptziel wöchentliche Herausforderungen. | offen |
 | T8 | **Abschluss** | Balance-Durchgang, Leistungsmessung, englische Texte im Spiel durchsehen, Spielanleitung. | offen |
 
+**Zwischenschritt Grafik** (Wunsch des Nutzers vom 05.12.: „das Spiel soll
+bombastisch aussehen“, fertig 05.12.): neuer Boden mit Kieseln, Tal mit Bach,
+Teich, Wald, Wiesen und altem Bahndamm, Sonnenlauf mit langen Morgen- und
+Abendschatten, Wolkenschatten, Bodendunst, Lichtkegel, Torlaternen,
+Feuertonne, Kaminrauch und Glühwürmchen, Qualitätsstufen und Leistungsmessung
+([graphics](../graphics.md)). T3 und T4 bauen darauf auf; Fensterlicht am
+Abend bleibt bei T4.
+
 ## Nächster Block: „Der Betrieb wächst“ (beschlossen 29.11.)
 
 Mehr Inhalt für die Stunden 1–10, noch auf dem eigenen Gelände

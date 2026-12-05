@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/water.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/environment/terrain_extra.png" id="2_extra"]
+[ext_resource type="Texture2D" path="res://assets/environment/noise_detail.png" id="3_detail"]
+[ext_resource type="Texture2D" path="res://assets/environment/noise_large.png" id="4_large"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/terrain_extra = ExtResource("2_extra")
+shader_parameter/noise_detail = ExtResource("3_detail")
+shader_parameter/noise_large = ExtResource("4_large")

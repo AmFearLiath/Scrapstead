@@ -1277,6 +1277,9 @@ func _setup_day() -> void:
 	day_lighting.clock = clock
 	add_child(day_lighting)
 	day_lighting.apply()
+	var ambience := YardAmbience.new()
+	ambience.day_lighting = day_lighting
+	add_child(ambience)
 	clock.clock_event.connect(_on_clock_event)
 	_wallet.balance_changed.connect(func(_balance: int, delta: int, reason: String) -> void:
 		day_ledger.note_booking(delta, reason))
@@ -2407,11 +2410,8 @@ const RAIL_WAGON_SPEED := 9.0
 ## Fence panels opened as the loading gap; scenery that stands on the track.
 const RAIL_GAP_PANELS: PackedStringArray = ["LevelGeometry/Boundaries/FenceNorth/Panel5",
 	"LevelGeometry/Boundaries/FenceNorth/Panel6"]
-const RAIL_CLEARED_SCENERY: PackedStringArray = ["OutsideScenery/scrap_car_a_1", "OutsideScenery/scrap_heap_large_3",
-	"OutsideScenery/car_stack_c_1", "OutsideScenery/scrap_car_b_2", "OutsideScenery/barrel_group_1",
-	"OutsideScenery/dry_grass_b_35", "OutsideScenery/dry_grass_b_9", "OutsideScenery/dry_grass_b_4",
-	"OutsideScenery/dry_grass_b_34", "OutsideScenery/dry_grass_a_11", "OutsideScenery/dry_grass_a_17",
-	"OutsideScenery/dry_grass_a_20", "OutsideScenery/dry_grass_a_23", "OutsideScenery/dry_grass_a_34"]
+## The junk on the old railway bed (tools/make_scenery.py keeps the bed free otherwise).
+const RAIL_CLEARED_SCENERY: PackedStringArray = ["OutsideScenery/RailBed"]
 
 var rail := RailSiding.new()
 var rail_ramp: RailRamp

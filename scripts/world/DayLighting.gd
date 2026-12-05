@@ -5,29 +5,47 @@ extends Node
 ## Lamps (floodlights, Scrappy's head lamp, the charger) are faint by day and
 ## shine properly at night. Reads the scene's YardClock; changes nothing else.
 
+## Group of the scene's DayLighting (light beams and night effects ask it).
+const GROUP := "day_lighting"
 ## Day values of the yard (assets/environment/yard_environment.tres, the Sun
 ## node). Kept here because the environment resource is shared and changed live.
-const SUN_DAY := Color(1.0, 0.91, 0.78)
-const SUN_LOW := Color(1.0, 0.74, 0.52)
-const MOON := Color(0.56, 0.66, 1.0)
-const SUN_ENERGY := 1.7
-const SUN_LOW_ENERGY := 1.35
-const MOON_ENERGY := 0.32
-const AMBIENT_DAY := Color(0.86, 0.74, 0.66)
-const AMBIENT_LOW := Color(0.92, 0.7, 0.6)
-const AMBIENT_NIGHT := Color(0.36, 0.43, 0.68)
-const AMBIENT_DAY_ENERGY := 0.55
+const SUN_DAY := Color(1.0, 0.93, 0.82)
+const SUN_LOW := Color(1.0, 0.7, 0.45)
+const MOON := Color(0.55, 0.66, 1.0)
+const SUN_ENERGY := 2.15
+const SUN_LOW_ENERGY := 2.5
+const MOON_ENERGY := 0.36
+## The sun's path: it turns by up to SUN_SWING (radians) from the noon
+## direction, so morning shadows fall to the right and evening shadows to the
+## upper left (never only straight away from the camera, where objects hide
+## them), and sinks by up to SUN_SINK for long shadows.
+const SUN_SWING := 1.25
+const SUN_SINK := 0.55
+## Ambient light: cool sky fill against the warm sun (colour contrast in the shadows).
+const AMBIENT_DAY := Color(0.56, 0.66, 0.84)
+const AMBIENT_LOW := Color(0.5, 0.56, 0.8)
+const AMBIENT_NIGHT := Color(0.24, 0.31, 0.62)
+const AMBIENT_DAY_ENERGY := 0.62
 const AMBIENT_NIGHT_ENERGY := 0.5
-const SKY_TOP := [Color(0.52, 0.66, 0.78), Color(0.5, 0.45, 0.62), Color(0.07, 0.09, 0.2)]
-const SKY_HORIZON := [Color(0.96, 0.84, 0.7), Color(1.0, 0.62, 0.42), Color(0.16, 0.17, 0.3)]
-const FOG_DAY := Color(0.85, 0.8, 0.74)
-const FOG_NIGHT := Color(0.3, 0.34, 0.5)
-const EXPOSURE_DAY := 0.86
-const EXPOSURE_NIGHT := 0.8
+const SKY_TOP := [Color(0.34, 0.54, 0.84), Color(0.4, 0.42, 0.66), Color(0.04, 0.07, 0.18)]
+const SKY_HORIZON := [Color(0.82, 0.86, 0.88), Color(1.0, 0.7, 0.5), Color(0.12, 0.14, 0.3)]
+const FOG_DAY := Color(0.78, 0.82, 0.86)
+const FOG_LOW := Color(0.88, 0.78, 0.7)
+const FOG_NIGHT := Color(0.16, 0.2, 0.34)
+const EXPOSURE_DAY := 0.95
+const EXPOSURE_NIGHT := 1.0
 ## Lamps: share of their full energy by day (at night 1.0).
 const LAMP_DAY := 0.3
 const LAMP_SCAN_SECONDS := 1.0
 const META_BASE := "day_base_energy"
+## Ground and water materials that mirror the sky (puddles, the creek).
+const REFLECTING: Array[String] = ["res://assets/materials/ground_sand.tres", "res://assets/materials/ground_outer.tres",
+	"res://assets/materials/ground_terrain.tres", "res://assets/materials/ground_path.tres",
+	"res://assets/materials/ground_concrete.tres", "res://assets/materials/water.tres"]
+## Cloud shadows and ground mist (assets/shaders/atmosphere.gdshader).
+const ATMOSPHERE := "res://assets/materials/atmosphere.tres"
+const CLOUD_COVER := 0.42
+const CLOUD_SHADOW := 0.45
 
 @export var sun: DirectionalLight3D
 @export var world_environment: WorldEnvironment
@@ -40,11 +58,19 @@ var flash: float = 0.0
 var _sun_basis: Basis
 var _lamp_timer: float = 0.0
 var _lamps: Array[Light3D] = []
+var _reflecting: Array[ShaderMaterial] = []
+var _atmosphere: ShaderMaterial
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if sun != null:
 		_sun_basis = sun.global_basis
+	for path: String in REFLECTING:
+		var material := load(path) as ShaderMaterial
+		if material != null:
+			_reflecting.append(material)
+	_atmosphere = load(ATMOSPHERE) as ShaderMaterial
 
 
 ## How dark it is: 0 by day, 1 at night.
@@ -67,16 +93,16 @@ func _process(delta: float) -> void:
 ## Sets sun, sky and ambient light for the clock's time.
 func apply() -> void:
 	var daylight: float = clock.get_daylight() * lerpf(1.0, 0.42, overcast)
-	var low: float = clock.get_sun_low() * clock.get_sun_low()
+	var arc: float = sun_arc(clock.minute)
+	var low: float = arc * arc
 	var day_colour: Color = SUN_DAY.lerp(SUN_LOW, low)
 	var day_energy: float = lerpf(SUN_ENERGY, SUN_LOW_ENERGY, low)
 	if sun != null:
 		sun.light_color = MOON.lerp(day_colour, daylight)
 		sun.light_energy = lerpf(MOON_ENERGY, day_energy, daylight) + flash * 3.5
-		# Morning sun from the east, evening sun from the west, a bit lower.
-		var hour: float = clampf(clock.minute / 60.0, 6.0, 22.0)
-		var turn: float = (hour - 14.0) / 8.0 * 0.55 * daylight
-		var tilt: float = low * 0.22 * daylight
+		# The moon keeps the noon direction; the sun swings and sinks with the arc.
+		var turn: float = arc * SUN_SWING * sqrt(daylight)
+		var tilt: float = low * SUN_SINK * daylight
 		sun.global_basis = Basis(Vector3.UP, turn) * _sun_basis * Basis(Vector3.RIGHT, tilt)
 	var environment: Environment = world_environment.environment if world_environment != null else null
 	if environment == null:
@@ -85,14 +111,52 @@ func apply() -> void:
 	environment.ambient_light_color = AMBIENT_NIGHT.lerp(day_ambient, daylight).lerp(Color(0.62, 0.66, 0.72), overcast * 0.6)
 	environment.ambient_light_energy = lerpf(AMBIENT_NIGHT_ENERGY, AMBIENT_DAY_ENERGY, daylight) \
 		* lerpf(1.0, 0.8, overcast) + flash * 1.5
-	environment.fog_light_color = FOG_NIGHT.lerp(FOG_DAY, daylight)
+	environment.fog_light_color = FOG_NIGHT.lerp(FOG_DAY.lerp(FOG_LOW, low), daylight)
 	environment.tonemap_exposure = lerpf(EXPOSURE_NIGHT, EXPOSURE_DAY, daylight) * lerpf(1.0, 0.88, overcast) \
 		+ flash * 0.5
 	var sky: ProceduralSkyMaterial = environment.sky.sky_material as ProceduralSkyMaterial \
 		if environment.sky != null else null
+	var top: Color = _three(SKY_TOP, daylight, low)
+	var horizon: Color = _three(SKY_HORIZON, daylight, low)
 	if sky != null:
-		sky.sky_top_color = _three(SKY_TOP, daylight, low)
-		sky.sky_horizon_color = _three(SKY_HORIZON, daylight, low)
+		sky.sky_top_color = top
+		sky.sky_horizon_color = horizon
+	var mirrored: Color = top.lerp(horizon, 0.45).lerp(Color(0.6, 0.62, 0.66), overcast * 0.6)
+	for material: ShaderMaterial in _reflecting:
+		material.set_shader_parameter("sky_tint", Vector3(mirrored.r, mirrored.g, mirrored.b))
+	_apply_atmosphere(daylight, environment)
+
+
+## Cloud shadows follow the sun; mist lies in the valley in the early morning
+## and late evening, and on grey days.
+func _apply_atmosphere(daylight: float, environment: Environment) -> void:
+	if _atmosphere == null or sun == null:
+		return
+	_atmosphere.set_shader_parameter("sun_direction", -sun.global_basis.z)
+	_atmosphere.set_shader_parameter("cloud_cover", lerpf(CLOUD_COVER, 0.95, overcast))
+	_atmosphere.set_shader_parameter("cloud_shadow", lerpf(CLOUD_SHADOW, 0.1, overcast) * daylight)
+	_atmosphere.set_shader_parameter("mist", get_mist())
+	var lit: Color = sun.light_color * sun.light_energy * 0.14 \
+		+ environment.ambient_light_color * environment.ambient_light_energy * 0.5
+	_atmosphere.set_shader_parameter("mist_colour", Vector3(lit.r, lit.g, lit.b))
+
+
+## How thick the ground mist is (0..1): dawn, dusk and grey weather.
+func get_mist() -> float:
+	if clock == null:
+		return 0.0
+	var hour: float = fmod(clock.minute / 60.0, 24.0)
+	var amount: float = smoothstep(19.5, 22.5, hour) * 0.3
+	if hour < 12.0:
+		amount = lerpf(0.3, 0.6, smoothstep(2.0, 5.5, hour)) * (1.0 - smoothstep(6.5, 9.5, hour))
+	return clampf(maxf(amount, overcast * 0.35), 0.0, 1.0)
+
+
+## Where the sun is on its way: -1 at sunrise (6:00), 0 at the yard's noon
+## (14:00), +1 at sunset (20:00) and after.
+static func sun_arc(minute: float) -> float:
+	var hour: float = clampf(minute / 60.0, 6.0, 22.0)
+	return clampf((hour - 14.0) / (8.0 if hour < 14.0 else 6.0), -1.0, 1.0)
 
 
 static func _three(colours: Array, daylight: float, low: float) -> Color:
