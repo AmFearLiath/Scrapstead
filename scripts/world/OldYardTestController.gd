@@ -125,6 +125,8 @@ func _ready() -> void:
 		market.apply_save_state(saved_market)
 	var saved_week: Variant = state.get("week", {})
 	week.apply_save_state(saved_week if typeof(saved_week) == TYPE_DICTIONARY else {})
+	var saved_stats: Variant = state.get("stats", {})
+	stats.apply_save_state(saved_stats if typeof(saved_stats) == TYPE_DICTIONARY else {})
 	var saved_album: Variant = state.get("album", {})
 	album.apply_save_state(saved_album if typeof(saved_album) == TYPE_DICTIONARY else {})
 	var saved_neighbors: Variant = state.get("neighbors", {})
@@ -305,6 +307,7 @@ func create_snapshot() -> Dictionary:
 		"region_projects": projects.get_save_state(),
 		"rail": _rail_save_state(),
 		"curiosities": curiosities.get_save_state(),
+		"stats": stats.get_save_state(),
 	}
 
 
@@ -528,7 +531,7 @@ func _on_sale_completed(object_ids: Array, total: int) -> void:
 	_sound("kaching")
 	var sale_counter: Interactable = _first_of_type("SellStation")
 	take_photo("first_sale", sale_counter.global_position if sale_counter != null else player.global_position)
-	day_ledger.note_sold(object_ids.size())
+	_note_sold(object_ids.size())
 	if scrappy != null and scrappy.days != null:
 		scrappy.days.note_sale(total)
 	if sound_fx != null:
@@ -1268,6 +1271,7 @@ func _setup_day() -> void:
 	_setup_album()
 	_setup_neighbors()
 	_setup_region()
+	_setup_stats()
 	_refresh_clock_hud()
 
 
@@ -2461,7 +2465,7 @@ func _rail_wagon_leaves() -> void:
 	if bales.is_empty():
 		feedback_toast.show_message(tr("ui.rail.departed_empty"))
 		return
-	day_ledger.note_sold(bales.size())
+	_note_sold(bales.size())
 	_sound("van_horn", -8.0)
 	_sound("kaching", -6.0)
 	var line: String = tr("ui.rail.departed").format({"count": bales.size(), "sale": result["sale"]})
@@ -2829,6 +2833,8 @@ static func _make_rain() -> GPUParticles3D:
 ## 22:00: the day report card and a word from Scrappy; the next day counts afresh.
 func _close_day(day: int) -> Dictionary:
 	var report: Dictionary = day_ledger.close_day(day)
+	stats.close_day(report)
+	_check_awards()
 	var event: String = "day_record" if bool(report["record"]) else ("day_quiet" if bool(report["quiet"]) \
 		else ("day_good" if int(report["profit"]) > 0 else "day_meh"))
 	var line: String = ""
@@ -2844,6 +2850,165 @@ func _close_day(day: int) -> Dictionary:
 	economy_hud.show_day_report(report, tr("day.weekday_long." + YardClock.WEEKDAYS[(day - 1) % 7]), line)
 	_sound("paper", -6.0)
 	return report
+
+
+# --- Walt's ledger book: statistics and awards (docs/stats-and-awards.md) --------
+
+const AWARD_CHECK_SECONDS := 3.0
+
+var stats := YardStats.new()
+var stats_panel: StatsBookPanel
+var _award_timer: float = AWARD_CHECK_SECONDS
+
+
+func _setup_stats() -> void:
+	# Old saves: the best day comes from the day ledger.
+	if stats.get_record("best_profit") == 0 and day_ledger.record_profit > 0:
+		stats.records["best_profit"] = {"value": day_ledger.record_profit, "day": day_ledger.record_day}
+	stats_panel = StatsBookPanel.new()
+	stats_panel.name = "StatsBookPanel"
+	var layer: Node = catalog_panel.get_parent() if catalog_panel != null else economy_hud.get_parent()
+	layer.add_child(stats_panel)
+	stats_panel.closed.connect(_close_modal)
+	if economy_hud.has_signal("book_requested"):
+		economy_hud.book_requested.connect(open_stats_book)
+	_wallet.balance_changed.connect(func(_balance: int, delta: int, _reason: String) -> void:
+		stats.note_booking(delta, clock.day))
+	stats.award_earned.connect(_on_award_earned)
+	# What an old save has earned already counts quietly.
+	_check_awards(true)
+
+
+func _note_sold(count: int = 1) -> void:
+	day_ledger.note_sold(count)
+	stats.note_sold(count)
+
+
+func _note_bale(bale: ScrapItem) -> void:
+	day_ledger.note_bale()
+	if bale != null:
+		stats.note_bale(bale.get_item_id())
+
+
+func _update_stats(delta: float) -> void:
+	stats.add_play_time(delta)
+	_award_timer -= delta
+	if _award_timer <= 0.0:
+		_award_timer = AWARD_CHECK_SECONDS
+		_check_awards()
+
+
+var _quiet_awards: bool = false
+
+
+func _check_awards(quiet: bool = false) -> PackedStringArray:
+	_quiet_awards = quiet
+	var earned: PackedStringArray = stats.check_awards(get_stats(), clock.day)
+	_quiet_awards = false
+	return earned
+
+
+func _on_award_earned(award_id: String) -> void:
+	if _quiet_awards or _restoring or feedback_toast == null:
+		return
+	feedback_toast.show_message(tr("ui.award.earned").format({"name": tr("award.%s.name" % award_id),
+		"condition": tr("award.%s.condition" % award_id)}), true)
+	_sound("bell", -4.0)
+	if story_director != null:
+		story_director.say_event("award")
+
+
+## One snapshot of every number the book shows and the awards check.
+func get_stats() -> Dictionary:
+	var snapshot: Dictionary = {"day": clock.day, "balance": _wallet.get_balance()}
+	var progress: BusinessProgress = business.progress if business != null else null
+	for counter: String in ["earned", "bales", "orders", "intake", "searches", "dismantled"]:
+		snapshot[counter] = progress.get_counter(counter) if progress != null else 0
+	snapshot["level"] = progress.get_level() if progress != null else 0
+	var staff: int = 0
+	for member: YardWorker in [worker, worker2, worker3, worker4]:
+		if member != null and member.is_hired():
+			staff += 1
+	snapshot["staff"] = staff
+	snapshot["photos"] = album.size()
+	var stories: int = 0
+	for id: String in NeighborStories.CHAPTERS:
+		if _story_done(id):
+			stories += 1
+	snapshot["stories"] = stories
+	snapshot["trips"] = region.trips_done
+	snapshot["places"] = region.known.size()
+	var done: int = 0
+	for place: String in RegionProjects.PROJECTS:
+		if projects.is_done(place):
+			done += 1
+	snapshot["projects"] = done
+	snapshot["wagons"] = rail.wagons
+	snapshot["rail_bales"] = rail.bales_sent
+	snapshot["cabinet"] = curiosities.displayed.size()
+	snapshot["cabinet_sets"] = curiosities.get_done_sets().size()
+	snapshot["walt_machine"] = 1 if _legacy.is_running() else 0
+	snapshot["corner"] = scrappy.life.corner_stage if scrappy != null and scrappy.life != null else 0
+	stats.fill(snapshot)
+	snapshot["best_profit"] = maxi(int(snapshot["best_profit"]), day_ledger.record_profit)
+	return snapshot
+
+
+func open_stats_book(start: int = 0) -> void:
+	if stats_panel == null or stats_panel.visible:
+		return
+	_open_modal()
+	_sound("page", -6.0)
+	stats_panel.open(get_stats_pages(), start)
+
+
+func _stat_row(key: String, value: Variant) -> Array:
+	return [tr("stats." + key), NumberFormat.integer(int(value)) if value is int else str(value)]
+
+
+## The pages of the book, built from one snapshot.
+func get_stats_pages() -> Array:
+	var data: Dictionary = get_stats()
+	var minutes: int = int(data["play_minutes"])
+	var business_rows: Array = [_stat_row("day", data["day"]),
+		[tr("stats.play_time"), tr("stats.play_time_value").format({"hours": minutes / 60, "minutes": minutes % 60})],
+		[tr("stats.level"), tr(business.progress.get_name_key()) if business != null and business.progress != null \
+			else str(data["level"])],
+		_stat_row("earned", data["earned"]), _stat_row("spent", data["spent"]), _stat_row("balance", data["balance"]),
+		_stat_row("staff", data["staff"]), _stat_row("photos", data["photos"]), _stat_row("stories", data["stories"])]
+	var recycling_rows: Array = [_stat_row("sold", data["sold"]), _stat_row("bales", data["bales"])]
+	for key: String in YardStats.BALE_KEYS.values():
+		recycling_rows.append(_stat_row(key, data[key]))
+	recycling_rows.append_array([_stat_row("dismantled", data["dismantled"]), _stat_row("searches", data["searches"]),
+		_stat_row("intake", data["intake"]), [tr("stats.cabinet"), "%d / %d" % [data["cabinet"],
+		Curiosities.SOURCES.size()]]])
+	var region_rows: Array = [_stat_row("orders", data["orders"]), _stat_row("trips", data["trips"]),
+		[tr("stats.places"), "%d / %d" % [data["places"], Region.PLACES.size()]],
+		[tr("stats.projects"), "%d / %d" % [data["projects"], RegionProjects.PROJECTS.size()]],
+		_stat_row("wagons", data["wagons"]), _stat_row("rail_bales", data["rail_bales"])]
+	var record_rows: Array = []
+	for key: String in YardStats.RECORDS:
+		var value: int = int(data[key])
+		var day: int = stats.get_record_day(key)
+		if key == "best_profit" and day == 0:
+			day = day_ledger.record_day
+		var text: String = tr("stats.record.none") if value <= 0 else tr("stats.record.value").format({
+			"value": NumberFormat.integer(value) + (" Cr" if key in ["best_profit", "best_income", "biggest_booking"] \
+				else ""), "day": day})
+		record_rows.append([tr("stats.record." + key), text, value <= 0])
+	var award_rows: Array = []
+	for award_id: String in YardStats.AWARDS:
+		if stats.has_award(award_id):
+			award_rows.append(["✓ " + tr("award.%s.name" % award_id),
+				tr("stats.award.earned").format({"day": int(stats.awards[award_id])})])
+		else:
+			award_rows.append([tr("award.%s.name" % award_id), tr("award.%s.condition" % award_id), true])
+	return [{"title": tr("stats.page.business"), "rows": business_rows},
+		{"title": tr("stats.page.recycling"), "rows": recycling_rows},
+		{"title": tr("stats.page.region"), "rows": region_rows},
+		{"title": tr("stats.page.records"), "rows": record_rows},
+		{"title": tr("stats.page.awards").format({"count": stats.awards.size(), "total": YardStats.AWARDS.size()}),
+			"rows": award_rows}]
 
 
 # --- Scrappy's days (docs/scrappy-work.md, Etappe 3) -----------------------------
@@ -3319,6 +3484,7 @@ func _process(delta: float) -> void:
 	_update_day(delta)
 	_update_region(delta)
 	_update_rail(delta)
+	_update_stats(delta)
 	_update_scrappy_days(delta)
 	_update_walt_legacy(delta)
 	_parts_check_timer -= delta
@@ -3696,7 +3862,7 @@ func _on_worker_picked_up(item: ScrapItem, member: YardWorker) -> void:
 
 
 func _on_worker_sold(count: int, total: int, wage: int, member: YardWorker) -> void:
-	day_ledger.note_sold(count)
+	_note_sold(count)
 	_update_worker_load(member)
 	_sound("kaching", -7.0)
 	if fx != null and member.counter_spot != null:
@@ -4158,7 +4324,7 @@ func _setup_press(press: ScrapPress, uid: String) -> void:
 	press.item_spawned.connect(_on_runtime_item_spawned)
 	press.item_removed.connect(func(object_id: String) -> void: _objects.erase(object_id))
 	press.setup(_objects, uid)
-	press.bale_pressed.connect(func(_bale: ScrapItem) -> void: day_ledger.note_bale())
+	press.bale_pressed.connect(func(bale: ScrapItem) -> void: _note_bale(bale))
 	press.bale_pressed.connect(func(bale: ScrapItem) -> void:
 		_dust(bale.global_position, 10, 0.18)
 		take_photo("first_bale", bale.global_position)
@@ -4227,7 +4393,7 @@ func _setup_collection_bin(bin: CollectionBin, uid: String) -> void:
 		hatch.objects = _objects
 		hatch.object_id += "_" + uid
 	bin.contents_changed.connect(func() -> void: _sound("tin", -8.0))
-	bin.collected.connect(func(_total: int, count: int, _wages: int) -> void: day_ledger.note_sold(count))
+	bin.collected.connect(func(_total: int, count: int, _wages: int) -> void: _note_sold(count))
 	bin.collected.connect(func(total: int, count: int, _wages: int) -> void:
 		_sound("kaching", -4.0)
 		_sound("van_horn", -10.0)
@@ -4323,7 +4489,7 @@ func _setup_car_press(press: CarPress, uid: String) -> void:
 	press.body_pulled.connect(func(bay: WreckBay) -> void:
 		_dust(bay.global_position, 14, 0.3)
 		_sound("thud", -4.0))
-	press.bale_done.connect(func(_bale: ScrapItem) -> void: day_ledger.note_bale())
+	press.bale_done.connect(func(bale: ScrapItem) -> void: _note_bale(bale))
 	press.bale_done.connect(func(bale: ScrapItem) -> void:
 		_dust(bale.global_position, 12, 0.22)
 		_sound("thud", -2.0)
@@ -4372,7 +4538,7 @@ func _setup_loading_dock(dock: LoadingDock, uid: String) -> void:
 	if worker4 != null and worker4.profile != null:
 		dock.driver_wage = worker4.profile.wage_per_item
 	dock.refresh_truck()
-	dock.truck_departed.connect(func(count: int) -> void: day_ledger.note_sold(count))
+	dock.truck_departed.connect(func(count: int) -> void: _note_sold(count))
 	dock.truck_departed.connect(func(count: int) -> void:
 		_sound("van_horn", -8.0)
 		_dust(dock.global_position, 14, 0.3)

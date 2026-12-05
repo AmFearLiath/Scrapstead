@@ -73,6 +73,10 @@ func test_search_finds_pieces_uses_charges_and_refills() -> void:
 	var stashes: YardStashes = scene.yard_stashes
 	var body: YardStash = await _stand_at(scene, "tyres")
 	var definition: StashDefinition = body.definition
+	# Walt's rare finds (docs/curiosities.md) would add a piece by chance.
+	for item_id: String in Curiosities.SOURCES:
+		if Curiosities.SOURCES[item_id] == "stash":
+			scene.curiosities.display(item_id)
 	check_eq(stashes.get_charges("tyres"), definition.capacity, "starts full")
 	check(body.get_interaction_point().distance_to(body.global_position) > 0.3, "interaction point on the near side")
 	check(body.get_prompt_detail(scene._context) != "", "prompt shows the charges")

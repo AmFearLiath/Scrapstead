@@ -2178,3 +2178,93 @@ scrappy.cabinet_set.2,Complete! I'm doing my happy dance. Don't look.,Komplett! 
 scrappy.journal.cabinet,We filled shelves in Walt's cabinet ({count}).,Wir haben Regale in Walts Vitrine gefüllt ({count}).
 album.caption.cabinet_set,The first full shelf in Walt's cabinet. I polished every piece.,Das erste volle Regal in Walts Vitrine. Ich hab jedes Stück poliert.
 album.caption.cabinet_full,"Walt's cabinet is full. Every shelf, every piece. He'd have stood here for hours.","Walts Vitrine ist voll. Jedes Regal, jedes Stück. Er hätte stundenlang davorgestanden."
+ui.hud.book,Ledger,Buch
+stats.title,Walt's Ledger,Walts Kassenbuch
+stats.page.business,The business,Betrieb
+stats.page.recycling,Recycling,Recycling
+stats.page.region,Valley and rail,Tal und Bahn
+stats.page.records,Records,Rekorde
+stats.page.awards,Awards ({count} of {total}),Auszeichnungen ({count} von {total})
+stats.day,Day,Spieltag
+stats.play_time,Time played,Spielzeit
+stats.play_time_value,{hours} h {minutes} min,{hours} Std. {minutes} Min.
+stats.level,Business level,Betriebsstufe
+stats.earned,Earned in total,Verdient insgesamt
+stats.spent,Spent in total,Ausgegeben insgesamt
+stats.balance,In the till now,Jetzt in der Kasse
+stats.staff,Staff,Angestellte
+stats.photos,Photos in the album,Fotos im Album
+stats.sold,Pieces sold,Verkaufte Teile
+stats.bales,Bales pressed,Gepresste Ballen
+stats.bales_steel,  of them steel,  davon Stahl
+stats.bales_copper,  of them copper,  davon Kupfer
+stats.bales_wood,  of them wood,  davon Holz
+stats.bales_aluminium,  of them aluminium,  davon Alu
+stats.bales_car,  of them car bales,  davon Autoballen
+stats.dismantled,Devices dismantled,Geräte zerlegt
+stats.searches,Stashes searched,Fundstellen durchsucht
+stats.intake,Loads bought in,Ladungen angekauft
+stats.cabinet,Finds in Walt's cabinet,Fundstücke in Walts Vitrine
+stats.orders,Orders done,Erledigte Aufträge
+stats.trips,Salvage trips,Bergungsfahrten
+stats.places,Places known,Bekannte Orte
+stats.projects,Community projects done,Fertige Gemeinschaftsprojekte
+stats.wagons,Freight wagons,Güterwagen
+stats.rail_bales,Bales sent by rail,Ballen per Bahn
+stats.stories,Neighbours' stories told,Erzählte Nachbarsgeschichten
+stats.record.best_profit,Best day (profit),Bester Tag (Gewinn)
+stats.record.best_income,Best day (takings),Bester Tag (Einnahmen)
+stats.record.best_sold,Most pieces sold in a day,Meiste verkaufte Teile an einem Tag
+stats.record.best_bales,Most bales in a day,Meiste Ballen an einem Tag
+stats.record.biggest_booking,Biggest single payment,Größte einzelne Einnahme
+stats.record.value,{value} · day {day},{value} · Tag {day}
+stats.record.none,not yet,noch keiner
+stats.award.earned,day {day},Tag {day}
+ui.award.earned,Award: {name}! {condition},Auszeichnung: {name}! {condition}
+award.first_sale.name,First Deal,Erster Handel
+award.first_sale.condition,Sell one piece.,1 Teil verkaufen.
+award.thousand.name,The First Thousand,Die erste Tausend
+award.thousand.condition,"Earn 1,000 Cr.",1 000 Cr verdienen.
+award.fifty_thousand.name,Fifty Thousand,Fünfzigtausend
+award.fifty_thousand.condition,"Earn 50,000 Cr.",50 000 Cr verdienen.
+award.bales_100.name,Bale Master,Ballenmeister
+award.bales_100.condition,Press 100 bales.,100 Ballen pressen.
+award.bales_1000.name,Mountain of Bales,Ballengebirge
+award.bales_1000.condition,"Press 1,000 bales.",1 000 Ballen pressen.
+award.copper_50.name,Copper Head,Kupferkopf
+award.copper_50.condition,Press 50 copper bales.,50 Kupferballen pressen.
+award.dismantled_50.name,Screwdriver,Schraubendreher
+award.dismantled_50.condition,Dismantle 50 devices.,50 Geräte zerlegen.
+award.searches_100.name,Treasure Hunter,Schatzsucher
+award.searches_100.condition,Search 100 stashes.,100 Fundstellen durchsuchen.
+award.orders_25.name,Reliable Partner,Verlässlicher Partner
+award.orders_25.condition,Finish 25 orders.,25 Aufträge erledigen.
+award.orders_100.name,Purveyor to the Valley,Hoflieferant
+award.orders_100.condition,Finish 100 orders.,100 Aufträge erledigen.
+award.lucky_day.name,Lucky Day,Glückstag
+award.lucky_day.condition,"Make 2,000 Cr profit in one day.",An einem Tag 2 000 Cr Gewinn machen.
+award.full_crew.name,Full Crew,Volle Mannschaft
+award.full_crew.condition,Have four people on the staff.,Vier Leute anstellen.
+award.walt_machine.name,Walt's Legacy,Walts Erbe
+award.walt_machine.condition,Get Walt's machine running again.,Walts Maschine wieder zum Laufen bringen.
+award.memories.name,Memories,Erinnerungen
+award.memories.condition,15 photos in Scrappy's album.,15 Fotos in Scrappys Album.
+award.neighbors.name,Good Neighbours,Gute Nachbarschaft
+award.neighbors.condition,Hear every neighbour's story to the end.,Alle Geschichten der Nachbarn bis zum Ende hören.
+award.trips_10.name,Out in the Valley,Unterwegs im Tal
+award.trips_10.condition,Make 10 salvage trips.,10 Bergungsfahrten machen.
+award.projects.name,Community Spirit,Gemeinschaftssinn
+award.projects.condition,Finish all four community projects.,Alle vier Gemeinschaftsprojekte abschließen.
+award.wagons_10.name,Rail Customer,Bahnkunde
+award.wagons_10.condition,Handle 10 freight wagons.,10 Güterwagen abfertigen.
+award.collector.name,Collector,Sammler
+award.collector.condition,Fill one shelf in Walt's cabinet.,Ein Regal in Walts Vitrine füllen.
+award.curator.name,Curator,Kurator
+award.curator.condition,Fill every shelf in Walt's cabinet.,Alle Regale in Walts Vitrine füllen.
+award.scrappy_corner.name,Scrappy's Realm,Scrappys Reich
+award.scrappy_corner.condition,Scrappy finishes his corner.,Scrappy baut seine Ecke fertig aus.
+award.days_100.name,A Hundred Days,Hundert Tage
+award.days_100.condition,Reach day 100.,Tag 100 erreichen.
+scrappy.award.1,"A medal! Well, a pretend one. But still!","Eine Medaille! Na gut, eine ausgedachte. Aber trotzdem!"
+scrappy.award.2,I'll write that into Walt's book. In my best handwriting.,Das schreib ich in Walts Buch. In Schönschrift.
+stats.close,Close the book,Buch zuklappen

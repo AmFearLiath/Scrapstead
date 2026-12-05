@@ -10,6 +10,8 @@ signal business_requested
 signal folder_requested
 ## Scrappy's photo album (docs/photo-album.md).
 signal album_requested
+## Walt's ledger book (docs/stats-and-awards.md).
+signal book_requested
 
 @onready var _credits_value: Label = %CreditsValue
 @onready var _credits_delta: Label = %CreditsDelta
@@ -53,6 +55,7 @@ func _ready() -> void:
 	_build_clock()
 	_build_report()
 	_build_album_button()
+	_build_book_button()
 
 
 # --- The yard's day (docs/day-rhythm.md) ---------------------------------------------
@@ -184,6 +187,18 @@ func _build_album_button() -> void:
 	_folder_button.get_parent().add_child(_album_button)
 	_folder_button.get_parent().move_child(_album_button, _folder_button.get_index() + 1)
 	_album_button.pressed.connect(func() -> void: album_requested.emit())
+
+
+## Walt's ledger book: always there, right after the album button.
+func _build_book_button() -> void:
+	var book := _folder_button.duplicate(0) as Button
+	book.name = "BookButton"
+	book.unique_name_in_owner = false
+	book.text = tr("ui.hud.book")
+	book.visible = true
+	_folder_button.get_parent().add_child(book)
+	_folder_button.get_parent().move_child(book, _album_button.get_index() + 1)
+	book.pressed.connect(func() -> void: book_requested.emit())
 
 
 ## Shows the album button once Scrappy has taken his first photo.

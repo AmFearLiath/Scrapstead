@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail", "cabinet"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail", "cabinet", "book"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -69,6 +69,8 @@ func _run() -> void:
 			await _rail_shots(scene, scene.get_node("Player"))
 		elif _only == "cabinet":
 			await _cabinet_shots(scene, scene.get_node("Player"))
+		elif _only == "book":
+			await _book_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1446,6 +1448,36 @@ func _cabinet_shots(scene: Node, player: Node3D) -> void:
 	await _wait_for(func() -> bool: return false, 0.8)
 	await _shot("73d_cabinet_inspect")
 	scene.inspect_panel.close()
+
+
+## Walt's ledger book (docs/stats-and-awards.md).
+func _book_shots(scene: Node, player: Node3D) -> void:
+	var clock: YardClock = scene.clock
+	clock.speed = 0.0
+	clock.set_time(15.0, 12)
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	scene.scrappy.activate(player.global_position + Vector3(1.0, 0, 0))
+	scene.get_wallet().credit(1800, "capture-book", "test")
+	scene.get_wallet().debit(350, "capture-book-spend", "test")
+	scene._note_sold(42)
+	for index: int in 9:
+		scene.stats.note_bale(["bale_steel", "bale_copper", "bale_wood"][index % 3])
+	scene.stats.close_day({"day": 9, "profit": 640, "income": 910, "sold": 31, "bales": 9})
+	scene.stats.add_play_time(2.0 * 3600.0 + 17.0 * 60.0)
+	await _wait_for(func() -> bool: return false, 1.0)
+	scene._check_awards()
+	await _wait_for(func() -> bool: return false, 0.6)
+	await _shot("74a_award_toast")
+	scene.open_stats_book()
+	await _wait_for(func() -> bool: return false, 0.8)
+	await _shot("74b_book_business")
+	scene.stats_panel.turn(3)
+	await _wait_for(func() -> bool: return false, 0.4)
+	await _shot("74c_book_records")
+	scene.stats_panel.turn(1)
+	await _wait_for(func() -> bool: return false, 0.4)
+	await _shot("74d_book_awards")
+	scene.stats_panel.close()
 
 
 ## Scrappy's photo album (docs/photo-album.md): real photos of a few moments,
