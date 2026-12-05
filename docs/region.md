@@ -122,3 +122,55 @@ nur ein Abschnitt. Laufende Abschnitte stehen auf dem Notizzettel.
   `get_project_notes`. `Region.improved` vergrößert die Ladungen.
 - Tests: `tests/integration/test_region_projects.gd`. Screenshots 71a–71d.
 
+## Etappe 3: Gleisanschluss
+
+Die zweite Erweiterung nach Krulls Brache. Ist der **Bahnhofsvorplatz** fertig
+und der Hof auf **Stufe 4**, bietet der Bahnhofsvorsteher das alte Abstellgleis
+hinter dem Nordzaun an (Meldung und Notizzettel). Es steht dann im
+Bestellkatalog: **Gleisanschluss, 2500 Cr** (`rail_siding`, `requires_flag =
+rail_siding_offered`).
+
+### Was sich ändert
+
+- Hinter dem Nordzaun liegt ein Gleis mit Prellbock. Zwei Zaunfelder (x 20–28)
+  sind als Ladelücke offen; die Absperrung bleibt, der Hof wird nicht größer.
+  Autowracks und Schrott, die auf der Trasse standen, sind weg.
+- Innen am Zaun steht die **Bahnrampe** (`RailRamp`, eine Ballenpalette für
+  bis zu **16 Ballen**). Mit **E: Ballen auf die Rampe** legt man alle Ballen
+  aus dem Korb ab. Der Hinweis zeigt Füllstand und wann der nächste Wagen kommt.
+- **Jeden zweiten Morgen** (zuerst am Morgen nach dem Kauf) rollt ein
+  **Güterwagen** von Westen an die Rampe. Er bringt **10–13 Teile Schrott**
+  (Stahlträger, Kupferrohre, Schrauben, Kabel, Alufelgen, ab und zu eine
+  Batterie oder eine verschlossene Kiste). Die Teile liegen vor der Rampe.
+- Solange der Wagen da ist, bringen die Mitarbeiter fertige Ballen ebenfalls
+  auf die Rampe (wie beim Firmen-LKW an die Laderampe).
+- Um **18:00** fährt der Wagen ab und nimmt alle Ballen mit: zuerst für
+  **Bahnaufträge**, der Rest wird mit **+25 %** auf den Thekenpreis verkauft.
+  Ohne Ballen fährt er leer.
+- Zwei Bahnaufträge (Großaufträge, `owns:rail_siding`): **Ein Wagen Stahl**
+  (12 Stahlballen, 400 Cr) und **Gemischte Ladung für die Stadt** (je 4 Kupfer-,
+  Alu- und Holzballen, 540 Cr). Der Firmen-LKW liefert sie nicht.
+- Beim ersten Wagen macht Scrappy ein Album-Foto (`rail`).
+
+### Technik
+
+- `scripts/world/RailSiding.gd` (RefCounted): Kaufdatum, Wagentage,
+  `arrive`, `should_leave`, `depart` (Bahnaufträge per
+  `YardOrders.deliver_freight(..., rail = true)`, Rest mal `PRICE_FACTOR`).
+  Spielstand-Block `rail` mit dem Rampeninhalt (`ramp`).
+- `scripts/world/RailRamp.gd` (BalePallet im Code gebaut),
+  `scripts/world/RailRampControls.gd` (Interactable am Rampenrand).
+- Controller-Abschnitt „Rail siding“: `_setup_rail` (direkt nach den
+  platzierten Objekten, damit die Ballen vor den Objektzuständen existieren),
+  `_check_rail_offer` (nach dem Projekt, beim Stufenaufstieg, beim Laden),
+  `_rail_morning` (morgens), `_update_rail` (Abfahrt, Wagenfahrt),
+  `get_rail_status`, `get_rail_notes`.
+- Modelle: `tools/blender/props_rail.py` (`rail_track`, `buffer_stop`,
+  `freight_wagon`, `rail_ramp`).
+- Tests: `tests/integration/test_rail_siding.gd`. Screenshots `capture_screens.gd -- --only=rail` (72a–72d).
+
+### Offen
+
+- Nicht von Hand gespielt; geprüft über Tests und Screenshots.
+- Der Wagen hat keine Lok; er rollt allein an die Rampe.
+- Bahnaufträge teilen sich die zwei Großauftrags-Plätze mit den LKW-Aufträgen.

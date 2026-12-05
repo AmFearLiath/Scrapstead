@@ -92,8 +92,10 @@ func test_data_and_texts() -> void:
 		for item_id: String in order.get_target_counts():
 			counter_value += catalog.get_definition(item_id).sell_value * int(order.get_target_counts()[item_id])
 		check(order.reward_credits > roundi(counter_value * 1.25), "%s pays more than a plain truck sale" % order.id)
-		check(order.unlock_conditions.has("owns:company_truck"), "%s needs the truck" % order.id)
-	check_eq(freight, 6, "six big orders")
+		# Rail orders (docs/region.md, Etappe 3) go with the freight wagon instead.
+		check(order.unlock_conditions.has("owns:company_truck") or RailSiding.is_rail_order(order),
+			"%s needs the truck or the siding" % order.id)
+	check_eq(freight, 8, "six big truck orders and two rail orders")
 	var keys: PackedStringArray = ["business.level.4.name", "business.unlock.truck", "placeable.loading_dock.name",
 		"upgrade.company_truck.name", "staff.mira.role", "staff.mira.loads.1", "staff.mira.back.2", "ui.dock.rules",
 		"ui.dock.returned", "ui.orders.section.freight", "industry.hartwig", "order.freight_holm_wood.title",

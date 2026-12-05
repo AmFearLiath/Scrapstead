@@ -256,11 +256,13 @@ func freight_completable(item_ids: Array, limit: int = 999) -> bool:
 	return false
 
 
+## `rail`: the freight wagon (docs/region.md, Etappe 3) also serves rail orders;
+## the company truck leaves them alone.
 ## The company truck is back (docs/freight-truck.md): its load goes to active
 ## big orders first (oldest first, partial deliveries count). Returns
 ## {"consumed": item ids used, "remaining": item ids left over, "credits",
 ## "completed": order ids, "progressed": order ids}.
-func deliver_freight(item_ids: Array, wallet: Wallet) -> Dictionary:
+func deliver_freight(item_ids: Array, wallet: Wallet, rail: bool = false) -> Dictionary:
 	var remaining: Array[String] = []
 	for item_id: Variant in item_ids:
 		remaining.append(str(item_id))
@@ -271,6 +273,8 @@ func deliver_freight(item_ids: Array, wallet: Wallet) -> Dictionary:
 	for entry: Dictionary in _freight_entries():
 		var order_id: String = str(entry["id"])
 		var definition: OrderDefinition = table.get_definition(order_id)
+		if not rail and RailSiding.is_rail_order(definition):
+			continue
 		var targets: Dictionary = definition.get_target_counts()
 		var delivered: Dictionary = entry["delivered"]
 		var took: bool = false

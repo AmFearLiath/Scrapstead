@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OrderTable" load_steps=38 format=3]
+[gd_resource type="Resource" script_class="OrderTable" load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/OrderTable.gd" id="1_table"]
 [ext_resource type="Script" path="res://scripts/data/OrderDefinition.gd" id="2_def"]
@@ -701,9 +701,49 @@ repeatable = false
 cooldown_minutes = 0.0
 unlock_conditions = PackedStringArray("flag:region_project_in_person")
 
+[sub_resource type="Resource" id="order_rail_steel"]
+script = ExtResource("2_def")
+id = "order_rail_steel"
+client_key = "region.railway"
+title_key = "order.rail_steel.title"
+description_key = "order.rail_steel.desc"
+targets = Array[Dictionary]([{
+"count": 12,
+"item": "bale_steel"
+}])
+reward_credits = 400
+time_limit_minutes = 90.0
+repeatable = true
+cooldown_minutes = 10.0
+unlock_conditions = PackedStringArray("owns:rail_siding")
+freight = true
+
+[sub_resource type="Resource" id="order_rail_mixed"]
+script = ExtResource("2_def")
+id = "order_rail_mixed"
+client_key = "region.railway"
+title_key = "order.rail_mixed.title"
+description_key = "order.rail_mixed.desc"
+targets = Array[Dictionary]([{
+"count": 4,
+"item": "bale_copper"
+}, {
+"count": 4,
+"item": "bale_aluminium"
+}, {
+"count": 4,
+"item": "bale_wood"
+}])
+reward_credits = 540
+time_limit_minutes = 90.0
+repeatable = true
+cooldown_minutes = 10.0
+unlock_conditions = PackedStringArray("owns:rail_siding")
+freight = true
+
 [resource]
 script = ExtResource("1_table")
 max_offered = 3
 max_active = 3
 offer_interval_seconds = 45.0
-orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01"), SubResource("order_pohl_bright_copper_01"), SubResource("order_anon_bright_copper_02"), SubResource("order_kessler_alu_01"), SubResource("order_anon_car_bale_01"), SubResource("order_krull_battery_01"), SubResource("order_anon_shredded_01"), SubResource("order_freight_hartwig_steel"), SubResource("order_freight_lindner_copper"), SubResource("order_freight_ferro_alu"), SubResource("order_freight_holm_wood"), SubResource("order_freight_hartwig_cars"), SubResource("order_freight_nordpark_mixed"), SubResource("story_krull_1"), SubResource("story_krull_2"), SubResource("story_krull_3"), SubResource("story_pohl_1"), SubResource("story_pohl_2"), SubResource("story_pohl_3"), SubResource("story_lotte_1"), SubResource("story_lotte_2"), SubResource("story_lotte_3"), SubResource("project_town_1"), SubResource("project_town_2"), SubResource("project_town_3"), SubResource("project_farm_1"), SubResource("project_farm_2"), SubResource("project_farm_3"), SubResource("project_industry_2"), SubResource("project_industry_3"), SubResource("project_railway_2"), SubResource("project_railway_3")])
+orders = Array[ExtResource("2_def")]([SubResource("order_pohl_wood_01"), SubResource("order_lotte_bolts_01"), SubResource("order_krull_cans_01"), SubResource("order_pohl_copper_pipe_01"), SubResource("order_anon_parts_01"), SubResource("order_krull_steel_bale_01"), SubResource("order_pohl_wood_bale_01"), SubResource("order_lotte_copper_bale_01"), SubResource("order_anon_mixed_bales_01"), SubResource("order_krull_workshop_mix_01"), SubResource("order_pohl_bright_copper_01"), SubResource("order_anon_bright_copper_02"), SubResource("order_kessler_alu_01"), SubResource("order_anon_car_bale_01"), SubResource("order_krull_battery_01"), SubResource("order_anon_shredded_01"), SubResource("order_freight_hartwig_steel"), SubResource("order_freight_lindner_copper"), SubResource("order_freight_ferro_alu"), SubResource("order_freight_holm_wood"), SubResource("order_freight_hartwig_cars"), SubResource("order_freight_nordpark_mixed"), SubResource("story_krull_1"), SubResource("story_krull_2"), SubResource("story_krull_3"), SubResource("story_pohl_1"), SubResource("story_pohl_2"), SubResource("story_pohl_3"), SubResource("story_lotte_1"), SubResource("story_lotte_2"), SubResource("story_lotte_3"), SubResource("project_town_1"), SubResource("project_town_2"), SubResource("project_town_3"), SubResource("project_farm_1"), SubResource("project_farm_2"), SubResource("project_farm_3"), SubResource("project_industry_2"), SubResource("project_industry_3"), SubResource("project_railway_2"), SubResource("project_railway_3"), SubResource("order_rail_steel"), SubResource("order_rail_mixed")])

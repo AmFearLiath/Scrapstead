@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -65,6 +65,8 @@ func _run() -> void:
 			await _story_shots(scene, scene.get_node("Player"))
 		elif _only == "region":
 			await _region_shots(scene, scene.get_node("Player"))
+		elif _only == "rail":
+			await _rail_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1370,6 +1372,43 @@ func _region_shots(scene: Node, player: Node3D) -> void:
 	scene.open_album(scene.album.size() - 1)
 	await _wait_for(func() -> bool: return false, 1.0)
 	await _shot("71d_album_workshop")
+
+
+## Rail siding (docs/region.md, Etappe 3): track and ramp, the wagon with its
+## load, bales on the ramp, the departure at 18:00.
+func _rail_shots(scene: Node, player: Node3D) -> void:
+	var clock: YardClock = scene.clock
+	clock.speed = 0.0
+	clock.set_time(10.0, 4)
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	for level: int in range(1, 5):
+		scene._story.set_flag("business_level_%d" % level)
+	scene._story.set_flag(RegionProjects.get_flag("railway"))
+	scene.get_wallet().credit(3000, "capture-rail", "test")
+	scene.get_upgrades().purchase("yard_entrance", scene.get_wallet())
+	scene.neighbors.visits = []
+	scene.scrappy.activate(Vector3(20.0, 0, -30.0))
+	scene._check_rail_offer()
+	scene.get_upgrades().purchase(RailSiding.WARE, scene.get_wallet())
+	player.place(Vector3(24.0, 0.1, -30.5), PI)
+	await _wait_for(func() -> bool: return false, 1.5)
+	await _shot("72a_siding_and_ramp")
+	clock.set_time(7.0, 5)
+	scene._rail_morning()
+	await _wait_for(func() -> bool: return is_nan(scene._rail_wagon_target), 30.0)
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("72b_wagon_with_load")
+	var ids: PackedStringArray = []
+	for index: int in 9:
+		ids.append(["bale_steel", "bale_copper", "bale_wood"][index % 3])
+	for item: ScrapItem in scene.get_deliveries().deliver_items(ids):
+		scene.rail_ramp.accept_item(item)
+	player.place(Vector3(26.0, 0.1, -32.0), PI * 0.9)
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("72c_bales_on_the_ramp")
+	clock.set_time(18.0, 5)
+	await _wait_for(func() -> bool: return false, 1.2)
+	await _shot("72d_wagon_leaves")
 
 
 ## Scrappy's photo album (docs/photo-album.md): real photos of a few moments,

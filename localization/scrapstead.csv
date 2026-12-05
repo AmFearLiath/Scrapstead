@@ -2093,3 +2093,29 @@ order.project_railway_2.title,Benches and railings,Bänke und Geländer
 order.project_railway_2.desc,Steel and wood bales for the forecourt.,Stahl- und Holzballen für den Vorplatz.
 order.project_railway_3.title,Lamps for the forecourt,Lampen für den Vorplatz
 order.project_railway_3.desc,A copper bale and electronics for the lamps.,Ein Kupferballen und Elektronik für die Lampen.
+upgrade.rail_siding.name,Rail siding,Gleisanschluss
+upgrade.rail_siding.description,"The station master offers the old siding behind the north fence: a ramp inside the fence, a freight wagon every second morning.","Der Bahnhofsvorsteher bietet das alte Abstellgleis hinter dem Nordzaun an: eine Rampe innen am Zaun, jeden zweiten Morgen ein Güterwagen."
+upgrade.rail_siding.effect,Every second morning a wagon brings a big load and takes up to 16 bales at 18:00 (+25 %),Jeden zweiten Morgen bringt ein Güterwagen eine große Ladung und nimmt um 18 Uhr bis zu 16 Ballen mit (+25 %)
+yard.rail_ramp,Rail ramp,Bahnrampe
+ui.action.rail_unload,Put bales on the ramp,Ballen auf die Rampe
+ui.rail.detail,Ramp: {bales}/{capacity} bales,Rampe: {bales}/{capacity} Ballen
+ui.rail.rules,"The freight wagon comes every second morning and leaves at 18:00 with every bale on the ramp (up to {capacity}). Rail orders get their bales first, the rest sells for {percent} % more than at the counter. While the wagon is in, your staff bring bales here too.","Der Güterwagen kommt jeden zweiten Morgen und fährt um 18 Uhr mit allen Ballen auf der Rampe ab (bis zu {capacity}). Bahnaufträge bekommen ihre Ballen zuerst, der Rest bringt {percent} % mehr als an der Theke. Solange der Wagen da ist, bringen auch deine Leute Ballen hierher."
+ui.rail.no_bales,There are no bales in the basket.,Im Korb sind keine Ballen.
+ui.rail.full,The ramp is full.,Die Rampe ist voll.
+ui.rail.unloaded,{count} bales on the ramp ({bales} in total).,{count} Ballen auf der Rampe (insgesamt {bales}).
+ui.rail.status.here,The freight wagon is in until 18:00.,Der Güterwagen steht bis 18 Uhr da.
+ui.rail.status.tomorrow,Next freight wagon: tomorrow morning,Nächster Güterwagen: morgen früh
+ui.rail.status.next,Next freight wagon: day {day},Nächster Güterwagen: Tag {day}
+ui.rail.offered,The station master offers you the old siding behind the north fence. It's in the order catalogue.,Der Bahnhofsvorsteher bietet dir das alte Abstellgleis hinter dem Nordzaun an. Es steht im Bestellkatalog.
+ui.rail.opened,The siding is yours. The first freight wagon comes tomorrow morning.,Das Gleis gehört dir. Der erste Güterwagen kommt morgen früh.
+ui.rail.arrived,The freight wagon is in: {count} pieces of scrap are lying at the ramp. It leaves at 18:00.,Der Güterwagen ist da: {count} Teile Schrott liegen an der Rampe. Er fährt um 18 Uhr ab.
+ui.rail.departed,The freight wagon left with {count} bales: {sale} Cr for the bales.,Der Güterwagen ist mit {count} Ballen abgefahren: {sale} Cr für die Ballen.
+ui.rail.departed_empty,The freight wagon left empty.,Der Güterwagen ist leer abgefahren.
+ui.rail.note.here,Freight wagon at the ramp until 18:00 ({bales}/{capacity} bales),Güterwagen an der Rampe bis 18 Uhr ({bales}/{capacity} Ballen)
+ui.rail.note.offer,The station master offers a siding (order catalogue),Der Bahnhofsvorsteher bietet ein Gleis an (Bestellkatalog)
+ui.ledger.rail_sale,Freight wagon,Güterwagen
+order.rail_steel.title,A wagon of steel,Ein Wagen Stahl
+order.rail_steel.desc,The steelworks downriver takes twelve steel bales by rail.,Das Stahlwerk flussabwärts nimmt zwölf Stahlballen per Bahn.
+order.rail_mixed.title,Mixed load for the city,Gemischte Ladung für die Stadt
+order.rail_mixed.desc,"Copper, aluminium and wood bales, four of each, by rail.","Kupfer-, Alu- und Holzballen, je vier, per Bahn."
+album.caption.rail,The first freight wagon at our own ramp. Scrappy waved at the driver.,Der erste Güterwagen an unserer eigenen Rampe. Scrappy hat dem Lokführer gewinkt.

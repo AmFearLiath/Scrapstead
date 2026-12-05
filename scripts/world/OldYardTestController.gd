@@ -137,6 +137,7 @@ func _ready() -> void:
 	# Delivered items exist only at runtime; recreate them before their states.
 	_setup_deliveries(state.get("deliveries", {}))
 	_setup_placed(state.get("placed", {}))
+	_setup_rail(state.get("rail", {}))
 	_setup_stashes(state.get("stashes", {}))
 	_setup_orders(state.get("orders", {}))
 	# Steps 3-4: player, object states and carried items.
@@ -301,6 +302,7 @@ func create_snapshot() -> Dictionary:
 		"neighbors": neighbors.get_save_state(),
 		"region": region.get_save_state(),
 		"region_projects": projects.get_save_state(),
+		"rail": _rail_save_state(),
 	}
 
 
@@ -1336,6 +1338,7 @@ func _start_day_events() -> void:
 	neighbors.plan_day(clock.day, 0.0, _neighbor_guests())
 	_story_mornings()
 	_project_suppliers()
+	_rail_morning()
 	week.price_offers(item_catalog)
 	_apply_week_event()
 	if event == "flea":
@@ -1923,12 +1926,14 @@ func _setup_region() -> void:
 	_sync_region_props()
 	_resume_trip()
 	_setup_projects()
+	_check_rail_offer()
 	if story_director != null:
 		var before: Callable = story_director.extra_notes_provider
 		story_director.extra_notes_provider = func() -> PackedStringArray:
 			var lines: PackedStringArray = before.call() if before.is_valid() else PackedStringArray()
 			lines.append_array(get_region_notes())
 			lines.append_array(get_project_notes())
+			lines.append_array(get_rail_notes())
 			return lines
 
 
@@ -2246,6 +2251,7 @@ func _project_finished(place: String) -> void:
 	_sync_improved_places()
 	neighbors.add_news("project", clock.day)
 	take_photo("project_" + place, pickup.global_position if pickup != null else PICKUP_AT, 4.0)
+	_check_rail_offer()
 
 
 ## Weekly loads from the places whose project is done (Monday Kowalski, ...).
@@ -2267,6 +2273,238 @@ func get_project_notes() -> PackedStringArray:
 		lines.append(tr("ui.project.note").format({"place": tr(Region.get_name_key(place)),
 			"stage": tr("project.%s.%d" % [place, projects.get_stage(place) + 1])}))
 	return lines
+
+
+# --- Rail siding (docs/region.md, Etappe 3) ----------------------------------------
+
+const RAIL_TRACK_MODEL := "res://assets/models/rail_track.glb"
+const RAIL_BUFFER_MODEL := "res://assets/models/buffer_stop.glb"
+const RAIL_WAGON_MODEL := "res://assets/models/freight_wagon.glb"
+const RAIL_RAMP_MODEL := "res://assets/models/rail_ramp.glb"
+const RAIL_ITEM_SCENE := "res://scenes/interaction/ScrapItem.tscn"
+## The track runs outside the north fence along X; the ramp stands inside it.
+const RAIL_Z := -38.6
+const RAIL_FROM_X := -78.0
+const RAIL_TO_X := 30.0
+const RAIL_BUFFER_X := 32.0
+const RAIL_RAMP_AT := Vector3(24.0, 0.0, -34.5)
+## Where the wagon stops (beside the ramp) and where it comes from / goes to.
+const RAIL_WAGON_STOP_X := 24.0
+const RAIL_WAGON_AWAY_X := -80.0
+const RAIL_WAGON_SPEED := 9.0
+## Fence panels opened as the loading gap; scenery that stands on the track.
+const RAIL_GAP_PANELS: PackedStringArray = ["LevelGeometry/Boundaries/FenceNorth/Panel5",
+	"LevelGeometry/Boundaries/FenceNorth/Panel6"]
+const RAIL_CLEARED_SCENERY: PackedStringArray = ["OutsideScenery/scrap_car_a_1", "OutsideScenery/scrap_heap_large_3",
+	"OutsideScenery/car_stack_c_1", "OutsideScenery/scrap_car_b_2", "OutsideScenery/barrel_group_1",
+	"OutsideScenery/dry_grass_b_35", "OutsideScenery/dry_grass_b_9", "OutsideScenery/dry_grass_b_4",
+	"OutsideScenery/dry_grass_b_34", "OutsideScenery/dry_grass_a_11", "OutsideScenery/dry_grass_a_17",
+	"OutsideScenery/dry_grass_a_20", "OutsideScenery/dry_grass_a_23", "OutsideScenery/dry_grass_a_34"]
+
+var rail := RailSiding.new()
+var rail_ramp: RailRamp
+var rail_controls: RailRampControls
+var _rail_props: Node3D
+var _rail_wagon: Node3D
+## Target X of the wagon's slide; NAN while it stands still.
+var _rail_wagon_target: float = NAN
+
+
+func owns_rail_siding() -> bool:
+	return _upgrades != null and _upgrades.is_owned(RailSiding.WARE)
+
+
+## Called in _ready right after the placed objects, so the ramp's bales exist
+## before the world object states are applied.
+func _setup_rail(saved: Variant) -> void:
+	var state: Dictionary = saved if typeof(saved) == TYPE_DICTIONARY else {}
+	rail.apply_save_state(state)
+	if owns_rail_siding() and not rail.is_built():
+		rail.build(clock.day)
+	_build_rail_siding()
+	if rail_ramp != null:
+		var ramp_state: Variant = state.get("ramp", {})
+		rail_ramp.apply_placed_state(ramp_state if typeof(ramp_state) == TYPE_DICTIONARY else {})
+	_upgrades.upgrade_purchased.connect(func(definition: UpgradeDefinition) -> void:
+		if definition.id == RailSiding.WARE:
+			_open_rail_siding())
+
+
+## Story flags and level are known after _setup_story: offer the siding if due.
+func _check_rail_offer() -> void:
+	if _story == null or _story.has_flag(RailSiding.OFFER_FLAG) or owns_rail_siding():
+		return
+	if not RailSiding.may_offer(_story.has_flag):
+		return
+	_story.set_flag(RailSiding.OFFER_FLAG)
+	if feedback_toast != null and not _restoring:
+		feedback_toast.show_message(tr("ui.rail.offered"), true)
+
+
+func _open_rail_siding() -> void:
+	rail.build(clock.day)
+	_build_rail_siding()
+	_after_layout_change()
+	feedback_toast.show_message(tr("ui.rail.opened"), true)
+	_sound("thud", -2.0)
+	for index: int in 5:
+		_dust(Vector3(RAIL_RAMP_AT.x - 4.0 + index * 2.0, 0.0, RAIL_Z), 8, 0.3)
+
+
+## Track, buffer stop, ramp and wagon; idempotent.
+func _build_rail_siding() -> void:
+	if _rail_props != null or not owns_rail_siding():
+		return
+	_rail_props = Node3D.new()
+	_rail_props.name = "RailSiding"
+	add_child(_rail_props)
+	var x: float = RAIL_FROM_X
+	while x <= RAIL_TO_X:
+		_rail_model(RAIL_TRACK_MODEL, Vector3(x, 0.0, RAIL_Z), _rail_props)
+		x += 4.0
+	_rail_model(RAIL_BUFFER_MODEL, Vector3(RAIL_BUFFER_X, 0.0, RAIL_Z), _rail_props)
+	for path: String in RAIL_GAP_PANELS + RAIL_CLEARED_SCENERY:
+		var node: Node3D = get_node_or_null(path) as Node3D
+		if node != null:
+			node.visible = false
+	_rail_wagon = _rail_model(RAIL_WAGON_MODEL, Vector3(RAIL_WAGON_AWAY_X, 0.0, RAIL_Z), _rail_props)
+	if _rail_wagon != null:
+		_rail_wagon.name = "FreightWagon"
+		_rail_wagon.visible = rail.wagon_here
+		if rail.wagon_here:
+			_rail_wagon.position.x = RAIL_WAGON_STOP_X
+	# The ramp: a bale pallet built in code with a sign post to talk to.
+	rail_ramp = RailRamp.new()
+	rail_ramp.name = "RailRamp"
+	rail_ramp.item_catalog = item_catalog
+	rail_ramp.item_scene = load(RAIL_ITEM_SCENE) as PackedScene
+	rail_ramp.basket = _inventory
+	add_child(rail_ramp)
+	rail_ramp.global_position = RAIL_RAMP_AT
+	_rail_model(RAIL_RAMP_MODEL, Vector3.ZERO, rail_ramp)
+	_setup_bale_pallet(rail_ramp, RailRamp.RAMP_PREFIX)
+	rail_controls = RailRampControls.new()
+	rail_controls.name = "Controls"
+	rail_controls.object_id = "rail_ramp_controls"
+	rail_controls.name_key = "yard.rail_ramp"
+	rail_controls.description_key = "upgrade.rail_siding.description"
+	rail_controls.highlight_radius = 1.0
+	rail_controls.collision_layer = 4
+	rail_controls.collision_mask = 0
+	rail_controls.ramp = rail_ramp
+	rail_controls.status_provider = get_rail_status
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(5.0, 1.0, 2.6)
+	shape.shape = box
+	shape.position = Vector3(0, 0.5, 0)
+	rail_controls.add_child(shape)
+	rail_ramp.add_child(rail_controls)
+
+
+func _rail_model(path: String, at: Vector3, parent: Node3D) -> Node3D:
+	var scene: PackedScene = load(path) as PackedScene
+	if scene == null:
+		return null
+	var model: Node3D = scene.instantiate() as Node3D
+	parent.add_child(model)
+	model.position = at
+	return model
+
+
+## Morning: a wagon left over from yesterday goes, today's wagon comes.
+func _rail_morning() -> void:
+	if not rail.is_built():
+		return
+	if rail.should_leave(clock.day, clock.minute):
+		_rail_wagon_leaves()
+	var cargo: Array = rail.arrive(clock.day)
+	if cargo.is_empty():
+		return
+	if _rail_wagon != null:
+		_rail_wagon.visible = true
+		_rail_wagon.position.x = RAIL_WAGON_AWAY_X
+		_rail_wagon_target = RAIL_WAGON_STOP_X
+	var index: int = 0
+	for item_id: Variant in cargo:
+		if yard_stashes == null:
+			break
+		var at: Vector3 = RAIL_RAMP_AT + Vector3(-3.6 + (index % 7) * 1.2, 0.1, 2.2 + (index / 7) * 1.0)
+		yard_stashes.spawn_found(str(item_id), at)
+		index += 1
+	_dust(RAIL_RAMP_AT + Vector3(0, 0, 2.6), 14, 0.4)
+	_sound("van_horn", -8.0)
+	feedback_toast.show_message(tr("ui.rail.arrived").format({"count": cargo.size()}), true)
+	if rail.wagons == 1:
+		take_photo("rail", RAIL_RAMP_AT + Vector3(0, 0, 1.0), 6.0)
+
+
+## 18:00: the wagon takes the bales on the ramp and leaves.
+func _rail_wagon_leaves() -> void:
+	var bales: Array = rail_ramp.load_wagon() if rail_ramp != null else []
+	var result: Dictionary = rail.depart(bales, yard_orders, _wallet, item_catalog)
+	if _rail_wagon != null:
+		_rail_wagon_target = RAIL_WAGON_AWAY_X
+	if bales.is_empty():
+		feedback_toast.show_message(tr("ui.rail.departed_empty"))
+		return
+	day_ledger.note_sold(bales.size())
+	_sound("van_horn", -8.0)
+	_sound("kaching", -6.0)
+	var line: String = tr("ui.rail.departed").format({"count": bales.size(), "sale": result["sale"]})
+	for order_id: Variant in result.get("orders", []):
+		var definition: OrderDefinition = yard_orders.table.get_definition(str(order_id))
+		if definition != null:
+			line += "\n" + tr("ui.dock.order_done").format({"title": tr(definition.title_key),
+				"reward": definition.reward_credits})
+	feedback_toast.show_message(line, true)
+
+
+func _update_rail(delta: float) -> void:
+	if not rail.is_built():
+		return
+	if rail.should_leave(clock.day, clock.minute):
+		_rail_wagon_leaves()
+	if _rail_wagon == null or is_nan(_rail_wagon_target):
+		return
+	var step: float = RAIL_WAGON_SPEED * delta
+	var gap: float = _rail_wagon_target - _rail_wagon.position.x
+	# Slows down on the last metres before the ramp.
+	if _rail_wagon_target == RAIL_WAGON_STOP_X:
+		step *= clampf(absf(gap) / 6.0, 0.15, 1.0)
+	if absf(gap) <= step:
+		_rail_wagon.position.x = _rail_wagon_target
+		_rail_wagon.visible = _rail_wagon_target == RAIL_WAGON_STOP_X
+		_rail_wagon_target = NAN
+	else:
+		_rail_wagon.position.x += signf(gap) * step
+
+
+## One line for the ramp's prompt.
+func get_rail_status() -> String:
+	if rail.wagon_here:
+		return tr("ui.rail.status.here")
+	var next: int = rail.get_next_wagon_day(clock.day + 1)
+	if next == clock.day + 1:
+		return tr("ui.rail.status.tomorrow")
+	return tr("ui.rail.status.next").format({"day": next})
+
+
+func get_rail_notes() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if rail.wagon_here and rail_ramp != null:
+		lines.append(tr("ui.rail.note.here").format({"bales": rail_ramp.get_bale_count(),
+			"capacity": rail_ramp.capacity}))
+	elif _story != null and _story.has_flag(RailSiding.OFFER_FLAG) and not owns_rail_siding():
+		lines.append(tr("ui.rail.note.offer"))
+	return lines
+
+
+func _rail_save_state() -> Dictionary:
+	var state: Dictionary = rail.get_save_state()
+	if rail_ramp != null:
+		state["ramp"] = rail_ramp.get_placed_state()
+	return state
 
 
 # --- Scrappy's photo album (docs/photo-album.md) ----------------------------------
@@ -2934,6 +3172,7 @@ func _scrappy_part_condition(condition: String) -> bool:
 func _process(delta: float) -> void:
 	_update_day(delta)
 	_update_region(delta)
+	_update_rail(delta)
 	_update_scrappy_days(delta)
 	_update_walt_legacy(delta)
 	_parts_check_timer -= delta
@@ -3659,6 +3898,9 @@ func _chain_machines() -> Array[Node3D]:
 		for dock: Node3D in placed.get_nodes_of("loading_dock"):
 			if (dock as LoadingDock).has_truck():
 				machines.append(dock)
+	# While the freight wagon is in, bales go to the rail ramp (docs/region.md).
+	if rail_ramp != null and rail.wagon_here:
+		machines.append(rail_ramp)
 	return machines
 
 
@@ -4062,6 +4304,9 @@ func _build_protected() -> Array:
 	if _price_board != null and _price_board.is_inside_tree():
 		var stand: Node3D = _price_board.get_parent() as Node3D
 		_protect_circle(cells, stand.global_position, 1.0, "station", owners, _fixture_uid_of(stand))
+	# The rail ramp stays free (docs/region.md, Etappe 3).
+	if rail_ramp != null:
+		_protect_rect(cells, Rect2(RAIL_RAMP_AT.x - 2.6, RAIL_RAMP_AT.z - 1.4, 5.2, 2.8), "station")
 	return [cells, owners]
 
 
@@ -4232,6 +4477,7 @@ func _on_business_levelled_up(level: int) -> void:
 	feedback_toast.show_message(tr("ui.business.levelled_up").format(
 		{"name": tr(business.progress.get_name_key())}), true)
 	take_photo("business_level", business.sign.global_position if business.sign != null else player.global_position)
+	_check_rail_offer()
 	if story_director != null:
 		story_director.remember("level_%d" % level, "long")
 		story_director.say_event("business_level_%d" % level, true)
