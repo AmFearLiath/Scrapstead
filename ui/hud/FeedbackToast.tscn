@@ -4,28 +4,31 @@
 
 [node name="FeedbackToast" type="Control"]
 layout_mode = 3
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -320.0
-offset_top = 96.0
-offset_right = 320.0
-offset_bottom = 150.0
-grow_horizontal = 2
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -440.0
+offset_top = -300.0
+offset_right = -18.0
+offset_bottom = -48.0
+grow_horizontal = 0
+grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("1_toast")
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
+[node name="Stack" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
+alignment = 2
 
-[node name="Message" type="Label" parent="PanelContainer"]
+[node name="Message" type="Label" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(600, 0)
-layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
+visible = false
+layout_mode = 0

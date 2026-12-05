@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail", "cabinet", "book", "finale"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail", "cabinet", "book", "finale", "fixtures"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -73,6 +73,8 @@ func _run() -> void:
 			await _book_shots(scene, scene.get_node("Player"))
 		elif _only == "finale":
 			await _finale_shots(scene, scene.get_node("Player"))
+		elif _only == "fixtures":
+			await _fixture_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1450,6 +1452,35 @@ func _cabinet_shots(scene: Node, player: Node3D) -> void:
 	await _wait_for(func() -> bool: return false, 0.8)
 	await _shot("73d_cabinet_inspect")
 	scene.inspect_panel.close()
+
+
+## Walt's sales area as slabs and the movable cabinet.
+func _fixture_shots(scene: Node, player: Node3D) -> void:
+	scene.clock.speed = 0.0
+	scene.clock.set_time(11.0, 3)
+	scene.get_node("GameplayCamera")._target_zoom = 15.0
+	player.place(Vector3(11.5, 0.0, -2.0), PI)
+	await _wait_for(func() -> bool: return false, 3.0)
+	await _shot("76a_sales_slabs")
+	var placed: PlacedObjects = scene.placed
+	var definition: PlaceableDefinition = placed.catalog.get_definition("paths_concrete")
+	var moved: int = 0
+	for entry: Dictionary in placed.get_entries():
+		if entry["def"] == null or (entry["def"] as PlaceableDefinition).id != "paths_concrete" or moved >= 6:
+			continue
+		placed.move(str(entry["uid"]), BuildGrid.anchor_for(definition, Vector3(4.0 + moved, 0, -6.0), 0), 0)
+		moved += 1
+	var result: Dictionary = placed.move(scene.CABINET_UID, Vector2i(10, -18), 0)
+	print("cabinet move: ", result)
+	scene.get_node("GameplayCamera")._target_zoom = 15.0
+	player.place(Vector3(7.0, 0.0, -4.0), PI)
+	await _wait_for(func() -> bool: return false, 3.0)
+	await _shot("76b_slabs_and_cabinet_moved")
+	scene.dev_tools.open()
+	scene.dev_tools._run("Alles bis Endspiel", scene.dev_tools.jump_to_endgame)
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("76c_dev_tools")
+	scene.dev_tools.close()
 
 
 ## The main goal (docs/main-goal.md): tender letter, notes, finale, sign, book.

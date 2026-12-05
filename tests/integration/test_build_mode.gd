@@ -162,7 +162,10 @@ func test_ghost_never_blocks_and_never_gets_saved() -> void:
 	check(mode.get_node("WorkRadius").visible, "work radius shown for the magnet")
 	check(mode.get_last_check()["hints"].has("build.hint.heap_in_reach"), "heap hint shown")
 	check(scene.get_magnet() == null, "a preview is not a machine")
-	check_eq(scene.create_snapshot()["placed"]["objects"], [], "nothing placed in the save")
+	# Walt's sales area is laid as concrete slabs at the start (docs/decision-log.md, 05.12.2026).
+	var saved_objects: Array = scene.create_snapshot()["placed"]["objects"].filter(
+		func(entry: Dictionary) -> bool: return entry["def"] != "paths_concrete")
+	check_eq(saved_objects, [], "nothing placed in the save")
 	scene.exit_build_mode()
 	await wait_process_frames(1)
 	check(mode.get_node_or_null("Ghost") == null, "preview cleared on leaving")

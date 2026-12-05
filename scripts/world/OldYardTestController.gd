@@ -1276,6 +1276,7 @@ func _setup_day() -> void:
 	_setup_region()
 	_setup_stats()
 	_setup_main_goal()
+	_setup_dev_tools()
 	_refresh_clock_hud()
 
 
@@ -2537,6 +2538,8 @@ func _rail_save_state() -> Dictionary:
 const CABINET_MODEL := "res://assets/models/curiosity_cabinet.glb"
 ## In front of the shed, between its door and the workbench.
 const CABINET_AT := Vector3(8.55, 0.0, -14.66)
+## The cabinet is a yard fixture: movable in build mode like the workbench.
+const CABINET_UID := "yard_curiosity_cabinet"
 
 var curiosities := Curiosities.new()
 var cabinet: CuriosityCabinet
@@ -2577,6 +2580,12 @@ func _setup_curiosities(saved: Variant) -> void:
 	cabinet.add_child(solid)
 	add_child(cabinet)
 	cabinet.global_position = CABINET_AT
+	if placed != null:
+		placed.adopt(cabinet, CABINET_UID, "yard.curiosity_cabinet", true, Vector2i(3, 2))
+		_fixtures[CABINET_UID] = cabinet
+		if _saved_yard.has(CABINET_UID):
+			placed.apply_yard_state({CABINET_UID: _saved_yard[CABINET_UID]})
+		_after_layout_change()
 	cabinet.refresh()
 	cabinet.displayed.connect(_on_cabinet_displayed)
 	_apply_cabinet_bonuses()
@@ -2624,7 +2633,7 @@ func _maybe_spawn_curiosity(source: String, at: Vector3) -> ScrapItem:
 
 func _on_cabinet_displayed(item_ids: PackedStringArray) -> void:
 	_sound("bell", -6.0)
-	_dust(CABINET_AT + Vector3(0, 0.8, 0.5), 8, 0.15)
+	_dust(cabinet.global_position + cabinet.global_basis.z * 0.5 + Vector3(0, 0.8, 0), 8, 0.15)
 	if story_director != null:
 		story_director.say_event("cabinet")
 		story_director.refresh_notes()
@@ -2640,7 +2649,8 @@ func _on_cabinet_set_done(set_id: String) -> void:
 	if story_director != null:
 		story_director.say_event("cabinet_set", true)
 		story_director.remember("cabinet", "personal")
-	take_photo("cabinet_full" if curiosities.is_complete() else "cabinet_set", CABINET_AT + Vector3(0, 0.6, 1.4), 1.6)
+	take_photo("cabinet_full" if curiosities.is_complete() else "cabinet_set",
+		cabinet.global_position + cabinet.global_basis.z * 1.4 + Vector3(0, 0.6, 0), 1.6)
 
 
 ## Gifts for Scrappy: rare finds the cabinet still misses stay in the basket.
@@ -3021,6 +3031,22 @@ func get_stats_pages() -> Array:
 		{"title": tr("stats.page.awards").format({"count": stats.awards.size(), "total": YardStats.AWARDS.size()}),
 			"rows": award_rows},
 		{"title": tr("stats.page.master"), "rows": _master_rows(data)}]
+
+
+# --- Developer tools (docs/dev-tools.md) -------------------------------------------
+
+var dev_tools: DevTools
+
+
+## F12 in debug builds: shortcuts to any point of the game.
+func _setup_dev_tools() -> void:
+	if not OS.is_debug_build():
+		return
+	dev_tools = DevTools.new()
+	dev_tools.name = "DevTools"
+	dev_tools.scene = self
+	var layer: Node = catalog_panel.get_parent() if catalog_panel != null else economy_hud.get_parent()
+	layer.add_child(dev_tools)
 
 
 # --- Main goal: the valley's recycling network (docs/main-goal.md) ----------------
@@ -4119,6 +4145,10 @@ func _on_worker_remark(line_key: String, member: YardWorker) -> void:
 		return
 	if line_key.contains(".idle.") and bubble.is_speaking():
 		return
+	# One employee talks at a time; bubbles never pile up on the screen.
+	for other: Control in _staff_bubbles.values():
+		if other != bubble and other.is_speaking():
+			return
 	bubble.say(tr(line_key))
 
 
@@ -4180,8 +4210,13 @@ func _setup_placed(saved: Dictionary) -> void:
 		_note(note)
 	_adopt_yard()
 	var yard: Variant = saved.get("yard", {})
-	for note: String in placed.apply_yard_state(yard if typeof(yard) == TYPE_DICTIONARY else {}):
+	_saved_yard = (yard as Dictionary).duplicate() if typeof(yard) == TYPE_DICTIONARY else {}
+	# Fixtures adopted later (Walt's cabinet) take their saved spot themselves.
+	var early: Dictionary = _saved_yard.duplicate()
+	early.erase(CABINET_UID)
+	for note: String in placed.apply_yard_state(early):
 		_note(note)
+	_lay_sales_apron()
 	_restoring = false
 	placed.access_provider = _access_points
 	placed.access_origin = Vector3(8.0, 0.0, -2.5)
@@ -4297,8 +4332,34 @@ const YARD_FIXTURES: Array = [
 	["DeliveryArea/upgrade_handcart", "yard.tool_handcart", false, Vector2i(3, 4)],
 ]
 
+const APRON_FLAG := "sales_apron_laid"
+## Walt's old concrete sales area (6 x 5 m) in front of the kiosk.
+const APRON_RECT := Rect2(8.5, -8.0, 6.0, 5.0)
+
+
+## The sales area used to be painted on the ground; now it is laid once as
+## concrete slabs that can be moved, stored or sold back like any path.
+func _lay_sales_apron() -> void:
+	if _story == null or _story.has_flag(APRON_FLAG) or placed == null:
+		return
+	_story.set_flag(APRON_FLAG)
+	var definition: PlaceableDefinition = placed.catalog.get_definition("paths_concrete")
+	if definition == null:
+		return
+	for x: int in int(APRON_RECT.size.x):
+		for z: int in int(APRON_RECT.size.y):
+			var center := Vector3(APRON_RECT.position.x + 0.5 + x, 0.0, APRON_RECT.position.y + 0.5 + z)
+			var anchor: Vector2i = BuildGrid.anchor_for(definition, center, 0)
+			if not placed.check_placement(definition, anchor, 0)["ok"]:
+				continue
+			placed.grant("paths_concrete")
+			placed.place("paths_concrete", anchor, 0)
+
+
 ## uid -> node of adopted yard fixtures.
 var _fixtures: Dictionary = {}
+## Saved moves of the yard fixtures (for fixtures adopted after the layout).
+var _saved_yard: Dictionary = {}
 ## Helper spots relative to the fixture they belong to: spot -> [fixture node, local transform].
 var _spot_links: Dictionary = {}
 
@@ -4862,7 +4923,7 @@ func _build_protected() -> Array:
 		_protect_circle(cells, stand.global_position, 1.0, "station", owners, _fixture_uid_of(stand))
 	# Walt's cabinet (docs/curiosities.md) keeps its front free.
 	if cabinet != null:
-		_protect_rect(cells, Rect2(CABINET_AT.x - 0.8, CABINET_AT.z - 0.4, 1.6, 1.6), "station")
+		_protect_circle(cells, cabinet.get_interaction_point(), 0.7, "station", owners, CABINET_UID)
 	# The rail ramp stays free (docs/region.md, Etappe 3).
 	if rail_ramp != null:
 		_protect_rect(cells, Rect2(RAIL_RAMP_AT.x - 2.6, RAIL_RAMP_AT.z - 1.4, 5.2, 2.8), "station")

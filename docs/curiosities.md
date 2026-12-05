@@ -91,7 +91,7 @@ eigenes Foto der ganzen Vitrine.
 ## Offen
 
 - Die Chancen sind geschätzt und nicht angespielt.
-- Die Vitrine steht fest am Schuppen; sie lässt sich nicht verschieben.
+- Die Vitrine ist ein Hof-Objekt wie die Werkbank: Im Baumodus lässt sie sich verschieben und drehen; der Platz davor bleibt frei.
 - Der Schaufelarm, Autowracks, die Bergungsfahrten und der Gleisanschluss
   kommen erst spät im Spiel. Die Sammlungen „Bahnfunde“ und „Talgeschichte“
   sind deshalb Ziele für die späte Phase.

@@ -3,7 +3,6 @@
 [ext_resource type="Material" path="res://assets/materials/ground_sand.tres" id="g2_sand"]
 [ext_resource type="Material" path="res://assets/materials/ground_outer.tres" id="g2_outer"]
 [ext_resource type="Material" path="res://assets/materials/ground_path.tres" id="g2_path"]
-[ext_resource type="Material" path="res://assets/materials/ground_concrete.tres" id="g2_concrete"]
 [ext_resource type="PackedScene" path="res://assets/models/fence_tall_a.glb" id="2_j6r7a"]
 [ext_resource type="PackedScene" path="res://assets/models/fence_tall_b.glb" id="3_jfrso"]
 [ext_resource type="PackedScene" path="res://assets/models/fence_tall_c.glb" id="4_eli8f"]
@@ -152,9 +151,6 @@ size = Vector3(2, 0.021, 13)
 
 [sub_resource type="BoxMesh" id="BoxMesh_emgw2"]
 size = Vector3(16, 0.021, 2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_0a8kv"]
-size = Vector3(6, 0.025, 5)
 
 [node name="YardBlockout" type="Node3D" unique_id=254394081]
 
@@ -1392,7 +1388,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0.0105, -24)
 material_override = ExtResource("g2_path")
 mesh = SubResource("BoxMesh_emgw2")
 
-[node name="SalesApron" type="MeshInstance3D" parent="Markings" unique_id=1986686415]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0.0125, -5.5)
-material_override = ExtResource("g2_concrete")
-mesh = SubResource("BoxMesh_0a8kv")

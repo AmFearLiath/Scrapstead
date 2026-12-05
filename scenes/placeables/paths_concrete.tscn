@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/ground_concrete.tres" id="1_concrete"]
+
+[sub_resource type="BoxMesh" id="slab"]
+size = Vector3(1.0, 0.025, 1.0)
+
+[node name="Placeable" type="Node3D"]
+
+[node name="Slab" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0125, 0)
+material_override = ExtResource("1_concrete")
+mesh = SubResource("slab")

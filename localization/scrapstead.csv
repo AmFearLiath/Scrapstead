@@ -2352,3 +2352,6 @@ award.network.condition,Reach the main goal.,Das Hauptziel erreichen.
 award.master.name,Master of the Yard,Meisterbetrieb
 award.master.condition,Gold in every category of the master rating.,Gold in allen Kategorien der Meisterwertung.
 stats.master.value_none,{value} (bronze: {next}),{value} (Bronze ab {next})
+placeable.paths_concrete.name,Concrete slab,Betonplatte
+placeable.paths_concrete.description,"1 m of solid ground, like Walt's old sales area. Walkable.",1 m fester Boden wie auf Walts altem Verkaufsplatz. Begehbar.
+ui.ledger.dev,Developer tools,Developer-Tools

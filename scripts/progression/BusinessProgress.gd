@@ -97,12 +97,13 @@ func take_ready_hint() -> bool:
 
 
 ## Pays the fee and moves up. {"success": bool, "message_key": String, "level": int}
-func level_up(wallet: Wallet, story: StoryState) -> Dictionary:
+## `force` (developer tools): skips the goals and the fee.
+func level_up(wallet: Wallet, story: StoryState, force: bool = false) -> Dictionary:
 	if is_max_level():
 		return {"success": false, "message_key": "ui.business.max_level", "level": _level}
-	if not goals_met():
+	if not goals_met() and not force:
 		return {"success": false, "message_key": "ui.business.goals_open", "level": _level}
-	var fee: int = get_fee()
+	var fee: int = 0 if force else get_fee()
 	if fee > 0:
 		var result: Wallet.Result = wallet.debit(fee, wallet.next_transaction_id("business"), "ui.ledger.business_fee")
 		if result != Wallet.Result.OK:

@@ -229,7 +229,7 @@ func _build_ground(ground: Node3D, markings: Node3D) -> void:
 	_box(markings, "SidePathStorage", Vector3(19, 0, 18.5), Vector3(2, 0.021, 13), "gravel")
 	_box(markings, "SidePathNorth", Vector3(26, 0, 24), Vector3(16, 0.021, 2), "gravel")
 	# Concrete apron in front of the sales counter.
-	_box(markings, "SalesApron", Vector3(11.5, 0, 5.5), Vector3(6, 0.025, 5), "concrete")
+	# Walt's sales apron is laid as movable concrete slabs (scene: _lay_sales_apron).
 
 
 func _build_boundaries(boundaries: Node3D) -> void:

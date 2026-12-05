@@ -87,8 +87,8 @@ func open_panel() -> void:
 		panel.open(progress)
 
 
-func level_up() -> Dictionary:
-	var result: Dictionary = progress.level_up(_wallet, _story)
+func level_up(force: bool = false) -> Dictionary:
+	var result: Dictionary = progress.level_up(_wallet, _story, force)
 	if not result["success"]:
 		refused.emit(str(result["message_key"]))
 		return result
