@@ -137,6 +137,8 @@ func _ready() -> void:
 	region.apply_save_state(saved_region if typeof(saved_region) == TYPE_DICTIONARY else {})
 	var saved_projects: Variant = state.get("region_projects", {})
 	projects.apply_save_state(saved_projects if typeof(saved_projects) == TYPE_DICTIONARY else {})
+	var saved_outposts: Variant = state.get("outposts", {})
+	outposts.apply_save_state(saved_outposts if typeof(saved_outposts) == TYPE_DICTIONARY else {})
 	MarketPrices.current = market
 	# Delivered items exist only at runtime; recreate them before their states.
 	_setup_deliveries(state.get("deliveries", {}))
@@ -314,6 +316,7 @@ func create_snapshot() -> Dictionary:
 		"neighbors": neighbors.get_save_state(),
 		"region": region.get_save_state(),
 		"region_projects": projects.get_save_state(),
+		"outposts": outposts.get_save_state(),
 		"rail": _rail_save_state(),
 		"curiosities": curiosities.get_save_state(),
 		"stats": stats.get_save_state(),
@@ -1311,6 +1314,7 @@ func _refresh_clock_hud() -> void:
 func _on_clock_event(event: String, data: Dictionary) -> void:
 	match event:
 		"evening":
+			_outposts_evening()
 			_close_day(int(data.get("day", clock.day)))
 			if visitor != null:
 				visitor.leave()
@@ -1361,6 +1365,7 @@ func _start_day_events() -> void:
 	_project_suppliers()
 	_rail_morning()
 	_main_goal_morning()
+	_outposts_morning()
 	week.price_offers(item_catalog)
 	_apply_week_event()
 	if event == "flea":
@@ -1934,6 +1939,12 @@ func _setup_region() -> void:
 		_show_result(result)
 		_sound("clink" if result.get("success", false) else "nope", -6.0)
 		region_panel.refresh())
+	region_panel.map_overlays = outposts.overlay_names
+	region_panel.outpost_requested.connect(func(id: String) -> void:
+		var result: Dictionary = advance_outpost(id)
+		_show_result(result)
+		_sound("clink" if result.get("success", false) else "nope", -6.0)
+		region_panel.refresh())
 	region_panel.send_requested.connect(func(place: String, driver: String) -> void:
 		var result: Dictionary = send_trip(place, driver)
 		_show_result(result)
@@ -2054,6 +2065,8 @@ func open_region_map() -> void:
 		return
 	_open_modal()
 	_sound("paper")
+	region_panel.outposts = outposts
+	region_panel.business_level = placed.get_business_level() if placed != null else 1
 	region_panel.open(region, clock.day, item_catalog, get_trip_drivers(), projects)
 
 
@@ -2157,12 +2170,17 @@ func _trip_back() -> Dictionary:
 	var curio: String = _roll_curiosity("trip_" + str(done["place"]))
 	if not curio.is_empty():
 		cargo.append(curio)
+	var stocked: PackedStringArray = outposts.collect(str(done["place"]))
+	cargo.append_array(stocked)
 	if deliveries != null and not cargo.is_empty():
 		deliveries.deliver_items(cargo, {"region": done["place"]})
 	feedback_toast.show_message(tr("ui.region.back").format({
 		"name": member.get_display_name() if member != null else "",
 		"place": tr("region.%s.from" % str(done["place"])), "count": cargo.size()}))
 	_sound("van_horn", -8.0)
+	if not stocked.is_empty():
+		feedback_toast.show_message(tr("ui.outpost.collected").format({"count": stocked.size(),
+			"name": tr(Outposts.get_name_key(Outposts.at_place(str(done["place"]))))}))
 	projects.on_trip(str(done["place"]))
 	_check_project(str(done["place"]))
 	_goal_note("places", 1, str(done["place"]))
@@ -2197,6 +2215,60 @@ func get_region_notes() -> PackedStringArray:
 	if owns_pickup() and region.trips_done == 0 and not region.has_trip():
 		lines.append(tr("ui.region.note_first"))
 	return lines
+
+
+# --- Outposts in the valley (docs/outposts.md, Phase 6 T2) ----------------------
+
+var outposts := Outposts.new()
+
+
+## Buys an outpost or builds it up one level (on Walt's map).
+func advance_outpost(id: String) -> Dictionary:
+	var place: String = str(Outposts.OUTPOSTS.get(id, {}).get("place", ""))
+	var level: int = placed.get_business_level() if placed != null else 1
+	var reason: String = outposts.check_next(id, level, region.is_known(place))
+	if not reason.is_empty():
+		var needed: int = int(Outposts.OUTPOSTS.get(id, {}).get("business_level", 1))
+		return Interactable.make_result(false, reason, {"level": needed,
+			"place": tr(Region.get_name_key(place)) if not place.is_empty() else ""})
+	var price: int = outposts.next_price(id)
+	if not _wallet.can_afford(price):
+		return Interactable.make_result(false, "ui.outpost.too_expensive", {"credits": price})
+	_wallet.debit(price, _wallet.next_transaction_id("outpost"), "ui.ledger.outpost")
+	var bought: bool = not outposts.is_owned(id)
+	outposts.advance(id)
+	if story_director != null:
+		story_director.refresh_notes()
+	return Interactable.make_result(true, "ui.outpost.bought" if bought else "ui.outpost.upgraded",
+		{"name": tr(Outposts.get_name_key(id)), "level": outposts.get_level(id),
+		"keeper": tr(str(Outposts.OUTPOSTS[id]["keeper_key"]))})
+
+
+## Morning: the outposts gather parts; level 3 brings the stock over every other day.
+func _outposts_morning() -> void:
+	outposts.morning()
+	if deliveries == null:
+		return
+	for id: String in outposts.deliveries_due(clock.day):
+		var place: String = str(Outposts.OUTPOSTS[id]["place"])
+		var items: PackedStringArray = outposts.collect(place)
+		if items.is_empty():
+			continue
+		deliveries.deliver_items(items, {"sender": str(Outposts.OUTPOSTS[id]["keeper_key"])})
+		feedback_toast.show_message(tr("ui.outpost.delivered").format({"count": items.size(),
+			"keeper": tr(str(Outposts.OUTPOSTS[id]["keeper_key"])), "name": tr(Outposts.get_name_key(id))}))
+
+
+## Evening: what the outposts earned on the spot goes into the day's books.
+func _outposts_evening() -> void:
+	var income: Dictionary = outposts.evening()
+	var total: int = 0
+	for id: String in income:
+		total += int(income[id])
+	if total <= 0:
+		return
+	_wallet.credit(total, _wallet.next_transaction_id("outpost"), "ui.ledger.outpost")
+	feedback_toast.show_message(tr("ui.outpost.evening").format({"credits": total}))
 
 
 # --- Community projects in the region (docs/region.md, Etappe 2) -----------------
@@ -3025,6 +3097,7 @@ func get_stats_pages() -> Array:
 	var region_rows: Array = [_stat_row("orders", data["orders"]), _stat_row("trips", data["trips"]),
 		[tr("stats.places"), "%d / %d" % [data["places"], Region.PLACES.size()]],
 		[tr("stats.projects"), "%d / %d" % [data["projects"], RegionProjects.PROJECTS.size()]],
+		[tr("stats.outposts"), "%d / %d" % [outposts.owned_count(), Outposts.OUTPOSTS.size()]],
 		_stat_row("wagons", data["wagons"]), _stat_row("rail_bales", data["rail_bales"])]
 	var record_rows: Array = []
 	for key: String in YardStats.RECORDS:

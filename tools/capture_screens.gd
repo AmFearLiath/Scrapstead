@@ -1386,6 +1386,22 @@ func _region_shots(scene: Node, player: Node3D) -> void:
 	await _wait_for(func() -> bool: return false, 0.5)
 	await _shot("71e_map_zoomed_town")
 	scene.region_panel.zoom_by(0.1)
+	# Outposts (docs/outposts.md): the collection point at level 3, Hartwig at 1.
+	scene.region.reveal("industry")
+	for _level: int in 3:
+		scene.outposts.advance("collection")
+	scene.outposts.advance("workshop")
+	scene.outposts.morning()
+	scene.region_panel.business_level = 3
+	scene.region_panel.select_place("industry")
+	await _wait_for(func() -> bool: return false, 0.5)
+	await _shot("71f_map_outposts")
+	scene.region_panel.zoom_by(2.2)
+	scene.region_panel.center_on("town")
+	scene.region_panel.select_place("town")
+	await _wait_for(func() -> bool: return false, 0.5)
+	await _shot("71g_map_outpost_town")
+	scene.region_panel.zoom_by(0.1)
 	scene.region_panel.close()
 	scene.open_album(scene.album.size() - 1)
 	await _wait_for(func() -> bool: return false, 1.0)

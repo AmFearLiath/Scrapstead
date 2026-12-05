@@ -79,7 +79,7 @@ func _build_actions() -> void:
 	_section("Walt, Tal und Vitrine")
 	_row([["Walts Maschine fertig", finish_walt_machine], ["Alle Papiere", find_all_papers]])
 	_row([["Alle Orte bekannt", reveal_places], ["Projekte fertig", finish_projects]])
-	_row([["Vitrine voll", fill_cabinet]])
+	_row([["Vitrine voll", fill_cabinet], ["Standorte +1 Stufe", advance_outposts]])
 	_section("Hauptziel")
 	_row([["Ausschreibung starten", start_tender], ["Ausschreibung erfüllen", complete_tender]])
 	_row([["Meisterwertung Gold", master_gold]])
@@ -267,6 +267,15 @@ func finish_projects() -> String:
 		scene.projects.active.erase(place)
 		scene._project_finished(place)
 	return "alle vier fertig"
+
+
+## Every outpost one level up (free; places become known).
+func advance_outposts() -> String:
+	reveal_places()
+	for id: String in Outposts.OUTPOSTS:
+		scene.outposts.advance(id)
+	return ", ".join(Outposts.OUTPOSTS.keys().map(func(id: String) -> String:
+		return "%s %d" % [id, scene.outposts.get_level(id)]))
 
 
 func fill_cabinet() -> String:

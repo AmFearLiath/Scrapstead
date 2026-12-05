@@ -2373,3 +2373,55 @@ ui.region.zoom_hint,Mouse wheel: zoom · drag: move,Mausrad: zoomen · Ziehen: v
 ui.region.layer.routes,Roads,Wege
 ui.region.layer.projects,Projects,Projekte
 ui.region.layer.outposts,Outposts,Standorte
+outpost.collection,Collection point in town,Sammelstelle in der Stadt
+outpost.workshop,Hartwig's workshop,Hartwigs Werkstatt
+outpost.pit,Gravel works,Kieswerk
+outpost.collection.keeper,Ida,Ida
+outpost.workshop.keeper,Hartwig,Hartwig
+outpost.pit.keeper,Kalle,Kalle
+outpost.collection.description,A container lot behind Main Street. People bring their old stuff to Ida instead of putting it out on the pavement; she sells the small things and keeps the good pieces for you.,"Ein Containerplatz hinter der Hauptstraße. Die Leute bringen ihr altes Zeug zu Ida, statt es an die Straße zu stellen; Kleinkram verkauft sie, die guten Stücke hebt sie für dich auf."
+outpost.workshop.description,"Old Hartwig takes apart devices from the hall in a corner of it: clean electronics and copper come out, and he sells the rest to the metal dealer.","Der alte Hartwig zerlegt in einer Ecke der Halle die Geräte, die dort herumstehen: heraus kommen saubere Elektronik und Kupfer, den Rest verkauft er an den Metallhändler."
+outpost.pit.description,"Kalle gets the gravel works going again: gravel for the builders, and the old iron of the pit for you - beams, shredded steel and now and then a crate nobody wants back.","Kalle bringt das Kieswerk wieder in Gang: Kies für die Bauleute, und für dich das alte Eisen aus der Grube - Träger, Schredderstahl und ab und zu eine Kiste, die keiner zurückhaben will."
+ui.outpost.heading,Outpost: {name},Außenstandort: {name}
+ui.outpost.buy,Buy ({credits} Cr),Kaufen ({credits} Cr)
+ui.outpost.upgrade,Expand to level {level} ({credits} Cr),Ausbauen auf Stufe {level} ({credits} Cr)
+ui.outpost.level,Level {level} of 3 · run by {keeper},Stufe {level} von 3 · {keeper} kümmert sich
+ui.outpost.numbers,Evenings {income} Cr · {per_day} parts a day · room for {capacity},Abends {income} Cr · {per_day} Teile am Tag · Platz für {capacity}
+ui.outpost.next,"Level {level}: {income} Cr, {per_day} parts a day, room for {capacity}","Stufe {level}: abends {income} Cr, {per_day} Teile, Platz für {capacity}"
+ui.outpost.delivers,From level 3 {keeper} brings the stock over.,Ab Stufe 3 bringt {keeper} das Lager selbst vorbei.
+ui.outpost.stock,In stock: {count} of {capacity} - a trip takes them along.,Im Lager: {count} von {capacity} – eine Fahrt nimmt sie mit.
+ui.outpost.needs_level,From business level {level}.,Ab Betriebsstufe {level}.
+ui.outpost.max,Fully expanded.,Voll ausgebaut.
+ui.outpost.none,There is no outpost here.,Hier gibt es keinen Standort.
+ui.outpost.too_expensive,Not enough money ({credits} Cr).,Dafür reicht das Geld nicht ({credits} Cr).
+ui.outpost.bought,{name} is yours! {keeper} starts tomorrow morning.,{name} gehört jetzt dir! {keeper} fängt morgen früh an.
+ui.outpost.upgraded,{name} is now level {level}.,{name} ist jetzt Stufe {level}.
+ui.outpost.collected,{name}: {count} parts from the stock came along.,{name}: {count} Teile aus dem Lager sind mitgekommen.
+ui.outpost.delivered,{keeper} brought {count} parts from {name}.,{keeper} hat {count} Teile von {name} gebracht.
+ui.outpost.evening,Outposts earned {credits} Cr today.,Die Außenstandorte haben heute {credits} Cr verdient.
+ui.ledger.outpost,Outposts,Außenstandorte
+stats.outposts,Outposts,Außenstandorte
+weather.season.spring,Spring,Frühling
+weather.season.summer,Summer,Sommer
+weather.season.autumn,Autumn,Herbst
+weather.season.winter,Winter,Winter
+weather.season_start.spring,Spring is here! Aluminium is in demand this week (+8 %): bikes and garden chairs come out.,Der Frühling ist da! Diese Woche ist Aluminium gefragt (+8 %): Fahrräder und Gartenstühle kommen raus.
+weather.season_start.summer,Summer! Day-trippers buy curios: collectibles +8 % this week.,Sommer! Ausflügler kaufen Kurioses: Sammlerstücke diese Woche +8 %.
+weather.season_start.autumn,Autumn leaves on the yard. Stoves get fixed up: steel +8 % this week.,Herbstlaub auf dem Hof. Öfen werden wieder hergerichtet: Stahl diese Woche +8 %.
+weather.season_start.winter,Winter! Jackets on. Tinkering season: electronics +8 % this week.,Winter! Jacken an. Bastelzeit: Elektronik diese Woche +8 %.
+weather.today.rain,It will rain from about {hour} o'clock. People clear out their cellars: old devices fetch 10 % more today.,Ab etwa {hour} Uhr gibt es Regen. Die Leute räumen ihre Keller auf: alte Geräte bringen heute 10 % mehr.
+weather.today.fog,Fog over the yard this morning. It will lift before noon.,Heute früh liegt Nebel über dem Hof. Bis Mittag hebt er sich.
+weather.today.snow,Snow from about {hour} o'clock.,Ab etwa {hour} Uhr schneit es.
+weather.kind.clear,Clear,Klar
+weather.kind.rain,Rain,Regen
+weather.kind.fog,Fog,Nebel
+weather.kind.snow,Snow,Schnee
+cat.name,Rusty,Rost
+cat.description,"A ginger tomcat who chose the yard. Walt's note on the office door: ""That's Rusty. He belongs to nobody.""","Ein roter Kater, der sich den Hof ausgesucht hat. Walts Zettel an der Bürotür: „Das ist Rost. Er gehört niemandem.“"
+ui.action.pet,Pet,Streicheln
+cat.petted,Rusty purrs.,Rost schnurrt.
+cat.busy,Rusty has had enough for now.,Rost hat gerade genug.
+cat.arrived,A ginger cat has made itself at home on the yard.,Ein roter Kater hat es sich auf dem Hof gemütlich gemacht.
+stats.cat_pets,Rusty petted,Rost gestreichelt
+weather.note,{season} · {weather},{season} · {weather}
+weather.note_from,{weather} from about {hour} o'clock,{weather} ab etwa {hour} Uhr

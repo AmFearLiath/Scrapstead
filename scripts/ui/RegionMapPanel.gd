@@ -10,6 +10,7 @@ extends Control
 signal closed
 signal send_requested(place: String, driver: String)
 signal project_requested(place: String)
+signal outpost_requested(id: String)
 
 const PAPER := Color(0.957, 0.91, 0.8)
 const PAPER_DARK := Color(0.88, 0.82, 0.68)
@@ -60,6 +61,13 @@ var _overlay_textures: Dictionary = {}
 ## -> Array of overlay names to draw on the map besides finished projects
 ## (outposts, set by the scene).
 var map_overlays: Callable
+## Outposts (docs/outposts.md); set by the scene before open().
+var outposts: Outposts
+var business_level: int = 1
+var _outpost_title: Label
+var _outpost_text: Label
+var _outpost_button: Button
+var _outpost_id: String = ""
 var _title: Label
 var _description: Label
 var _cargo: Label
@@ -181,6 +189,7 @@ func _ready() -> void:
 	_cargo.custom_minimum_size = Vector2(390, 0)
 	_duration = _label(side, 17, FADED)
 	_status = _label(side, 18, GOOD)
+	_build_outpost_box(side)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(spacer)
@@ -203,6 +212,32 @@ func _ready() -> void:
 	_close.text = tr("ui.region.close")
 	_close.pressed.connect(close)
 	bar.add_child(_close)
+
+
+func _build_outpost_box(parent: Control) -> void:
+	var box := PanelContainer.new()
+	box.name = "Outpost"
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = PAPER_DARK
+	paper.set_corner_radius_all(4)
+	paper.set_content_margin_all(10)
+	box.add_theme_stylebox_override("panel", paper)
+	parent.add_child(box)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 4)
+	box.add_child(rows)
+	_outpost_title = _label(rows, 18, INK)
+	_outpost_text = _label(rows, 15, INK)
+	_outpost_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_outpost_text.custom_minimum_size = Vector2(370, 0)
+	_outpost_button = Button.new()
+	_outpost_button.name = "OutpostButton"
+	_outpost_button.focus_mode = Control.FOCUS_NONE
+	_outpost_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_outpost_button.pressed.connect(func() -> void:
+		if not _outpost_button.disabled and not _outpost_id.is_empty():
+			outpost_requested.emit(_outpost_id))
+	rows.add_child(_outpost_button)
 
 
 func _label(parent: Control, size_value: int, colour: Color) -> Label:
@@ -266,6 +301,17 @@ func get_text() -> String:
 
 func get_project_text() -> String:
 	return "\n".join([_project_title.text, _project_stage.text, _project_needs.text, _project_button.text])
+
+
+func get_outpost_text() -> String:
+	if not _outpost_title.get_parent().get_parent().visible:
+		return ""
+	return "
+".join([_outpost_title.text, _outpost_text.text, _outpost_button.text if _outpost_button.visible else ""])
+
+
+func is_outpost_enabled() -> bool:
+	return _outpost_button.visible and _outpost_title.get_parent().get_parent().visible 		and not _outpost_button.disabled
 
 
 func is_project_enabled() -> bool:
@@ -341,6 +387,7 @@ func refresh() -> void:
 		_driver_row.add_child(button)
 	_driver_hint.text = tr("ui.region.who") if not _drivers.is_empty() else tr("ui.region.nobody")
 	_refresh_project(known)
+	_refresh_outpost(known)
 	var reason: String = _region.check_trip(_place, _day)
 	_send.disabled = not reason.is_empty() or _driver.is_empty()
 	_send.text = tr("ui.region.send").format({"place": tr("region.%s.to" % _place)}) if known \
@@ -393,6 +440,46 @@ func _refresh_project(known: bool) -> void:
 		_project_button.disabled = false
 		_project_button.text = tr("ui.project.start").format({"credits": int(entry["credits"])})
 	_project_needs.text = "\n".join(needs)
+
+
+func _refresh_outpost(known: bool) -> void:
+	_outpost_id = Outposts.at_place(_place)
+	var box: Control = _outpost_title.get_parent().get_parent()
+	box.visible = outposts != null and known and not _outpost_id.is_empty()
+	if not box.visible:
+		return
+	var data: Dictionary = Outposts.OUTPOSTS[_outpost_id]
+	var keeper: String = tr(str(data["keeper_key"]))
+	_outpost_title.text = tr("ui.outpost.heading").format({"name": tr(Outposts.get_name_key(_outpost_id))})
+	var lines: PackedStringArray = []
+	var level: int = outposts.get_level(_outpost_id)
+	if level <= 0:
+		lines.append(tr(Outposts.get_name_key(_outpost_id) + ".description"))
+		var first: Dictionary = outposts.get_next_stats(_outpost_id)
+		lines.append(tr("ui.outpost.numbers").format(first))
+	else:
+		var stats: Dictionary = outposts.get_stats(_outpost_id)
+		lines.append(tr("ui.outpost.level").format({"level": level, "keeper": keeper}))
+		lines.append(tr("ui.outpost.numbers").format(stats))
+		lines.append(tr("ui.outpost.stock").format({"count": outposts.get_stock(_outpost_id).size(),
+			"capacity": int(stats["capacity"])}))
+		var next: Dictionary = outposts.get_next_stats(_outpost_id).duplicate()
+		if not next.is_empty():
+			next["level"] = level + 1
+			lines.append(tr("ui.outpost.next").format(next))
+	if level == 0 or level == Outposts.MAX_LEVEL - 1:
+		lines.append(tr("ui.outpost.delivers").format({"keeper": keeper}))
+	var reason: String = outposts.check_next(_outpost_id, business_level, true)
+	_outpost_button.visible = reason != "ui.outpost.max"
+	if reason == "ui.outpost.max":
+		lines.append(tr("ui.outpost.max"))
+	elif reason == "ui.outpost.needs_level":
+		lines.append(tr("ui.outpost.needs_level").format({"level": int(data["business_level"])}))
+	var price: int = outposts.next_price(_outpost_id)
+	_outpost_button.disabled = not reason.is_empty()
+	_outpost_button.text = tr("ui.outpost.buy").format({"credits": price}) if level <= 0 		else tr("ui.outpost.upgrade").format({"level": level + 1, "credits": price})
+	_outpost_text.text = "
+".join(lines)
 
 
 ## A place's spot on the map (local to the map control).
