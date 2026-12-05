@@ -30,6 +30,8 @@ const AWARDS: Dictionary = {
 	"curator": ["cabinet_sets", 4],
 	"scrappy_corner": ["corner", 7],
 	"days_100": ["day", 100],
+	"network": ["main_goal", 1],
+	"master": ["master_gold", 1],
 }
 ## Bale item id -> stat key.
 const BALE_KEYS: Dictionary = {"bale_steel": "bales_steel", "bale_copper": "bales_copper",

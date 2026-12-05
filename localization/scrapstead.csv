@@ -2268,3 +2268,87 @@ award.days_100.condition,Reach day 100.,Tag 100 erreichen.
 scrappy.award.1,"A medal! Well, a pretend one. But still!","Eine Medaille! Na gut, eine ausgedachte. Aber trotzdem!"
 scrappy.award.2,I'll write that into Walt's book. In my best handwriting.,Das schreib ich in Walts Buch. In Schönschrift.
 stats.close,Close the book,Buch zuklappen
+business.level.5.name,Scrapstead Recycling Network,Recyclingnetzwerk Scrapstead
+business.goal.projects_all,Finish all four community projects,Alle vier Gemeinschaftsprojekte fertig
+business.goal.rail_siding,Build the rail siding,Gleisanschluss gebaut
+business.goal.walt_machine,Walt's machine runs again,Walts Maschine läuft wieder
+business.unlock.tender,The district's tender: the final test of the yard,Die Kreisausschreibung: die Abschlussprüfung des Hofs
+business.unlock.sign_5,A gantry sign with a network emblem and a row of bulbs,Ein Portalschild mit Netzwerk-Emblem und Lichterkette
+scrappy.business_level_5.1,A network! We're a network now! Do networks get cake?,Ein Netzwerk! Wir sind jetzt ein Netzwerk! Gibt's für Netzwerke Kuchen?
+scrappy.business_level_5.2,"Walt dreamed of this. Well, he dreamed of a bigger hammer. But also of this.","Davon hat Walt geträumt. Na ja, von einem größeren Hammer. Aber auch davon."
+goal.letter.tender.title,District of the Valley – Tender,Landkreis Tal – Ausschreibung
+goal.letter.tender.body,"To the Scrapstead yard,
+
+the valley needs a business that takes care of its scrap for a whole week: by rail, by truck, out in the villages and for the neighbours alike.
+
+For seven days we ask for:
+• 30 bales loaded onto the freight wagon
+• 3 large orders delivered by the company truck
+• one salvage trip to each of the four places
+• 8 neighbour orders
+
+If the yard manages all of it, the valley has its recycling network. The district pays 10,000 Cr.
+
+Kind regards","An den Schrottplatz Scrapstead,
+
+das Tal sucht einen Betrieb, der eine ganze Woche lang seinen Schrott verwertet: mit der Bahn, mit dem LKW, draußen in den Orten und für die Nachbarn.
+
+Sieben Tage lang bitten wir um:
+• 30 Ballen auf den Güterwagen verladen
+• 3 Großaufträge mit dem Firmen-LKW geliefert
+• je eine Bergungsfahrt zu allen vier Orten
+• 8 Nachbarsaufträge
+
+Schafft der Hof das alles, hat das Tal sein Recyclingnetzwerk. Der Landkreis zahlt 10 000 Cr.
+
+Mit freundlichen Grüßen"
+goal.letter.signature,The District Office,Das Kreisamt
+goal.letter.done.title,District of the Valley – Thank you,Landkreis Tal – Dank
+goal.letter.done.body,"To the Scrapstead yard,
+
+what was once Walt's scrapyard now holds the whole valley together. The trains run full, the villages are tidy, and the neighbours say hello at the gate.
+
+The 10,000 Cr are on their way. We heard there's a party tonight. Someone is bringing cake.
+
+With thanks from the whole valley","An den Schrottplatz Scrapstead,
+
+was einmal Walts Schrottplatz war, hält jetzt das ganze Tal zusammen. Die Züge fahren voll, die Orte sind aufgeräumt, und am Tor grüßen die Nachbarn.
+
+Die 10 000 Cr sind unterwegs. Wir haben gehört, heute Abend wird gefeiert. Jemand bringt Kuchen mit.
+
+Mit Dank vom ganzen Tal"
+goal.letter.close,Close,Schließen
+ui.goal.started,The district's tender has started: 7 days. See the note.,Die Kreisausschreibung läuft: 7 Tage. Siehe Notizzettel.
+ui.goal.missed,The tender week is over. The district will try again in 3 days.,Die Ausschreibungswoche ist vorbei. Der Landkreis schreibt in 3 Tagen neu aus.
+ui.goal.done,The valley has its recycling network! Main goal reached.,Das Tal hat sein Recyclingnetzwerk! Hauptziel erreicht.
+ui.goal.note.title,Tender ({days} days left):,Ausschreibung (noch {days} Tage):
+ui.goal.note.rail_bales,{current}/{target} bales by rail,{current}/{target} Ballen per Bahn
+ui.goal.note.truck_orders,{current}/{target} large orders by truck,{current}/{target} Großaufträge per LKW
+ui.goal.note.places,{current}/{target} places visited,{current}/{target} Orte angefahren
+ui.goal.note.orders,{current}/{target} neighbour orders,{current}/{target} Nachbarsaufträge
+ui.goal.note.retry,The district puts out the tender again on day {day}.,Der Landkreis schreibt am Tag {day} neu aus.
+ui.ledger.main_goal,District tender,Kreisausschreibung
+scrappy.finale.1,"We did it. Walt, we really did it.","Wir haben's geschafft. Walt, wir haben's wirklich geschafft."
+scrappy.finale.2,Best. Day. Ever. And there's cake!,Bester. Tag. Überhaupt. Und es gibt Kuchen!
+album.caption.finale,The party for the whole valley. Everyone came. I danced. Nobody stopped me.,Das Fest fürs ganze Tal. Alle sind gekommen. Ich hab getanzt. Keiner hat mich aufgehalten.
+stats.page.master,Master rating,Meisterwertung
+stats.master.overall,Overall,Gesamt
+stats.master.none,–,–
+stats.master.bronze,Bronze,Bronze
+stats.master.silver,Silver,Silber
+stats.master.gold,Gold,Gold
+stats.master.value,{medal} · {value} (next: {next}),{medal} · {value} (nächste: {next})
+stats.master.value_top,{medal} · {value},{medal} · {value}
+stats.master.open,after the main goal,nach dem Hauptziel
+stats.master.category.economy,Economy (earned),Wirtschaft (verdient)
+stats.master.category.recycling,Recycling (bales),Recycling (Ballen)
+stats.master.category.automation,Automation (machines),Automatisierung (Maschinen)
+stats.master.category.infrastructure,"Infrastructure (buildings, storage, land)","Infrastruktur (Gebäude, Lager, Flächen)"
+stats.master.category.staff,People (staff and neighbour friends),Personal (Angestellte und befreundete Nachbarn)
+stats.master.category.discoveries,"Discoveries (finds, papers, places)","Entdeckungen (Fundstücke, Papiere, Orte)"
+ui.goal.master,Master rating: {medal}!,Meisterwertung: {medal}!
+award.network.name,Recycling Network,Recyclingnetzwerk
+award.network.condition,Reach the main goal.,Das Hauptziel erreichen.
+award.master.name,Master of the Yard,Meisterbetrieb
+award.master.condition,Gold in every category of the master rating.,Gold in allen Kategorien der Meisterwertung.
+stats.master.value_none,{value} (bronze: {next}),{value} (Bronze ab {next})

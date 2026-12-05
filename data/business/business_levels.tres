@@ -101,4 +101,27 @@ levels = Array[Dictionary]([{
 }],
 "name": "business.level.4.name",
 "unlocks": ["business.unlock.loading_dock", "business.unlock.truck", "business.unlock.freight", "business.unlock.machines_4", "business.unlock.sign_4"]
+}, {
+"fee": 6000,
+"goals": [{
+"condition": "earned:80000",
+"title": "business.goal.earned"
+}, {
+"condition": "bales:500",
+"title": "business.goal.bales"
+}, {
+"condition": "orders:50",
+"title": "business.goal.orders"
+}, {
+"condition": "flag:region_projects_all",
+"title": "business.goal.projects_all"
+}, {
+"condition": "owns:rail_siding",
+"title": "business.goal.rail_siding"
+}, {
+"condition": "flag:walt_machine_running",
+"title": "business.goal.walt_machine"
+}],
+"name": "business.level.5.name",
+"unlocks": ["business.unlock.tender", "business.unlock.sign_5"]
 }])

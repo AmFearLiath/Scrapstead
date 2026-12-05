@@ -90,6 +90,10 @@ func test_region_model() -> void:
 
 func test_pickup_and_salvage_trip() -> void:
 	var scene: Node = await _new_game()
+	# Walt's rare finds (docs/curiosities.md) would add a piece to a trip by chance.
+	for item_id: String in Curiosities.SOURCES:
+		if str(Curiosities.SOURCES[item_id]).begins_with("trip_"):
+			scene.curiosities.display(item_id)
 	check(scene.pickup == null and scene.region_board == null, "no pickup before buying it")
 	scene._story.set_flag("business_level_1")
 	_credit(scene, 1000)

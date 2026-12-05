@@ -53,14 +53,14 @@ func open() -> void:
 	_show_sheet()
 
 
-## Walt's papers: shows `start` (default: the last page).
-func open_pages(pages: Array, start: int = -1) -> void:
+## Walt's papers (or other letters): shows `start` (default: the last page).
+func open_pages(pages: Array, start: int = -1, close_key: String = "legacy.folder_close") -> void:
 	if pages.is_empty():
 		return
 	_pages = pages
 	_page = clampi(start if start >= 0 else pages.size() - 1, 0, pages.size() - 1)
 	_pager.visible = pages.size() > 1
-	_close_button.text = tr("legacy.folder_close")
+	_close_button.text = tr(close_key)
 	_show_page()
 	_show_sheet()
 

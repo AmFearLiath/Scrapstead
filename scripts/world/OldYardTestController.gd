@@ -127,6 +127,8 @@ func _ready() -> void:
 	week.apply_save_state(saved_week if typeof(saved_week) == TYPE_DICTIONARY else {})
 	var saved_stats: Variant = state.get("stats", {})
 	stats.apply_save_state(saved_stats if typeof(saved_stats) == TYPE_DICTIONARY else {})
+	var saved_goal: Variant = state.get("main_goal", {})
+	main_goal.apply_save_state(saved_goal if typeof(saved_goal) == TYPE_DICTIONARY else {})
 	var saved_album: Variant = state.get("album", {})
 	album.apply_save_state(saved_album if typeof(saved_album) == TYPE_DICTIONARY else {})
 	var saved_neighbors: Variant = state.get("neighbors", {})
@@ -308,6 +310,7 @@ func create_snapshot() -> Dictionary:
 		"rail": _rail_save_state(),
 		"curiosities": curiosities.get_save_state(),
 		"stats": stats.get_save_state(),
+		"main_goal": main_goal.get_save_state(),
 	}
 
 
@@ -1272,6 +1275,7 @@ func _setup_day() -> void:
 	_setup_neighbors()
 	_setup_region()
 	_setup_stats()
+	_setup_main_goal()
 	_refresh_clock_hud()
 
 
@@ -1348,6 +1352,7 @@ func _start_day_events() -> void:
 	_story_mornings()
 	_project_suppliers()
 	_rail_morning()
+	_main_goal_morning()
 	week.price_offers(item_catalog)
 	_apply_week_event()
 	if event == "flea":
@@ -2150,6 +2155,7 @@ func _trip_back() -> Dictionary:
 	_sound("van_horn", -8.0)
 	projects.on_trip(str(done["place"]))
 	_check_project(str(done["place"]))
+	_goal_note("places", 1, str(done["place"]))
 	if story_director != null:
 		story_director.refresh_notes()
 	return done
@@ -2261,6 +2267,7 @@ func _check_project(place: String) -> bool:
 
 func _project_finished(place: String) -> void:
 	_story.set_flag(RegionProjects.get_flag(place))
+	_sync_projects_flag()
 	_sync_improved_places()
 	neighbors.add_news("project", clock.day)
 	take_photo("project_" + place, pickup.global_position if pickup != null else PICKUP_AT, 4.0)
@@ -2466,6 +2473,7 @@ func _rail_wagon_leaves() -> void:
 		feedback_toast.show_message(tr("ui.rail.departed_empty"))
 		return
 	_note_sold(bales.size())
+	_goal_note("rail_bales", bales.size())
 	_sound("van_horn", -8.0)
 	_sound("kaching", -6.0)
 	var line: String = tr("ui.rail.departed").format({"count": bales.size(), "sale": result["sale"]})
@@ -2903,8 +2911,10 @@ var _quiet_awards: bool = false
 
 func _check_awards(quiet: bool = false) -> PackedStringArray:
 	_quiet_awards = quiet
-	var earned: PackedStringArray = stats.check_awards(get_stats(), clock.day)
+	var snapshot: Dictionary = get_stats()
+	var earned: PackedStringArray = stats.check_awards(snapshot, clock.day)
 	_quiet_awards = false
+	_check_master(snapshot, quiet)
 	return earned
 
 
@@ -2949,6 +2959,7 @@ func get_stats() -> Dictionary:
 	snapshot["cabinet_sets"] = curiosities.get_done_sets().size()
 	snapshot["walt_machine"] = 1 if _legacy.is_running() else 0
 	snapshot["corner"] = scrappy.life.corner_stage if scrappy != null and scrappy.life != null else 0
+	_fill_master_counts(snapshot)
 	stats.fill(snapshot)
 	snapshot["best_profit"] = maxi(int(snapshot["best_profit"]), day_ledger.record_profit)
 	return snapshot
@@ -3008,7 +3019,231 @@ func get_stats_pages() -> Array:
 		{"title": tr("stats.page.region"), "rows": region_rows},
 		{"title": tr("stats.page.records"), "rows": record_rows},
 		{"title": tr("stats.page.awards").format({"count": stats.awards.size(), "total": YardStats.AWARDS.size()}),
-			"rows": award_rows}]
+			"rows": award_rows},
+		{"title": tr("stats.page.master"), "rows": _master_rows(data)}]
+
+
+# --- Main goal: the valley's recycling network (docs/main-goal.md) ----------------
+
+const PARTY_BUNTING_MODEL := "res://assets/models/party_bunting.glb"
+const PARTY_LANTERNS_MODEL := "res://assets/models/party_lanterns.glb"
+const PARTY_TABLE_MODEL := "res://assets/models/party_table.glb"
+const MASTER_PLAQUE_MODEL := "res://assets/models/master_plaque.glb"
+## The party is held at the gate: bunting over the entrance, the table and the
+## guests on the road just outside, where nobody builds.
+const PARTY_BUNTING_AT := Vector3(8.0, 0.0, 0.7)
+const PARTY_LANTERNS_AT := Vector3(6.4, 0.0, 3.6)
+const PARTY_TABLE_AT := Vector3(6.4, 0.0, 2.4)
+## Guest -> [position, yaw].
+const PARTY_GUESTS: Dictionary = {
+	"krull": [Vector3(5.0, 0.0, 2.0), 1.9],
+	"pohl": [Vector3(7.9, 0.0, 2.1), -1.7],
+	"lotte": [Vector3(6.6, 0.0, 3.3), 3.1],
+}
+## Upgrades that count as infrastructure in the master rating.
+const INFRASTRUCTURE_WARES: PackedStringArray = ["yard_entrance", "yard_expansion_east", "rail_siding"]
+const PROJECTS_FLAG := "region_projects_all"
+var main_goal := MainGoal.new()
+var _party: Node3D
+var _plaque: Node3D
+
+
+func _setup_main_goal() -> void:
+	_sync_projects_flag()
+	if main_goal.done:
+		_build_party()
+	main_goal.medal = maxi(main_goal.medal, main_goal.overall_medal(get_stats()))
+	_sync_plaque()
+	if story_director != null:
+		var before: Callable = story_director.extra_notes_provider
+		story_director.extra_notes_provider = func() -> PackedStringArray:
+			var lines: PackedStringArray = before.call() if before.is_valid() else PackedStringArray()
+			lines.append_array(get_goal_notes())
+			return lines
+
+
+## Level 5 needs all four community projects; one flag for the level sheet.
+func _sync_projects_flag() -> void:
+	if _story == null or _story.has_flag(PROJECTS_FLAG):
+		return
+	for place: String in RegionProjects.PROJECTS:
+		if not projects.is_done(place):
+			return
+	_story.set_flag(PROJECTS_FLAG)
+
+
+## Morning: a running tender may run out; after level 5 a new one starts.
+func _main_goal_morning() -> void:
+	if main_goal.check_day(clock.day):
+		feedback_toast.show_message(tr("ui.goal.missed"), true)
+	if main_goal.may_start(clock.day, _story.has_flag(MainGoal.LEVEL_FLAG)):
+		main_goal.start(clock.day)
+		feedback_toast.show_message(tr("ui.goal.started"), true)
+		_sound("bell", -4.0)
+		_open_goal_letter("tender")
+
+
+## Counts a part of the tender; the last part finishes the main goal.
+func _goal_note(part: String, amount: int = 1, place: String = "") -> void:
+	if not main_goal.is_running():
+		return
+	if main_goal.note(part, amount, place):
+		_finish_main_goal()
+	elif story_director != null:
+		story_director.refresh_notes()
+
+
+func _finish_main_goal() -> void:
+	main_goal.set_done_day(clock.day)
+	_story.set_flag(MainGoal.DONE_FLAG)
+	_wallet.credit(MainGoal.REWARD, _wallet.next_transaction_id("goal"), "ui.ledger.main_goal")
+	feedback_toast.show_message(tr("ui.goal.done"), true)
+	_sound("kaching", -2.0)
+	if sound_fx != null:
+		sound_fx.play_burst("pop", 6, 0.12, -6.0)
+	_build_party()
+	_dust(PARTY_TABLE_AT, 20, 0.4)
+	if scrappy != null and scrappy.days != null:
+		scrappy.days.dance()
+	take_photo("finale", PARTY_TABLE_AT + Vector3(0, 0.8, 0), 2.5)
+	if story_director != null:
+		for index: int in range(1, 3):
+			story_director.say_line("scrappy.finale.%d" % index)
+		story_director.refresh_notes()
+	_check_awards()
+	_open_goal_letter("done")
+
+
+## The district's letters (tender / thanks); only over a free screen.
+func _open_goal_letter(kind: String) -> void:
+	if letter_panel == null or _modal_open or _restoring:
+		return
+	_letter_from_pause = false
+	_open_modal()
+	_sound("paper")
+	letter_panel.open_pages([{"title": tr("goal.letter.%s.title" % kind), "body": tr("goal.letter.%s.body" % kind),
+		"signature": tr("goal.letter.signature")}], 0, "goal.letter.close")
+
+
+## Bunting, lanterns, the table and the three neighbours; stays up for good.
+func _build_party() -> void:
+	if _party != null:
+		return
+	_party = Node3D.new()
+	_party.name = "Party"
+	add_child(_party)
+	for entry: Array in [[PARTY_BUNTING_MODEL, PARTY_BUNTING_AT, 0.0], [PARTY_LANTERNS_MODEL, PARTY_LANTERNS_AT, 0.0],
+			[PARTY_TABLE_MODEL, PARTY_TABLE_AT, 0.0]]:
+		var scene: PackedScene = load(str(entry[0])) as PackedScene
+		if scene == null:
+			continue
+		var prop: Node3D = scene.instantiate() as Node3D
+		prop.position = entry[1]
+		prop.rotation.y = float(entry[2])
+		_party.add_child(prop)
+	for id: String in PARTY_GUESTS:
+		var scene: PackedScene = load(str(Neighbors.PEOPLE[id]["model"])) as PackedScene
+		if scene == null:
+			continue
+		var guest: Node3D = scene.instantiate() as Node3D
+		guest.name = "Guest_" + id
+		guest.position = PARTY_GUESTS[id][0]
+		guest.rotation.y = float(PARTY_GUESTS[id][1])
+		_party.add_child(guest)
+
+
+## The gold plaque under the sign's board once the master rating is gold.
+func _sync_plaque() -> void:
+	var sign: YardSign = business.sign if business != null else null
+	if sign == null or main_goal.medal < 3 or _plaque != null:
+		return
+	var scene: PackedScene = load(MASTER_PLAQUE_MODEL) as PackedScene
+	if scene == null:
+		return
+	_plaque = scene.instantiate() as Node3D
+	_plaque.name = "MasterPlaque"
+	_plaque.position = Vector3(0, 1.02, 0.1)
+	sign.add_child(_plaque)
+
+
+## The overall master rating went up (checked with the awards).
+func _check_master(snapshot: Dictionary, quiet: bool) -> void:
+	var medal: int = main_goal.overall_medal(snapshot)
+	if medal <= main_goal.medal:
+		return
+	main_goal.medal = medal
+	_sync_plaque()
+	if not quiet and not _restoring and feedback_toast != null:
+		feedback_toast.show_message(tr("ui.goal.master").format({"medal": tr("stats.master." + MainGoal.MEDALS[medal])}),
+			true)
+		_sound("bell", -4.0)
+
+
+func get_goal_notes() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if main_goal.is_running():
+		lines.append(tr("ui.goal.note.title").format({"days": main_goal.get_days_left(clock.day)}))
+		for part: String in MainGoal.PART_ORDER:
+			var target: int = int(MainGoal.PARTS[part])
+			lines.append(("✓ " if main_goal.is_part_done(part) else "") + tr("ui.goal.note." + part).format(
+				{"current": mini(main_goal.get_progress(part), target), "target": target}))
+	elif not main_goal.done and main_goal.next_day > clock.day and _story.has_flag(MainGoal.LEVEL_FLAG):
+		lines.append(tr("ui.goal.note.retry").format({"day": main_goal.next_day}))
+	return lines
+
+
+## Master-rating counts for the snapshot (docs/main-goal.md).
+func _fill_master_counts(snapshot: Dictionary) -> void:
+	var machines: int = 0
+	var infrastructure: int = 0
+	if placed != null:
+		for entry: Dictionary in placed.get_entries():
+			var definition: PlaceableDefinition = entry.get("def") as PlaceableDefinition
+			if definition == null:
+				continue
+			if definition.category == PlaceableDefinition.CATEGORY_MACHINES:
+				machines += 1
+			elif definition.category in [PlaceableDefinition.CATEGORY_BUILDINGS, PlaceableDefinition.CATEGORY_STORAGE]:
+				infrastructure += 1
+	if _upgrades != null:
+		for ware: String in INFRASTRUCTURE_WARES:
+			if _upgrades.is_owned(ware):
+				infrastructure += 1
+	var friends: int = 0
+	for id: String in Neighbors.PEOPLE:
+		if neighbors.get_level(id) >= Neighbors.LEVEL_POINTS.size() - 1:
+			friends += 1
+	snapshot["machines"] = machines
+	snapshot["infrastructure"] = infrastructure
+	snapshot["friends"] = friends
+	snapshot["people"] = int(snapshot["staff"]) + friends
+	snapshot["discoveries"] = curiosities.displayed.size() + _legacy.docs.size() + region.known.size()
+	snapshot["main_goal"] = 1 if main_goal.done else 0
+	snapshot["master_gold"] = 1 if main_goal.overall_medal(snapshot) >= 3 else 0
+
+
+## The book's master page.
+func _master_rows(data: Dictionary) -> Array:
+	var rows: Array = []
+	for category: String in MainGoal.CATEGORY_ORDER:
+		var rule: Array = MainGoal.CATEGORIES[category]
+		var value: int = int(data.get(str(rule[0]), 0))
+		var medal: int = MainGoal.category_medal(category, data)
+		var medal_text: String = tr("stats.master." + (MainGoal.MEDALS[medal] if medal > 0 else "none"))
+		var text: String
+		if medal == 0:
+			text = tr("stats.master.value_none").format({"value": NumberFormat.integer(value),
+				"next": NumberFormat.integer(int(rule[1]))})
+		elif medal >= 3:
+			text = tr("stats.master.value_top").format({"medal": medal_text, "value": NumberFormat.integer(value)})
+		else:
+			text = tr("stats.master.value").format({"medal": medal_text, "value": NumberFormat.integer(value),
+				"next": NumberFormat.integer(int(rule[medal + 1]))})
+		rows.append([tr("stats.master.category." + category), text, medal == 0])
+	var overall: int = main_goal.overall_medal(data)
+	rows.append([tr("stats.master.overall"), tr("stats.master." + MainGoal.MEDALS[overall]) if overall > 0 \
+		else tr("stats.master.open"), overall == 0])
+	return rows
 
 
 # --- Scrappy's days (docs/scrappy-work.md, Etappe 3) -----------------------------
@@ -3715,6 +3950,10 @@ func _on_order_completed(order_id: String, reward: int) -> void:
 					feedback_toast.show_message(tr("ui.neighbor.tip").format({"name": tr(definition.client_key),
 						"credits": tip}))
 			_story_order_done(order_id)
+			if not definition.freight:
+				_goal_note("orders")
+			elif not RailSiding.is_rail_order(definition):
+				_goal_note("truck_orders")
 			var project_place: String = RegionProjects.place_of_order(order_id)
 			if not project_place.is_empty():
 				_check_project(project_place)

@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail", "cabinet", "book"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail", "cabinet", "book", "finale"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -71,6 +71,8 @@ func _run() -> void:
 			await _cabinet_shots(scene, scene.get_node("Player"))
 		elif _only == "book":
 			await _book_shots(scene, scene.get_node("Player"))
+		elif _only == "finale":
+			await _finale_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1448,6 +1450,53 @@ func _cabinet_shots(scene: Node, player: Node3D) -> void:
 	await _wait_for(func() -> bool: return false, 0.8)
 	await _shot("73d_cabinet_inspect")
 	scene.inspect_panel.close()
+
+
+## The main goal (docs/main-goal.md): tender letter, notes, finale, sign, book.
+func _finale_shots(scene: Node, player: Node3D) -> void:
+	var clock: YardClock = scene.clock
+	clock.speed = 0.0
+	clock.set_time(9.0, 40)
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	scene.scrappy.activate(player.global_position + Vector3(1.0, 0, 0))
+	scene._story.set_flag(MainGoal.LEVEL_FLAG)
+	scene.business.sign.set_level(5, tr("business.level.5.name"))
+	scene._main_goal_morning()
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("75a_tender_letter")
+	scene.letter_panel.close()
+	scene._goal_note("rail_bales", 18)
+	scene._goal_note("truck_orders", 3)
+	scene._goal_note("orders", 5)
+	scene._goal_note("places", 1, "town")
+	scene._goal_note("places", 1, "farm")
+	scene.story_director.refresh_notes()
+	await _wait_for(func() -> bool: return false, 0.8)
+	await _shot("75b_tender_notes")
+	clock.set_time(18.6, 44)
+	scene._goal_note("rail_bales", 12)
+	scene._goal_note("orders", 3)
+	scene._goal_note("places", 1, "industry")
+	scene._goal_note("places", 1, "railway")
+	await _wait_for(func() -> bool: return false, 1.0)
+	await _shot("75c_thank_you_letter")
+	scene.letter_panel.close()
+	scene.get_node("GameplayCamera")._target_zoom = 13.0
+	player.place(Vector3(7.6, 0.0, -2.6), PI)
+	scene.scrappy.global_position = Vector3(6.2, 0.0, -1.2)
+	await _wait_for(func() -> bool: return false, 3.0)
+	await _shot("75d_party_at_the_gate")
+	scene._check_master({"earned": 400000, "bales": 2500, "machines": 20, "infrastructure": 14, "people": 7,
+		"discoveries": 22}, false)
+	scene.get_node("GameplayCamera")._target_zoom = 7.0
+	player.place(Vector3(10.6, 0.0, -1.0), PI)
+	await _wait_for(func() -> bool: return false, 2.5)
+	await _shot("75e_sign_with_plaque")
+	scene.open_stats_book()
+	scene.stats_panel.turn(5)
+	await _wait_for(func() -> bool: return false, 0.8)
+	await _shot("75f_book_master")
+	scene.stats_panel.close()
 
 
 ## Walt's ledger book (docs/stats-and-awards.md).

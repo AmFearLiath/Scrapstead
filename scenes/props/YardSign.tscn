@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/YardSign.gd" id="1_sign"]
 [ext_resource type="PackedScene" path="res://assets/models/yard_sign_0.glb" id="2_s0"]
@@ -6,10 +6,11 @@
 [ext_resource type="PackedScene" path="res://assets/models/yard_sign_2.glb" id="4_s2"]
 [ext_resource type="PackedScene" path="res://assets/models/yard_sign_3.glb" id="5_s3"]
 [ext_resource type="PackedScene" path="res://assets/models/yard_sign_4.glb" id="sign_4"]
+[ext_resource type="PackedScene" path="res://assets/models/yard_sign_5.glb" id="sign_5"]
 
 [node name="YardSign" type="Node3D"]
 script = ExtResource("1_sign")
-models = Array[PackedScene]([ExtResource("2_s0"), ExtResource("3_s1"), ExtResource("4_s2"), ExtResource("5_s3"), ExtResource("sign_4")])
+models = Array[PackedScene]([ExtResource("2_s0"), ExtResource("3_s1"), ExtResource("4_s2"), ExtResource("5_s3"), ExtResource("sign_4"), ExtResource("sign_5")])
 
 [node name="Label" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.05)

@@ -70,7 +70,7 @@ func _bale(scene: Node, item_id: String) -> ScrapItem:
 
 func test_data_and_texts() -> void:
 	var levels: BusinessLevels = load("res://data/business/business_levels.tres")
-	check_eq(levels.levels.size(), 5, "levels 0 to 4")
+	check_eq(levels.levels.size(), 6, "levels 0 to 5")
 	check_eq(int(levels.levels[4]["fee"]), 3000, "level 4 fee")
 	var mira: EmployeeProfile = load("res://data/employees/mira.tres")
 	check(mira.validate().is_empty(), "Mira valid")
