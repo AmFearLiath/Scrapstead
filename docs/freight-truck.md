@@ -91,7 +91,7 @@ Verladerampe 1 (siehe Tabelle in [business-levels](business-levels.md)).
   `placed`-Block. Die Version bleibt 7.
 - `YardNavigation.is_ready()` prüft jetzt auch das Raster selbst. Vorher lieferte
   es direkt nach dem Laden `true`, obwohl das Raster noch leer war.
-- Modelle: `tools/blender/props_freight.py` (Mira, LKW, Rampe, Schild Stufe 4).
+- Modelle: `tools/blender/props_freight.py` (LKW, Rampe, Schild Stufe 4), Mira in `tools/blender/props_people.py`.
 - Tests: `tests/integration/test_freight_truck.gd`. Screenshots:
   `capture_screens.gd -- --only=freight`.
 

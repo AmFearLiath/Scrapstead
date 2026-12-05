@@ -49,7 +49,7 @@ damit die Pressen nicht verstopfen.
 - Profil: `data/employees/hanna.tres` mit den neuen Feldern `focus`,
   `requires_hired` und `requires_placed` (`scripts/data/EmployeeProfile.gd`).
 - Szene: `scenes/staff/Hanna.tscn` (gleiche Logik wie Juri, eigenes Modell
-  `hanna_model.glb` aus `tools/blender/props_staff.py`). Im Hof liegt sie unter
+  `hanna_model.glb` aus `tools/blender/props_people.py`). Im Hof liegt sie unter
   `Staff/Hanna` mit eigenem Warte- und Ruheplatz. Die Wege und
   Werkzeugplätze teilt sie mit Juri.
 - Der Hof-Controller kennt alle Mitarbeiter über `get_staff()`. Jeder hat eine

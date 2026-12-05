@@ -408,143 +408,7 @@ def build_sales_kiosk():
     box("Lamp", (-w / 2 - 0.2, 1.6, 2.4), (0.15, 0.15, 0.2), "mustard", parent=root, bevel=0.04)
     return root
 
-# --- Player character (static placeholder in final style) ---------------------
-
-def build_player():
-    """Chunky yard worker: big head, cap with visor, overalls with a knee patch,
-    oversized gloves and boots, the wicker carry basket on the back.
-    Faces -Y (Godot +Z). Height about 1.7 m.
-
-    Built from pivoted groups so PlayerAnimator can move it without a skeleton:
-    LegL/LegR (hip pivots), Torso (waist) with Head (neck), ArmL/ArmR
-    (shoulders) and Basket with BasketFill (scaled with the carried load)."""
-    kit.seed(111)
-    root = kit.root("PlayerModel")
-    hip_z = 0.55
-    for side, x in (("L", -0.13), ("R", 0.13)):
-        leg = group(f"Leg{side}", location=(x, 0, hip_z), parent=root)
-        box(f"Boot{side}", (0, -0.04, 0.07 - hip_z), (0.17, 0.27, 0.14), "ink", parent=leg, bevel=0.05)
-        box(f"Shin{side}", (0, 0.0, 0.33 - hip_z), (0.16, 0.17, 0.42), "rust_light", parent=leg, bevel=0.05)
-        if side == "L":
-            patch("KneePatch", (0, -0.09, 0.33 - hip_z), (0.12, 0.12), "teal", parent=leg, rivets=0)
-    torso = group("Torso", location=(0, 0, hip_z), parent=root)
-    box("Body", (0, 0, 0.78 - hip_z), (0.46, 0.33, 0.56), "rust_light", parent=torso, bevel=0.12)
-    box("Bib", (0, -0.17, 0.82 - hip_z), (0.26, 0.02, 0.22), "rust", parent=torso, bevel=0.02)
-    box("Pocket", (0.0, -0.185, 0.8 - hip_z), (0.12, 0.01, 0.08), "rust_light", parent=torso, bevel=0.01)
-    cylinder("PencilA", (0.04, -0.18, 0.87 - hip_z), 0.01, 0.1, "mustard", vertices=6, parent=torso,
-             rotation=(0, 10, 0))
-    box("Belt", (0, 0, 0.0), (0.48, 0.35, 0.06), "wood_dark", parent=torso, bevel=0.02)
-    box("Buckle", (0, -0.18, 0.0), (0.07, 0.02, 0.05), "brass", parent=torso, bevel=0.01)
-    for side, x in (("L", -0.13), ("R", 0.13)):
-        box(f"Strap{side}", (x, -0.15, 0.92 - hip_z), (0.05, 0.02, 0.44), "wood_dark", parent=torso, bevel=0.01)
-    shoulder_z = 1.02 - hip_z
-    for side, x, angle in (("L", -0.3, 12), ("R", 0.3, -12)):
-        arm = group(f"Arm{side}", location=(x, 0, shoulder_z), rotation=(0, angle, 0), parent=torso)
-        box(f"Sleeve{side}", (0, 0.0, -0.19), (0.13, 0.14, 0.42), "rust_light", parent=arm, bevel=0.05)
-        sphere(f"Glove{side}", (0, -0.02, -0.43), 0.095, "mustard", parent=arm, scale=(1, 1, 1.1))
-    neck_z = 1.1 - hip_z
-    head = group("Head", location=(0, 0, neck_z), parent=torso)
-    hz = -1.1
-    sphere("Skull", (0, -0.01, 1.32 + hz), 0.24, "skin", segments=14, rings=8, parent=head, scale=(1, 0.95, 1.0))
-    sphere("Nose", (0, -0.235, 1.29 + hz), 0.06, "rust_light", parent=head)
-    for side, x in (("L", -0.085), ("R", 0.085)):
-        sphere(f"Eye{side}", (x, -0.215, 1.37 + hz), 0.028, "ink", parent=head)
-    box("Mustache", (0, -0.225, 1.235 + hz), (0.17, 0.04, 0.035), "wood_dark", parent=head, bevel=0.015)
-    sphere("EarL", (-0.235, 0, 1.31 + hz), 0.055, "skin", parent=head)
-    sphere("EarR", (0.235, 0, 1.31 + hz), 0.055, "skin", parent=head)
-    sphere("Cap", (0, 0.0, 1.43 + hz), 0.245, "teal", segments=14, rings=8, parent=head, scale=(1.02, 1.02, 0.62))
-    box("Visor", (0, -0.25, 1.45 + hz), (0.3, 0.2, 0.035), "teal", parent=head, bevel=0.015, rotation=(-8, 0, 0))
-    box("CapPatch", (0.1, -0.12, 1.55 + hz), (0.08, 0.06, 0.02), "mustard", parent=head, rotation=(-35, 0, 20),
-        bevel=0.005)
-    cylinder("EarPencil", (0.24, -0.06, 1.38 + hz), 0.012, 0.18, "mustard", vertices=6, parent=head,
-             rotation=(0, 70, 20))
-    basket = group("Basket", location=(0, 0.27, 0.9 - hip_z), parent=torso)
-    box("BasketBody", (0, 0, 0), (0.42, 0.24, 0.5), "wood_light", parent=basket, bevel=0.05, jitter=0.008)
-    for index in range(4):
-        box(f"Weave{index}", (0, 0.12, -0.18 + index * 0.12), (0.44, 0.02, 0.04), "wood", parent=basket,
-            bevel=0.01)
-    box("BasketRim", (0, 0, 0.26), (0.46, 0.28, 0.05), "wood_dark", parent=basket, bevel=0.02)
-    # Load sticking out of the basket; PlayerAnimator scales it with the carried slots.
-    fill = group("BasketFill", location=(0, 0, -0.2), parent=basket)
-    box("FillCore", (0, 0, 0.25), (0.36, 0.18, 0.5), "rust", parent=fill, bevel=0.04)
-    cylinder("FillPipe", (0.08, 0.02, 0.55), 0.035, 0.4, "teal", vertices=8, parent=fill, rotation=(12, -18, 0))
-    box("FillSheet", (-0.1, -0.02, 0.5), (0.18, 0.04, 0.24), "steel", parent=fill, rotation=(0, 16, 0), bevel=0.01)
-    torus("FillWire", (0.0, 0.0, 0.52), 0.08, 0.018, "rust_light", parent=fill, rotation=(70, 0, 0))
-    return root
-
-
-# --- Juri, the first employee ------------------------------------------------------
-
-def build_juri():
-    """Juri, Benno's former apprentice: lanky, beanie with a bobble, a hoodie
-    one size too big, headphones around the neck, sneakers with red laces and
-    a wooden crate on a back frame. Faces -Y (Godot +Z). Height about 1.85 m.
-
-    Same pivoted groups as the player model (LegL/LegR, Torso with Head,
-    ArmL/ArmR, Basket with BasketFill), so PlayerAnimator can move him."""
-    kit.seed(131)
-    root = kit.root("JuriModel")
-    hip_z = 0.66
-    for side, x in (("L", -0.11), ("R", 0.11)):
-        leg = group(f"Leg{side}", location=(x, 0, hip_z), parent=root)
-        box(f"Shoe{side}", (0, -0.05, 0.06 - hip_z), (0.15, 0.29, 0.12), "cream", parent=leg, bevel=0.04)
-        box(f"Sole{side}", (0, -0.05, 0.015 - hip_z), (0.16, 0.3, 0.03), "red", parent=leg, bevel=0.01)
-        box(f"Lace{side}", (0, -0.14, 0.11 - hip_z), (0.08, 0.06, 0.02), "red", parent=leg, bevel=0.005)
-        box(f"Shin{side}", (0, 0.0, 0.38 - hip_z), (0.13, 0.14, 0.56), "steel", parent=leg, bevel=0.04)
-        if side == "R":
-            patch("KneeRip", (0, -0.075, 0.42 - hip_z), (0.08, 0.06), "cream", parent=leg, rivets=0)
-    torso = group("Torso", location=(0, 0, hip_z), parent=root)
-    box("Hoodie", (0, 0, 0.94 - hip_z), (0.44, 0.3, 0.6), "green", parent=torso, bevel=0.12)
-    box("HoodieHem", (0, 0, 0.66 - hip_z), (0.46, 0.32, 0.07), "moss", parent=torso, bevel=0.03)
-    box("Pouch", (0, -0.16, 0.82 - hip_z), (0.26, 0.02, 0.14), "moss", parent=torso, bevel=0.02)
-    box("Logo", (0, -0.155, 1.02 - hip_z), (0.12, 0.01, 0.08), "mustard", parent=torso, bevel=0.005,
-        rotation=(0, 6, 0))
-    for side, x in (("L", -0.05), ("R", 0.05)):
-        cylinder(f"String{side}", (x, -0.16, 1.1 - hip_z), 0.008, 0.16, "cream", vertices=6, parent=torso)
-    box("Hood", (0, 0.13, 1.2 - hip_z), (0.36, 0.12, 0.14), "green", parent=torso, bevel=0.05)
-    shoulder_z = 1.18 - hip_z
-    for side, x, angle in (("L", -0.28, 9), ("R", 0.28, -9)):
-        arm = group(f"Arm{side}", location=(x, 0, shoulder_z), rotation=(0, angle, 0), parent=torso)
-        box(f"Sleeve{side}", (0, 0.0, -0.24), (0.12, 0.13, 0.5), "green", parent=arm, bevel=0.05)
-        box(f"Cuff{side}", (0, 0.0, -0.5), (0.13, 0.14, 0.06), "moss", parent=arm, bevel=0.02)
-        sphere(f"Glove{side}", (0, -0.02, -0.57), 0.08, "mustard", parent=arm, scale=(1, 1, 1.1))
-    neck_z = 1.26 - hip_z
-    head = group("Head", location=(0, 0, neck_z), parent=torso)
-    hz = -1.26
-    torus("Headphones", (0, 0.0, 1.24 + hz), 0.15, 0.025, "ink", parent=head, rotation=(0, 0, 0))
-    for side, x in (("L", -0.15), ("R", 0.15)):
-        cylinder(f"Earcup{side}", (x, -0.02, 1.24 + hz), 0.055, 0.05, "plum", vertices=10, parent=head,
-                 rotation=(0, 90, 0))
-    sphere("Skull", (0, -0.01, 1.47 + hz), 0.21, "skin", segments=14, rings=8, parent=head, scale=(0.95, 0.95, 1.08))
-    sphere("Nose", (0, -0.205, 1.44 + hz), 0.045, "skin", parent=head, scale=(1, 1, 1.3))
-    for side, x in (("L", -0.075), ("R", 0.075)):
-        sphere(f"Eye{side}", (x, -0.19, 1.51 + hz), 0.024, "ink", parent=head)
-        box(f"Brow{side}", (x, -0.2, 1.555 + hz), (0.07, 0.02, 0.018), "wood_dark", parent=head, bevel=0.006,
-            rotation=(0, 12 if side == "L" else -8, 0))
-        for index in range(2):
-            sphere(f"Freckle{side}{index}", (x * 1.25 + index * 0.025 - 0.012, -0.195, 1.45 + hz), 0.009,
-                   "rust_light", parent=head)
-    box("Grin", (0.02, -0.2, 1.39 + hz), (0.09, 0.02, 0.018), "ink", parent=head, bevel=0.006, rotation=(0, -8, 0))
-    sphere("EarL", (-0.205, 0, 1.46 + hz), 0.045, "skin", parent=head)
-    sphere("EarR", (0.205, 0, 1.46 + hz), 0.045, "skin", parent=head)
-    sphere("Beanie", (0, 0.02, 1.64 + hz), 0.215, "plum", segments=14, rings=8, parent=head, scale=(1.03, 1.03, 0.78))
-    torus("BeanieRim", (0, 0.02, 1.595 + hz), 0.2, 0.035, "plum", parent=head)
-    sphere("Bobble", (0.03, 0.05, 1.83 + hz), 0.065, "mustard", parent=head)
-    box("Fringe", (-0.07, -0.17, 1.6 + hz), (0.14, 0.05, 0.05), "wood", parent=head, bevel=0.015,
-        rotation=(0, 0, -14))
-    basket = group("Basket", location=(0, 0.25, 1.0 - hip_z), parent=torso)
-    for side, x in (("L", -0.18), ("R", 0.18)):
-        box(f"Frame{side}", (x, 0.0, 0.0), (0.04, 0.04, 0.62), "wood_dark", parent=basket, bevel=0.01)
-    box("CrateBody", (0, 0.04, -0.02), (0.4, 0.26, 0.36), "wood_light", parent=basket, bevel=0.03, jitter=0.01)
-    for index in range(3):
-        box(f"Slat{index}", (0, 0.175, -0.14 + index * 0.12), (0.42, 0.02, 0.05), "wood", parent=basket,
-            bevel=0.01)
-    box("Stencil", (0, 0.19, -0.02), (0.18, 0.005, 0.06), "red", parent=basket, bevel=0.0)
-    fill = group("BasketFill", location=(0, 0.04, -0.12), parent=basket)
-    box("FillCore", (0, 0, 0.22), (0.34, 0.2, 0.42), "rust", parent=fill, bevel=0.04)
-    cylinder("FillPipe", (-0.07, 0.02, 0.48), 0.03, 0.36, "teal", vertices=8, parent=fill, rotation=(-14, 20, 0))
-    torus("FillWire", (0.06, 0.0, 0.46), 0.07, 0.016, "rust_light", parent=fill, rotation=(70, 0, 0))
-    return root
+# The player and the staff live in props_people.py (05.12.2026).
 
 
 # --- Notice board at the entrance --------------------------------------------------
@@ -584,8 +448,6 @@ ASSETS = {
     "deco_wheelbarrow": (build_wheelbarrow, {"focus": (0, 0, 0.7), "ortho_scale": 3.4}),
     "workshop_shed": (build_workshop_shed, {"focus": (0, 0, 1.8), "ortho_scale": 12.0}),
     "sales_kiosk": (build_sales_kiosk, {"focus": (0, 0, 1.3), "ortho_scale": 6.0}),
-    "player_model": (build_player, {"focus": (0, 0, 0.85), "ortho_scale": 2.2}),
-    "juri_model": (build_juri, {"focus": (0, 0, 0.92), "ortho_scale": 2.3}),
     "notice_board": (build_notice_board, {"focus": (0, 0, 1.1), "ortho_scale": 2.8}),
 }
 
@@ -604,7 +466,6 @@ import props_scrapcars  # noqa: E402
 
 import props_nature  # noqa: E402
 
-import props_staff  # noqa: E402
 
 import props_neighbors  # noqa: E402
 
@@ -639,7 +500,6 @@ ASSETS.update(props_style2.ASSETS)
 ASSETS.update(props_press.ASSETS)
 ASSETS.update(props_scrapcars.ASSETS)
 ASSETS.update(props_nature.ASSETS)
-ASSETS.update(props_staff.ASSETS)
 ASSETS.update(props_signs.ASSETS)
 ASSETS.update(props_intake.ASSETS)
 ASSETS.update(props_stripper.ASSETS)
@@ -654,6 +514,9 @@ ASSETS.update(props_region.ASSETS)
 ASSETS.update(props_rail.ASSETS)
 ASSETS.update(props_curiosities.ASSETS)
 ASSETS.update(props_finale.ASSETS)
+import props_people  # noqa: E402
+
+ASSETS.update(props_people.ASSETS)
 
 
 # Humans get fabric clothes and clean skin in art style 2 (docs/art-style-2.md).

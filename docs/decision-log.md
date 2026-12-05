@@ -1045,3 +1045,7 @@ Referenz: [Stufe 4, Teil 1](freight-truck.md).
 ## 05.12.2026 — HUD mit Seitenleiste
 
 **Beschluss (Abstimmung mit dem Nutzer: „Seitenleiste mit Icons“):** Die Knöpfe für Aufgaben, Briefe, Mappe, Betrieb, Album, Statistikbuch, Bauen und Menü stehen als Icon-Leiste am linken Rand; der Name und die Taste stehen im Tooltip. Ist die nächste Betriebsstufe erreichbar, pulsiert der Betriebs-Knopf, statt Text einzublenden. Die Aufgabenzettel lassen sich einklappen (Klick auf den Titel oder N). Im Baumodus verschwindet die Leiste, damit der Katalog Platz hat. Einzelheiten: [HUD](hud.md).
+
+## 05.12.2026 — Neue Modelle für Spielfigur und Angestellte
+
+**Beschluss (Abstimmung mit dem Nutzer: „Eigene Blender-Modelle“):** Spielfigur, Juri, Hanna, Ole und Mira werden im bestehenden Stil neu gebaut, nur aus eigenen Blender-Skripten, ohne fremde Lizenzen. Sie haben runde, sich verjüngende Glieder, Augen mit Lichtpunkt, Brauen, Ohren, Handschuhe mit Daumen, Stiefel mit Schnürung, Nähte, Taschen und Tragegestelle. Farben, Erkennungszeichen, Größen und Gelenkgruppen bleiben gleich, deshalb bewegt der vorhandene `PlayerAnimator` sie ohne Änderung. Die gemeinsamen Teile liegen in `tools/blender/people.py`, die Figuren in `tools/blender/props_people.py`. Die alten Bauskripte (`props_staff.py` und die Figuren in `build_props.py` und `props_freight.py`) sind entfernt.

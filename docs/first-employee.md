@@ -13,7 +13,7 @@ Die passende Wiederholungstätigkeit gibt es seit den [Anlieferungen](deliveries
 
 **Juri**, Bennos ehemaliger Lehrling. Er ist schlaksig, trägt eine Bommelmütze, einen zu großen Hoodie und Kopfhörer um den Hals, dazu eine Holzkiste auf einem Tragegestell. Benno nennt ihn „gut zu Fuß, weniger gut mit Werkzeug“. Für Juri liegt jede Strecke unter einem Kilometer „gleich da drüben“.
 
-- Modell: `tools/blender/build_props.py` → `build_juri`, Ausgabe `assets/models/juri_model.glb`. Er hat dieselben Gelenkgruppen wie die Spielfigur und wird deshalb vom vorhandenen `PlayerAnimator` bewegt: Gehzyklus, Greifen und eine Kiste, die sich sichtbar füllt.
+- Modell: `tools/blender/props_people.py` → `build_juri`, Ausgabe `assets/models/juri_model.glb`. Er hat dieselben Gelenkgruppen wie die Spielfigur und wird deshalb vom vorhandenen `PlayerAnimator` bewegt: Gehzyklus, Greifen und eine Kiste, die sich sichtbar füllt.
 - Persönlichkeit zeigt er über kurze Sprüche in einer eigenen Sprechblase: beim Auftauchen, beim Einstellen, bei der ersten Runde, bei Pausen, beim Entlassen und gelegentlich beim Warten („Ich hab der Palette einen Namen gegeben. Sie heißt Paul.“).
 
 ## 3. Ablauf

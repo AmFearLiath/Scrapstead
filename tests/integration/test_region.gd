@@ -141,7 +141,9 @@ func test_pickup_and_salvage_trip() -> void:
 	check(juri.visible and not juri.is_on_trip(), "Juri gets out and works on")
 	check(scene.pickup.visible and scene.pickup.global_position.distance_to(scene.PICKUP_AT) < 0.01, "parked again")
 	var brought: int = scene.get_deliveries().get_live_items().size() - before
-	check(brought >= 6 and brought <= 8, "a farm load on the pallet: %d" % brought)
+	# A full cabinet collection can add cargo (docs/curiosities.md).
+	var extra: int = scene.region.extra_count
+	check(brought >= 6 + extra and brought <= 8 + extra, "a farm load on the pallet: %d (+%d)" % [brought, extra])
 	var farm_items: Array = []
 	for entry: Array in Region.PLACES["farm"]["cargo"]:
 		farm_items.append(str(entry[0]))

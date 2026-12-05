@@ -91,7 +91,9 @@ they stand out). They stand on Krull's wasteland
 
 ## Characters
 
-The player and Juri (`CHARACTERS` in `tools/blender/build_props.py`) are
+The player and the staff (`CHARACTERS` in `tools/blender/build_props.py`,
+built in `tools/blender/props_people.py` from the shared parts in
+`tools/blender/people.py`) are
 baked with `style2.CHARACTER` set: clothes become fabric with a fine weave and
 soft folds, skin stays clean with a faint blush, metal parts do not rust and
 the texture density is doubled. Scrappy is a scrap robot and keeps his rust.

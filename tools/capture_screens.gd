@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail", "cabinet", "book", "finale", "fixtures"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail", "cabinet", "book", "finale", "fixtures", "people"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -75,6 +75,8 @@ func _run() -> void:
 			await _finale_shots(scene, scene.get_node("Player"))
 		elif _only == "fixtures":
 			await _fixture_shots(scene, scene.get_node("Player"))
+		elif _only == "people":
+			await _people_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1488,6 +1490,38 @@ func _fixture_shots(scene: Node, player: Node3D) -> void:
 	scene.task_notes.set_collapsed(true)
 	await _wait_for(func() -> bool: return false, 0.8)
 	await _shot("76e_notes_folded")
+
+
+## The player and the staff models (props_people.py): in a row, then at work.
+func _people_shots(scene: Node, player: Node3D) -> void:
+	scene.clock.speed = 0.0
+	scene.clock.set_time(10.0, 0)
+	scene.dev_tools.hire_all()
+	if scene.letter_panel.visible:
+		scene.letter_panel.close()
+	var spot := Vector3(24, 0.1, -2)
+	player.place(spot, -1.0)
+	var index: int = 1
+	for member: YardWorker in scene.get_staff():
+		member.process_mode = Node.PROCESS_MODE_DISABLED
+		member.global_position = spot + Vector3(index * 1.05, 0, index * 0.55)
+		member.get_node("VisualRoot").rotation.y = -1.0
+		index += 1
+	scene.get_node("GameplayCamera")._target_zoom = 7.0
+	await _wait_for(func() -> bool: return false, 2.0)
+	await _shot("77a_people_row")
+	for member: YardWorker in scene.get_staff():
+		member.process_mode = Node.PROCESS_MODE_INHERIT
+	scene.clock.speed = 1.0
+	scene.get_node("GameplayCamera")._target_zoom = 13.0
+	await _wait_for(func() -> bool: return false, 6.0)
+	await _shot("77b_people_at_work")
+	scene.get_node("GameplayCamera")._target_zoom = 7.0
+	for action: String in ["move_right", "move_down", "move_left", "move_up"]:
+		Input.action_press(action)
+		await _wait_for(func() -> bool: return false, 0.7)
+		await _shot("77c_walk_%s" % action.trim_prefix("move_"))
+		Input.action_release(action)
 
 
 ## The main goal (docs/main-goal.md): tender letter, notes, finale, sign, book.

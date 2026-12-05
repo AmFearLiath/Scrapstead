@@ -24,7 +24,7 @@ jederzeit umstellen und werden gespeichert.
   Teilematte voll, räumt er sie zuerst ab (Teile auf der Matte haben bei ihm
   Vorrang). Sind die Wracks fertig, hilft er überall mit.
 - Eigene Sprüche (`staff.ole.*`), eigenes Modell (`assets/models/ole_model.glb`,
-  `tools/blender/props_staff.py`).
+  `tools/blender/props_people.py`).
 
 ## Technik
 
