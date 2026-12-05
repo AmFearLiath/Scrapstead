@@ -1,7 +1,7 @@
 extends Control
 ## Small pinned note with up to two suggestions ("Notizen") and the story key
 ## items ("Besonderes"). Shows what the StoryDirector suggests; it never
-## demands anything.
+## demands anything. A click on the title (or N) folds it to one line.
 
 @onready var _lines: VBoxContainer = %Lines
 @onready var _title: Label = $Paper/Rows/Title
@@ -9,10 +9,45 @@ extends Control
 
 var _current: PackedStringArray = []
 var _key_names: PackedStringArray = []
+var _collapsed: bool = false
 
 
 func _ready() -> void:
 	hide()
+	_title.mouse_filter = Control.MOUSE_FILTER_STOP
+	_title.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_title.tooltip_text = tr("ui.hud.notes_toggle")
+	_title.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			toggle_collapsed())
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_N and visible:
+		get_viewport().set_input_as_handled()
+		toggle_collapsed()
+
+
+func toggle_collapsed() -> void:
+	set_collapsed(not _collapsed)
+
+
+func set_collapsed(collapsed: bool) -> void:
+	_collapsed = collapsed
+	_apply_collapsed()
+
+
+func is_collapsed() -> bool:
+	return _collapsed
+
+
+func _apply_collapsed() -> void:
+	_lines.visible = not _collapsed
+	_key_items.visible = not _collapsed and not _key_names.is_empty()
+	_title.text = tr("ui.notes.title") + ("  ▸ %d" % _current.size() if _collapsed else "  ▾")
+	$Paper.reset_size.call_deferred()
 
 
 ## Localized suggestion lines; an empty list hides that part of the note.
@@ -33,6 +68,7 @@ func set_notes(lines: PackedStringArray) -> void:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		_lines.add_child(label)
 	_title.visible = not lines.is_empty()
+	_apply_collapsed()
 	_update_visibility(true)
 
 
@@ -43,6 +79,7 @@ func set_key_items(names: PackedStringArray) -> void:
 	_key_names = names
 	_key_items.visible = not names.is_empty()
 	_key_items.text = tr("ui.notes.key_items").format({"items": ", ".join(names)})
+	_apply_collapsed()
 	_update_visibility(true)
 
 

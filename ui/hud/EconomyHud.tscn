@@ -1,7 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/EconomyHud.gd" id="1_hud"]
 [ext_resource type="Texture2D" path="res://assets/ui/coin.svg" id="2_coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/tasks.svg" id="3_tasks"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/letter.svg" id="4_letter"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/folder.svg" id="5_folder"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/business.svg" id="6_business"]
 
 [node name="EconomyHud" type="Control"]
 layout_mode = 3
@@ -15,10 +19,10 @@ script = ExtResource("1_hud")
 
 [node name="CreditsPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 20.0
-offset_right = 260.0
-offset_bottom = 80.0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 236.0
+offset_bottom = 66.0
 mouse_filter = 2
 
 [node name="Row" type="HBoxContainer" parent="CreditsPanel"]
@@ -27,7 +31,7 @@ mouse_filter = 2
 theme_override_constants/separation = 12
 
 [node name="Coin" type="TextureRect" parent="CreditsPanel/Row"]
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -39,7 +43,7 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.976, 0.941, 0.871, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 24
 text = "0 Cr"
 
 [node name="CreditsDelta" type="Label" parent="CreditsPanel/Row"]
@@ -49,52 +53,61 @@ theme_override_font_sizes/font_size = 22
 auto_translate_mode = 2
 text = "+0"
 
-[node name="WaltBar" type="HBoxContainer" parent="."]
+[node name="WaltBar" type="VBoxContainer" parent="."]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 86.0
-offset_right = 440.0
-offset_bottom = 118.0
-theme_override_constants/separation = 8
+offset_left = 16.0
+offset_top = 78.0
+offset_right = 72.0
+offset_bottom = 620.0
+mouse_filter = 2
+theme_override_constants/separation = 6
 
 [node name="TasksButton" type="Button" parent="WaltBar"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 14
-text = "ui.hud.walts_list"
+icon = ExtResource("3_tasks")
+icon_alignment = 1
+expand_icon = true
 
 [node name="LetterButton" type="Button" parent="WaltBar"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 14
-text = "ui.hud.walts_letter"
+icon = ExtResource("4_letter")
+icon_alignment = 1
+expand_icon = true
 
 [node name="FolderButton" type="Button" parent="WaltBar"]
 unique_name_in_owner = true
 visible = false
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 14
-text = "ui.hud.walts_folder"
+icon = ExtResource("5_folder")
+icon_alignment = 1
+expand_icon = true
 
 [node name="BusinessButton" type="Button" parent="WaltBar"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 14
-text = "ui.hud.business"
+icon = ExtResource("6_business")
+icon_alignment = 1
+expand_icon = true
 
 [node name="CarryPanel" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -360.0
-offset_top = 20.0
-offset_right = -24.0
-offset_bottom = 90.0
+offset_left = -340.0
+offset_top = 14.0
+offset_right = -16.0
+offset_bottom = 66.0
 grow_horizontal = 0
 mouse_filter = 2
 

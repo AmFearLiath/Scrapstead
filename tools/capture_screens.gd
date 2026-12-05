@@ -1481,6 +1481,13 @@ func _fixture_shots(scene: Node, player: Node3D) -> void:
 	await _wait_for(func() -> bool: return false, 2.0)
 	await _shot("76c_dev_tools")
 	scene.dev_tools.close()
+	scene.enter_build_mode()
+	await _wait_for(func() -> bool: return false, 1.5)
+	await _shot("76d_build_mode_hud")
+	scene.exit_build_mode()
+	scene.task_notes.set_collapsed(true)
+	await _wait_for(func() -> bool: return false, 0.8)
+	await _shot("76e_notes_folded")
 
 
 ## The main goal (docs/main-goal.md): tender letter, notes, finale, sign, book.

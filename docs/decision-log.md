@@ -1041,3 +1041,7 @@ Referenz: [Stufe 4, Teil 1](freight-truck.md).
 ## 05.12.2026 — Rückmeldung nach Phase 5: Vitrine, Verkaufsplatz, Meldungen, Developer-Tools
 
 **Beschluss (Wunsch des Nutzers):** Walts Vitrine wird ein verschiebbares Hof-Objekt wie die Werkbank. Die graue Betonfläche vor dem Kiosk war nur aufgemalt; sie wird beim Start (und einmal in alten Spielständen) als einzelne Betonplatten gelegt, einem neuen Wegeobjekt, das sich verschieben, einlagern und kaufen lässt. Meldungen erscheinen nicht mehr groß in der Bildmitte, sondern klein und halbtransparent gestapelt unten rechts (höchstens vier). Sprechblasen sind kleiner und leicht transparent, und von den Angestellten spricht immer nur einer. Für Tests gibt es in Debug-Builds ein Developer-Panel auf F12 ([dev-tools](dev-tools.md)). Die große UI-Überarbeitung und neue Figurenmodelle werden vorher mit dem Nutzer abgestimmt.
+
+## 05.12.2026 — HUD mit Seitenleiste
+
+**Beschluss (Abstimmung mit dem Nutzer: „Seitenleiste mit Icons“):** Die Knöpfe für Aufgaben, Briefe, Mappe, Betrieb, Album, Statistikbuch, Bauen und Menü stehen als Icon-Leiste am linken Rand; der Name und die Taste stehen im Tooltip. Ist die nächste Betriebsstufe erreichbar, pulsiert der Betriebs-Knopf, statt Text einzublenden. Die Aufgabenzettel lassen sich einklappen (Klick auf den Titel oder N). Im Baumodus verschwindet die Leiste, damit der Katalog Platz hat. Einzelheiten: [HUD](hud.md).

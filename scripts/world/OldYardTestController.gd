@@ -177,6 +177,13 @@ func _ready() -> void:
 		economy_hud.tasks_requested.connect(_on_hud_tasks_requested)
 	if economy_hud.has_signal("letter_requested") and letter_panel != null:
 		economy_hud.letter_requested.connect(_on_hud_letter_requested)
+	if economy_hud.has_signal("build_requested"):
+		economy_hud.build_requested.connect(func() -> void:
+			if not _modal_open and not _staging and build_mode != null and not build_mode.is_active():
+				enter_build_mode())
+		economy_hud.menu_requested.connect(func() -> void:
+			if not _modal_open:
+				_open_pause_menu())
 	_connect_business()
 	_setup_presentation()
 	inspect_panel.closed.connect(_close_modal)
@@ -4081,7 +4088,8 @@ func _bubble_for(member: YardWorker) -> Control:
 	if not _staff_bubbles.has(member):
 		var bubble: Control = staff_bubble.duplicate()
 		bubble.name = "StaffBubble_" + member.name
-		staff_bubble.get_parent().add_child(bubble)
+		# Right beside the template: below letters, books and menus.
+		staff_bubble.add_sibling(bubble)
 		_staff_bubbles[member] = bubble
 	return _staff_bubbles[member]
 
@@ -5187,6 +5195,8 @@ func enter_build_mode() -> void:
 	build_mode.enter(player.global_position)
 	if task_notes != null:
 		task_notes.visible = false
+	if economy_hud.has_method("set_sidebar_visible"):
+		economy_hud.set_sidebar_visible(false)
 	_sound("page")
 	_update_controls_hint()
 
@@ -5199,6 +5209,8 @@ func exit_build_mode() -> void:
 	_after_layout_change()
 	if task_notes != null:
 		task_notes.visible = true
+	if economy_hud.has_method("set_sidebar_visible"):
+		economy_hud.set_sidebar_visible(true)
 	_set_gameplay_input(true)
 	_sound("page")
 	_update_controls_hint()

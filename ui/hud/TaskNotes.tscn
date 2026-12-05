@@ -21,10 +21,10 @@ shadow_offset = Vector2(2, 3)
 [node name="TaskNotes" type="Control"]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 24.0
-offset_top = 126.0
-offset_right = 310.0
-offset_bottom = 226.0
+offset_left = 86.0
+offset_top = 86.0
+offset_right = 372.0
+offset_bottom = 186.0
 rotation = -0.02
 mouse_filter = 2
 script = ExtResource("1_notes")

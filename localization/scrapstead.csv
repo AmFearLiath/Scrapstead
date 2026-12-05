@@ -854,7 +854,7 @@ ui.business.too_expensive,Not enough money for the fee.,Für die Gebühr reicht 
 ui.business.levelled_up,Re-registered! From now on: {name},Umgemeldet! Ab jetzt: {name}
 ui.business.ready_hint,"All goals reached: you can now register as ""{name}"" (button ""Business"").",Alle Ziele erreicht: Du kannst jetzt als „{name}“ ummelden (Knopf „Betrieb“).
 ui.hud.business,Business,Betrieb
-ui.hud.business_ready,Business!,Betrieb!
+ui.hud.business_ready,Business: next level ready!,Betrieb: nächste Stufe bereit!
 ui.ledger.business_fee,Business fee,Gewerbegebühr
 scrappy.business_level_1.1,Scrap trading! Sounds like a tie.,Schrotthandel! Klingt nach Krawatte.
 scrappy.business_level_1.2,Walt would have said: as long as the sign holds.,"Walt hätte gesagt: Hauptsache, das Schild hält."
@@ -2355,3 +2355,6 @@ stats.master.value_none,{value} (bronze: {next}),{value} (Bronze ab {next})
 placeable.paths_concrete.name,Concrete slab,Betonplatte
 placeable.paths_concrete.description,"1 m of solid ground, like Walt's old sales area. Walkable.",1 m fester Boden wie auf Walts altem Verkaufsplatz. Begehbar.
 ui.ledger.dev,Developer tools,Developer-Tools
+ui.hud.build,Build,Bauen
+ui.hud.menu,Menu,Menü
+ui.hud.notes_toggle,Notes (click to fold),Notizen (Klick zum Einklappen)
