@@ -29,6 +29,8 @@ const PLACES: Dictionary = {
 ## Where the yard lies on the map.
 const YARD_ON_MAP := Vector2(0.48, 0.62)
 
+## Extra parts per trip (the cabinet's valley collection, set by the scene).
+var extra_count: int = 0
 ## id -> true
 var known: Dictionary = {}
 ## id -> first day the place is worth a trip again.
@@ -174,7 +176,7 @@ func roll_cargo(id: String) -> Array:
 	if place.is_empty():
 		return []
 	var range_count: Array = place["count"]
-	var count: int = _rng.randi_range(int(range_count[0]), int(range_count[1]))
+	var count: int = _rng.randi_range(int(range_count[0]), int(range_count[1])) + extra_count
 	var table: Array = (place["cargo"] as Array).duplicate()
 	if improved.has(id):
 		var project: Dictionary = RegionProjects.PROJECTS.get(id, {})

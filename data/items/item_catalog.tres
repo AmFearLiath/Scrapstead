@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemCatalog" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="ItemCatalog" load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/ItemCatalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://scripts/data/ItemDefinition.gd" id="1_def"]
@@ -24,7 +24,19 @@
 [ext_resource type="Resource" path="res://data/items/bale_car.tres" id="21_bale_car"]
 [ext_resource type="Resource" path="res://data/items/mat_shredded_steel.tres" id="40_shredded"]
 [ext_resource type="Resource" path="res://data/items/walt_papers.tres" id="41_papers"]
+[ext_resource type="Resource" path="res://data/items/curio_pocket_watch.tres" id="50_curio_pocket_watch"]
+[ext_resource type="Resource" path="res://data/items/curio_slide_rule.tres" id="51_curio_slide_rule"]
+[ext_resource type="Resource" path="res://data/items/curio_engraved_wrench.tres" id="52_curio_engraved_wrench"]
+[ext_resource type="Resource" path="res://data/items/curio_tin_robot.tres" id="53_curio_tin_robot"]
+[ext_resource type="Resource" path="res://data/items/curio_spinning_top.tres" id="54_curio_spinning_top"]
+[ext_resource type="Resource" path="res://data/items/curio_tin_truck.tres" id="55_curio_tin_truck"]
+[ext_resource type="Resource" path="res://data/items/curio_signal_lantern.tres" id="56_curio_signal_lantern"]
+[ext_resource type="Resource" path="res://data/items/curio_ticket_punch.tres" id="57_curio_ticket_punch"]
+[ext_resource type="Resource" path="res://data/items/curio_enamel_sign.tres" id="58_curio_enamel_sign"]
+[ext_resource type="Resource" path="res://data/items/curio_cow_bell.tres" id="59_curio_cow_bell"]
+[ext_resource type="Resource" path="res://data/items/curio_miner_lamp.tres" id="60_curio_miner_lamp"]
+[ext_resource type="Resource" path="res://data/items/curio_soapbox_trophy.tres" id="61_curio_soapbox_trophy"]
 
 [resource]
 script = ExtResource("1_catalog")
-items = Array[ExtResource("1_def")]([ExtResource("2_scrap_rusted_bolt"), ExtResource("3_scrap_empty_can"), ExtResource("4_scrap_wire_coil"), ExtResource("5_bulk_metal_beam"), ExtResource("6_device_broken_radio"), ExtResource("7_mat_copper_wire"), ExtResource("8_mat_electronic_parts"), ExtResource("9_scrap_wood_offcut"), ExtResource("10_scrap_copper_pipe"), ExtResource("11_find_brass_figurine"), ExtResource("12_toaster"), ExtResource("13_sealed_crate"), ExtResource("14_bale"), ExtResource("15_bale_copper"), ExtResource("16_bale_wood"), ExtResource("17_bright_copper"), ExtResource("18_alu_rim"), ExtResource("19_battery"), ExtResource("20_bale_alu"), ExtResource("21_bale_car"), ExtResource("40_shredded"), ExtResource("41_papers")])
+items = Array[ExtResource("1_def")]([ExtResource("2_scrap_rusted_bolt"), ExtResource("3_scrap_empty_can"), ExtResource("4_scrap_wire_coil"), ExtResource("5_bulk_metal_beam"), ExtResource("6_device_broken_radio"), ExtResource("7_mat_copper_wire"), ExtResource("8_mat_electronic_parts"), ExtResource("9_scrap_wood_offcut"), ExtResource("10_scrap_copper_pipe"), ExtResource("11_find_brass_figurine"), ExtResource("12_toaster"), ExtResource("13_sealed_crate"), ExtResource("14_bale"), ExtResource("15_bale_copper"), ExtResource("16_bale_wood"), ExtResource("17_bright_copper"), ExtResource("18_alu_rim"), ExtResource("19_battery"), ExtResource("20_bale_alu"), ExtResource("21_bale_car"), ExtResource("40_shredded"), ExtResource("41_papers"), ExtResource("50_curio_pocket_watch"), ExtResource("51_curio_slide_rule"), ExtResource("52_curio_engraved_wrench"), ExtResource("53_curio_tin_robot"), ExtResource("54_curio_spinning_top"), ExtResource("55_curio_tin_truck"), ExtResource("56_curio_signal_lantern"), ExtResource("57_curio_ticket_punch"), ExtResource("58_curio_enamel_sign"), ExtResource("59_curio_cow_bell"), ExtResource("60_curio_miner_lamp"), ExtResource("61_curio_soapbox_trophy")])

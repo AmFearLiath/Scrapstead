@@ -93,8 +93,10 @@ func should_leave(day: int, minute: float) -> bool:
 
 
 ## The wagon leaves with these bales: rail freight orders first, the rest is
-## sold. Returns {bales, orders, order_credits, sold, sale}.
-func depart(bales: Array, orders: YardOrders, wallet: Wallet, catalog: ItemCatalog) -> Dictionary:
+## sold (the cabinet's rail collection raises the price). Returns
+## {bales, orders, order_credits, sold, sale}.
+func depart(bales: Array, orders: YardOrders, wallet: Wallet, catalog: ItemCatalog,
+		price_factor: float = PRICE_FACTOR) -> Dictionary:
 	wagon_here = false
 	var rest: Array = bales.duplicate()
 	var result: Dictionary = {"bales": bales.size(), "orders": [], "order_credits": 0, "sold": 0, "sale": 0}
@@ -107,7 +109,7 @@ func depart(bales: Array, orders: YardOrders, wallet: Wallet, catalog: ItemCatal
 	for item_id: Variant in rest:
 		var definition: ItemDefinition = catalog.get_definition(str(item_id)) if catalog != null else null
 		if definition != null:
-			sale += roundi(MarketPrices.price_of(definition) * PRICE_FACTOR)
+			sale += roundi(MarketPrices.price_of(definition) * price_factor)
 	if wallet != null and sale > 0:
 		wallet.credit(sale, wallet.next_transaction_id("rail"), "ui.ledger.rail_sale")
 	result["sold"] = rest.size()

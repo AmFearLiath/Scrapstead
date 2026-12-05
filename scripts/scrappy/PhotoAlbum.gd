@@ -9,7 +9,8 @@ extends RefCounted
 
 const MOMENTS: PackedStringArray = ["scrappy_awake", "first_sale", "first_bale", "first_worker", "first_record",
 	"walt_machine", "storm", "trader", "corner", "gift", "expansion", "business_level", "story_krull", "story_pohl",
-	"story_lotte", "project_town", "project_farm", "project_industry", "project_railway", "rail"]
+	"story_lotte", "project_town", "project_farm", "project_industry", "project_railway", "rail",
+	"cabinet_set", "cabinet_full"]
 const DIR := "user://album"
 ## Size of the pictures in pixels.
 const SIZE := Vector2i(640, 400)

@@ -138,6 +138,7 @@ func _ready() -> void:
 	_setup_deliveries(state.get("deliveries", {}))
 	_setup_placed(state.get("placed", {}))
 	_setup_rail(state.get("rail", {}))
+	_setup_curiosities(state.get("curiosities", {}))
 	_setup_stashes(state.get("stashes", {}))
 	_setup_orders(state.get("orders", {}))
 	# Steps 3-4: player, object states and carried items.
@@ -303,6 +304,7 @@ func create_snapshot() -> Dictionary:
 		"region": region.get_save_state(),
 		"region_projects": projects.get_save_state(),
 		"rail": _rail_save_state(),
+		"curiosities": curiosities.get_save_state(),
 	}
 
 
@@ -775,6 +777,7 @@ func _setup_story(scrappy_state: Dictionary) -> void:
 		var talk: ScrappyInteraction = scrappy.get_node("Talk") as ScrappyInteraction
 		talk.bind(scrappy, player, story_director)
 		talk.objects = _objects
+		talk.gift_filter = _may_gift
 		talk.follow_toggled.connect(_on_follow_toggled)
 		scrappy.get_node("Animator").setup(scrappy, scrappy.get_node("VisualRoot/Model"))
 		scrappy.explored.connect(_on_scrappy_explored)
@@ -1335,6 +1338,8 @@ func _setup_week() -> void:
 func _start_day_events() -> void:
 	market.next_day()
 	var event: String = week.plan_day(clock.get_weekday(), clock.day)
+	if event == "trader":
+		week.add_curiosity_offer(_roll_curiosity("trader"))
 	neighbors.plan_day(clock.day, 0.0, _neighbor_guests())
 	_story_mornings()
 	_project_suppliers()
@@ -1934,6 +1939,7 @@ func _setup_region() -> void:
 			lines.append_array(get_region_notes())
 			lines.append_array(get_project_notes())
 			lines.append_array(get_rail_notes())
+			lines.append_array(get_cabinet_notes())
 			return lines
 
 
@@ -2129,6 +2135,9 @@ func _trip_back() -> Dictionary:
 	if member != null:
 		member.end_trip(PICKUP_ROUTE[0])
 	var cargo: PackedStringArray = done["cargo"]
+	var curio: String = _roll_curiosity("trip_" + str(done["place"]))
+	if not curio.is_empty():
+		cargo.append(curio)
 	if deliveries != null and not cargo.is_empty():
 		deliveries.deliver_items(cargo, {"region": done["place"]})
 	feedback_toast.show_message(tr("ui.region.back").format({
@@ -2393,6 +2402,7 @@ func _build_rail_siding() -> void:
 	rail_controls.collision_mask = 0
 	rail_controls.ramp = rail_ramp
 	rail_controls.status_provider = get_rail_status
+	rail_controls.price_factor_provider = curiosities.get_rail_price_factor
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(5.0, 1.0, 2.6)
@@ -2421,6 +2431,9 @@ func _rail_morning() -> void:
 	var cargo: Array = rail.arrive(clock.day)
 	if cargo.is_empty():
 		return
+	var curio: String = _roll_curiosity("rail")
+	if not curio.is_empty():
+		cargo.append(curio)
 	if _rail_wagon != null:
 		_rail_wagon.visible = true
 		_rail_wagon.position.x = RAIL_WAGON_AWAY_X
@@ -2442,7 +2455,7 @@ func _rail_morning() -> void:
 ## 18:00: the wagon takes the bales on the ramp and leaves.
 func _rail_wagon_leaves() -> void:
 	var bales: Array = rail_ramp.load_wagon() if rail_ramp != null else []
-	var result: Dictionary = rail.depart(bales, yard_orders, _wallet, item_catalog)
+	var result: Dictionary = rail.depart(bales, yard_orders, _wallet, item_catalog, curiosities.get_rail_price_factor())
 	if _rail_wagon != null:
 		_rail_wagon_target = RAIL_WAGON_AWAY_X
 	if bales.is_empty():
@@ -2505,6 +2518,134 @@ func _rail_save_state() -> Dictionary:
 	if rail_ramp != null:
 		state["ramp"] = rail_ramp.get_placed_state()
 	return state
+
+
+# --- Walt's curiosity cabinet (docs/curiosities.md, Phase 5 Etappe 1) -------------
+
+const CABINET_MODEL := "res://assets/models/curiosity_cabinet.glb"
+## In front of the shed, between its door and the workbench.
+const CABINET_AT := Vector3(8.55, 0.0, -14.66)
+
+var curiosities := Curiosities.new()
+var cabinet: CuriosityCabinet
+
+
+func _setup_curiosities(saved: Variant) -> void:
+	curiosities.apply_save_state(saved if typeof(saved) == TYPE_DICTIONARY else {})
+	curiosities.set_completed.connect(_on_cabinet_set_done)
+	cabinet = CuriosityCabinet.new()
+	cabinet.name = "CuriosityCabinet"
+	cabinet.object_id = "curiosity_cabinet"
+	cabinet.name_key = "yard.curiosity_cabinet"
+	cabinet.highlight_radius = 0.9
+	cabinet.collision_layer = 4
+	cabinet.collision_mask = 0
+	cabinet.curiosities = curiosities
+	cabinet.catalog = item_catalog
+	cabinet.objects = _objects
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.4, 2.0, 0.9)
+	shape.shape = box
+	shape.position = Vector3(0, 1.0, 0.2)
+	cabinet.add_child(shape)
+	var model: PackedScene = load(CABINET_MODEL) as PackedScene
+	if model != null:
+		cabinet.add_child(model.instantiate())
+	var solid := StaticBody3D.new()
+	solid.name = "Solid"
+	solid.collision_layer = 1
+	solid.collision_mask = 0
+	var solid_shape := CollisionShape3D.new()
+	var solid_box := BoxShape3D.new()
+	solid_box.size = Vector3(1.36, 2.0, 0.55)
+	solid_shape.shape = solid_box
+	solid_shape.position = Vector3(0, 1.0, 0)
+	solid.add_child(solid_shape)
+	cabinet.add_child(solid)
+	add_child(cabinet)
+	cabinet.global_position = CABINET_AT
+	cabinet.refresh()
+	cabinet.displayed.connect(_on_cabinet_displayed)
+	_apply_cabinet_bonuses()
+
+
+## The bonuses of full collections (lazy ones read `curiosities` directly).
+func _apply_cabinet_bonuses() -> void:
+	region.extra_count = curiosities.get_extra_cargo()
+	if scrappy != null and scrappy.life != null:
+		scrappy.life.cap_bonus = curiosities.get_cap_bonus()
+
+
+## Rare finds that exist right now (yard, basket, storage), so none comes twice.
+func _curiosities_present() -> PackedStringArray:
+	var present: PackedStringArray = []
+	for target: Variant in _objects.values():
+		var item: ScrapItem = target as ScrapItem
+		if item == null or not is_instance_valid(item) or not Curiosities.is_curiosity(item.get_item_id()):
+			continue
+		if item.get_state() in [ScrapItem.State.SOLD, ScrapItem.State.PROCESSED]:
+			continue
+		present.append(item.get_item_id())
+	return present
+
+
+## A try at a source; returns the find's id or "".
+func _roll_curiosity(source: String) -> String:
+	return curiosities.roll(source, _curiosities_present())
+
+
+## A try at a source that drops the find right here.
+func _maybe_spawn_curiosity(source: String, at: Vector3) -> ScrapItem:
+	if yard_stashes == null:
+		return null
+	var item_id: String = _roll_curiosity(source)
+	if item_id.is_empty():
+		return null
+	var item: ScrapItem = yard_stashes.spawn_found(item_id, at)
+	if item != null:
+		_dust(at, 10, 0.2)
+		_sound("bell", -10.0)
+		feedback_toast.show_message(tr("ui.cabinet.found").format({"item": item.get_display_name()}), true)
+	return item
+
+
+func _on_cabinet_displayed(item_ids: PackedStringArray) -> void:
+	_sound("bell", -6.0)
+	_dust(CABINET_AT + Vector3(0, 0.8, 0.5), 8, 0.15)
+	if story_director != null:
+		story_director.say_event("cabinet")
+		story_director.refresh_notes()
+
+
+func _on_cabinet_set_done(set_id: String) -> void:
+	_apply_cabinet_bonuses()
+	if feedback_toast != null and not _restoring:
+		feedback_toast.show_message(tr("ui.cabinet.set_done").format({"set": tr("cabinet.set.%s" % set_id),
+			"bonus": tr("cabinet.bonus.%s" % set_id)}), true)
+	if scrappy != null and scrappy.is_active() and scrappy.days != null:
+		scrappy.days.dance()
+	if story_director != null:
+		story_director.say_event("cabinet_set", true)
+		story_director.remember("cabinet", "personal")
+	take_photo("cabinet_full" if curiosities.is_complete() else "cabinet_set", CABINET_AT + Vector3(0, 0.6, 1.4), 1.6)
+
+
+## Gifts for Scrappy: rare finds the cabinet still misses stay in the basket.
+func _may_gift(item_id: String) -> bool:
+	return not Curiosities.is_curiosity(item_id) or curiosities.displayed.has(item_id)
+
+
+func get_cabinet_notes() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if _inventory == null:
+		return lines
+	for entry: Dictionary in _inventory.get_entries():
+		var item_id: String = str(entry["item_id"])
+		if Curiosities.is_curiosity(item_id) and not curiosities.displayed.has(item_id):
+			lines.append(tr("ui.cabinet.note").format({"item": tr("item.%s.name" % item_id)}))
+			break
+	return lines
 
 
 # --- Scrappy's photo album (docs/photo-album.md) ----------------------------------
@@ -3025,6 +3166,11 @@ func _on_scrappy_dug_up(at: Vector3) -> ScrapItem:
 		if papers != null:
 			_dust(at, 12, 0.25)
 			return papers
+	var curio: ScrapItem = _maybe_spawn_curiosity("dig", at)
+	if curio != null:
+		if story_director != null:
+			story_director.say_event("dig")
+		return curio
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("scrappy-dig-%d-%d" % [_dig_count, int(at.x * 10.0)])
 	var roll: int = rng.randi_range(1, 100)
@@ -3356,6 +3502,9 @@ func _on_stash_searched(stash_id: String, items: Array) -> void:
 		var body: Node3D = yard_stashes.get_body(stash_id)
 		if body != null:
 			_spawn_walt_papers(body.global_position + Vector3(0.6, 0.1, 0.6))
+	var stash_body: Node3D = yard_stashes.get_body(stash_id)
+	if stash_body != null:
+		_maybe_spawn_curiosity("stash", stash_body.global_position + Vector3(-0.6, 0.1, 0.6))
 	for item: Variant in items:
 		if item is Node3D:
 			_dust((item as Node3D).global_position, 5, 0.12)
@@ -4138,7 +4287,8 @@ func _work_factor_at(point: Vector3) -> float:
 	for building: YardBuilding in _buildings():
 		if building.kind == YardBuilding.Kind.BREAK_ROOM and building.covers(point):
 			factor = minf(factor, building.time_factor)
-	return factor
+	# Walt's tools in the cabinet (docs/curiosities.md).
+	return factor * curiosities.get_work_factor()
 
 
 ## Wreck bay (docs/car-wrecks.md): the tow truck brings wrecks, parts join the registry.
@@ -4154,6 +4304,7 @@ func _setup_wreck_bay(bay: WreckBay, uid: String) -> void:
 	bay.part_removed.connect(func(item: ScrapItem) -> void:
 		if _legacy.paper_from("wreck", randf()):
 			_spawn_walt_papers(bay.parts_mat.global_position + Vector3(0.3, 0.1, 0.3))
+		_maybe_spawn_curiosity("wreck", bay.parts_mat.global_position + Vector3(-0.3, 0.1, 0.3))
 		if story_director != null:
 			story_director.remember("wreck", "long")
 		_sound("clink", -8.0)
@@ -4304,6 +4455,9 @@ func _build_protected() -> Array:
 	if _price_board != null and _price_board.is_inside_tree():
 		var stand: Node3D = _price_board.get_parent() as Node3D
 		_protect_circle(cells, stand.global_position, 1.0, "station", owners, _fixture_uid_of(stand))
+	# Walt's cabinet (docs/curiosities.md) keeps its front free.
+	if cabinet != null:
+		_protect_rect(cells, Rect2(CABINET_AT.x - 0.8, CABINET_AT.z - 0.4, 1.6, 1.6), "station")
 	# The rail ramp stays free (docs/region.md, Etappe 3).
 	if rail_ramp != null:
 		_protect_rect(cells, Rect2(RAIL_RAMP_AT.x - 2.6, RAIL_RAMP_AT.z - 1.4, 5.2, 2.8), "station")

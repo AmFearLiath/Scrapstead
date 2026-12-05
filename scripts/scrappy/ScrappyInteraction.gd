@@ -12,6 +12,9 @@ var _player: Node3D
 var _director: Node
 ## Object ID -> ScrapItem of the scene (gifts, docs/scrappy-work.md); set by the scene.
 var objects: Dictionary = {}
+## item id -> bool: whether a collectible may be offered as a present (rare finds
+## the cabinet still misses are kept, docs/curiosities.md); set by the scene.
+var gift_filter: Callable
 var _context: InteractionContext
 
 
@@ -40,7 +43,7 @@ func _gift(context: InteractionContext) -> ScrapItem:
 		return null
 	for entry: Dictionary in context.inventory.get_entries():
 		var item: ScrapItem = objects.get(entry["object_id"]) as ScrapItem
-		if item != null and item.definition != null and item.definition.category == "collectible":
+		if item != null and item.definition != null and item.definition.category == "collectible" 				and (not gift_filter.is_valid() or bool(gift_filter.call(item.get_item_id()))):
 			return item
 	return null
 

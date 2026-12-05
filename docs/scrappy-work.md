@@ -90,7 +90,8 @@ Ein Fundstück (Kategorie „collectible“) im Korb: E bei Scrappy heißt dann
 „Schenken“. Er stellt es ins Regal (höchstens 6 sichtbar), freut sich und
 bekommt zwei Kronkorken. Geschenkte Fundstücke sind aus dem Spiel (nicht mehr
 verkaufbar) – das ist die Wahl des Spielers. Bisher gibt es nur die Messingfigur;
-weitere Fundstücke kommen mit dem Raritätenkabinett (Phase 5).
+seltene Fundstücke für Walts Vitrine bekommt er erst, wenn sie dort schon
+stehen ([Raritätenkabinett](curiosities.md)).
 
 ### Technik
 

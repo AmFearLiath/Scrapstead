@@ -44,6 +44,8 @@ var initiative: int = INITIATIVE_NORMAL
 var energy: float = FULL_ENERGY
 ## Bottle caps collected (personal things, never scrap) and the tower height.
 var caps: int = 0
+## Extra cap chance (the cabinet's toy collection, set by the scene).
+var cap_bonus: float = 0.0
 ## Scrappy's corner (docs/scrappy-work.md, Etappe 2): stages he has built
 ## around his charger, and the gifts on its shelf (item ids).
 var corner_stage: int = 0
@@ -247,7 +249,7 @@ func spot_near(at: Vector3, reach: float = 2.5) -> String:
 ## After looking at something: sometimes a bottle cap turns up. Returns whether.
 func maybe_find_cap(roll: float = -1.0) -> bool:
 	var value: float = roll if roll >= 0.0 else _rng.randf()
-	if value >= CAP_CHANCE + (0.1 if corner_stage >= 4 else 0.0):
+	if value >= CAP_CHANCE + (0.1 if corner_stage >= 4 else 0.0) + cap_bonus:
 		return false
 	caps += 1
 	life_event.emit("cap_found", {"caps": caps})

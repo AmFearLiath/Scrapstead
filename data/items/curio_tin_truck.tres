@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemDefinition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/models/curio_tin_truck.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = "curio_tin_truck"
+name_key = "item.curio_tin_truck.name"
+description_key = "item.curio_tin_truck.description"
+category = "collectible"
+handling_class = 0
+sell_value = 32
+market_group = "collectibles"
+carry_size = 1
+pickup_sound = "clink"
+model = ExtResource("2_model")

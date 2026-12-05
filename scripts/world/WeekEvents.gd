@@ -82,12 +82,24 @@ func _stock_trader() -> void:
 		offers.append({"id": "offer_%d" % index, "item_id": str(ids[index]), "price": 0, "sold": false})
 
 
+## The trader brings a rare find for Walt's cabinet as an extra ware (docs/curiosities.md).
+func add_curiosity_offer(item_id: String) -> void:
+	if today != "trader" or item_id.is_empty():
+		return
+	for offer: Dictionary in offers:
+		if str(offer["item_id"]) == item_id:
+			return
+	offers.append({"id": "offer_%d" % offers.size(), "item_id": item_id, "price": 0, "sold": false})
+
+
 ## Sets the prices from the catalogue (called by the scene, which has it).
 func price_offers(catalog: ItemCatalog) -> void:
 	for offer: Dictionary in offers:
 		var definition: ItemDefinition = catalog.get_definition(str(offer["item_id"])) if catalog != null else null
 		var base: int = definition.sell_value if definition != null else 10
-		offer["price"] = maxi(1, roundi(base * float(TRADER_STOCK.get(str(offer["item_id"]), 1.0))))
+		var factor: float = Curiosities.TRADER_FACTOR if Curiosities.is_curiosity(str(offer["item_id"])) \
+			else float(TRADER_STOCK.get(str(offer["item_id"]), 1.0))
+		offer["price"] = maxi(1, roundi(base * factor))
 
 
 func get_offer(offer_id: String) -> Dictionary:
@@ -137,7 +149,8 @@ func apply_save_state(state: Dictionary) -> void:
 	var saved: Variant = state.get("offers", [])
 	if typeof(saved) == TYPE_ARRAY:
 		for entry: Variant in saved:
-			if typeof(entry) == TYPE_DICTIONARY and TRADER_STOCK.has(str(entry.get("item_id", ""))):
+			if typeof(entry) == TYPE_DICTIONARY and (TRADER_STOCK.has(str(entry.get("item_id", ""))) \
+					or Curiosities.is_curiosity(str(entry.get("item_id", "")))):
 				offers.append({"id": str(entry.get("id", "")), "item_id": str(entry["item_id"]),
 					"price": maxi(1, int(entry.get("price", 1))), "sold": bool(entry.get("sold", false))})
 	storm_start = float(state.get("storm_start", -1.0))

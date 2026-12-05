@@ -629,6 +629,7 @@ import props_events  # noqa: E402
 import props_region  # noqa: E402
 
 import props_rail  # noqa: E402
+import props_curiosities  # noqa: E402
 
 ASSETS.update(props_world.ASSETS)
 ASSETS.update(props_story.ASSETS)
@@ -650,6 +651,7 @@ ASSETS.update(props_events.ASSETS)
 ASSETS.update(props_neighbors.ASSETS)
 ASSETS.update(props_region.ASSETS)
 ASSETS.update(props_rail.ASSETS)
+ASSETS.update(props_curiosities.ASSETS)
 
 
 # Humans get fabric clothes and clean skin in art style 2 (docs/art-style-2.md).

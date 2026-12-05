@@ -2119,3 +2119,62 @@ order.rail_steel.desc,The steelworks downriver takes twelve steel bales by rail.
 order.rail_mixed.title,Mixed load for the city,Gemischte Ladung für die Stadt
 order.rail_mixed.desc,"Copper, aluminium and wood bales, four of each, by rail.","Kupfer-, Alu- und Holzballen, je vier, per Bahn."
 album.caption.rail,The first freight wagon at our own ramp. Scrappy waved at the driver.,Der erste Güterwagen an unserer eigenen Rampe. Scrappy hat dem Lokführer gewinkt.
+item.curio_pocket_watch.name,Walt's Pocket Watch,Walts Taschenuhr
+item.curio_pocket_watch.description,"Stopped at ten past three years ago. Inside the lid: 'For W., who is never on time.'","Steht seit Jahren auf zehn nach drei. Innen im Deckel: „Für W., der nie pünktlich ist.“"
+item.curio_slide_rule.name,Walt's Slide Rule,Walts Rechenschieber
+item.curio_slide_rule.description,Walt worked out everything with it. Almost everything. One line is corrected in pencil.,Damit hat Walt alles berechnet. Fast alles. Ein Strich ist mit Bleistift korrigiert.
+item.curio_engraved_wrench.name,Engraved Wrench,Gravierter Schraubenschlüssel
+item.curio_engraved_wrench.description,"'W. Wren, apprentice year 1961' is engraved on it. Walt lent it to someone once and never got it back.","Eingraviert: „W. Wren, Lehrjahr 1961“. Walt hat ihn mal verliehen und nie wiederbekommen."
+item.curio_tin_robot.name,Tin Robot,Blechroboter
+item.curio_tin_robot.description,"A wind-up robot. Walks three steps, then falls over. Scrappy finds it highly suspicious.",Zum Aufziehen. Läuft drei Schritte und fällt um. Scrappy findet ihn höchst verdächtig.
+item.curio_spinning_top.name,Humming Top,Brummkreisel
+item.curio_spinning_top.description,Still hums when you spin it. A bit off key.,"Summt noch, wenn man ihn dreht. Etwas schief."
+item.curio_tin_truck.name,Tin Truck,Blechlaster
+item.curio_tin_truck.description,A little tipper truck with chipped paint. Someone loved it to pieces.,Ein kleiner Kipper mit abgeplatzter Farbe. Jemand hat ihn heiß geliebt.
+item.curio_signal_lantern.name,Guard's Lantern,Schaffnerlaterne
+item.curio_signal_lantern.description,"Red glass, smells faintly of paraffin. It used to send trains on their way.","Rotes Glas, riecht noch nach Petroleum. Damit wurden früher Züge abgefertigt."
+item.curio_ticket_punch.name,Ticket Punch,Fahrkartenzange
+item.curio_ticket_punch.description,Still punches a neat star-shaped hole.,Knipst noch ein sauberes Loch in Form eines Sterns.
+item.curio_enamel_sign.name,Enamel Station Sign,Bahnhofsschild aus Emaille
+item.curio_enamel_sign.description,Most of the name has chipped off. Only '...stead' is left.,Der Ortsname ist größtenteils abgeplatzt. Nur „…stead“ ist noch zu lesen.
+item.curio_cow_bell.name,Cow Bell,Kuhglocke
+item.curio_cow_bell.description,Sounds like summer on the pasture.,Klingt nach Sommer auf der Weide.
+item.curio_miner_lamp.name,Miner's Lamp,Grubenlampe
+item.curio_miner_lamp.description,From the days when the valley still dug for ore.,"Aus der Zeit, als im Tal noch Erz abgebaut wurde."
+item.curio_soapbox_trophy.name,Soapbox Trophy,Seifenkisten-Pokal
+item.curio_soapbox_trophy.description,"First place, soapbox race 1968. The name is scratched off, but Scrappy has a suspicion.","1. Platz, Seifenkistenrennen 1968. Der Name ist weggekratzt, aber Scrappy hat einen Verdacht."
+yard.curiosity_cabinet,Walt's Curiosity Cabinet,Walts Raritätenkabinett
+ui.action.cabinet_display,Put on display,Ausstellen
+ui.cabinet.detail,{count} of {total} finds on display · {sets} of 4 collections complete,{count} von {total} Fundstücken ausgestellt · {sets} von 4 Sammlungen voll
+ui.cabinet.bring,Bring rare finds in the basket.,Seltene Fundstücke im Korb mitbringen.
+ui.cabinet.bonus_open,(once complete),(wenn voll)
+ui.cabinet.rules,"Rare finds turn up all over: in the yard, in wrecks, on trips and in the freight wagon. Each collection on a shelf gives a bonus once it is complete.","Seltene Fundstücke tauchen überall auf: im Hof, in Wracks, auf Fahrten und im Güterwagen. Jede volle Sammlung bringt einen Bonus."
+ui.cabinet.nothing,No rare find for the cabinet in the basket.,Kein seltenes Fundstück für die Vitrine im Korb.
+ui.cabinet.displayed,Now in Walt's cabinet: {items}.,Jetzt in Walts Vitrine: {items}.
+ui.cabinet.found,A rare find: {item}! It belongs in Walt's cabinet.,Ein seltenes Fundstück: {item}! Das gehört in Walts Vitrine.
+ui.cabinet.set_done,Collection complete: {set}! {bonus},Sammlung vollständig: {set}! {bonus}
+ui.cabinet.note,Put the {item} in Walt's cabinet at the shed.,{item} in Walts Vitrine am Schuppen stellen.
+cabinet.set.walt,Walt's tools,Walts Werkzeug
+cabinet.set.toys,Old toys,Altes Spielzeug
+cabinet.set.rail,Railway finds,Bahnfunde
+cabinet.set.valley,Valley history,Talgeschichte
+cabinet.bonus.walt,Staff work 10% faster.,Mitarbeiter arbeiten 10 % schneller.
+cabinet.bonus.toys,Scrappy finds bottle caps more often.,Scrappy findet öfter Kronkorken.
+cabinet.bonus.rail,The freight wagon pays 40% extra for free bales.,Der Güterwagen zahlt für freie Ballen 40 % mehr.
+cabinet.bonus.valley,Every salvage trip brings 2 more pieces.,Jede Bergungsfahrt bringt 2 Teile mehr.
+cabinet.source.stash,(searching in the yard),(beim Durchsuchen im Hof)
+cabinet.source.dig,(Scrappy digs it up),(Scrappy buddelt es aus)
+cabinet.source.wreck,(in a car wreck),(in einem Autowrack)
+cabinet.source.trader,(the trader brings it),(der Händler bringt es mit)
+cabinet.source.rail,(in the freight wagon),(im Güterwagen)
+cabinet.source.trip_town,(trip into town),(Fahrt in die Stadt)
+cabinet.source.trip_farm,(trip to Brinkmann's farm),(Fahrt zum Brinkmann-Hof)
+cabinet.source.trip_industry,(trip to the factory hall),(Fahrt zur Industriehalle)
+cabinet.source.trip_railway,(trip to the freight yard),(Fahrt zum Güterbahnhof)
+scrappy.cabinet.1,Walt always said: things with a story don't belong on the scrap heap.,Walt hat immer gesagt: Sachen mit Geschichte gehören nicht auf den Haufen.
+scrappy.cabinet.2,I'll dust it every day. Well. Every other day.,Ich staube das jeden Tag ab. Na gut. Jeden zweiten.
+scrappy.cabinet_set.1,A whole shelf! Walt would be so proud!,Ein ganzes Regal voll! Walt wäre so stolz!
+scrappy.cabinet_set.2,Complete! I'm doing my happy dance. Don't look.,Komplett! Ich mach meinen Freudentanz. Nicht hingucken.
+scrappy.journal.cabinet,We filled shelves in Walt's cabinet ({count}).,Wir haben Regale in Walts Vitrine gefüllt ({count}).
+album.caption.cabinet_set,The first full shelf in Walt's cabinet. I polished every piece.,Das erste volle Regal in Walts Vitrine. Ich hab jedes Stück poliert.
+album.caption.cabinet_full,"Walt's cabinet is full. Every shelf, every piece. He'd have stood here for hours.","Walts Vitrine ist voll. Jedes Regal, jedes Stück. Er hätte stundenlang davorgestanden."

@@ -32,7 +32,7 @@ func _run() -> void:
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
-	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail"]:
+	if _only in ["wrecks", "materials", "buildings", "staff3", "scrappy", "scrappylife", "memory", "freight", "binshred", "scrappydays", "legacy", "day", "week", "album", "neighbors", "stories", "region", "rail", "cabinet"]:
 		scene.get_node("HUD/LetterPanel").close()
 		await _frames(10)
 		if _only == "wrecks":
@@ -67,6 +67,8 @@ func _run() -> void:
 			await _region_shots(scene, scene.get_node("Player"))
 		elif _only == "rail":
 			await _rail_shots(scene, scene.get_node("Player"))
+		elif _only == "cabinet":
+			await _cabinet_shots(scene, scene.get_node("Player"))
 		elif _only == "binshred":
 			await _bin_shredder_shots(scene, scene.get_node("Player"))
 		else:
@@ -1409,6 +1411,41 @@ func _rail_shots(scene: Node, player: Node3D) -> void:
 	clock.set_time(18.0, 5)
 	await _wait_for(func() -> bool: return false, 1.2)
 	await _shot("72d_wagon_leaves")
+
+
+## Walt's curiosity cabinet (docs/curiosities.md).
+func _cabinet_shots(scene: Node, player: Node3D) -> void:
+	var clock: YardClock = scene.clock
+	clock.speed = 0.0
+	clock.set_time(10.0, 4)
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	scene.scrappy.activate(Vector3(10.0, 0, -12.5))
+	var cabinet: CuriosityCabinet = scene.cabinet
+	scene.get_node("GameplayCamera")._target_zoom = 8.0
+	player.place(cabinet.global_position + Vector3(0.4, 0.1, 1.5), atan2(-0.4, -1.5))
+	await _wait_for(func() -> bool: return false, 4.0)
+	await _shot("73a_cabinet_empty")
+	# A find in the yard: the stash with a sure chance.
+	scene.curiosities.misses["stash"] = 30
+	var stash_id: String = str(scene.yard_stashes._bodies.keys()[0])
+	var body: Node3D = scene.yard_stashes.get_body(stash_id)
+	scene._on_stash_searched(stash_id, [])
+	player.place(body.global_position + Vector3(-0.6, 0.1, 2.2), PI)
+	await _wait_for(func() -> bool: return false, 1.2)
+	await _shot("73b_rare_find")
+	for item_id: String in ["curio_pocket_watch", "curio_slide_rule", "curio_engraved_wrench", "curio_tin_robot",
+			"curio_tin_truck", "curio_signal_lantern", "curio_ticket_punch", "curio_enamel_sign", "curio_miner_lamp"]:
+		scene.curiosities.display(item_id)
+	scene.cabinet.refresh()
+	player.place(cabinet.global_position + Vector3(-0.5, 0.1, 1.9), atan2(0.5, -1.9))
+	scene.scrappy.global_position = cabinet.global_position + Vector3(1.5, 0, 1.5)
+	await _wait_for(func() -> bool: return false, 3.0)
+	await _shot("73c_cabinet_filled")
+	var inspection: Dictionary = cabinet.get_inspection(scene._context)
+	scene.inspect_panel.open(inspection["title"], inspection["body"])
+	await _wait_for(func() -> bool: return false, 0.8)
+	await _shot("73d_cabinet_inspect")
+	scene.inspect_panel.close()
 
 
 ## Scrappy's photo album (docs/photo-album.md): real photos of a few moments,

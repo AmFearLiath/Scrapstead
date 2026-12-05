@@ -54,6 +54,8 @@ events = {
 "corner_flowers": {"count": 1, "priority": true},
 "corner_sofa": {"count": 1, "priority": true},
 "gift": {"count": 2, "priority": true, "cooldown": 3.0},
+"cabinet": {"count": 2, "priority": true, "cooldown": 20.0},
+"cabinet_set": {"count": 2, "priority": true},
 "mode_follow": {"count": 2, "priority": true, "cooldown": 2.0},
 "mode_work": {"count": 2, "priority": true, "cooldown": 2.0},
 "mode_free": {"count": 2, "priority": true, "cooldown": 2.0},

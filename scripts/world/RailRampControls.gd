@@ -6,6 +6,8 @@ extends Interactable
 var ramp: RailRamp
 ## -> String: one line about the wagon right now (set by the scene).
 var status_provider: Callable
+## -> float: price factor for free bales (set by the scene).
+var price_factor_provider: Callable
 
 
 func is_interaction_available() -> bool:
@@ -25,7 +27,11 @@ func get_prompt_detail(_context: InteractionContext) -> String:
 
 func get_inspection(_context: InteractionContext) -> Dictionary:
 	return {"title": tr("yard.rail_ramp"), "body": tr("ui.rail.rules").format({
-		"capacity": ramp.capacity, "percent": roundi((RailSiding.PRICE_FACTOR - 1.0) * 100.0)})}
+		"capacity": ramp.capacity, "percent": roundi((_price_factor() - 1.0) * 100.0)})}
+
+
+func _price_factor() -> float:
+	return float(price_factor_provider.call()) if price_factor_provider.is_valid() else RailSiding.PRICE_FACTOR
 
 
 func check_requirements(context: InteractionContext) -> Dictionary:
