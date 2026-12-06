@@ -499,11 +499,42 @@ placeable.decor_bench.name,Tyre bench,Reifenbank
 placeable.decor_bench.description,"Two tyre stacks, one plank, one cushion with a past.","Zwei Reifenstapel, ein Brett, ein Kissen mit Vergangenheit."
 placeable.decor_flamingo.name,Pipe flamingo,Rohrflamingo
 placeable.decor_flamingo.description,"Bent from copper pipe, painted by someone with ambition.","Aus Kupferrohr gebogen, angemalt von jemandem mit Ambitionen."
+placeable.decor_bunting.name,Bunting,Wimpelkette
+placeable.decor_bunting.description,Pennants cut from old tarps and a worn-out overall. Every day is a little bit of a party.,Wimpel aus alten Planen und einem ausgedienten Blaumann. Jeder Tag ist ein bisschen Fest.
+placeable.decor_birdhouse.name,Bird house,Vogelhaus
+placeable.decor_birdhouse.description,An oil can with a roof. The sparrows moved in before the paint was dry.,"Eine Ölkanne mit Dach. Die Spatzen sind eingezogen, bevor die Farbe trocken war."
+placeable.decor_sunflowers.name,Sunflower box,Sonnenblumenkasten
+placeable.decor_sunflowers.description,"Pallet wood, good soil, four sunflowers. They always look towards the office.","Palettenholz, gute Erde, vier Sonnenblumen. Sie schauen immer Richtung Büro."
+placeable.decor_scrap_robot.name,Scrap robot,Schrottroboter
+placeable.decor_scrap_robot.description,"A barrel, two cans and a bucket for a head. Waves at every customer. That is all it does.","Ein Fass, zwei Dosen und ein Eimer als Kopf. Winkt der ganzen Kundschaft zu. Mehr kann er nicht."
+placeable.decor_spool_table.name,Cable drum table,Kabeltrommel-Tisch
+placeable.decor_spool_table.description,A cable drum with three crates around it. For the coffee break in the sun.,Eine Kabeltrommel mit drei Kisten drumherum. Für die Kaffeepause in der Sonne.
+placeable.decor_lantern.name,Lantern,Laterne
+placeable.decor_lantern.description,Like the ones along the paths. Lights up by itself when it gets dark.,"Wie die am Weg. Geht von selbst an, wenn es dunkel wird."
+placeable.paths_fence_picket.name,White picket fence,Weißer Lattenzaun
+placeable.paths_fence_picket.description,4 m of white pickets. The paint is flaking here and there. That is the charm.,4 m weiße Latten. Die Farbe blättert hier und da. Das ist der Charme.
+placeable.paths_fence_tin.name,Tin fence,Wellblechzaun
+placeable.paths_fence_tin.description,4 m of corrugated sheets in three colours. Hides what nobody needs to see.,"4 m Wellblech in drei Farben. Versteckt, was keiner sehen muss."
+placeable.paths_fence_gate.name,Garden gate,Gartentor
+placeable.paths_fence_gate.description,2 m wide and always open. You can walk right through.,2 m breit und immer offen. Man kann einfach hindurchgehen.
 build.controls,WASD Camera · Wheel Zoom · {rotate} Rotate (Shift: back) · Left click Do · Right click Cancel · {undo} Undo · {done} Done,WASD Kamera · Mausrad Zoom · {rotate} Drehen (Shift: zurück) · Linksklick Ausführen · Rechtsklick Abbrechen · {undo} Rückgängig · {done} Fertig
 build.tool.build,Catalog,Katalog
 build.tool.move,Move,Verschieben
 build.tool.remove,Remove,Entfernen
 build.tool.look,Look,Ansehen
+build.tool.paint,Paint,Anmalen
+build.info.choose_paint,Click a container to give it a new coat (Shift: back).,"Container anklicken, um ihn neu anzumalen (Umschalt: zurück)."
+build.info.paint,{name}: {coat} – click for the next colour,{name}: {coat} – klicken für die nächste Farbe
+build.paint.cannot,{name} cannot be painted.,{name} lässt sich nicht anmalen.
+build.paint.done,{name} is now {coat}.,{name} ist jetzt {coat}.
+paint.coat.original,as delivered,wie geliefert
+paint.coat.teal,teal,petrol
+paint.coat.mustard,mustard,senfgelb
+paint.coat.red,brick red,ziegelrot
+paint.coat.green,moss green,moosgrün
+paint.coat.plum,plum,pflaume
+paint.coat.cream,cream,cremeweiß
+paint.coat.steel,steel blue,stahlblau
 build.undo,Undo,Rückgängig
 build.redo,Redo,Wiederholen
 build.done,Done [B],Fertig [B]
@@ -2180,6 +2211,7 @@ scrappy.journal.cabinet,We filled shelves in Walt's cabinet ({count}).,Wir haben
 album.caption.cabinet_set,The first full shelf in Walt's cabinet. I polished every piece.,Das erste volle Regal in Walts Vitrine. Ich hab jedes Stück poliert.
 album.caption.cabinet_full,"Walt's cabinet is full. Every shelf, every piece. He'd have stood here for hours.","Walts Vitrine ist voll. Jedes Regal, jedes Stück. Er hätte stundenlang davorgestanden."
 ui.hud.book,Ledger,Buch
+ui.hud.photo,Photo mode,Fotomodus
 stats.title,Walt's Ledger,Walts Kassenbuch
 stats.page.business,The business,Betrieb
 stats.page.recycling,Recycling,Recycling
@@ -2332,6 +2364,26 @@ ui.ledger.main_goal,District tender,Kreisausschreibung
 scrappy.finale.1,"We did it. Walt, we really did it.","Wir haben's geschafft. Walt, wir haben's wirklich geschafft."
 scrappy.finale.2,Best. Day. Ever. And there's cake!,Bester. Tag. Überhaupt. Und es gibt Kuchen!
 album.caption.finale,The party for the whole valley. Everyone came. I danced. Nobody stopped me.,Das Fest fürs ganze Tal. Alle sind gekommen. Ich hab getanzt. Keiner hat mich aufgehalten.
+album.caption.own,Your own snapshot.,Dein eigener Schnappschuss.
+photo.hint,WASD move · Q/E turn · R/F tilt · wheel zoom · 1–6 filter · V vignette · T time · L lens · H bar · Space shoot · Esc done,WASD bewegen · Q/E drehen · R/F kippen · Mausrad zoomen · 1–6 Filter · V Vignette · T Zeit · L Objektiv · H Leiste · Leertaste auslösen · Esc fertig
+photo.shoot,Shoot,Auslösen
+photo.folder,Photo folder,Fotoordner
+photo.done,Done,Fertig
+photo.filter.natural,Natural,Natürlich
+photo.filter.warm,Summer,Sommer
+photo.filter.vintage,Old photo,Altes Foto
+photo.filter.mono,Black and white,Schwarzweiß
+photo.filter.faded,Polaroid,Polaroid
+photo.filter.vivid,Vivid,Kräftig
+photo.vignette_on,Vignette: on,Vignette: an
+photo.vignette_off,Vignette: off,Vignette: aus
+photo.time_frozen,Time: stopped,Zeit: angehalten
+photo.time_running,Time: running,Zeit: läuft
+photo.lens_wide,Lens: perspective,Objektiv: Perspektive
+photo.lens_iso,Lens: isometric,Objektiv: isometrisch
+photo.saved,Saved in the photo folder.,Im Fotoordner gespeichert.
+photo.saved_album,Saved in the photo folder and glued into the album.,Im Fotoordner gespeichert und ins Album geklebt.
+photo.not_saved,The picture could not be saved.,Das Bild konnte nicht gespeichert werden.
 stats.page.master,Master rating,Meisterwertung
 stats.master.overall,Overall,Gesamt
 stats.master.none,–,–

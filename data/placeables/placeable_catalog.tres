@@ -32,7 +32,16 @@
 [ext_resource type="Resource" path="res://data/placeables/collection_bin.tres" id="28"]
 [ext_resource type="Resource" path="res://data/placeables/shredder.tres" id="29"]
 [ext_resource type="Resource" path="res://data/placeables/everything_o_matic.tres" id="30"]
+[ext_resource type="Resource" path="res://data/placeables/decor_bunting.tres" id="32"]
+[ext_resource type="Resource" path="res://data/placeables/decor_birdhouse.tres" id="33"]
+[ext_resource type="Resource" path="res://data/placeables/decor_sunflowers.tres" id="34"]
+[ext_resource type="Resource" path="res://data/placeables/decor_scrap_robot.tres" id="35"]
+[ext_resource type="Resource" path="res://data/placeables/decor_spool_table.tres" id="36"]
+[ext_resource type="Resource" path="res://data/placeables/decor_lantern.tres" id="37"]
+[ext_resource type="Resource" path="res://data/placeables/paths_fence_picket.tres" id="38"]
+[ext_resource type="Resource" path="res://data/placeables/paths_fence_tin.tres" id="39"]
+[ext_resource type="Resource" path="res://data/placeables/paths_fence_gate.tres" id="40"]
 
 [resource]
 script = ExtResource("1_catalog")
-placeables = Array[ExtResource("1_def")]([ExtResource("2"), ExtResource("3"), ExtResource("22"), ExtResource("4"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("29"), ExtResource("30"), ExtResource("27"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("28"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("31"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])
+placeables = Array[ExtResource("1_def")]([ExtResource("2"), ExtResource("3"), ExtResource("22"), ExtResource("4"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("29"), ExtResource("30"), ExtResource("27"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("28"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("31"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("32"), ExtResource("33"), ExtResource("34"), ExtResource("35"), ExtResource("36"), ExtResource("37"), ExtResource("38"), ExtResource("39"), ExtResource("40")])

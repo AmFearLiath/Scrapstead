@@ -229,6 +229,7 @@ func _ready() -> void:
 	debug_overlay.setup(player, camera_rig, _interactor, _debug_extra_lines)
 	GameSession.save_completed.connect(_on_save_completed)
 	_setup_build_mode()
+	_setup_photo_mode()
 	GraphicsQuality.apply(self, GameSession.get_setting(GameSession.SETTING_GRAPHICS_QUALITY))
 	_update_controls_hint()
 	# Step 10: release input once physics has seen the restored positions.
@@ -2811,6 +2812,9 @@ func _sync_photo_walls() -> void:
 	var textures: Array = []
 	for entry: Dictionary in album.entries:
 		var moment: String = str(entry["moment"])
+		# The wall at the charger is Scrappy's: his moments, not photo mode's.
+		if PhotoAlbum.is_own(moment):
+			continue
 		if not _album_textures.has(moment):
 			_album_textures[moment] = PhotoAlbum.load_texture(entry)
 		textures.append(_album_textures[moment])
@@ -2875,6 +2879,46 @@ func _snap(subject: Vector3) -> Image:
 	var image: Image = viewport.get_texture().get_image()
 	viewport.queue_free()
 	return image
+
+
+# --- Photo mode (docs/photo-mode.md) ------------------------------------------------
+
+var photo_mode: PhotoMode
+
+
+func _setup_photo_mode() -> void:
+	photo_mode = PhotoMode.new()
+	photo_mode.name = "PhotoMode"
+	photo_mode.scene = self
+	photo_mode.camera_rig = camera_rig
+	add_child(photo_mode)
+	if economy_hud.has_signal("photo_requested"):
+		economy_hud.photo_requested.connect(open_photo_mode)
+
+
+func open_photo_mode() -> bool:
+	return photo_mode != null and photo_mode.enter()
+
+
+## Not over an open panel, in build mode, during a story scene or the pause.
+func can_open_photo_mode() -> bool:
+	if _modal_open or _staging or get_tree().paused:
+		return false
+	return build_mode == null or not build_mode.is_active()
+
+
+## Photo mode glues a copy of each picture into the album.
+func add_own_photo(image: Image) -> bool:
+	if album.add_own(clock.day, image).is_empty():
+		return false
+	var kept: Dictionary = {}
+	for entry: Dictionary in album.entries:
+		kept[str(entry["moment"])] = true
+	for moment: Variant in _album_textures.keys():
+		if not kept.has(moment):
+			_album_textures.erase(moment)
+	_refresh_album()
+	return true
 
 
 # --- The storm ------------------------------------------------------------------
@@ -3143,6 +3187,9 @@ const BIRD_FENCE: Array[Vector2] = [Vector2(10.0, -36.0), Vector2(23.0, -36.0), 
 	Vector2(0.0, -14.0), Vector2(0.0, -27.0), Vector2(48.0, -20.0)]
 ## Lanterns along the gravel paths (movable yard fixtures): the gate path, the
 ## main path east, the side path to the storage and the one to Walt's machine.
+## Perches on built things: placeable id -> spot on top in the object's space.
+const BIRD_TOPS: Dictionary = {"decor_birdhouse": Vector3(0.0, 1.95, 0.0),
+	"paths_fence_picket": Vector3(0.0, 1.0, 0.0), "paths_fence_tin": Vector3(0.66, 1.68, 0.0)}
 const LANTERN_SPOTS: Array[Vector3] = [Vector3(9.75, 0.0, -2.25), Vector3(6.25, 0.0, -11.25),
 	Vector3(16.25, 0.0, -9.75), Vector3(29.25, 0.0, -9.75), Vector3(20.75, 0.0, -20.25), Vector3(24.25, 0.0, -25.75)]
 ## Income that sends coins flying into the credits display.
@@ -3231,6 +3278,8 @@ func _update_life(delta: float, force: bool = false) -> void:
 			for placeable_id: String in YardAmbience.WINDOWS:
 				for building: Node3D in placed.get_nodes_of(placeable_id):
 					ambience.dress_windows(building, placeable_id)
+			for lantern: Node3D in placed.get_nodes_of("decor_lantern"):
+				ambience.dress_lantern(lantern)
 		ambience.update_glow()
 	var music: MusicPlayer = get_node_or_null("Music") as MusicPlayer
 	if music != null:
@@ -3249,6 +3298,11 @@ func _refresh_perches() -> void:
 		var hit: Dictionary = space.intersect_ray(query)
 		if not hit.is_empty() and float((hit["position"] as Vector3).y) > 0.6:
 			perches.append(hit["position"])
+	# Bird houses and the fences built in the yard (local spot on top).
+	if placed != null:
+		for placeable_id: String in BIRD_TOPS:
+			for node: Node3D in placed.get_nodes_of(placeable_id):
+				perches.append(node.global_transform * (BIRD_TOPS[placeable_id] as Vector3))
 	for spot: Vector2 in BIRD_GROUND:
 		var at := Vector3(spot.x, 0.0, spot.y)
 		if placed != null and placed.navigation != null and placed.navigation.is_ready() \

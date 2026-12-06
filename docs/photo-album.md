@@ -51,6 +51,16 @@ Jeder Moment wird pro Spielstand genau einmal fotografiert, insgesamt sind es 12
   - Blättern mit den Pfeilen oder A/D.
   - Schließen mit dem Knopf, E oder Esc.
 
+## Eigene Bilder aus dem Fotomodus
+
+Seit Phase 6 (T5) klebt der [Fotomodus](photo-mode.md) jede Aufnahme mit
+ins Album:
+
+- Die Bilder heißen `own_<Nummer>`, Untertitel „Dein eigener Schnappschuss“.
+- Es gibt höchstens 40 davon, danach fällt das älteste heraus.
+- Der Album-Knopf erscheint auch ohne Scrappys Fotos.
+- Die Fotowand an der Ladestation bleibt Scrappys Momenten vorbehalten.
+
 ## Dateien und Tests
 
 - Logik: `scripts/scrappy/PhotoAlbum.gd`

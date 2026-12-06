@@ -12,7 +12,7 @@ const CATEGORY_KEYS: Dictionary = {"machines": "build.category.machines", "build
 	"paths": "build.category.paths", "decor": "build.category.decor"}
 const TOOLS: Array = [["catalog", "build.tool.build", "build_catalog"], ["move", "build.tool.move", "build_tool_move"],
 	["remove", "build.tool.remove", "build_tool_remove"], ["connect", "build.tool.connect", "build_tool_connect"],
-	["look", "build.tool.look", "build_tool_look"]]
+	["look", "build.tool.look", "build_tool_look"], ["paint", "build.tool.paint", "#F"]]
 const INK_BAD := Color(1.0, 0.55, 0.45)
 const INK := Color(0.949, 0.902, 0.812)
 const GOLD := Color(0.878, 0.663, 0.231)
@@ -173,6 +173,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("build_tool_connect"):
 		get_viewport().set_input_as_handled()
 		_use_tool("connect")
+	elif _is_paint_key(event):
+		get_viewport().set_input_as_handled()
+		_use_tool("paint")
+
+
+## F picks the paint tool (there is no input action for it).
+static func _is_paint_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F
 
 
 # --- Layout ---------------------------------------------------------------------
@@ -184,8 +193,8 @@ func _build_toolbar() -> void:
 	_toolbar.anchor_bottom = 0.5
 	_toolbar.offset_left = 16
 	_toolbar.offset_right = 196
-	_toolbar.offset_top = -215
-	_toolbar.offset_bottom = 215
+	_toolbar.offset_top = -238
+	_toolbar.offset_bottom = 238
 	_toolbar.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_toolbar)
 	var column := VBoxContainer.new()
@@ -323,7 +332,10 @@ func _build_catalog() -> void:
 
 func _retranslate() -> void:
 	for tool: Array in TOOLS:
-		(_tool_buttons[tool[0]] as Button).text = "%s  [%s]" % [tr(tool[1]), InputHints.key_name(StringName(tool[2]))]
+		var key: String = str(tool[2]).substr(1)
+		if not str(tool[2]).begins_with("#"):
+			key = InputHints.key_name(StringName(tool[2]))
+		(_tool_buttons[tool[0]] as Button).text = "%s  [%s]" % [tr(tool[1]), key]
 	_undo_button.text = tr("build.undo")
 	_redo_button.text = tr("build.redo")
 	_done_button.text = tr("build.done")
@@ -454,6 +466,16 @@ func _refresh_info() -> void:
 			else:
 				text = tr("build.info.connect_ok").format({"from": _uid_name(from_uid), "to": hover_name,
 					"cells": _format_m((check.get("cells", []) as Array).size() * BuildGrid.CELL)})
+		"paint":
+			var uid: String = _mode.get_hover_uid()
+			if hover_name.is_empty():
+				text = tr("build.info.choose_paint")
+			elif not _placed.can_paint(uid):
+				ok = false
+				text = tr("build.paint.cannot").format({"name": hover_name})
+			else:
+				text = tr("build.info.paint").format({"name": hover_name,
+					"coat": tr(PaintJob.coat_name_key(_placed.get_paint(uid)))})
 		"look":
 			if not hover_name.is_empty():
 				var entry: Dictionary = _hover_entry()

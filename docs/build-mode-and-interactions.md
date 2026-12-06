@@ -20,6 +20,7 @@ Vorgesehene Werkzeuge:
 - **Verbinden:** Maschinen und Transportwege miteinander verbinden.
 - **Entfernen:** Objekte und Verbindungen entfernen.
 - **Inspizieren:** Eigenschaften, Anforderungen und Funktionen anzeigen.
+- **Anmalen** (Phase 6, T5, [Hofgestaltung](yard-decoration.md)): Container in einer von acht Farben streichen, Taste F.
 
 Die Werkzeuge sollen kontextabhängig reagieren. Es sind keine tief verschachtelten Untermenüs vorgesehen. Die konkrete Anordnung der Werkzeugleiste und die Frage, ob einzelne Werkzeuge zusammengefasst werden, werden im UI-Prototyp geprüft.
 

@@ -4,6 +4,8 @@ extends Node3D
 ## Follows an explicitly assigned anchor with frame-rate independent smoothing
 ## and offers a bounded, continuous mouse wheel zoom that only changes the
 ## orthographic size. No free rotation, no obstacle avoidance.
+## Photo mode (docs/photo-mode.md) may turn and tilt the view, swap in a lens
+## with perspective and widen the zoom; reset_view() brings the fixed view back.
 
 ## Yaw of the view in degrees. -45° looks towards the north-east of the plot
 ## (north = -Z), so the yard extends away from the south entrance.
@@ -28,16 +30,20 @@ var _target_zoom: float
 var _warned_missing_target: bool = false
 var _focus_saved_target: Node3D
 var _focus_saved_zoom: float = 14.0
+var _view_yaw: float = -45.0
+var _view_pitch: float = -35.0
+## Field of view of the photo lens; 0 = the orthographic gameplay view.
+var _view_fov: float = 0.0
+## Zoom limits of photo mode; Vector2.ZERO = zoom_min..zoom_max.
+var _zoom_override := Vector2.ZERO
 
 
 func _ready() -> void:
 	_target_zoom = clampf(zoom_default, zoom_min, zoom_max)
-	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera.size = _target_zoom
-	var view_basis := Basis.from_euler(Vector3(deg_to_rad(pitch_degrees), deg_to_rad(yaw_degrees), 0.0))
-	_camera.transform = Transform3D(view_basis, view_basis.z * distance)
-	_camera.near = 0.5
-	_camera.far = distance * 2.5
+	_view_yaw = yaw_degrees
+	_view_pitch = pitch_degrees
+	_apply_view()
 
 
 ## Assigns the follow anchor and snaps to it immediately, so no visible pan from
@@ -95,12 +101,70 @@ func get_debug_data() -> Dictionary:
 	}
 
 
+# --- View and zoom (photo mode) -----------------------------------------------------
+
+## Turns and tilts the view (degrees); fov > 0 swaps in a lens with
+## perspective, 0 brings the orthographic view back.
+func set_view(yaw: float, pitch: float, fov: float = 0.0) -> void:
+	_view_yaw = yaw
+	_view_pitch = clampf(pitch, -89.0, -5.0)
+	_view_fov = clampf(fov, 0.0, 120.0)
+	_apply_view()
+
+
+## Yaw, pitch and field of view (0 = orthographic).
+func get_view() -> Vector3:
+	return Vector3(_view_yaw, _view_pitch, _view_fov)
+
+
+func reset_view() -> void:
+	set_view(yaw_degrees, pitch_degrees, 0.0)
+
+
+## Photo mode widens the zoom; Vector2.ZERO restores zoom_min..zoom_max.
+func set_zoom_range(limits: Vector2) -> void:
+	_zoom_override = limits
+	set_target_zoom(_target_zoom)
+
+
+func get_target_zoom() -> float:
+	return _target_zoom
+
+
+func set_target_zoom(zoom: float) -> void:
+	var limits: Vector2 = _zoom_limits()
+	_target_zoom = clampf(zoom, limits.x, limits.y)
+
+
+func _zoom_limits() -> Vector2:
+	return _zoom_override if _zoom_override != Vector2.ZERO else Vector2(zoom_min, zoom_max)
+
+
+## Places the camera for the current view. The perspective lens stands as far
+## away as the orthographic view is high, so the yard keeps its size on screen.
+func _apply_view() -> void:
+	var view_basis := Basis.from_euler(Vector3(deg_to_rad(_view_pitch), deg_to_rad(_view_yaw), 0.0))
+	if _view_fov > 0.0:
+		var away: float = _camera.size / (2.0 * tan(deg_to_rad(_view_fov) * 0.5))
+		_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+		_camera.fov = _view_fov
+		_camera.transform = Transform3D(view_basis, view_basis.z * away)
+		_camera.near = 0.1
+		_camera.far = away + 180.0
+	else:
+		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_camera.transform = Transform3D(view_basis, view_basis.z * distance)
+		_camera.near = 0.5
+		_camera.far = distance * 2.5
+	_camera.reset_physics_interpolation()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("camera_zoom_in"):
-		_target_zoom = clampf(_target_zoom - zoom_step, zoom_min, zoom_max)
+		set_target_zoom(_target_zoom - zoom_step)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("camera_zoom_out"):
-		_target_zoom = clampf(_target_zoom + zoom_step, zoom_min, zoom_max)
+		set_target_zoom(_target_zoom + zoom_step)
 		get_viewport().set_input_as_handled()
 
 
@@ -113,6 +177,8 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	if absf(_camera.size - _target_zoom) > 0.001:
 		_camera.size = lerpf(_camera.size, _target_zoom, 1.0 - exp(-zoom_smoothing * delta))
+		if _view_fov > 0.0:
+			_apply_view()
 
 
 func _physics_process(delta: float) -> void:

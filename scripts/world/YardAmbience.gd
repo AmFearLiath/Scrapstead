@@ -107,6 +107,27 @@ func make_lantern(index: int) -> Node3D:
 	var model: PackedScene = load(LANTERN_MODEL) as PackedScene
 	if model != null:
 		lantern.add_child(model.instantiate())
+	dress_lantern(lantern)
+	var solid := StaticBody3D.new()
+	solid.name = "Solid"
+	solid.collision_layer = 1
+	solid.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var post := CylinderShape3D.new()
+	post.radius = 0.14
+	post.height = 2.0
+	shape.shape = post
+	shape.position = Vector3(0.0, 1.0, 0.0)
+	solid.add_child(shape)
+	lantern.add_child(solid)
+	return lantern
+
+
+## Light in the glass of a lantern model: the six along the paths and the ones
+## bought in build mode (placeable decor_lantern). Does nothing twice.
+func dress_lantern(lantern: Node3D) -> void:
+	if lantern == null or lantern.has_node("GlowingGlass"):
+		return
 	var glass := MeshInstance3D.new()
 	glass.name = "GlowingGlass"
 	var cylinder := CylinderMesh.new()
@@ -129,27 +150,15 @@ func make_lantern(index: int) -> Node3D:
 	light.position = LANTERN_GLASS + Vector3(0.0, -0.08, 0.0)
 	lantern.add_child(light)
 	_evening_lights.append(light)
-	var solid := StaticBody3D.new()
-	solid.name = "Solid"
-	solid.collision_layer = 1
-	solid.collision_mask = 0
-	var shape := CollisionShape3D.new()
-	var post := CylinderShape3D.new()
-	post.radius = 0.14
-	post.height = 2.0
-	shape.shape = post
-	shape.position = Vector3(0.0, 1.0, 0.0)
-	solid.add_child(shape)
-	lantern.add_child(solid)
 	_lanterns.append(lantern)
-	return lantern
+	update_glow()
 
 
 func get_lanterns() -> Array[Node3D]:
 	var alive: Array[Node3D] = []
-	for lantern: Node3D in _lanterns:
+	for lantern: Variant in _lanterns:
 		if is_instance_valid(lantern):
-			alive.append(lantern)
+			alive.append(lantern as Node3D)
 	return alive
 
 
@@ -207,10 +216,12 @@ func update_glow() -> void:
 		else:
 			_glowing[index].visible = lit
 	for index: int in range(_evening_lights.size() - 1, -1, -1):
-		var light: OmniLight3D = _evening_lights[index]
-		if not is_instance_valid(light):
+		# Bought lanterns and containers can go back to storage: their lights are freed.
+		var value: Variant = _evening_lights[index]
+		if not is_instance_valid(value):
 			_evening_lights.remove_at(index)
 			continue
+		var light: OmniLight3D = value as OmniLight3D
 		light.visible = lit
 		var energy: float = WINDOW_LIGHT_ENERGY if light.get_parent().name == "WindowGlow" else LANTERN_ENERGY
 		light.light_energy = energy * _glow

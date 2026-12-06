@@ -7,7 +7,7 @@ Icons).
 |---|---|
 | Kopfleiste links | Geld, Uhr (Wochentag, Tag, Uhrzeit) |
 | Kopfleiste rechts | Tragekorb mit Werkzeugen und Ablegen-Hinweis; darunter der Tagesbericht am Abend |
-| Seitenleiste links | Icons mit Tooltip: Walts Liste, Walts Brief, Walts Mappe (sobald es Papiere gibt), Album (nach dem ersten Foto), Buch, Betrieb (pulsiert, wenn die nächste Stufe bereitsteht); abgesetzt Bauen [B] und Menü [Esc]. Im Baumodus ausgeblendet. |
+| Seitenleiste links | Icons mit Tooltip: Walts Liste, Walts Brief, Walts Mappe (sobald es Papiere gibt), Album (nach dem ersten Foto), Buch, Betrieb (pulsiert, wenn die nächste Stufe bereitsteht); abgesetzt Fotomodus [P] ([photo-mode](photo-mode.md)), Bauen [B] und Menü [Esc]. Im Baumodus ausgeblendet. |
 | Notizzettel | rechts neben der Leiste; Klick auf „Notizen“ oder Taste N klappt ihn auf eine Zeile ein |
 | Meldungen | klein und halbtransparent unten rechts, höchstens vier, verschwinden von selbst |
 | Sprechblasen | klein, leicht transparent, über der Figur; von den Angestellten spricht immer nur einer; Blasen liegen unter Briefen und Büchern |

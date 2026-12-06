@@ -26,6 +26,8 @@ const TOOL_MOVE := "move"
 const TOOL_REMOVE := "remove"
 const TOOL_LOOK := "look"
 const TOOL_CONNECT := "connect"
+## Paint tool (docs/yard-decoration.md): a click gives a container the next coat.
+const TOOL_PAINT := "paint"
 const HISTORY_LIMIT := 50
 const PAN_SPEED := 9.0
 const NEARBY_RADIUS := 4.5
@@ -244,8 +246,22 @@ func confirm() -> Dictionary:
 			result = remove_hovered()
 		TOOL_CONNECT:
 			result = _connect_click()
+		TOOL_PAINT:
+			result = paint_hovered(-1 if Input.is_key_pressed(KEY_SHIFT) else 1)
 	_refresh()
 	action_result.emit(result)
+	return result
+
+
+## Paint tool: the next (or previous) coat for the building under the cursor.
+func paint_hovered(step: int = 1) -> Dictionary:
+	if _hover_uid.is_empty():
+		return {"ok": false, "message_key": "", "message_args": {}}
+	var uid: String = _hover_uid
+	var from: int = placed.get_paint(uid)
+	var result: Dictionary = placed.set_paint(uid, PaintJob.next_coat(from, step))
+	if result["ok"]:
+		_push({"op": "paint", "uid": uid, "from": from, "to": placed.get_paint(uid)})
 	return result
 
 
@@ -423,6 +439,8 @@ func _step(from: Array[Dictionary], to: Array[Dictionary], undoing: bool) -> Dic
 		"unlink":
 			result = placed.links.link(step["from"], step["to"], step["id"], step.get("channel", "")) if undoing else \
 				placed.links.unlink(placed.links.find_link(step["from"], step["to"]))
+		"paint":
+			result = placed.set_paint(step["uid"], step["from"] if undoing else step["to"])
 	if result.get("ok", false):
 		to.append(step)
 		result["message_key"] = "build.undone" if undoing else "build.redone"
@@ -634,6 +652,8 @@ func _show_hover() -> void:
 	box.size = Vector3(size.x * BuildGrid.CELL + 0.1, 0.06, size.y * BuildGrid.CELL + 0.1)
 	_hover_box.mesh = box
 	var color: Color = COLOR_BAD if _tool == TOOL_REMOVE else Color(0.88, 0.66, 0.23, 0.55)
+	if _tool == TOOL_PAINT and not placed.can_paint(_hover_uid):
+		color = Color(0.6, 0.6, 0.6, 0.35)
 	if _tool == TOOL_CONNECT and not _link_from.is_empty() and _hover_uid != _link_from:
 		color = COLOR_CLEAR
 	_hover_box.material_override = _flat_material(color)

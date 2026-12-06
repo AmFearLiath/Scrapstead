@@ -16,6 +16,8 @@ signal album_requested
 signal book_requested
 ## Sidebar: build mode and the pause menu.
 signal build_requested
+## Photo mode (docs/photo-mode.md).
+signal photo_requested
 signal menu_requested
 
 const ICONS := "res://assets/ui/icons/%s.svg"
@@ -49,6 +51,7 @@ var _report_body: Label
 var _report_line: Label
 var _report_tween: Tween
 var _album_button: Button
+var _photo_button: Button
 var _book_button: Button
 var _build_button: Button
 var _menu_button: Button
@@ -227,6 +230,13 @@ func _build_sidebar_extras() -> void:
 	gap.custom_minimum_size = Vector2(0, 10)
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_child(gap)
+	_photo_button = _folder_button.duplicate(0) as Button
+	_photo_button.name = "PhotoButton"
+	_photo_button.unique_name_in_owner = false
+	_photo_button.icon = load(ICONS % "photo")
+	_photo_button.visible = true
+	bar.add_child(_photo_button)
+	_photo_button.pressed.connect(func() -> void: photo_requested.emit())
 	_build_button = _folder_button.duplicate(0) as Button
 	_build_button.name = "BuildButton"
 	_build_button.unique_name_in_owner = false
@@ -244,7 +254,8 @@ func _build_sidebar_extras() -> void:
 	_tooltips = {_tasks_button: ["ui.hud.walts_list", ""], _letter_button: ["ui.hud.walts_letter", ""],
 		_folder_button: ["ui.hud.walts_folder", ""], _album_button: ["ui.hud.album", ""],
 		_book_button: ["ui.hud.book", ""], _business_button: ["ui.hud.business", ""],
-		_build_button: ["ui.hud.build", "build_mode"], _menu_button: ["ui.hud.menu", "pause_menu"]}
+		_photo_button: ["ui.hud.photo", "#P"], _build_button: ["ui.hud.build", "build_mode"],
+		_menu_button: ["ui.hud.menu", "pause_menu"]}
 	_refresh_tooltips()
 
 
@@ -277,8 +288,11 @@ func _refresh_tooltips() -> void:
 		var text: String = tr(str(entry[0]))
 		if button == _business_button and _business_pulse != null:
 			text = tr("ui.hud.business_ready")
-		if not str(entry[1]).is_empty():
-			text += "  [%s]" % InputHints.key_name(StringName(str(entry[1])))
+		var key: String = str(entry[1])
+		if key.begins_with("#"):
+			text += "  [%s]" % key.substr(1)
+		elif not key.is_empty():
+			text += "  [%s]" % InputHints.key_name(StringName(key))
 		button.tooltip_text = text
 
 

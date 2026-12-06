@@ -523,6 +523,9 @@ ASSETS.update(props_weather.ASSETS)
 import props_life  # noqa: E402
 
 ASSETS.update(props_life.ASSETS)
+import props_garden  # noqa: E402
+
+ASSETS.update(props_garden.ASSETS)
 
 
 # Humans get fabric clothes and clean skin in art style 2 (docs/art-style-2.md).

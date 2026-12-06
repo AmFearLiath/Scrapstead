@@ -1845,6 +1845,10 @@ func _look_shots(scene: Node, player: Node3D, perspective: bool = false) -> void
 		# Life on the yard (docs/yard-life.md): lanterns and windows, Rusty and the sparrows.
 		["look_22_lanterns", Vector3(12, 0.1, -9), 15.0, 21.2, {"day": 3, "weather": "clear"}],
 		["look_23_yard_life", Vector3(13, 0.1, -12), 7.5, 10.5, {"day": 3, "weather": "clear", "life": true}],
+		# Yard decoration and photo mode (docs/yard-decoration.md, docs/photo-mode.md).
+		["look_24_decoration", Vector3(38, 0.1, -24), 10.0, 17.2, {"day": 4, "weather": "clear", "decor": true}],
+		["look_25_photo_mode", Vector3(37, 0.1, -22), 12.0, 17.6, {"day": 4, "weather": "clear", "decor": true,
+			"photo": true}],
 	]
 	if perspective:
 		views = [
@@ -1869,8 +1873,15 @@ func _look_shots(scene: Node, player: Node3D, perspective: bool = false) -> void
 			_set_weather(scene, float(view[3]), weather_setting)
 		if hud != null:
 			hud.visible = false
+		var photo: bool = bool(weather_setting.get("photo", false))
+		if photo:
+			# Photo mode starts where the camera is: let it arrive at the player first.
+			await _wait_for(func() -> bool: return false, 1.5)
+			_open_photo_look(scene)
 		await _wait_for(func() -> bool: return false, 2.0)
 		await _shot(str(view[0]))
+		if photo:
+			scene.photo_mode.exit()
 	_set_weather(scene, 11.0, {"day": 1, "weather": "clear"})
 	if hud != null:
 		hud.visible = true
@@ -1902,6 +1913,45 @@ func _set_weather(scene: Node, hour: float, setting: Dictionary) -> void:
 	scene.birds.watch = scene.player
 	if bool(setting.get("life", false)):
 		_show_life(scene)
+	if bool(setting.get("decor", false)):
+		_show_decoration(scene)
+
+
+## The new decorations and fences around the containers, the containers in new
+## coats (docs/yard-decoration.md). Once per run.
+func _show_decoration(scene: Node) -> void:
+	if scene.has_meta("capture_decoration"):
+		return
+	scene.set_meta("capture_decoration", true)
+	var placed: PlacedObjects = scene.get_placed()
+	# Open ground east of the main path: a garden corner with a fence along the back.
+	_place_free(placed, "break_container", Vector2i(84, -38), Callable())
+	for entry: Array in [["paths_fence_picket", Vector2i(66, -58)], ["paths_fence_gate", Vector2i(74, -58)],
+			["paths_fence_picket", Vector2i(78, -58)], ["paths_fence_tin", Vector2i(86, -58)],
+			["decor_bunting", Vector2i(70, -50)], ["decor_spool_table", Vector2i(72, -46)],
+			["decor_sunflowers", Vector2i(66, -46)], ["decor_scrap_robot", Vector2i(80, -48)],
+			["decor_birdhouse", Vector2i(84, -52)], ["decor_lantern", Vector2i(68, -52)],
+			["decor_lantern", Vector2i(80, -42)]]:
+		_place_free(placed, str(entry[0]), entry[1], Callable())
+	var coats: Array[int] = [3, 5]
+	for entry: Dictionary in placed.get_entries():
+		var placeable_id: String = (entry["def"] as PlaceableDefinition).id
+		if placeable_id == "break_container":
+			placed.set_paint(entry["uid"], coats.pop_front() if not coats.is_empty() else 4)
+		elif placeable_id == "office_container":
+			placed.set_paint(entry["uid"], 4)
+
+
+## Photo mode with the warm filter, a vignette and the second lens, turned.
+func _open_photo_look(scene: Node) -> void:
+	var photo: PhotoMode = scene.photo_mode
+	if not photo.enter():
+		return
+	photo.set_filter(1)
+	photo.set_vignette(true)
+	photo.turn(1)
+	photo.tilt(-1)
+	photo.set_lens(true)
 
 
 ## Rusty next to the player and a flock of sparrows that has just landed (the

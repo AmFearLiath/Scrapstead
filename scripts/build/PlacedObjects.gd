@@ -32,6 +32,8 @@ var _entries: Dictionary = {}
 var _stored: Dictionary = {}
 ## placeable id -> saved state of a stored machine.
 var _stored_states: Dictionary = {}
+## Paint tool (docs/yard-decoration.md): uid -> coat of PaintJob (only coats > 0).
+var _paint: Dictionary = {}
 var _counter: int = 0
 ## Static "keep free" cells from the scene: cell -> reason.
 var _static_protected: Dictionary = {}
@@ -304,6 +306,7 @@ func remove(uid: String) -> Dictionary:
 	if definition.unlock_ware.is_empty():
 		_stored[definition.id] = int(_stored.get(definition.id, 0)) + 1
 	_entries.erase(uid)
+	_paint.erase(uid)
 	object_removed.emit(uid)
 	node.queue_free()
 	changed.emit()
@@ -330,7 +333,8 @@ func get_save_state() -> Dictionary:
 			saved["state"] = stateful.get_placed_state()
 		objects.append(saved)
 	return {"counter": _counter, "objects": objects, "stored": _stored.duplicate(),
-		"stored_states": _stored_states.duplicate(true), "yard": yard, "links": links.get_save_state()}
+		"stored_states": _stored_states.duplicate(true), "yard": yard, "links": links.get_save_state(),
+		"paint": _paint.duplicate()}
 
 
 ## Recreates placed objects. Unknown definitions are skipped and reported.
@@ -360,8 +364,39 @@ func apply_save_state(state: Dictionary) -> PackedStringArray:
 		var saved_state: Variant = saved.get("state", {})
 		_spawn(uid, definition, Vector2i(int(cell[0]), int(cell[1])), int(saved.get("rot", 0)),
 			saved_state if typeof(saved_state) == TYPE_DICTIONARY else {})
+	var paint: Variant = state.get("paint", {})
+	if typeof(paint) == TYPE_DICTIONARY:
+		for uid: Variant in paint:
+			if _entries.has(str(uid)):
+				set_paint(str(uid), int(paint[uid]))
 	changed.emit()
 	return notes
+
+
+# --- Paint (docs/yard-decoration.md) ------------------------------------------------
+
+func get_paint(uid: String) -> int:
+	return int(_paint.get(uid, 0))
+
+
+func can_paint(uid: String) -> bool:
+	return _entries.has(uid) and PaintJob.can_paint((_entries[uid]["def"] as PlaceableDefinition).id)
+
+
+## Gives a placed building a coat (0 = the colour it came in).
+func set_paint(uid: String, coat: int) -> Dictionary:
+	if not _entries.has(uid):
+		return _result(false, "build.failed")
+	var definition: PlaceableDefinition = _entries[uid]["def"]
+	if not PaintJob.can_paint(definition.id):
+		return _result(false, "build.paint.cannot", {"name": tr(definition.name_key)})
+	coat = posmod(coat, PaintJob.COATS.size())
+	if coat == 0:
+		_paint.erase(uid)
+	else:
+		_paint[uid] = coat
+	PaintJob.apply(_entries[uid]["node"], definition.id, coat)
+	return _result(true, "build.paint.done", {"name": tr(definition.name_key), "coat": tr(PaintJob.coat_name_key(coat))})
 
 
 # --- The existing yard (adopted fixtures) -------------------------------------------

@@ -46,6 +46,15 @@ MODELS = {
     "decor_gnome": "decor_scrap_gnome",
     "decor_bench": "decor_tyre_bench",
     "decor_flamingo": "decor_pipe_flamingo",
+    "decor_bunting": "decor_bunting",
+    "decor_birdhouse": "decor_birdhouse",
+    "decor_sunflowers": "decor_sunflowers",
+    "decor_scrap_robot": "decor_scrap_robot",
+    "decor_spool_table": "decor_spool_table",
+    "decor_lantern": "yard_lantern",
+    "paths_fence_picket": "fence_picket",
+    "paths_fence_tin": "fence_tin",
+    "paths_fence_gate": "fence_gate",
 }
 
 
