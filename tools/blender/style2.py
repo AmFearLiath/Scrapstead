@@ -29,6 +29,11 @@ PALETTE = {
     "wreck_red": ("wreck", "c63f2a"), "window": ("fabric", "34434a"),
     "dead_wood": ("wood", "8f7f6c"), "sandstone": ("concrete", "9a7657"),
     "alu": ("clean_metal", "c9d0d4"), "concrete": ("concrete", "a8a29a"),
+    # Restored pieces (docs/restoration.md): fresh paint and polished wood barely weather.
+    "gloss_teal": ("clean_paint", "3fb2a2"), "gloss_cream": ("clean_paint", "f4ead2"),
+    "gloss_red": ("clean_paint", "cf4630"), "gloss_mustard": ("clean_paint", "f2b938"),
+    "gloss_wood": ("clean_wood", "a86d3c"), "gloss_wood_dark": ("clean_wood", "6a4127"),
+    "chrome": ("clean_metal", "dde3e6"),
 }
 
 RUST = (0.29, 0.13, 0.06, 1.0)
@@ -225,6 +230,18 @@ def material_for(colour_name):
         roughness = 0.9
     elif kind == "clean_metal":
         colour = _weather(tree, base, rust=0.0, streaks=0.0, dirt=0.0, dust=0.1, variation=0.06, seed=seed)
+        roughness = 0.45
+    elif kind == "clean_paint":
+        colour = _weather(tree, base, rust=0.0, streaks=0.0, dirt=0.06, dust=0.04, variation=0.04, seed=seed)
+        roughness = 0.4
+    elif kind == "clean_wood":
+        wave = tree.nodes.new("ShaderNodeTexWave")
+        wave.inputs["Scale"].default_value = 3.5
+        wave.inputs["Distortion"].default_value = 7.0
+        wave.inputs["Detail"].default_value = 3.0
+        tree.link(tree.coord.outputs["Object"], wave.inputs["Vector"])
+        grain = tree.mix(tree.ramp(wave.outputs["Fac"], 0.2, 0.85), tuple(c * 0.74 for c in base[:3]) + (1.0,), base)
+        colour = _weather(tree, grain, rust=0.0, streaks=0.0, dirt=0.08, dust=0.04, variation=0.06, seed=seed)
         roughness = 0.45
     elif kind == "skin":
         # Soft, clean skin with a faint warm blush variation.

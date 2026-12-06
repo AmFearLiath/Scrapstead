@@ -93,7 +93,7 @@ func open_catalog() -> void:
 	_catalog.show()
 	_rebuild_cards()
 	if _focus == null or _focus.category != _category:
-		var first: Array[PlaceableDefinition] = _placed.catalog.in_category(_category)
+		var first: Array[PlaceableDefinition] = _offered(_category)
 		_focus = first[0] if not first.is_empty() else null
 	_refresh_detail()
 	_refresh_info()
@@ -115,11 +115,26 @@ func get_category() -> String:
 
 func set_category(category: String) -> void:
 	_category = category
-	var first: Array[PlaceableDefinition] = _placed.catalog.in_category(category) if _placed != null \
+	var first: Array[PlaceableDefinition] = _offered(category) if _placed != null \
 		else [] as Array[PlaceableDefinition]
 	_focus = first[0] if not first.is_empty() else null
 	_rebuild_cards()
 	_refresh_detail()
+
+
+## Pieces of a category the menu shows: earned-only decor (restored finds)
+## appears once one has been earned, first while it waits in storage.
+func _offered(category: String) -> Array[PlaceableDefinition]:
+	var shown: Array[PlaceableDefinition] = []
+	var earned: Array[PlaceableDefinition] = []
+	for definition: PlaceableDefinition in _placed.catalog.in_category(category):
+		if not definition.only_earned:
+			shown.append(definition)
+		elif _placed.get_available(definition) > 0:
+			earned.append(definition)
+		elif _placed.count_placed(definition.id) > 0:
+			shown.append(definition)
+	return earned + shown
 
 
 ## Card buttons of the current category (tests).
@@ -355,7 +370,7 @@ func _rebuild_cards() -> void:
 	for child: Node in _grid.get_children():
 		_grid.remove_child(child)
 		child.queue_free()
-	for definition: PlaceableDefinition in _placed.catalog.in_category(_category):
+	for definition: PlaceableDefinition in _offered(_category):
 		var status: String = _placed.get_offer_status(definition)
 		var card := Button.new()
 		card.name = definition.id
@@ -404,6 +419,8 @@ func _refresh_detail() -> void:
 		facts.append(tr("build.detail.walkable"))
 	_detail_facts.text = "\n".join(facts)
 	_detail_status.text = tr("build.status." + status) if status in ["locked", "limit", "too_expensive"] else ""
+	if _focus.only_earned and status == "limit":
+		_detail_status.text = tr("build.status.earned_placed")
 	if status in ["locked", "limit"] and _placed.get_level_for_more(_focus) > 0:
 		_detail_status.text = tr("build.status.level").format({"level": _placed.get_level_for_more(_focus)})
 	_place_button.disabled = status in ["locked", "limit", "too_expensive"]
@@ -543,6 +560,8 @@ func _hover_def(uid: String) -> PlaceableDefinition:
 
 
 func _status_line(definition: PlaceableDefinition, status: String) -> String:
+	if definition.only_earned:
+		return tr("build.card.status.earned" if status == "available" else "build.card.status.earned_placed")
 	# Unlocked by a business level (docs/business-levels.md): say which one.
 	if status in ["locked", "limit"]:
 		var level: int = _placed.get_level_for_more(definition)

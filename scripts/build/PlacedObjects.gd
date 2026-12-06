@@ -173,6 +173,9 @@ func get_offer_status(definition: PlaceableDefinition) -> String:
 		return "limit"
 	if get_available(definition) > 0:
 		return "available"
+	# Earned pieces (restored finds) are never for sale.
+	if definition.only_earned:
+		return "limit" if count_placed(definition.id) > 0 else "locked"
 	var level_limit: int = get_level_limit(definition)
 	if level_limit == 0:
 		return "locked"

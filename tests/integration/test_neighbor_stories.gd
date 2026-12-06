@@ -42,6 +42,9 @@ func _visit_and_talk(scene: Node, id: String) -> NeighborVisitor:
 	if scene.visitor != null:
 		scene.visitor.state = NeighborVisitor.State.GONE
 		scene._update_neighbors()
+	# A storm rolled for the day keeps everyone at home; not what this test is about.
+	if scene.week.today == "storm":
+		scene.week.storm_start = -1.0
 	scene.neighbors.force_visit(id, scene.clock.minute)
 	scene._update_neighbors()
 	var guest: NeighborVisitor = scene.visitor

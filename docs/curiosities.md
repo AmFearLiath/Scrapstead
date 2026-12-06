@@ -77,6 +77,19 @@ Ist eine Sammlung voll, gibt es eine Meldung, Scrappy freut sich (Tanz und
 Spruch) und das Album bekommt ein Foto. Sind alle vier voll, gibt es ein
 eigenes Foto der ganzen Vitrine.
 
+## Was noch fehlt (Phase 6, T6)
+
+- **Umrisse:** Fehlende Stücke stehen als dunkle, durchscheinende Umrisse auf
+  ihrem Regalplatz. So sieht man schon von Weitem, wo noch Lücken sind.
+- **R an der Vitrine** zählt die fehlenden Stücke. Ausgestellte Stücke stehen
+  je Sammlung in einer Zeile, darunter jedes fehlende Stück mit seiner Quelle
+  („taucht beim Durchsuchen im Hof auf“, „kommt mit dem Güterwagen“ …).
+  - Ist die Quelle noch zu, steht dabei, was zuerst fehlt (Schaufelarm,
+    Wrackstellplatz, Gleisanschluss, Tipp der Nachbarn).
+  - Liegt das Stück schon im Hof oder im Korb, heißt es „schon gefunden –
+    bring es zur Vitrine“.
+- Lange Listen scrollen im Ansehen-Fenster, statt aus dem Bild zu laufen.
+
 ## Technik
 
 - `scripts/world/Curiosities.gd` (RefCounted): Sammlungen, Quellen, Chancen,

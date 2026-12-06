@@ -22,6 +22,9 @@ const SETTING_WINDOW_MODE: String = "window_mode"
 const SETTING_MUSIC_VOLUME: String = "music_volume"
 const SETTING_SFX_VOLUME: String = "sfx_volume"
 const SETTING_GRAPHICS_QUALITY: String = "graphics_quality"
+## Overall volume and changed keys (Phase 6, T6; docs/settings-and-saves.md).
+const SETTING_MASTER_VOLUME: String = "master_volume"
+const SETTING_BINDINGS: String = "bindings"
 const SUPPORTED_LOCALES: PackedStringArray = ["de", "en"]
 const WINDOW_MODES: PackedStringArray = ["windowed", "fullscreen"]
 
@@ -36,20 +39,29 @@ var _last_save_success: bool = false
 
 
 func _ready() -> void:
+	KeyBindings.prepare()
 	_settings = _sanitize_settings(SaveService.load_settings())
 	_apply_settings()
 
 
 ## Creates the defined initial state and enters the gameplay scene.
 ## Scene-specific start values (spawn point, object defaults) are owned by the
-## gameplay scene; an empty entry means "use the initial state".
-func start_new_game() -> bool:
+## gameplay scene; an empty entry means "use the initial state". `slot` picks
+## the save slot the game will be saved to (-1 keeps the current one); an
+## older game there is only replaced once the new one is saved.
+func start_new_game(slot: int = -1) -> bool:
+	if slot >= 0:
+		SaveService.set_active_slot(slot)
 	return _enter_gameplay(create_initial_state())
 
 
-## Loads and validates the save game. The gameplay scene is only entered after
-## valid data has been adopted.
-func continue_game() -> bool:
+## Loads and validates the save game of `slot`, or of the slot saved last
+## when -1. The gameplay scene is only entered after valid data has been adopted.
+func continue_game(slot: int = -1) -> bool:
+	if slot < 0:
+		slot = SaveService.get_newest_slot()
+	if slot >= 0:
+		SaveService.set_active_slot(slot)
 	var result: Dictionary = SaveService.load_game()
 	if not result["ok"]:
 		session_error.emit(result["message_key"])
@@ -66,6 +78,9 @@ func request_save(snapshot: Dictionary) -> bool:
 	var candidate: Dictionary = snapshot.duplicate(true)
 	candidate["save_version"] = SaveService.SAVE_VERSION
 	candidate["scene_id"] = GAMEPLAY_SCENE_ID
+	var summary: Dictionary = candidate["summary"] if typeof(candidate.get("summary")) == TYPE_DICTIONARY else {}
+	summary["saved_at"] = Time.get_unix_time_from_system()
+	candidate["summary"] = summary
 	var result: Dictionary = SaveService.save_game(candidate)
 	_last_save_success = result["ok"]
 	_last_save_message_key = result["message_key"]
@@ -80,9 +95,24 @@ func get_current_state() -> Dictionary:
 	return _state.duplicate(true)
 
 
-## Continue availability as determined by SaveService.
+## Continue availability: some slot holds a game that can be loaded.
 func has_valid_save() -> bool:
-	return SaveService.has_valid_save()
+	return SaveService.get_newest_slot() >= 0
+
+
+## The save slots for the main menu (see SaveService.get_slot_info).
+func list_save_slots() -> Array[Dictionary]:
+	return SaveService.list_slots()
+
+
+## Deletes a slot's game for good; the menu asks the player first.
+func delete_save_slot(slot: int) -> void:
+	SaveService.delete_slot(slot)
+
+
+## Slot the running game is saved to.
+func get_active_slot() -> int:
+	return SaveService.active_slot
 
 
 ## True while the gameplay scene is active.
@@ -177,6 +207,8 @@ func _sanitize_settings(raw: Dictionary) -> Dictionary:
 		SETTING_MUSIC_VOLUME: _sanitize_volume(raw.get(SETTING_MUSIC_VOLUME, 0.8)),
 		SETTING_SFX_VOLUME: _sanitize_volume(raw.get(SETTING_SFX_VOLUME, 0.8)),
 		SETTING_GRAPHICS_QUALITY: _sanitize_quality(raw.get(SETTING_GRAPHICS_QUALITY, GraphicsQuality.DEFAULT)),
+		SETTING_MASTER_VOLUME: _sanitize_volume(raw.get(SETTING_MASTER_VOLUME, 1.0), 1.0),
+		SETTING_BINDINGS: KeyBindings.sanitize(raw.get(SETTING_BINDINGS, {})),
 	}
 
 
@@ -185,16 +217,18 @@ func _sanitize_quality(value: Variant) -> String:
 	return quality if GraphicsQuality.LEVELS.has(quality) else GraphicsQuality.DEFAULT
 
 
-func _sanitize_volume(value: Variant) -> float:
+func _sanitize_volume(value: Variant, fallback: float = 0.8) -> float:
 	if typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT:
-		return 0.8
+		return fallback
 	return clampf(float(value), 0.0, 1.0)
 
 
 func _apply_settings() -> void:
 	TranslationServer.set_locale(_settings[SETTING_LOCALE])
+	_apply_bus_volume(&"Master", _settings[SETTING_MASTER_VOLUME])
 	_apply_bus_volume(&"Music", _settings[SETTING_MUSIC_VOLUME])
 	_apply_bus_volume(&"SFX", _settings[SETTING_SFX_VOLUME])
+	KeyBindings.apply(_settings[SETTING_BINDINGS])
 	if DisplayServer.get_name() == "headless":
 		return
 	var mode: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_WINDOWED

@@ -147,6 +147,7 @@ func _ready() -> void:
 	_setup_placed(state.get("placed", {}))
 	_setup_rail(state.get("rail", {}))
 	_setup_curiosities(state.get("curiosities", {}))
+	_setup_restorations(state.get("restorations", {}))
 	_setup_stashes(state.get("stashes", {}))
 	_setup_orders(state.get("orders", {}))
 	# Steps 3-4: player, object states and carried items.
@@ -325,8 +326,12 @@ func create_snapshot() -> Dictionary:
 		"outposts": outposts.get_save_state(),
 		"rail": _rail_save_state(),
 		"curiosities": curiosities.get_save_state(),
+		"restorations": restorations.get_save_state(),
 		"stats": stats.get_save_state(),
 		"main_goal": main_goal.get_save_state(),
+		# Short description for the main menu's save slots (docs/settings-and-saves.md).
+		"summary": {"day": clock.day, "credits": _wallet.get_balance(),
+			"level": placed.get_business_level() if placed != null else 1, "season": weather.get_season()},
 	}
 
 
@@ -537,6 +542,12 @@ func _on_interaction_finished(target_id: String, result: Dictionary) -> void:
 				_open_modal()
 				_sound("clink", -8.0)
 				scrappy_panel.open(scrappy)
+		"restore":
+			if restoration_panel != null and restoration_stand != null:
+				_open_modal()
+				_sound("clink", -6.0)
+				var piece: String = str(data.get("piece", ""))
+				restoration_panel.open(piece, restoration_stand.piece_name(piece), int(data.get("value", 0)))
 
 
 func _show_result(result: Dictionary) -> void:
@@ -618,16 +629,15 @@ func _free_drop_position() -> Vector3:
 func _update_controls_hint() -> void:
 	if build_mode != null and build_mode.is_active():
 		var text: String = tr("build.controls").format({"undo": "Strg+Z" if TranslationServer.get_locale().begins_with("de")
-			else "Ctrl+Z", "rotate": InputHints.key_name(&"build_rotate"), "done": InputHints.key_name(&"build_mode")})
+			else "Ctrl+Z", "rotate": InputHints.key_name(&"build_rotate"), "done": InputHints.key_name(&"build_mode"),
+			"move": KeyBindings.move_label()})
 		controls_hint.text = text
 		controls_hint.visible = false
 		if build_menu != null and build_menu.has_method("set_controls_text"):
 			build_menu.set_controls_text(text)
 		return
 	controls_hint.visible = true
-	var move_keys: String = "%s%s%s%s" % [InputHints.key_name(&"move_up"), InputHints.key_name(&"move_left"),
-		InputHints.key_name(&"move_down"), InputHints.key_name(&"move_right")]
-	controls_hint.text = tr("ui.hud.controls").format({"move": move_keys,
+	controls_hint.text = tr("ui.hud.controls").format({"move": KeyBindings.move_label(),
 		"interact": InputHints.key_name(&"interact"), "drop": InputHints.key_name(&"drop_item"),
 		"build": InputHints.key_name(&"build_mode"),
 		"menu": InputHints.key_name(&"pause_menu")})
@@ -1991,6 +2001,7 @@ func _setup_region() -> void:
 			lines.append_array(get_project_notes())
 			lines.append_array(get_rail_notes())
 			lines.append_array(get_cabinet_notes())
+			lines.append_array(get_restoration_notes())
 			return lines
 
 
@@ -2191,6 +2202,9 @@ func _trip_back() -> Dictionary:
 	var curio: String = _roll_curiosity("trip_" + str(done["place"]))
 	if not curio.is_empty():
 		cargo.append(curio)
+	var worn: String = _roll_restoration("trip_" + str(done["place"]))
+	if not worn.is_empty():
+		cargo.append(worn)
 	var stocked: PackedStringArray = outposts.collect(str(done["place"]))
 	cargo.append_array(stocked)
 	if deliveries != null and not cargo.is_empty():
@@ -2555,6 +2569,9 @@ func _rail_morning() -> void:
 	var curio: String = _roll_curiosity("rail")
 	if not curio.is_empty():
 		cargo.append(curio)
+	var worn: String = _roll_restoration("rail")
+	if not worn.is_empty():
+		cargo.append(worn)
 	if _rail_wagon != null:
 		_rail_wagon.visible = true
 		_rail_wagon.position.x = RAIL_WAGON_AWAY_X
@@ -2667,6 +2684,8 @@ func _setup_curiosities(saved: Variant) -> void:
 	cabinet.curiosities = curiosities
 	cabinet.catalog = item_catalog
 	cabinet.objects = _objects
+	cabinet.source_lock = get_curiosity_source_lock
+	cabinet.present_provider = _curiosities_present
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(1.4, 2.0, 0.9)
@@ -2718,6 +2737,20 @@ func _curiosities_present() -> PackedStringArray:
 			continue
 		present.append(item.get_item_id())
 	return present
+
+
+## What a source of rare finds still needs before it brings any ("" = open now).
+func get_curiosity_source_lock(source: String) -> String:
+	match source:
+		"dig":
+			return "" if scrappy != null and scrappy.build != null and scrappy.build.has_dig() else "cabinet.need.dig"
+		"wreck":
+			return "" if placed != null and not placed.get_nodes_of("wreck_bay").is_empty() else "cabinet.need.wreck"
+		"rail":
+			return "" if rail != null and rail.is_built() else "cabinet.need.rail"
+	if source.begins_with("trip_"):
+		return "" if region != null and region.is_known(source.trim_prefix("trip_")) else "cabinet.need.trip"
+	return ""
 
 
 ## A try at a source; returns the find's id or "".
@@ -2775,6 +2808,204 @@ func get_cabinet_notes() -> PackedStringArray:
 		var item_id: String = str(entry["item_id"])
 		if Curiosities.is_curiosity(item_id) and not curiosities.displayed.has(item_id):
 			lines.append(tr("ui.cabinet.note").format({"item": tr("item.%s.name" % item_id)}))
+			break
+	return lines
+
+
+# --- Restoring rare finds (docs/restoration.md, Phase 6 T6) -------------------------
+
+const STAND_MODEL := "res://assets/models/restoration_stand.glb"
+## East of the workbench, against the back fence; the front faces the yard.
+const STAND_AT := Vector3(15.0, 0.0, -15.0)
+## A yard fixture like the cabinet: movable in build mode.
+const STAND_UID := "yard_restoration_stand"
+
+var restorations := Restorations.new()
+var restoration_stand: RestorationStand
+var restoration_panel: RestorationPanel
+
+
+func _setup_restorations(saved: Variant) -> void:
+	restorations.apply_save_state(saved if typeof(saved) == TYPE_DICTIONARY else {})
+	var stand := RestorationStand.new()
+	stand.name = "RestorationStand"
+	stand.object_id = "restoration_stand"
+	stand.name_key = "yard.restoration_stand"
+	stand.highlight_radius = 1.3
+	stand.collision_layer = 4
+	stand.collision_mask = 0
+	stand.restorations = restorations
+	stand.objects = _objects
+	stand.source_lock = get_curiosity_source_lock
+	stand.gate = _restoration_gate
+	stand.present_provider = _restorations_present
+	stand.price_factor = func() -> float: return market.get_factor("collectibles")
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(3.0, 1.6, 1.5)
+	shape.shape = box
+	shape.position = Vector3(0, 0.8, 0.15)
+	stand.add_child(shape)
+	var model: PackedScene = load(STAND_MODEL) as PackedScene
+	if model != null:
+		stand.add_child(model.instantiate())
+	var solid := StaticBody3D.new()
+	solid.name = "Solid"
+	solid.collision_layer = 1
+	solid.collision_mask = 0
+	var solid_shape := CollisionShape3D.new()
+	var solid_box := BoxShape3D.new()
+	solid_box.size = Vector3(2.9, 1.0, 1.1)
+	solid_shape.shape = solid_box
+	solid_shape.position = Vector3(0, 0.5, 0)
+	solid.add_child(solid_shape)
+	stand.add_child(solid)
+	var point := Marker3D.new()
+	point.name = "InteractionPoint"
+	point.position = Vector3(-0.2, 0.0, 0.8)
+	stand.add_child(point)
+	add_child(stand)
+	stand.global_position = STAND_AT
+	restoration_stand = stand
+	if placed != null:
+		placed.adopt(stand, STAND_UID, "yard.restoration_stand", true, Vector2i(6, 3))
+		_fixtures[STAND_UID] = stand
+		if _saved_yard.has(STAND_UID):
+			placed.apply_yard_state({STAND_UID: _saved_yard[STAND_UID]})
+		_after_layout_change()
+	stand.bind_context(_context)
+	stand.refresh()
+	stand.piece_placed.connect(_on_restoration_placed)
+	stand.step_done.connect(_on_restoration_step)
+	restoration_panel = RestorationPanel.new()
+	var hud: Node = get_node_or_null("HUD")
+	(hud if hud != null else self).add_child(restoration_panel)
+	restoration_panel.chosen.connect(_on_restoration_chosen)
+	restoration_panel.closed.connect(_close_modal)
+
+
+## Worn finds turn up once Scrappy is back on his feet ("" = now).
+func _restoration_gate() -> String:
+	return "" if _story != null and _story.has_flag(StoryDirector.FLAG_RESTORED) else "restore.need.scrappy"
+
+
+## Pieces lying in the yard, basket or storage right now (one at a time).
+func _restorations_present() -> PackedStringArray:
+	var present: PackedStringArray = []
+	for target: Variant in _objects.values():
+		var item: ScrapItem = target as ScrapItem
+		if item == null or not is_instance_valid(item):
+			continue
+		var piece: String = Restorations.piece_of_item(item.get_item_id())
+		if piece.is_empty() or item.get_state() in [ScrapItem.State.SOLD, ScrapItem.State.PROCESSED]:
+			continue
+		present.append(piece)
+	return present
+
+
+## A try at a source for a worn find; returns its item id or "".
+func _roll_restoration(source: String) -> String:
+	if not _restoration_gate().is_empty():
+		return ""
+	var item_id: String = restorations.roll(source, _restorations_present())
+	if item_id.is_empty():
+		return ""
+	if feedback_toast != null:
+		feedback_toast.show_message(tr("ui.restore.found").format({"item": tr("item.%s.name" % item_id)}), true)
+	if story_director != null:
+		story_director.say_event("restore_found")
+	return item_id
+
+
+## A try that drops the worn find right here.
+func _maybe_spawn_restoration(source: String, at: Vector3) -> ScrapItem:
+	if yard_stashes == null:
+		return null
+	var item_id: String = _roll_restoration(source)
+	if item_id.is_empty():
+		return null
+	var item: ScrapItem = yard_stashes.spawn_found(item_id, at)
+	if item != null:
+		_dust(at, 12, 0.3)
+		_sound("bell", -10.0)
+	return item
+
+
+func _on_restoration_placed(_piece: String) -> void:
+	_sound("thud", -6.0)
+	_dust(restoration_stand.global_position + Vector3(0, 0.4, 0.3), 10, 0.25)
+	if story_director != null:
+		story_director.refresh_notes()
+
+
+func _on_restoration_step(_piece: String, finished: bool) -> void:
+	var at: Vector3 = restoration_stand.global_position + Vector3(0, 0.7, 0.3)
+	_dust(at, 8, 0.2)
+	_sound("clink", -6.0)
+	if fx != null:
+		fx.flecks(at, 6)
+	if finished:
+		_sound("bell", -4.0)
+		if fx != null:
+			fx.sparks(at, 18)
+		if scrappy != null and scrappy.is_active() and scrappy.days != null:
+			scrappy.days.dance()
+		if story_director != null:
+			story_director.say_event("restored", true)
+		take_photo("restored", at, 1.6)
+	if story_director != null:
+		story_director.refresh_notes()
+
+
+## Keep the finished piece for the yard (storage) or sell it to a collector.
+func _on_restoration_chosen(choice: String) -> void:
+	if restoration_stand == null or not restorations.is_finished():
+		return
+	var piece: String = restorations.stand_piece
+	var name_text: String = restoration_stand.piece_name(piece)
+	var at: Vector3 = restoration_stand.global_position + Vector3(0, 0.8, 0.3)
+	if choice == Restorations.CHOICE_SOLD:
+		var value: int = restoration_stand.get_value(piece)
+		if _wallet.credit(value, _wallet.next_transaction_id("restore"), "ui.ledger.restore_sale") != Wallet.Result.OK:
+			return
+		restoration_stand.take_off(choice)
+		_sound("kaching")
+		if fx != null:
+			fx.coins(at, 6 + value / 40)
+		feedback_toast.show_message(tr("ui.restore.sold").format({"piece": name_text, "value": value}), true)
+	elif choice == Restorations.CHOICE_KEPT:
+		restoration_stand.take_off(choice)
+		if placed != null:
+			placed.grant(Restorations.decor_of(piece))
+		_sound("bell", -6.0)
+		feedback_toast.show_message(tr("ui.restore.kept").format({"piece": name_text}), true)
+	else:
+		return
+	_dust(at, 10, 0.2)
+	if story_director != null:
+		story_director.refresh_notes()
+
+
+## A note while a worn find waits in the basket or on the stand.
+func get_restoration_notes() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if restoration_stand == null:
+		return lines
+	if restorations.has_piece():
+		var piece: String = restorations.stand_piece
+		if restorations.is_finished():
+			lines.append(tr("ui.restore.note_finished").format({"piece": restoration_stand.piece_name(piece)}))
+		else:
+			lines.append(tr("ui.restore.note_step").format({"piece": restoration_stand.piece_name(piece),
+				"step": tr(str(restorations.get_step()["key"])),
+				"needs": restoration_stand.needs_text(restorations.get_step(), _context, false)}))
+		return lines
+	if _inventory == null:
+		return lines
+	for entry: Dictionary in _inventory.get_entries():
+		var piece: String = Restorations.piece_of_item(str(entry["item_id"]))
+		if not piece.is_empty() and not restorations.is_done(piece):
+			lines.append(tr("ui.restore.note_bring").format({"piece": restoration_stand.piece_name(piece)}))
 			break
 	return lines
 
@@ -3359,11 +3590,31 @@ func get_music_mood() -> String:
 	var today: bool = weather.day == clock.day
 	if week.is_storming(clock.minute) or (today and weather.is_falling(clock.minute)):
 		return "rain_on_tin"
+	# A restored jukebox or radio in the yard plays when the player is near.
+	var nearby: String = _decor_music()
+	if not nearby.is_empty():
+		return nearby
 	if hour >= 6.0 and hour < 10.0:
 		return "morning_coffee"
 	if hour >= 19.0 or hour < 6.0:
 		return "evening_lanterns"
 	return "old_yard_shuffle"
+
+
+
+## Music of a restored piece near the player (docs/restoration.md), else "".
+const DECOR_MUSIC: Dictionary = {"decor_jukebox": "yard_party", "decor_tube_radio": "every_scrap_has_a_story"}
+const DECOR_MUSIC_RANGE := 6.0
+
+
+func _decor_music() -> String:
+	if placed == null or player == null:
+		return ""
+	for placeable_id: String in DECOR_MUSIC:
+		for node: Node3D in placed.get_nodes_of(placeable_id):
+			if node.global_position.distance_to(player.global_position) <= DECOR_MUSIC_RANGE:
+				return str(DECOR_MUSIC[placeable_id])
+	return ""
 
 
 ## Lanterns along the paths as movable yard fixtures. In an older save a spot
@@ -4448,6 +4699,7 @@ func _on_stash_searched(stash_id: String, items: Array) -> void:
 	var stash_body: Node3D = yard_stashes.get_body(stash_id)
 	if stash_body != null:
 		_maybe_spawn_curiosity("stash", stash_body.global_position + Vector3(-0.6, 0.1, 0.6))
+		_maybe_spawn_restoration("stash", stash_body.global_position + Vector3(0.7, 0.1, -0.7))
 	for item: Variant in items:
 		if item is Node3D:
 			_dust((item as Node3D).global_position, 5, 0.12)
@@ -4731,6 +4983,7 @@ func _setup_placed(saved: Dictionary) -> void:
 	# Fixtures adopted later (Walt's cabinet) take their saved spot themselves.
 	var early: Dictionary = _saved_yard.duplicate()
 	early.erase(CABINET_UID)
+	early.erase(STAND_UID)
 	for note: String in placed.apply_yard_state(early):
 		_note(note)
 	_lay_sales_apron()
@@ -5289,6 +5542,7 @@ func _setup_wreck_bay(bay: WreckBay, uid: String) -> void:
 		if _legacy.paper_from("wreck", randf()):
 			_spawn_walt_papers(bay.parts_mat.global_position + Vector3(0.3, 0.1, 0.3))
 		_maybe_spawn_curiosity("wreck", bay.parts_mat.global_position + Vector3(-0.3, 0.1, 0.3))
+		_maybe_spawn_restoration("wreck", bay.parts_mat.global_position + Vector3(0.5, 0.1, -0.4))
 		if story_director != null:
 			story_director.remember("wreck", "long")
 		_sound("clink", -8.0)
@@ -5442,6 +5696,9 @@ func _build_protected() -> Array:
 	# Walt's cabinet (docs/curiosities.md) keeps its front free.
 	if cabinet != null:
 		_protect_circle(cells, cabinet.get_interaction_point(), 0.7, "station", owners, CABINET_UID)
+	# So does the restoration stand (docs/restoration.md).
+	if restoration_stand != null:
+		_protect_circle(cells, restoration_stand.get_interaction_point(), 0.7, "station", owners, STAND_UID)
 	# The rail ramp stays free (docs/region.md, Etappe 3).
 	if rail_ramp != null:
 		_protect_rect(cells, Rect2(RAIL_RAMP_AT.x - 2.6, RAIL_RAMP_AT.z - 1.4, 5.2, 2.8), "station")
@@ -5669,7 +5926,9 @@ func _on_settings_requested() -> void:
 		GameSession.get_setting(GameSession.SETTING_WINDOW_MODE),
 		GameSession.get_setting(GameSession.SETTING_MUSIC_VOLUME),
 		GameSession.get_setting(GameSession.SETTING_SFX_VOLUME),
-		GameSession.get_setting(GameSession.SETTING_GRAPHICS_QUALITY))
+		GameSession.get_setting(GameSession.SETTING_GRAPHICS_QUALITY),
+		GameSession.get_setting(GameSession.SETTING_MASTER_VOLUME),
+		GameSession.get_setting(GameSession.SETTING_BINDINGS))
 
 
 func _on_setting_changed(key: String, value: Variant) -> void:
@@ -5679,10 +5938,14 @@ func _on_setting_changed(key: String, value: Variant) -> void:
 		GameSession.get_setting(GameSession.SETTING_WINDOW_MODE),
 		GameSession.get_setting(GameSession.SETTING_MUSIC_VOLUME),
 		GameSession.get_setting(GameSession.SETTING_SFX_VOLUME),
-		GameSession.get_setting(GameSession.SETTING_GRAPHICS_QUALITY))
+		GameSession.get_setting(GameSession.SETTING_GRAPHICS_QUALITY),
+		GameSession.get_setting(GameSession.SETTING_MASTER_VOLUME),
+		GameSession.get_setting(GameSession.SETTING_BINDINGS))
 	GraphicsQuality.apply(self, GameSession.get_setting(GameSession.SETTING_GRAPHICS_QUALITY))
 	if key == "sfx_volume":
 		_sound("clink")
+	elif key == "bindings" or key == "locale":
+		_update_controls_hint()
 
 
 # --- Build mode -------------------------------------------------------------------

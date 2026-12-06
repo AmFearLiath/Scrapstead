@@ -526,10 +526,14 @@ ASSETS.update(props_life.ASSETS)
 import props_garden  # noqa: E402
 
 ASSETS.update(props_garden.ASSETS)
+import props_restoration  # noqa: E402
+
+ASSETS.update(props_restoration.ASSETS)
 
 
 # Humans get fabric clothes and clean skin in art style 2 (docs/art-style-2.md).
-CHARACTERS = ("player_model", "juri_model", "hanna_model", "ole_model", "mira_model", "rain_jacket")
+CHARACTERS = ("player_model", "juri_model", "hanna_model", "ole_model", "mira_model", "rain_jacket", "benno_model",
+              "pohl_model", "lotte_model")
 
 
 def main():

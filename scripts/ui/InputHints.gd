@@ -9,7 +9,8 @@ static func key_name(action: StringName) -> String:
 	for event: InputEvent in InputMap.action_get_events(action):
 		if event is InputEventKey:
 			var key_event := event as InputEventKey
-			var keycode: Key = key_event.physical_keycode if key_event.physical_keycode != KEY_NONE \
-				else key_event.keycode
-			return OS.get_keycode_string(keycode)
+			if key_event.physical_keycode == KEY_NONE:
+				return OS.get_keycode_string(key_event.keycode)
+			# Physical keys by the letter printed on this keyboard (Z on QWERTZ is Y on QWERTY).
+			return KeyBindings.key_label(key_event.physical_keycode)
 	return "?"

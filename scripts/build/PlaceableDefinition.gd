@@ -25,6 +25,9 @@ const CATEGORIES: PackedStringArray = ["machines", "buildings", "storage", "path
 @export var requires_flag: String = ""
 ## 0 = unlimited.
 @export var max_count: int = 0
+## Never sold: pieces only come from elsewhere (a restored find kept for the
+## yard, docs/restoration.md). Hidden in the build menu until one is earned.
+@export var only_earned: bool = false
 ## Pieces allowed per business level (docs/business-levels.md): index = level,
 ## the last value also holds for higher levels; 0 = not yet. Empty = no rule.
 @export var level_limits: PackedInt32Array = []

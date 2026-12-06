@@ -33,6 +33,12 @@ func _run() -> void:
 	await _shot("01_main_menu")
 	await _frames(240)
 	await _shot("02_main_menu_later")
+	if _only == "comfort":
+		await _comfort_shots()
+	if _only == "restore":
+		await _restore_shots()
+		quit()
+		return
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
@@ -2047,6 +2053,130 @@ func _extra_shots(scene: Node, player: Node3D) -> void:
 	TranslationServer.set_locale("en")
 	await _frames(30)
 	await _shot("15_dismantle_prompt_en")
+
+
+## Phase 6, T6: settings with keys, today's prices, the cabinet's outlines and
+## the save slots (docs/settings-and-saves.md).
+## Phase 6, T6: the restoration stand (docs/restoration.md).
+func _restore_shots() -> void:
+	var session: Node = root.get_node("GameSession")
+	root.get_node("SaveService").delete_slot(0)
+	TranslationServer.set_locale("de")
+	session.start_new_game(0)
+	await _frames(90)
+	var scene: Node = current_scene
+	scene.get_node("HUD/LetterPanel").close()
+	scene.clock.speed = 0.0
+	scene.clock.set_time(10.5, 12)
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	var stand: RestorationStand = scene.restoration_stand
+	var player: Node3D = scene.get_node("Player")
+	scene.get_node("GameplayCamera")._target_zoom = 7.5
+	player.place(stand.get_interaction_point() + Vector3(0.6, 0.1, 1.2), atan2(-0.6, -1.2))
+	await _frames(150)
+	await _shot("81a_stand_empty")
+	scene.restorations.stand_piece = "moped"
+	scene.restorations.stand_step = 1
+	stand.refresh()
+	await _frames(30)
+	await _shot("81b_moped_worn")
+	var inspection: Dictionary = stand.get_inspection(scene._context)
+	scene.inspect_panel.open(inspection["title"], inspection["body"])
+	await _frames(30)
+	await _shot("81c_stand_list")
+	scene.inspect_panel.close()
+	scene.restorations.stand_piece = "jukebox"
+	scene.restorations.stand_step = 3
+	stand.refresh()
+	await _frames(30)
+	await _shot("81d_jukebox_done")
+	scene._on_interaction_finished(stand.object_id, stand.interact(scene._context))
+	await _frames(30)
+	await _shot("81e_keep_or_sell")
+	scene.restoration_panel.close()
+	scene.restorations.stand_piece = "tube_radio"
+	scene.restorations.stand_step = 3
+	stand.refresh()
+	await _frames(30)
+	await _shot("81f_radio_done")
+	scene.restorations.stand_piece = ""
+	stand.refresh()
+	for decor: String in ["decor_jukebox", "decor_moped", "decor_tube_radio"]:
+		scene.placed.grant(decor)
+	scene.enter_build_mode()
+	await _frames(20)
+	var menu: Node = scene.get_node("HUD/BuildMenu")
+	menu.open_catalog()
+	menu.set_category("decor")
+	await _frames(30)
+	await _shot("81g_build_menu_earned")
+
+
+func _comfort_shots() -> void:
+	var session: Node = root.get_node("GameSession")
+	var save_service: Node = root.get_node("SaveService")
+	for slot: int in save_service.SLOT_COUNT:
+		save_service.delete_slot(slot)
+	TranslationServer.set_locale("de")
+	var ui: Node = current_scene.get_node("MenuUI")
+	ui._open_settings()
+	await _frames(20)
+	await _shot("80a_menu_settings")
+	var keys: KeyBindingsPanel = ui.get_keys_panel()
+	keys.open({})
+	keys.listen("interact")
+	await _frames(20)
+	await _shot("80b_key_list")
+	keys.close()
+	ui._close_settings()
+	session.start_new_game(0)
+	await _frames(90)
+	var scene: Node = current_scene
+	scene.get_node("HUD/LetterPanel").close()
+	var clock: YardClock = scene.clock
+	clock.speed = 0.0
+	clock.set_time(10.0, 12)
+	for day: int in 6:
+		scene.market.next_day()
+	scene.get_node("HUD/EconomyHud").get_node("%BusinessButton").pressed.emit()
+	await _frames(30)
+	await _shot("80c_business_prices")
+	scene.get_node("HUD/BusinessPanel").close()
+	for item_id: String in ["curio_pocket_watch", "curio_slide_rule", "curio_tin_robot", "curio_signal_lantern"]:
+		scene.curiosities.display(item_id)
+	var cabinet: CuriosityCabinet = scene.cabinet
+	cabinet.refresh()
+	var player: Node3D = scene.get_node("Player")
+	scene.get_node("GameplayCamera")._target_zoom = 7.0
+	player.place(cabinet.global_position + Vector3(0.4, 0.1, 1.6), atan2(-0.4, -1.6))
+	await _frames(150)
+	await _shot("80d_cabinet_outlines")
+	var inspection: Dictionary = cabinet.get_inspection(scene._context)
+	scene.inspect_panel.open(inspection["title"], inspection["body"])
+	await _frames(30)
+	await _shot("80e_cabinet_missing")
+	scene.inspect_panel.close()
+	scene._open_pause_menu()
+	scene.get_node("HUD/PauseMenu").get_node("%SettingsButton").pressed.emit()
+	await _frames(20)
+	await _shot("80f_settings_in_game")
+	scene.get_node("HUD/SettingsPanel").close()
+	scene._close_pause_menu()
+	scene.save_game()
+	session.return_to_main_menu()
+	await _frames(150)
+	ui = current_scene.get_node("MenuUI")
+	ui.open_slots(session.list_save_slots(), "load")
+	await _frames(30)
+	await _shot("80g_save_slots")
+	ui.get_slots_panel().request_delete(0)
+	await _frames(10)
+	await _shot("80h_slot_confirm")
+	ui.get_slots_panel().cancel()
+	ui.get_slots_panel().close()
+	ui.get_node("Root/MenuPanel/NewGameButton").pressed.emit()
+	await _frames(10)
+	await _shot("80i_new_game_place")
 
 
 func _frames(count: int) -> void:

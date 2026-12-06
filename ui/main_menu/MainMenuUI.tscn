@@ -88,6 +88,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "ui.menu.continue"
 
+[node name="SlotsButton" type="Button" parent="Root/MenuPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ui.menu.slots"
+
 [node name="SettingsButton" type="Button" parent="Root/MenuPanel"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -103,9 +108,9 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 0
 offset_left = 110.0
-offset_top = 380.0
+offset_top = 310.0
 offset_right = 560.0
-offset_bottom = 730.0
+offset_bottom = 750.0
 
 [node name="Content" type="VBoxContainer" parent="Root/SettingsPanel"]
 layout_mode = 2

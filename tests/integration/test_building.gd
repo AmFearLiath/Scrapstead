@@ -270,7 +270,13 @@ func test_juri_finds_the_moved_counter() -> void:
 	var placed: PlacedObjects = scene.get_placed()
 	var counter_def: PlaceableDefinition = placed.get_entries().filter(func(entry: Dictionary) -> bool:
 		return entry["uid"] == "yard_sell_station")[0]["def"]
-	check(placed.move("yard_sell_station", Vector2i(30, -30), 2)["ok"], "counter moved into the middle of the yard")
+	# The first free spot in the middle of the yard (the restoration stand took (30, -30)).
+	var moved: bool = false
+	for anchor: Vector2i in [Vector2i(30, -30), Vector2i(26, -22), Vector2i(32, -22), Vector2i(22, -26), Vector2i(28, -18)]:
+		if placed.move("yard_sell_station", anchor, 2)["ok"]:
+			moved = true
+			break
+	check(moved, "counter moved into the middle of the yard")
 	scene.enter_build_mode()
 	scene.exit_build_mode()
 	scene.get_wallet().credit(100, "test", "test")

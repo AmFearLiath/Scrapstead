@@ -17,7 +17,10 @@ extends Node
 const SAVE_VERSION: int = 7
 ## Oldest version that can be migrated explicitly (see _migrate()).
 const OLDEST_MIGRATABLE_VERSION: int = 2
+## File of the first slot (the only one before Phase 6, so older games stay).
 const SAVE_FILE_NAME: String = "slot_0.json"
+## Save slots (Phase 6, T6; docs/settings-and-saves.md): slot_0 .. slot_2.
+const SLOT_COUNT: int = 3
 const SETTINGS_FILE_NAME: String = "settings.json"
 const DEFAULT_SAVE_DIRECTORY: String = "user://saves"
 const DEFAULT_SETTINGS_DIRECTORY: String = "user://"
@@ -46,6 +49,8 @@ const _MESSAGE_KEYS: Dictionary = {
 var save_directory: String = DEFAULT_SAVE_DIRECTORY
 ## Directory of the settings file. Only changed by automated tests.
 var settings_directory: String = DEFAULT_SETTINGS_DIRECTORY
+## Slot that load_game, save_game and delete_save use; GameSession picks it.
+var active_slot: int = 0
 
 
 ## Returns true only if a save file exists, parses and validates for this version.
@@ -53,9 +58,67 @@ func has_valid_save() -> bool:
 	return load_game()["ok"]
 
 
-## Reads, parses and validates the save game.
+## Reads, parses and validates the save game of the active slot.
 func load_game() -> Dictionary:
-	var path: String = get_save_path()
+	return _load_path(get_save_path())
+
+
+## Makes `slot` the one loading and saving use (clamped to the slots there are).
+func set_active_slot(slot: int) -> void:
+	active_slot = clampi(slot, 0, SLOT_COUNT - 1)
+
+
+func get_slot_path(slot: int) -> String:
+	return save_directory.path_join("slot_%d.json" % clampi(slot, 0, SLOT_COUNT - 1))
+
+
+## What the menu shows about a slot: {"slot", "state": "empty" | "ok" |
+## "broken", "message_key", "summary"}. The summary is the scene's short
+## description (day, money, level, season) plus "saved_at" (Unix time).
+func get_slot_info(slot: int) -> Dictionary:
+	var path: String = get_slot_path(slot)
+	var result: Dictionary = _load_path(path)
+	var info: Dictionary = {"slot": clampi(slot, 0, SLOT_COUNT - 1), "state": "ok",
+		"message_key": result["message_key"], "summary": {}}
+	if result["ok"]:
+		var summary: Variant = result["data"].get("summary", {})
+		info["summary"] = (summary as Dictionary).duplicate() if typeof(summary) == TYPE_DICTIONARY else {}
+		if not _is_number(info["summary"].get("saved_at")):
+			info["summary"]["saved_at"] = float(FileAccess.get_modified_time(path))
+	elif result["error"] == ErrorCode.NOT_FOUND:
+		info["state"] = "empty"
+	else:
+		info["state"] = "broken"
+	return info
+
+
+func list_slots() -> Array[Dictionary]:
+	var slots: Array[Dictionary] = []
+	for slot: int in SLOT_COUNT:
+		slots.append(get_slot_info(slot))
+	return slots
+
+
+## The slot with the most recently saved valid game, -1 when none can be loaded.
+func get_newest_slot() -> int:
+	var newest: int = -1
+	var newest_time: float = -1.0
+	for info: Dictionary in list_slots():
+		var saved_at: float = float(info["summary"].get("saved_at", 0.0))
+		if info["state"] == "ok" and saved_at > newest_time:
+			newest = int(info["slot"])
+			newest_time = saved_at
+	return newest
+
+
+## Removes the save of a slot for good (the menu asks the player first).
+func delete_slot(slot: int) -> void:
+	var path: String = get_slot_path(slot)
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+
+
+func _load_path(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return _result(ErrorCode.NOT_FOUND)
 	var text: String = FileAccess.get_file_as_string(path)
@@ -112,6 +175,8 @@ func validate_save_data(data: Dictionary) -> bool:
 	if player.has("facing") and not _is_number(player["facing"]):
 		return false
 	if typeof(data.get("world_objects")) != TYPE_DICTIONARY:
+		return false
+	if data.has("summary") and typeof(data["summary"]) != TYPE_DICTIONARY:
 		return false
 	for object_id: Variant in data["world_objects"]:
 		if typeof(object_id) != TYPE_STRING or typeof(data["world_objects"][object_id]) != TYPE_DICTIONARY:
@@ -287,10 +352,10 @@ func _is_valid_employee(value: Variant) -> bool:
 
 ## Absolute path of the active save slot.
 func get_save_path() -> String:
-	return save_directory.path_join(SAVE_FILE_NAME)
+	return get_slot_path(active_slot)
 
 
-## Removes the save slot. Used by automated tests only.
+## Removes the save of the active slot. Used by automated tests only.
 func delete_save() -> void:
 	if FileAccess.file_exists(get_save_path()):
 		DirAccess.remove_absolute(get_save_path())

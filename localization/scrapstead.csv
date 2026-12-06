@@ -517,7 +517,7 @@ placeable.paths_fence_tin.name,Tin fence,Wellblechzaun
 placeable.paths_fence_tin.description,4 m of corrugated sheets in three colours. Hides what nobody needs to see.,"4 m Wellblech in drei Farben. Versteckt, was keiner sehen muss."
 placeable.paths_fence_gate.name,Garden gate,Gartentor
 placeable.paths_fence_gate.description,2 m wide and always open. You can walk right through.,2 m breit und immer offen. Man kann einfach hindurchgehen.
-build.controls,WASD Camera · Wheel Zoom · {rotate} Rotate (Shift: back) · Left click Do · Right click Cancel · {undo} Undo · {done} Done,WASD Kamera · Mausrad Zoom · {rotate} Drehen (Shift: zurück) · Linksklick Ausführen · Rechtsklick Abbrechen · {undo} Rückgängig · {done} Fertig
+build.controls,{move} Camera · Wheel Zoom · {rotate} Rotate (Shift: back) · Left click Do · Right click Cancel · {undo} Undo · {done} Done,{move} Kamera · Mausrad Zoom · {rotate} Drehen (Shift: zurück) · Linksklick Ausführen · Rechtsklick Abbrechen · {undo} Rückgängig · {done} Fertig
 build.tool.build,Catalog,Katalog
 build.tool.move,Move,Verschieben
 build.tool.remove,Remove,Entfernen
@@ -2365,7 +2365,7 @@ scrappy.finale.1,"We did it. Walt, we really did it.","Wir haben's geschafft. Wa
 scrappy.finale.2,Best. Day. Ever. And there's cake!,Bester. Tag. Überhaupt. Und es gibt Kuchen!
 album.caption.finale,The party for the whole valley. Everyone came. I danced. Nobody stopped me.,Das Fest fürs ganze Tal. Alle sind gekommen. Ich hab getanzt. Keiner hat mich aufgehalten.
 album.caption.own,Your own snapshot.,Dein eigener Schnappschuss.
-photo.hint,WASD move · Q/E turn · R/F tilt · wheel zoom · 1–6 filter · V vignette · T time · L lens · H bar · Space shoot · Esc done,WASD bewegen · Q/E drehen · R/F kippen · Mausrad zoomen · 1–6 Filter · V Vignette · T Zeit · L Objektiv · H Leiste · Leertaste auslösen · Esc fertig
+photo.hint,{move} move · Q/E turn · R/F tilt · wheel zoom · 1–6 filter · V vignette · T time · L lens · H bar · Space shoot · Esc done,{move} bewegen · Q/E drehen · R/F kippen · Mausrad zoomen · 1–6 Filter · V Vignette · T Zeit · L Objektiv · H Leiste · Leertaste auslösen · Esc fertig
 photo.shoot,Shoot,Auslösen
 photo.folder,Photo folder,Fotoordner
 photo.done,Done,Fertig
@@ -2478,3 +2478,138 @@ cat.arrived,A ginger cat has made itself at home on the yard.,Ein roter Kater ha
 stats.cat_pets,Rusty petted,Rost gestreichelt
 weather.note,{season} · {weather},{season} · {weather}
 weather.note_from,{weather} from about {hour} o'clock,{weather} ab etwa {hour} Uhr
+ui.business.prices,Today's prices,Tagespreise
+ui.business.prices_hint,"Percent of the usual price, curve of the last 7 days.","Prozent vom üblichen Preis, Kurve der letzten 7 Tage."
+ui.business.prices_flea,Flea market today: some finds fetch up to +{percent} %.,Flohmarkt heute: manche Fundstücke bringen bis zu +{percent} %.
+ui.business.prices_bonus,Extra today: {groups},Heute mit Aufschlag: {groups}
+ui.business.prices_footer,Prices change every morning. Benno sometimes knows tomorrow's.,"Die Preise ändern sich jeden Morgen. Benno weiß manchmal schon, was morgen kommt."
+ui.cabinet.missing_count,{count} finds still missing – the dark outlines on the shelves.,Es fehlen noch {count} Fundstücke – die dunklen Umrisse in den Regalen.
+ui.cabinet.missing_line,{item} – {where},{item} – {where}
+ui.cabinet.lying_here,(already found – bring it to the cabinet),(schon gefunden – bring es zur Vitrine)
+ui.cabinet.locked,(first: {need}),(zuerst: {need})
+cabinet.where.stash,turns up when searching the yard,taucht beim Durchsuchen im Hof auf
+cabinet.where.dig,Scrappy digs it up,Scrappy buddelt es aus
+cabinet.where.wreck,hidden in a car wreck,steckt in einem Autowrack
+cabinet.where.trader,the Friday trader brings it,bringt der Händler am Freitag mit
+cabinet.where.rail,comes in the freight wagon,kommt mit dem Güterwagen
+cabinet.where.trip_town,on a trip into town,auf einer Fahrt in die Stadt
+cabinet.where.trip_farm,on a trip to Brinkmann's farm,auf einer Fahrt zum Brinkmann-Hof
+cabinet.where.trip_industry,on a trip to the factory hall,auf einer Fahrt zur Industriehalle
+cabinet.where.trip_railway,on a trip to the freight yard,auf einer Fahrt zum Güterbahnhof
+cabinet.need.dig,Scrappy's shovel arm,Schaufelarm für Scrappy
+cabinet.need.wreck,a wreck bay in the yard,ein Wrackstellplatz im Hof
+cabinet.need.rail,the rail siding,der Gleisanschluss
+cabinet.need.trip,a neighbour's tip about the place,ein Tipp der Nachbarn zu dem Ort
+ui.settings.master_volume,Overall volume,Gesamtlautstärke
+ui.settings.keys,Keys,Tasten
+ui.settings.keys_open,Change keys …,Tasten ändern …
+ui.keys.title,Keys,Tastenbelegung
+ui.keys.hint,"Click an action, then press the new key. Esc stops waiting.",Klick auf eine Aktion und drück dann die neue Taste. Esc bricht ab.
+ui.keys.press,Press the new key for “{action}” …,Neue Taste für „{action}“ drücken …
+ui.keys.done,“{action}” is now on {key}.,„{action}“ liegt jetzt auf {key}.
+ui.keys.swapped,Swapped: “{action}” is now on {key}.,Getauscht: „{action}“ liegt jetzt auf {key}.
+ui.keys.reserved,The game needs {key} elsewhere – please pick another key.,{key} braucht das Spiel schon anderswo – bitte eine andere Taste.
+ui.keys.reset,Standard keys,Standardtasten
+ui.keys.reset_done,All keys are back to standard.,Alle Tasten sind wieder wie zu Beginn.
+ui.keys.action.move_up,Walk up,Nach oben gehen
+ui.keys.action.move_left,Walk left,Nach links gehen
+ui.keys.action.move_down,Walk down,Nach unten gehen
+ui.keys.action.move_right,Walk right,Nach rechts gehen
+ui.keys.action.interact,Use / pick up,Benutzen / aufheben
+ui.keys.action.inspect_target,Inspect (turn while building),Untersuchen (beim Bauen: drehen)
+ui.keys.action.drop_item,Drop the last piece,Zuletzt Aufgehobenes ablegen
+ui.keys.action.build_mode,Build mode,Baumodus
+ui.menu.slots,Save games,Spielstände
+ui.slots.title,Save games,Spielstände
+ui.slots.title_new,New game – pick a place,Neues Spiel – wähle einen Platz
+ui.slots.hint,"Load a game, start anew in a place or delete one. Continue picks the game saved last.","Lade ein Spiel, beginne auf einem Platz neu oder lösche einen Spielstand. „Fortsetzen“ nimmt den zuletzt gespeicherten."
+ui.slots.hint_new,A free place starts at once; a used one asks first.,"Ein freier Platz startet sofort, ein belegter fragt vorher nach."
+ui.slots.name,Game {number},Spielstand {number}
+ui.slots.empty,Free,Frei
+ui.slots.broken,Damaged – cannot be loaded,Beschädigt – lässt sich nicht laden
+ui.slots.day,Day {day},Tag {day}
+ui.slots.level,Level {level},Stufe {level}
+ui.slots.saved,"saved {month}/{day}, {time}","gespeichert {day}.{month}., {time} Uhr"
+ui.slots.load,Load,Laden
+ui.slots.new,Start here,Hier beginnen
+ui.slots.delete,Delete,Löschen
+ui.slots.confirm_new,{name} holds a game ({detail}). Start a new one here? The old game is replaced once the new one is saved.,"{name} ist belegt ({detail}). Hier neu beginnen? Das alte Spiel wird ersetzt, sobald das neue gespeichert wird."
+ui.slots.confirm_delete,Delete {name} ({detail}) for good? This cannot be undone.,{name} ({detail}) endgültig löschen? Das lässt sich nicht rückgängig machen.
+ui.slots.yes_new,"Yes, start anew","Ja, neu beginnen"
+ui.slots.yes_delete,"Yes, delete","Ja, löschen"
+ui.slots.no,Cancel,Abbrechen
+ui.slots.deleted,{name} deleted.,{name} gelöscht.
+item.restore_tube_radio.name,Dusty tube radio,Verstaubtes Röhrenradio
+item.restore_tube_radio.description,An old cathedral radio with a cracked case and dead tubes. It could be restored at the stand next to the workbench.,Ein altes Röhrenradio mit Rissen im Gehäuse und toten Röhren. Am Restaurierbock neben der Werkbank ließe es sich herrichten.
+item.restore_moped.name,Rusty moped,Rostiges Moped
+item.restore_moped.description,"A step-through moped, faded and rusty, with a flat front tyre. Heavy – carry it with an empty basket. It could be restored at the stand next to the workbench.","Ein ausgeblichenes, rostiges Moped mit plattem Vorderreifen. Schwer – nur mit leerem Korb zu tragen. Am Restaurierbock neben der Werkbank ließe es sich herrichten."
+item.restore_jukebox.name,Battered jukebox,Ramponierte Jukebox
+item.restore_jukebox.description,A jukebox with blind glass and a jammed record changer. Heavy – carry it with an empty basket. It could be restored at the stand next to the workbench.,Eine Jukebox mit blindem Glas und klemmendem Plattenwechsler. Schwer – nur mit leerem Korb zu tragen. Am Restaurierbock neben der Werkbank ließe sie sich herrichten.
+item.category.restorable,Worth restoring,Zum Restaurieren
+placeable.decor_tube_radio.name,Tube radio,Röhrenradio
+placeable.decor_tube_radio.description,"Restored by hand, on a little side table. Near it, it plays its own song.","Von Hand restauriert, auf einem Beistelltisch. In seiner Nähe spielt es sein eigenes Lied."
+placeable.decor_moped.name,Moped,Moped
+placeable.decor_moped.description,Restored by hand: fresh teal paint and shining chrome.,Von Hand restauriert: frischer Lack in Petrol und glänzender Chrom.
+placeable.decor_jukebox.name,Jukebox,Jukebox
+placeable.decor_jukebox.description,"Restored by hand, with glowing bulbs. Near it, the yard gets a party tune.","Von Hand restauriert, mit leuchtenden Lämpchen. In ihrer Nähe spielt der Hof Partymusik."
+yard.restoration_stand,Restoration stand,Restaurierbock
+ui.action.restore_put,Put on the stand,Auf den Bock stellen
+ui.action.restore_step,Restore,Restaurieren
+ui.action.restore_finish,Done – keep or sell,Fertig – behalten oder verkaufen
+ui.restore.detail_finished,The {piece} is finished. A collector pays {value} Cr today.,{piece}: fertig. Ein Sammler zahlt heute {value} Cr.
+ui.restore.detail_step,Step {number} of {total}: {step} – {needs},Schritt {number} von {total}: {step} – {needs}
+ui.restore.detail_put,{piece}: put it on the stand and restore it.,{piece}: auf den Bock stellen und herrichten.
+ui.restore.detail_empty,"Bring a worn find: a radio, a moped or a jukebox.","Bring ein altes Fundstück: ein Radio, ein Moped oder eine Jukebox."
+ui.restore.rules,"Worn finds turn up now and then: in the yard, in wrecks, on trips and in the freight wagon. Each takes three steps with materials from the basket. Then keep it for the yard or sell it to a collector at today's collectibles price.","Alte Fundstücke tauchen ab und zu auf: im Hof, in Wracks, auf Fahrten und im Güterwagen. Jedes braucht drei Schritte mit Material aus dem Korb. Danach behältst du es für den Hof oder verkaufst es zum Sammlerpreis des Tages."
+ui.restore.gate,(Nothing turns up before {need}.),(Vorher taucht nichts auf: {need}.)
+restore.need.scrappy,Scrappy is back on his feet,Scrappy ist wieder auf den Beinen
+ui.restore.state_kept,"{piece} – restored, yours to set up in the yard","{piece} – restauriert, gehört in deinen Hof"
+ui.restore.state_sold,{piece} – restored and sold to a collector,{piece} – restauriert und an einen Sammler verkauft
+ui.restore.state_finished,"{piece} – finished, keep or sell","{piece} – fertig, behalten oder verkaufen"
+ui.restore.state_on_stand,"{piece} – on the stand, step {number} of {total}","{piece} – auf dem Bock, Schritt {number} von {total}"
+ui.restore.state_found,"{piece} – found, bring it to the stand","{piece} – gefunden, bring es zum Bock"
+ui.restore.value,(collector today: {value} Cr),(Sammler heute: {value} Cr)
+ui.restore.or,or,oder
+ui.restore.need,{count}× {kind},{count}× {kind}
+ui.restore.need_nothing,just time and care,nur Zeit und Sorgfalt
+restore.kind.wood,wood,Holz
+restore.kind.steel,steel scrap,Stahlschrott
+restore.kind.copper,copper,Kupfer
+restore.kind.aluminium,aluminium,Aluminium
+restore.kind.electronics,electronics,Elektronik
+ui.restore.missing,Still missing in the basket: {needs},Im Korb fehlt noch: {needs}
+ui.restore.no_money,This step costs {credits} Cr.,Dieser Schritt kostet {credits} Cr.
+ui.restore.bring,Bring a worn find in the basket first.,Bring zuerst ein altes Fundstück im Korb mit.
+ui.ledger.restore_parts,Paint and bulbs,Lack und Lämpchen
+ui.ledger.restore_sale,Restored piece sold,Restauriertes Stück verkauft
+ui.restore.finished,The {piece} shines like new!,{piece}: glänzt wie neu!
+ui.restore.step_done,Done: {step}. Next: {next}.,Erledigt: {step}. Als Nächstes: {next}.
+ui.restore.put_on,{piece} is on the stand.,{piece} steht auf dem Bock.
+restore.step.tube_radio.0,Glue the case and fit new wood,"Gehäuse leimen, neues Holz einsetzen"
+restore.step.tube_radio.1,New tubes and wiring,Neue Röhren und Kabel
+restore.step.tube_radio.2,Polish and tune in,Polieren und Sender einstellen
+restore.step.moped.0,Straighten the frame,Rahmen richten
+restore.step.moped.1,Engine parts and cables,Motorteile und Kabel
+restore.step.moped.2,Fresh paint,Frischer Lack
+restore.step.jukebox.0,Mend the case,Gehäuse ausbessern
+restore.step.jukebox.1,Record changer and amplifier,Plattenwechsler und Verstärker
+restore.step.jukebox.2,New bulbs and chrome,Neue Lämpchen und Chrom
+ui.restore.found,A worn find: {item}! Take it to the restoration stand.,Ein altes Fundstück: {item}! Bring es zum Restaurierbock.
+ui.restore.sold,{piece} sold to a collector for {value} Cr.,{piece} für {value} Cr an einen Sammler verkauft.
+ui.restore.kept,{piece} is in storage – set it up in build mode.,{piece} liegt im Lager – stell es im Baumodus auf.
+ui.restore.note_finished,The {piece} on the stand is finished: keep or sell it.,{piece} auf dem Bock ist fertig: behalten oder verkaufen.
+ui.restore.note_step,Restore the {piece}: {step} ({needs}).,{piece} restaurieren: {step} ({needs}).
+ui.restore.note_bring,Take the {piece} to the restoration stand.,{piece} zum Restaurierbock bringen.
+ui.restore.panel_title,{piece} – finished!,{piece} – fertig!
+ui.restore.panel_text,"It shines like new. Keep it for the yard, or sell it to a collector for {value} Cr (today's collectibles price)?",Es glänzt wie neu. Behältst du es für den Hof oder verkaufst du es für {value} Cr an einen Sammler (Sammlerpreis von heute)?
+ui.restore.keep,Keep for the yard,Für den Hof behalten
+ui.restore.sell,Sell for {value} Cr,Für {value} Cr verkaufen
+ui.restore.later,Not yet,Noch nicht
+build.status.earned_placed,Already standing in the yard.,Steht schon im Hof.
+build.card.status.earned,In storage,Im Lager
+build.card.status.earned_placed,In the yard,Im Hof
+scrappy.restore_found.1,"Look at that! Rusty, but it has a story.","Guck mal! Rostig, aber mit Geschichte."
+scrappy.restore_found.2,Walt would have fixed that up in no time.,Das hätte Walt im Nu wieder hergerichtet.
+scrappy.restored.1,It works! It really works!,Es geht! Es geht wirklich!
+scrappy.restored.2,"Good as new. Better, even. It has dents with character.",Wie neu. Sogar besser. Mit Beulen voller Charakter.
+album.caption.restored,"Our first restored piece. It shines like new – well, almost.","Unser erstes restauriertes Stück. Glänzt wie neu – na ja, fast."

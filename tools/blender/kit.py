@@ -23,6 +23,9 @@ PALETTE = {
     "brass": "c9a248", "copper": "b8693a", "wreck_teal": "2f9d96", "wreck_orange": "c8602c",
     "wreck_mustard": "f0b52e", "wreck_red": "c63f2a", "window": "34434a", "dead_wood": "8f7f6c", "sandstone": "9a7657", "paper": "efe2c4", "glass": "a9cfd2", "green": "5c8a4e", "skin": "e3a77e", "copper_bright": "e58a4c", "rubber": "3a3330",
     "alu": "c9d0d4", "concrete": "a8a29a",
+    # Restored pieces (docs/restoration.md): fresh paint, polished wood, chrome.
+    "gloss_teal": "3fb2a2", "gloss_cream": "f4ead2", "gloss_red": "cf4630", "gloss_mustard": "f2b938",
+    "gloss_wood": "a86d3c", "gloss_wood_dark": "6a4127", "chrome": "dde3e6",
 }
 
 _rng = random.Random(1974)

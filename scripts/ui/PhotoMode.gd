@@ -115,6 +115,7 @@ func enter() -> bool:
 	_filter_layer.visible = true
 	_apply_filter()
 	_refresh_bar()
+	_hint.text = tr("photo.hint").format({"move": KeyBindings.move_label()})
 	entered.emit()
 	return true
 
@@ -187,15 +188,8 @@ func set_frozen(value: bool) -> void:
 func _process(delta: float) -> void:
 	if not active:
 		return
-	var input := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
-		input.x -= 1.0
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
-		input.x += 1.0
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
-		input.y += 1.0
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
-		input.y -= 1.0
+	# The walking keys (and arrows) as set in the key list.
+	var input := Vector2(Input.get_axis(&"move_left", &"move_right"), Input.get_axis(&"move_down", &"move_up"))
 	if input == Vector2.ZERO:
 		return
 	var fast: float = 2.5 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.0
@@ -436,10 +430,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				_hint.visible = _bar.visible
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 			set_filter(int(key.physical_keycode - KEY_1))
-		KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT:
+		KEY_SHIFT:
 			pass
 		_:
 			handled = false
+			for action: StringName in [&"move_up", &"move_down", &"move_left", &"move_right"]:
+				handled = handled or key.is_action(action)
 	if handled:
 		get_viewport().set_input_as_handled()
 
@@ -483,7 +479,7 @@ func _build_ui() -> void:
 	bottom.add_theme_constant_override("separation", 6)
 	_ui.add_child(bottom)
 	_hint = Label.new()
-	_hint.text = tr("photo.hint")
+	_hint.text = tr("photo.hint").format({"move": KeyBindings.move_label()})
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.add_theme_font_size_override("font_size", 15)
 	_hint.add_theme_color_override("font_color", Color(0.96, 0.92, 0.82))

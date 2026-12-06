@@ -130,10 +130,13 @@ in den Notizen. Tag 1 eines neuen Spiels bleibt ruhig.
 und `week`: Ereignis, Angebote, Gewitterbeginn und ob Haufen oder Wind schon
 kamen. Kaputte Werte werden beim Laden begrenzt oder verworfen.
 
-### Nicht umgesetzt
+### Preiskarte im Betriebsfenster (Phase 6, T6)
 
-Die Preise erscheinen noch nicht im Betriebs-Fenster, sondern nur auf der
-Tafel.
+Das Betriebsfenster hat eine Karte „Preise heute“. Für jede der fünf Gruppen
+zeigt sie den Kurs in Prozent, einen Pfeil gegenüber gestern und eine kleine
+Kurve der letzten 7 Tage. `MarketPrices` merkt sich dafür die Kurse der
+letzten Tage (`history`, mit gespeichert). Den Sammlerkurs braucht man auch
+für den Verkauf restaurierter Stücke ([Restaurieren](restoration.md)).
 
 ### Dateien und Tests
 

@@ -17,6 +17,8 @@ const SWING := 0.09
 const PULL := 0.25
 ## A move at least this big is worth a hint.
 const HINT_STEP := 0.08
+## Days kept for the price curve in the business sheet (today included).
+const HISTORY_DAYS := 7
 
 static var current: MarketPrices
 
@@ -29,6 +31,8 @@ var bonus: Dictionary = {}
 var category_bonus: Dictionary = {}
 ## Group -> factor of the day before (for the arrows).
 var yesterday: Dictionary = {}
+## Group -> factors of the last days, oldest first, today last (business sheet).
+var history: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -39,6 +43,7 @@ func _init(seed_value: int = -1) -> void:
 		_rng.randomize()
 	for group: String in GROUPS:
 		today[group] = 1.0
+		history[group] = [1.0]
 	tomorrow = _walk(today)
 
 
@@ -81,6 +86,20 @@ func next_day() -> void:
 	tomorrow = _walk(today)
 	bonus = {}
 	category_bonus = {}
+	for group: String in GROUPS:
+		var days: Array = history.get(group, [])
+		days.append(float(today[group]))
+		while days.size() > HISTORY_DAYS:
+			days.pop_front()
+		history[group] = days
+
+
+## The factors of the last days for the price curve, oldest first, today last.
+func get_history(group: String) -> Array:
+	var days: Array = (history.get(group, []) as Array).duplicate()
+	if days.is_empty():
+		days.append(float(today.get(group, 1.0)))
+	return days
 
 
 func _walk(from: Dictionary) -> Dictionary:
@@ -108,7 +127,7 @@ func get_hint() -> Dictionary:
 
 func get_save_state() -> Dictionary:
 	return {"today": today.duplicate(), "tomorrow": tomorrow.duplicate(), "yesterday": yesterday.duplicate(),
-		"bonus": bonus.duplicate(), "category_bonus": category_bonus.duplicate()}
+		"bonus": bonus.duplicate(), "category_bonus": category_bonus.duplicate(), "history": history.duplicate(true)}
 
 
 func apply_save_state(state: Dictionary) -> void:
@@ -121,6 +140,19 @@ func apply_save_state(state: Dictionary) -> void:
 		for group: Variant in saved:
 			if str(group) in GROUPS:
 				bonus[str(group)] = clampf(float(saved[group]), 1.0, 2.0)
+	history = {}
+	var saved_history: Variant = state.get("history", {})
+	for group: String in GROUPS:
+		var days: Array = []
+		if typeof(saved_history) == TYPE_DICTIONARY and typeof(saved_history.get(group)) == TYPE_ARRAY:
+			for value: Variant in saved_history[group]:
+				if typeof(value) in [TYPE_FLOAT, TYPE_INT]:
+					days.append(clampf(float(value), MIN_FACTOR, MAX_FACTOR))
+		if days.is_empty():
+			days.append(float(today[group]))
+		while days.size() > HISTORY_DAYS:
+			days.pop_front()
+		history[group] = days
 	category_bonus = {}
 	var saved_categories: Variant = state.get("category_bonus", {})
 	if typeof(saved_categories) == TYPE_DICTIONARY:

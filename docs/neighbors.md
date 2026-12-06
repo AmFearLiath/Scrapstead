@@ -150,3 +150,14 @@ Gespeichert unter `neighbors`: `news` (Ereignis → Tag), `told_news`, `gift_day
 - Tests: `tests/integration/test_neighbor_familiarity.gd`
 - Szene: `OldYardTestController.gd`, Abschnitt „Familiarity at work“
   (`_neighbor_extra`, `_lotte_gift`, `get_story_notes`)
+
+## Neuer Figurenstil (Phase 6, T6)
+
+Benno, Frau Pohl und Lotte sind neu gezeichnet, im Stil der Spielfigur und der
+Angestellten (`tools/blender/props_people.py`). Sie haben jetzt runde Glieder,
+Gesichter mit Augen und Brauen und genähte Kleidung. Gleich geblieben sind die
+Gelenkgruppen (Beine, Rumpf mit Kopf, Arme, Korb mit Füllung) und die Größen.
+Deshalb bewegt `PlayerAnimator` sie ohne Änderung, und alte Spielstände merken
+nichts davon.
+
+- Modelle: `tools/blender/props_neighbors.py` → `assets/models/{benno,pohl,lotte}_model.glb`

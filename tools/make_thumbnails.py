@@ -55,6 +55,9 @@ MODELS = {
     "paths_fence_picket": "fence_picket",
     "paths_fence_tin": "fence_tin",
     "paths_fence_gate": "fence_gate",
+    "decor_tube_radio": "decor_tube_radio",
+    "decor_moped": "decor_moped",
+    "decor_jukebox": "decor_jukebox",
 }
 
 
