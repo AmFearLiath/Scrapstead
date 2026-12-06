@@ -51,6 +51,8 @@ Strafe: Nach 3 Tagen schreibt der Landkreis die Woche neu aus.
   Tisch mit Kuchen. Krull, Pohl und Lotte kommen vorbei, Scrappy tanzt.
 - Scrappy macht das letzte Foto fürs Album („finale“).
 - Danach läuft das Spiel normal weiter. Die Festdeko bleibt stehen.
+- Ab dem nächsten Morgen schickt der Landkreis jede Woche eine Aufgabe
+  ([Wochenaufgaben](weekly-challenges.md)).
 
 ## Meisterwertung
 

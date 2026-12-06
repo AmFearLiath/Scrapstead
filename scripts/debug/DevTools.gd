@@ -83,6 +83,9 @@ func _build_actions() -> void:
 	_section("Hauptziel")
 	_row([["Ausschreibung starten", start_tender], ["Ausschreibung erfüllen", complete_tender]])
 	_row([["Meisterwertung Gold", master_gold]])
+	_section("Kiesgrube und Wochenaufgaben")
+	_row([["Zur Kiesgrube", go_to_quarry], ["Heimfahren", leave_quarry]])
+	_row([["Wochenaufgabe starten", start_weekly], ["Wochenaufgabe erfüllen", complete_weekly]])
 	_section("Zeit")
 	_row([["+1 Stunde", skip_hours.bind(1.0)], ["Nächster Morgen", next_morning], ["+7 Tage", skip_days.bind(7)]])
 	_row([["Tempo 1x", set_speed.bind(1.0)], ["5x", set_speed.bind(5.0)], ["20x", set_speed.bind(20.0)]])
@@ -262,6 +265,47 @@ func reveal_places() -> String:
 	for id: String in Region.PLACES:
 		scene.region.reveal(id)
 	return "%d Orte" % scene.region.known.size()
+
+
+## Into the gravel pit right away (quarry known; the pickup must be bought).
+func go_to_quarry() -> String:
+	if not scene.owns_pickup():
+		return "erst den Pritschenwagen kaufen"
+	scene.region.reveal("quarry")
+	if scene.quarry.inside:
+		return "schon in der Grube"
+	if scene.clock.minute / 60.0 >= Quarry.LAST_DEPARTURE_HOUR:
+		scene.clock.set_time(9.0)
+	var result: Dictionary = scene.drive_to_quarry()
+	return "in der Kiesgrube" if result.get("success", false) else tr(str(result.get("message_key", "")))
+
+
+func leave_quarry() -> String:
+	if not scene.quarry.inside:
+		return "nicht in der Grube"
+	scene.drive_home_from_quarry()
+	return "zurück auf dem Hof"
+
+
+## A weekly task now (the main goal counts as reached for it).
+func start_weekly() -> String:
+	if not scene.main_goal.done:
+		complete_tender()
+		if scene.letter_panel.visible:
+			scene.letter_panel.close()
+	if scene.weekly.is_running() and not scene.weekly.done:
+		return scene.get_weekly_task_text()
+	scene.weekly.task = ""
+	scene._weekly_morning()
+	return scene.get_weekly_task_text()
+
+
+func complete_weekly() -> String:
+	if not scene.weekly.is_running() or scene.weekly.done:
+		start_weekly()
+	scene.weekly.baseline -= scene.weekly.target
+	scene._check_weekly()
+	return "erledigt (%d)" % scene.weekly.done_count
 
 
 func finish_projects() -> String:

@@ -2509,8 +2509,8 @@ ui.keys.press,Press the new key for “{action}” …,Neue Taste für „{actio
 ui.keys.done,“{action}” is now on {key}.,„{action}“ liegt jetzt auf {key}.
 ui.keys.swapped,Swapped: “{action}” is now on {key}.,Getauscht: „{action}“ liegt jetzt auf {key}.
 ui.keys.reserved,The game needs {key} elsewhere – please pick another key.,{key} braucht das Spiel schon anderswo – bitte eine andere Taste.
-ui.keys.reset,Standard keys,Standardtasten
-ui.keys.reset_done,All keys are back to standard.,Alle Tasten sind wieder wie zu Beginn.
+ui.keys.reset,Default keys,Standardtasten
+ui.keys.reset_done,All keys are back to default.,Alle Tasten sind wieder wie zu Beginn.
 ui.keys.action.move_up,Walk up,Nach oben gehen
 ui.keys.action.move_left,Walk left,Nach links gehen
 ui.keys.action.move_down,Walk down,Nach unten gehen
@@ -2521,9 +2521,9 @@ ui.keys.action.drop_item,Drop the last piece,Zuletzt Aufgehobenes ablegen
 ui.keys.action.build_mode,Build mode,Baumodus
 ui.menu.slots,Save games,Spielstände
 ui.slots.title,Save games,Spielstände
-ui.slots.title_new,New game – pick a place,Neues Spiel – wähle einen Platz
-ui.slots.hint,"Load a game, start anew in a place or delete one. Continue picks the game saved last.","Lade ein Spiel, beginne auf einem Platz neu oder lösche einen Spielstand. „Fortsetzen“ nimmt den zuletzt gespeicherten."
-ui.slots.hint_new,A free place starts at once; a used one asks first.,"Ein freier Platz startet sofort, ein belegter fragt vorher nach."
+ui.slots.title_new,New game – pick a slot,Neues Spiel – wähle einen Platz
+ui.slots.hint,"Load a game, start a new one in a slot or delete one. Continue loads the game saved last.","Lade ein Spiel, beginne auf einem Platz neu oder lösche einen Spielstand. „Fortsetzen“ nimmt den zuletzt gespeicherten."
+ui.slots.hint_new,A free slot starts at once; a used one asks first.,"Ein freier Platz startet sofort, ein belegter fragt vorher nach."
 ui.slots.name,Game {number},Spielstand {number}
 ui.slots.empty,Free,Frei
 ui.slots.broken,Damaged – cannot be loaded,Beschädigt – lässt sich nicht laden
@@ -2613,3 +2613,87 @@ scrappy.restore_found.2,Walt would have fixed that up in no time.,Das hätte Wal
 scrappy.restored.1,It works! It really works!,Es geht! Es geht wirklich!
 scrappy.restored.2,"Good as new. Better, even. It has dents with character.",Wie neu. Sogar besser. Mit Beulen voller Charakter.
 album.caption.restored,"Our first restored piece. It shines like new – well, almost.","Unser erstes restauriertes Stück. Glänzt wie neu – na ja, fast."
+ui.action.quarry_drive,Drive to the gravel pit (hold),Zur Kiesgrube fahren (halten)
+ui.action.quarry_home,Drive home (hold),Heimfahren (halten)
+ui.action.quarry_take,Take apart (hold),Abbauen (halten)
+ui.quarry.pickup,Pickup truck,Pritschenwagen
+ui.quarry.drive_detail,{minutes} minutes each way. Everything you find comes along.,"{minutes} Minuten pro Strecke. Alles, was du findest, kommt mit."
+ui.quarry.drive_description,Drive out to the old gravel pit yourself. There you can search the heaps and take the old machines apart. Whatever lies in the pit when you drive home goes onto the delivery pallet. The drive takes 40 minutes each way; leave before 18:00.,"Selbst zur alten Kiesgrube fahren. Dort kannst du die Haufen durchsuchen und die alten Maschinen abbauen. Was beim Heimfahren in der Grube liegt, kommt auf die Lieferpalette. Die Fahrt dauert 40 Minuten pro Strecke; losfahren bis 18:00 Uhr."
+ui.quarry.pickup_description,"Everything lying in the pit gets loaded when you drive home, and ends up on the delivery pallet in the yard. The pit closes at half past eight in the evening.","Beim Heimfahren wird alles aufgeladen, was in der Grube liegt, und landet auf der Lieferpalette im Hof. Um halb neun abends schließt die Grube."
+ui.quarry.home_detail,Everything lying in the pit gets loaded,"Was in der Grube liegt, wird aufgeladen"
+ui.quarry.unknown,Walt's map doesn't show the gravel pit yet.,Auf Walts Karte ist die Kiesgrube noch nicht eingezeichnet.
+ui.quarry.pickup_busy,The pickup is out on a trip.,Der Pritschenwagen ist gerade unterwegs.
+ui.quarry.too_late,Too late for the gravel pit today. Leave before {hour}:00.,Für die Kiesgrube ist es heute zu spät. Losfahren bis {hour}:00 Uhr.
+ui.quarry.pickup_away,The pickup is at the gravel pit.,Der Pritschenwagen steht in der Kiesgrube.
+ui.quarry.arrived,The gravel pit,Die Kiesgrube
+ui.quarry.home,Back at the yard,Zurück auf dem Hof
+ui.quarry.first_visit,"The old gravel pit. Search the heaps, take the old machines apart – the pickup takes it all home.","Die alte Kiesgrube. Haufen durchsuchen, alte Maschinen abbauen – der Pritschenwagen nimmt alles mit nach Hause."
+ui.quarry.arrived_toast,Back at the gravel pit.,Wieder in der Kiesgrube.
+ui.quarry.back,Home from the gravel pit: {count} pieces on the delivery pallet.,Zurück aus der Kiesgrube: {count} Teile auf der Lieferpalette.
+ui.quarry.back_empty,Home from the gravel pit.,Zurück aus der Kiesgrube.
+ui.quarry.closing,"It's getting dark, the pit closes. Home you go: {count} pieces on the delivery pallet.","Es wird dunkel, die Grube schließt. Ab nach Hause: {count} Teile auf der Lieferpalette."
+ui.quarry.no_building,Nothing gets built in the gravel pit.,In der Kiesgrube wird nicht gebaut.
+ui.quarry.heap_full,Scrap sticks out of the gravel,Im Kies steckt Schrott
+ui.quarry.heap_empty,Searched – new scrap in {days} day(s),Durchsucht – neuer Schrott in {days} Tag(en)
+ui.quarry.heap_searched,Already searched. In {days} day(s) there will be something again.,Schon durchsucht. In {days} Tag(en) liegt wieder etwas da.
+ui.quarry.heap_found,{count} pieces pulled out of the gravel.,{count} Teile aus dem Kies gezogen.
+ui.quarry.part_detail,Next: {part} ({left} parts left),Als Nächstes: {part} (noch {left} Teile)
+ui.quarry.part_taken,{part} off: {count} pieces.,{part} abgebaut: {count} Stücke.
+ui.quarry.stripped,{part} off. There's nothing more to take here.,{part} abgebaut. Hier ist nichts mehr zu holen.
+ui.quarry.machine_done,{name}: taken apart completely.,{name}: ganz abgebaut.
+ui.quarry.parts_left,{count} parts can still come off.,Noch {count} Teile lassen sich abbauen.
+ui.quarry.stripped_note,Only the bare remains are left.,Nur noch das nackte Gerippe ist übrig.
+ui.quarry.kalle_stock,Has {count} parts set aside for you,Hat {count} Teile für dich beiseitegelegt
+ui.quarry.kalle_none,Nothing set aside right now,Gerade nichts beiseitegelegt
+ui.quarry.note_inside,"Gravel pit: {heaps} heaps with scrap, {parts} machine parts left. Drive home with the pickup.","Kiesgrube: {heaps} Haufen mit Schrott, noch {parts} Maschinenteile. Heim geht es mit dem Pritschenwagen."
+ui.quarry.note_first,Drive to the gravel pit yourself (E at the pickup).,Selbst zur Kiesgrube fahren (E am Pritschenwagen).
+quarry.sign,BRANDT GRAVEL,KIESWERK BRANDT
+quarry.kalle.name,Kalle,Kalle
+quarry.kalle.description,"Kalle drove the dumper here for thirty years. Since the works closed he keeps an eye on the pit – and once the gravel works outpost is yours, he sets good parts aside for you.","Kalle ist hier dreißig Jahre den Muldenkipper gefahren. Seit das Werk zu ist, passt er auf die Grube auf – und sobald das Kieswerk dein Standort ist, legt er dir gute Teile beiseite."
+quarry.kalle.nothing,"Kalle: ""Nothing new yet. Come back tomorrow, the gravel moves at night.""","Kalle: „Noch nichts Neues. Komm morgen wieder, der Kies arbeitet nachts.“"
+quarry.kalle.stock,"Kalle: ""I've put {count} good parts aside for you. They'll go on the pickup.""",Kalle: „Hab dir {count} gute Teile beiseitegelegt. Die kommen auf die Pritsche.“
+quarry.heap.name,Gravel heap,Kieshaufen
+quarry.heap.description,"Old scrap sticks out of the gravel: beams, pipes, bolts. Hold E to dig it out. After two days the wind and the rain bring new scrap to the surface.","Im Kies steckt alter Schrott: Träger, Rohre, Schrauben. E halten, um ihn herauszuziehen. Nach zwei Tagen haben Wind und Regen neuen Schrott freigelegt."
+quarry.excavator.name,Old excavator,Alter Bagger
+quarry.excavator.description,"The gravel works' crawler excavator, left where it last dug. Bucket, stick, boom, cab and superstructure come off one after another.","Der Raupenbagger des Kieswerks, stehen gelassen, wo er zuletzt gegraben hat. Schaufel, Stiel, Ausleger, Kabine und Oberwagen lassen sich nacheinander abbauen."
+quarry.sieve.name,Screening plant,Siebanlage
+quarry.sieve.description,"Here the gravel was sorted by size. Hopper, screen deck, conveyor and motor come off one after another.","Hier wurde der Kies nach Größe sortiert. Trichter, Siebdeck, Förderband und Motor lassen sich nacheinander abbauen."
+quarry.dumper.name,Old dumper,Alter Muldenkipper
+quarry.dumper.description,"Kalle's dumper for thirty years. Bed, cab, engine and wheels come off one after another.","Dreißig Jahre lang Kalles Muldenkipper. Mulde, Kabine, Motor und Räder lassen sich nacheinander abbauen."
+quarry.part.bucket,Bucket,Schaufel
+quarry.part.arm,Stick,Stiel
+quarry.part.boom,Boom,Ausleger
+quarry.part.cab,Cab,Kabine
+quarry.part.body,Superstructure,Oberwagen
+quarry.part.hopper,Hopper,Trichter
+quarry.part.screen,Screen deck,Siebdeck
+quarry.part.conveyor,Conveyor,Förderband
+quarry.part.motor,Motor,Motor
+quarry.part.bed,Dump bed,Mulde
+quarry.part.engine,Engine,Motorblock
+quarry.part.wheels,Wheels,Räder
+stats.quarry_visits,Gravel pit visits,Besuche in der Kiesgrube
+stats.quarry_parts,Machine parts salvaged,Maschinenteile geborgen
+stats.weekly_done,Weekly tasks done,Wochenaufgaben erledigt
+award.quarry_cleared.name,Pit Cleared,Grube geräumt
+award.quarry_cleared.condition,Take all three old machines in the gravel pit apart.,Alle drei alten Maschinen in der Kiesgrube abbauen.
+award.weekly_4.name,Reliable Yard,Verlässlicher Betrieb
+award.weekly_4.condition,Complete 4 weekly tasks.,4 Wochenaufgaben erledigen.
+album.caption.quarry,The gravel pit is cleared. Not one bolt left behind.,Die Kiesgrube ist geräumt. Keine Schraube ist liegen geblieben.
+ui.weekly.started,New weekly task from the district: {task}.,Neue Wochenaufgabe vom Landkreis: {task}.
+ui.weekly.missed,Last week's task ran out. No harm done – a new one is on its way.,Die Wochenaufgabe ist abgelaufen. Kein Problem – eine neue ist unterwegs.
+ui.weekly.done,Weekly task done! The district pays {credits} Cr.,Wochenaufgabe geschafft! Der Landkreis zahlt {credits} Cr.
+ui.weekly.note,"Weekly task, {days} days left: {task} ({current}/{target}, pays {credits} Cr)","Wochenaufgabe, noch {days} Tage: {task} ({current}/{target}, bringt {credits} Cr)"
+ui.weekly.note_done,✓ Weekly task done. The next one comes in {days} day(s).,✓ Wochenaufgabe geschafft. Die nächste kommt in {days} Tag(en).
+ui.ledger.weekly,Weekly task,Wochenaufgabe
+weekly.task.bales,press {target} bales,{target} Ballen pressen
+weekly.task.earned,earn {target} Cr,{target} Cr verdienen
+weekly.task.orders,complete {target} orders,{target} Aufträge erledigen
+weekly.task.intake,buy {target} loads at the scale,{target}-mal an der Waage ankaufen
+weekly.task.dismantled,take {target} parts apart,{target} Teile zerlegen
+weekly.task.searches,search {target} times,{target}-mal etwas durchsuchen
+weekly.task.trips,make {target} salvage trips,{target} Bergungsfahrten machen
+weekly.task.rail_bales,load {target} bales onto the freight wagon,{target} Ballen auf den Güterwagen laden
+weekly.task.quarry,drive to the gravel pit {target} times,{target}-mal zur Kiesgrube fahren
+scrappy.weekly_done.1,"Another week, another stamp from the district!","Wieder eine Woche, wieder ein Stempel vom Landkreis!"
+scrappy.weekly_done.2,They'll run out of tasks before we run out of steam.,Denen gehen eher die Aufgaben aus als uns die Puste.

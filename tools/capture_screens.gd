@@ -39,6 +39,10 @@ func _run() -> void:
 		await _restore_shots()
 		quit()
 		return
+	if _only == "quarry":
+		await _quarry_shots()
+		quit()
+		return
 	root.get_node("GameSession").start_new_game()
 	await _frames(90)
 	var scene: Node = current_scene
@@ -2110,6 +2114,72 @@ func _restore_shots() -> void:
 	menu.set_category("decor")
 	await _frames(30)
 	await _shot("81g_build_menu_earned")
+
+
+func _quarry_shots() -> void:
+	var session: Node = root.get_node("GameSession")
+	root.get_node("SaveService").delete_slot(0)
+	TranslationServer.set_locale("de")
+	session.start_new_game(0)
+	await _frames(90)
+	var scene: Node = current_scene
+	scene.get_node("HUD/LetterPanel").close()
+	scene.clock.speed = 0.0
+	scene.clock.set_time(9.5, 20)
+	scene._story.set_flag(StoryDirector.FLAG_RESTORED)
+	var wallet: Wallet = scene.get_wallet()
+	wallet.credit(5000, "capture-quarry", "test")
+	scene.get_upgrades().purchase("yard_entrance", wallet)
+	for level: int in range(1, 5):
+		scene._story.set_flag("business_level_%d" % level)
+	scene.get_upgrades().purchase("pickup_truck", wallet)
+	scene._sync_region_props()
+	scene.region.reveal("quarry")
+	scene.outposts.levels["pit"] = 1
+	scene.outposts.stock["pit"] = ["bulk_metal_beam", "mat_shredded_steel", "sealed_crate"]
+	var player: Node3D = scene.get_node("Player")
+	var camera: Node = scene.get_node("GameplayCamera")
+	if scene.pickup != null:
+		player.place(Vector3(11.4, 0.1, 4.4), PI * 0.75)
+		await _frames(90)
+		await _shot("82a_yard_pickup_drive")
+	scene.drive_to_quarry()
+	await _frames(20)
+	await _shot("82b_fade")
+	await _frames(120)
+	await _shot("82c_arrived")
+	camera._target_zoom = 19.0
+	player.global_position = scene.quarry_site.at(Vector3(0.0, 0.1, 0.0))
+	await _frames(120)
+	await _shot("82d_pit_overview")
+	camera._target_zoom = 11.0
+	player.global_position = scene.quarry_site.at(Vector3(6.0, 0.1, 0.5))
+	await _frames(90)
+	await _shot("82e_excavator")
+	var excavator: QuarrySpot = scene.quarry_site.machines["excavator"]
+	scene._on_interaction_finished(excavator.object_id, excavator.interact(scene._context))
+	scene._on_interaction_finished(excavator.object_id, excavator.interact(scene._context))
+	await _frames(60)
+	await _shot("82f_excavator_parts")
+	player.global_position = scene.quarry_site.at(Vector3(8.0, 0.1, -8.0))
+	await _frames(90)
+	await _shot("82g_kalle_hut")
+	var inspection: Dictionary = scene.quarry_site.kalle.get_inspection(scene._context)
+	scene.inspect_panel.open(inspection["title"], inspection["body"])
+	await _frames(20)
+	await _shot("82h_kalle_text")
+	scene.inspect_panel.close()
+	player.global_position = scene.quarry_site.at(Vector3(-7.0, 0.1, 0.0))
+	await _frames(90)
+	await _shot("82i_sieve_dumper")
+	scene.drive_home_from_quarry()
+	await _frames(150)
+	await _shot("82j_home_pallet")
+	scene.main_goal.done = true
+	scene._weekly_morning()
+	scene._on_hud_tasks_requested()
+	await _frames(30)
+	await _shot("82k_weekly_note")
 
 
 func _comfort_shots() -> void:

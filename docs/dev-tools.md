@@ -17,6 +17,7 @@ Beschriftungen sind absichtlich nicht übersetzt.
 | Personal und Nachbarn | Alle einstellen, Nachbarn befreundet | |
 | Walt, Tal und Vitrine | Walts Maschine fertig, Alle Papiere, Alle Orte bekannt, Projekte fertig, Vitrine voll | |
 | Hauptziel | Ausschreibung starten / erfüllen, Meisterwertung Gold | Gold braucht auch gebaute Maschinen und Gebäude; das meldet der Knopf |
+| Kiesgrube und Wochenaufgaben | Zur Kiesgrube, Heimfahren, Wochenaufgabe starten / erfüllen | Die Kiesgrube braucht den Pritschenwagen; „Wochenaufgabe starten“ erfüllt vorher das Hauptziel |
 | Zeit | +1 Stunde, Nächster Morgen, +7 Tage | die Uhr läuft wirklich durch, Abend- und Morgenereignisse passieren |
 | | Tempo 1x / 5x / 20x | |
 | Wetter | Regen, Nebel, Schnee, Klar | ab sofort: Regen und Schnee vier Stunden lang, Nebel zwei Stunden; Preisboni des Wetters gelten gleich (bis zum nächsten Morgen) ([weather](weather.md)) |

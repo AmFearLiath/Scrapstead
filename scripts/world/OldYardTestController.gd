@@ -141,6 +141,10 @@ func _ready() -> void:
 	projects.apply_save_state(saved_projects if typeof(saved_projects) == TYPE_DICTIONARY else {})
 	var saved_outposts: Variant = state.get("outposts", {})
 	outposts.apply_save_state(saved_outposts if typeof(saved_outposts) == TYPE_DICTIONARY else {})
+	var saved_quarry: Variant = state.get("quarry", {})
+	quarry.apply_save_state(saved_quarry if typeof(saved_quarry) == TYPE_DICTIONARY else {})
+	var saved_weekly: Variant = state.get("weekly", {})
+	weekly.apply_save_state(saved_weekly if typeof(saved_weekly) == TYPE_DICTIONARY else {})
 	MarketPrices.current = market
 	# Delivered items exist only at runtime; recreate them before their states.
 	_setup_deliveries(state.get("deliveries", {}))
@@ -324,6 +328,8 @@ func create_snapshot() -> Dictionary:
 		"region": region.get_save_state(),
 		"region_projects": projects.get_save_state(),
 		"outposts": outposts.get_save_state(),
+		"quarry": quarry.get_save_state(),
+		"weekly": weekly.get_save_state(),
 		"rail": _rail_save_state(),
 		"curiosities": curiosities.get_save_state(),
 		"restorations": restorations.get_save_state(),
@@ -1387,6 +1393,7 @@ func _start_day_events() -> void:
 	_project_suppliers()
 	_rail_morning()
 	_main_goal_morning()
+	_weekly_morning()
 	_outposts_morning()
 	week.price_offers(item_catalog)
 	_apply_week_event()
@@ -1990,6 +1997,7 @@ func _setup_region() -> void:
 			_check_quarry_tip())
 	_sync_region_props()
 	_resume_trip()
+	_setup_quarry()
 	_setup_projects()
 	_check_rail_offer()
 	_check_quarry_tip()
@@ -1998,6 +2006,7 @@ func _setup_region() -> void:
 		story_director.extra_notes_provider = func() -> PackedStringArray:
 			var lines: PackedStringArray = before.call() if before.is_valid() else PackedStringArray()
 			lines.append_array(get_region_notes())
+			lines.append_array(get_quarry_notes())
 			lines.append_array(get_project_notes())
 			lines.append_array(get_rail_notes())
 			lines.append_array(get_cabinet_notes())
@@ -2053,6 +2062,7 @@ func _sync_region_props() -> void:
 	region_board.add_child(point)
 	add_child(region_board)
 	region_board.global_position = REGION_BOARD_AT
+	_sync_quarry_drive()
 
 
 func _park_pickup() -> void:
@@ -2106,6 +2116,8 @@ func open_region_map() -> void:
 func send_trip(place: String, driver: String) -> Dictionary:
 	if not owns_pickup():
 		return Interactable.make_result(false, "ui.region.no_pickup")
+	if quarry.inside:
+		return Interactable.make_result(false, "ui.quarry.pickup_away")
 	var reason: String = region.check_trip(place, clock.day)
 	if not reason.is_empty():
 		return Interactable.make_result(false, reason, {"day": region.get_ready_day(place)})
@@ -2304,6 +2316,234 @@ func _outposts_evening() -> void:
 		return
 	_wallet.credit(total, _wallet.next_transaction_id("outpost"), "ui.ledger.outpost")
 	feedback_toast.show_message(tr("ui.outpost.evening").format({"credits": total}))
+
+
+# --- The walkable gravel pit (docs/quarry.md, Phase 6 T7) -------------------------
+
+## Where the player stands in the yard after the drive home (the pickup's door).
+const QUARRY_HOME_AT := Vector3(11.4, 0.0, 4.4)
+var quarry := Quarry.new()
+var quarry_site: QuarrySite
+## E at the pickup in the yard: drive to the gravel pit yourself.
+var _quarry_drive: QuarrySpot
+var _travel_fade: ColorRect
+var _travel_label: Label
+var _travel_tween: Tween
+
+
+func _setup_quarry() -> void:
+	if quarry.inside:
+		# Saved in the pit: the player starts in the yard; what lay in the pit comes home.
+		_bring_quarry_items_home()
+		quarry.inside = false
+	_sync_quarry_drive()
+
+
+## The spot on the yard pickup, once the pickup is there.
+func _sync_quarry_drive() -> void:
+	if _quarry_drive != null or pickup == null:
+		return
+	_quarry_drive = QuarrySpot.new()
+	_quarry_drive.name = "QuarryDrive"
+	_quarry_drive.object_id = "quarry_drive"
+	_quarry_drive.name_key = "ui.quarry.pickup"
+	_quarry_drive.collision_layer = 4
+	_quarry_drive.collision_mask = 0
+	_quarry_drive.player = player
+	_quarry_drive.reach_half = Vector3(1.2, 0.0, 2.5)
+	_quarry_drive.highlight_radius = 1.2
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.2, 1.6, 4.8)
+	shape.shape = box
+	shape.position = Vector3(0, 0.8, 0)
+	_quarry_drive.add_child(shape)
+	_quarry_drive.available = func() -> bool:
+		return region.is_known("quarry") and pickup != null and pickup.visible and not region.has_trip()
+	_quarry_drive.action = func() -> String: return "ui.action.quarry_drive"
+	_quarry_drive.hold = func() -> float: return 0.6
+	_quarry_drive.detail = func(_context: InteractionContext) -> String:
+		return tr("ui.quarry.drive_detail").format({"minutes": int(Quarry.DRIVE_MINUTES)})
+	_quarry_drive.requirements = func(_context: InteractionContext) -> Dictionary:
+		var reason: String = Quarry.check_trip(region.is_known("quarry"), owns_pickup(), region.has_trip(),
+			clock.minute / 60.0)
+		return {"ok": reason.is_empty(), "message_key": reason,
+			"message_args": {"hour": int(Quarry.LAST_DEPARTURE_HOUR)}}
+	_quarry_drive.act = func(_context: InteractionContext) -> Dictionary:
+		return drive_to_quarry()
+	_quarry_drive.inspect = func() -> String: return tr("ui.quarry.drive_description")
+	add_child(_quarry_drive)
+	_quarry_drive.global_position = PICKUP_AT
+
+
+func _ensure_quarry_site() -> void:
+	if quarry_site != null:
+		return
+	quarry_site = QuarrySite.new()
+	quarry_site.name = "QuarrySite"
+	quarry_site.quarry = quarry
+	quarry_site.player = player
+	quarry_site.day_provider = func() -> int: return clock.day
+	quarry_site.kalle_present = func() -> bool: return outposts.is_owned("pit")
+	quarry_site.kalle_stock = func() -> int: return outposts.get_stock("pit").size()
+	quarry_site.heap_searched.connect(func(_heap: String, items: PackedStringArray, at: Vector3) -> void:
+		_drop_in_quarry(items, at)
+		_dust(at, 10, 0.3)
+		_sound("rummage", -6.0)
+		_check_weekly())
+	quarry_site.part_taken.connect(func(machine: String, _part: String, items: PackedStringArray, at: Vector3) -> void:
+		_drop_in_quarry(items, at)
+		_dust(at + Vector3(0, 0.6, 0), 16, 0.4)
+		if fx != null:
+			fx.sparks(at + Vector3(0, 1.0, 0))
+		_sound("thud", -4.0)
+		if quarry.is_stripped(machine):
+			feedback_toast.show_message(tr("ui.quarry.machine_done").format({"name": tr("quarry.%s.name" % machine)}))
+			if quarry.parts_left_total() == 0:
+				take_photo("quarry", at + Vector3(0, 0.8, 0), 1.5)
+		_check_weekly())
+	quarry_site.kalle_asked.connect(_talk_to_kalle)
+	quarry_site.home_requested.connect(func() -> void: drive_home_from_quarry())
+	add_child(quarry_site)
+	for spot: QuarrySpot in quarry_site.heaps.values() + quarry_site.machines.values():
+		_objects[spot.object_id] = spot
+
+
+## Drives out with the pickup (fade), the clock moves on by the drive.
+func drive_to_quarry() -> Dictionary:
+	var reason: String = Quarry.check_trip(region.is_known("quarry"), owns_pickup(), region.has_trip(),
+		clock.minute / 60.0)
+	if not reason.is_empty():
+		return Interactable.make_result(false, reason, {"hour": int(Quarry.LAST_DEPARTURE_HOUR)})
+	_ensure_quarry_site()
+	clock.skip(Quarry.DRIVE_MINUTES)
+	quarry.inside = true
+	quarry.visits += 1
+	quarry_site.refresh()
+	if pickup != null:
+		pickup.visible = false
+		(pickup as StaticBody3D).collision_layer = 0
+	_move_player_to(quarry_site.at(QuarrySite.ARRIVE_AT), PI)
+	_travel_fade_in(tr("ui.quarry.arrived"))
+	_sound("van_horn", -10.0)
+	feedback_toast.show_message(tr("ui.quarry.arrived_toast" if quarry.visits > 1 else "ui.quarry.first_visit"), true)
+	_goal_note("places", 1, "quarry")
+	if story_director != null:
+		story_director.refresh_notes()
+	return Interactable.make_result(true, "")
+
+
+## Back to the yard: everything lying in the pit goes onto the pallet.
+func drive_home_from_quarry(closing: bool = false) -> Dictionary:
+	if not quarry.inside:
+		return Interactable.make_result(false, "")
+	var loaded: PackedStringArray = _bring_quarry_items_home()
+	quarry.inside = false
+	clock.skip(Quarry.DRIVE_MINUTES)
+	_park_pickup()
+	_move_player_to(QUARRY_HOME_AT, 0.0)
+	_travel_fade_in(tr("ui.quarry.home"))
+	_sound("van_horn", -8.0)
+	var key: String = "ui.quarry.closing" if closing else ("ui.quarry.back" if not loaded.is_empty() \
+		else "ui.quarry.back_empty")
+	feedback_toast.show_message(tr(key).format({"count": loaded.size()}), true)
+	if story_director != null:
+		story_director.refresh_notes()
+	return Interactable.make_result(true, "")
+
+
+## Items lying in the pit go to the delivery pallet; returns their ids.
+func _bring_quarry_items_home() -> PackedStringArray:
+	var loaded := PackedStringArray()
+	for target: Variant in _objects.values():
+		var item: ScrapItem = target as ScrapItem
+		if item == null or not is_instance_valid(item) or item.get_state() != ScrapItem.State.IN_WORLD:
+			continue
+		if not QuarrySite.contains(item.global_position):
+			continue
+		loaded.append(item.get_item_id())
+		item.set_state(ScrapItem.State.PROCESSED)
+	if deliveries != null and not loaded.is_empty():
+		deliveries.deliver_items(loaded, {"region": "quarry"})
+	return loaded
+
+
+## Lays found pieces on the pit floor around `at`.
+func _drop_in_quarry(items: PackedStringArray, at: Vector3) -> void:
+	if yard_stashes == null:
+		return
+	for index: int in items.size():
+		var angle: float = index * 2.1 + 0.4
+		var spot: Vector3 = at + Vector3(cos(angle), 0.0, sin(angle)) * (0.5 + 0.25 * index)
+		spot.y = QuarrySite.ORIGIN.y + 0.05
+		yard_stashes.spawn_found(items[index], spot)
+
+
+## Kalle hands over the pit outpost's stock (it comes home with the pickup).
+func _talk_to_kalle() -> void:
+	var items: PackedStringArray = outposts.collect("quarry")
+	if items.is_empty():
+		feedback_toast.show_message(tr("quarry.kalle.nothing"))
+		return
+	_drop_in_quarry(items, quarry_site.at(QuarrySite.KALLE_AT + Vector3(0.6, 0.0, 1.4)))
+	feedback_toast.show_message(tr("quarry.kalle.stock").format({"count": items.size()}))
+	_sound("clink", -6.0)
+	quarry_site.refresh()
+
+
+func _move_player_to(spot: Vector3, facing: float) -> void:
+	player.global_position = spot + Vector3(0.0, 0.1, 0.0)
+	player.velocity = Vector3.ZERO
+	var visual: Node3D = player.get_node_or_null("VisualRoot") as Node3D
+	if visual != null:
+		visual.rotation.y = facing
+	player.reset_physics_interpolation()
+	camera_rig.set_follow_target(player.get_node("CameraAnchor"))
+
+
+## Black screen with a line, then fading back in (the drive itself).
+func _travel_fade_in(text: String) -> void:
+	if _travel_fade == null:
+		var layer: Node = economy_hud.get_parent() if economy_hud != null else self
+		_travel_fade = ColorRect.new()
+		_travel_fade.name = "TravelFade"
+		_travel_fade.color = Color(0.06, 0.05, 0.04)
+		_travel_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_travel_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(_travel_fade)
+		_travel_label = Label.new()
+		_travel_label.set_anchors_preset(Control.PRESET_CENTER)
+		_travel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_travel_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_travel_label.grow_vertical = Control.GROW_DIRECTION_BOTH
+		_travel_label.add_theme_font_size_override("font_size", 30)
+		_travel_label.add_theme_color_override("font_color", Color(0.95, 0.88, 0.72))
+		_travel_fade.add_child(_travel_label)
+	_travel_label.text = text
+	_travel_fade.visible = true
+	_travel_fade.modulate.a = 1.0
+	if _travel_tween != null:
+		_travel_tween.kill()
+	_travel_tween = create_tween()
+	_travel_tween.tween_interval(0.9)
+	_travel_tween.tween_property(_travel_fade, "modulate:a", 0.0, 0.8)
+	_travel_tween.tween_callback(func() -> void: _travel_fade.visible = false)
+
+
+## Each frame: the pit closes in the evening.
+func _update_quarry() -> void:
+	if quarry.inside and clock.minute >= Quarry.CLOSING_HOUR * 60.0:
+		drive_home_from_quarry(true)
+
+
+func get_quarry_notes() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if quarry.inside:
+		lines.append(tr("ui.quarry.note_inside").format({"heaps": quarry.count_ready_heaps(clock.day),
+			"parts": quarry.parts_left_total()}))
+	elif region.is_known("quarry") and owns_pickup() and quarry.visits == 0:
+		lines.append(tr("ui.quarry.note_first"))
+	return lines
 
 
 # --- Community projects in the region (docs/region.md, Etappe 2) -----------------
@@ -3689,6 +3929,7 @@ func _check_awards(quiet: bool = false) -> PackedStringArray:
 	var earned: PackedStringArray = stats.check_awards(snapshot, clock.day)
 	_quiet_awards = false
 	_check_master(snapshot, quiet)
+	_check_weekly(snapshot)
 	return earned
 
 
@@ -3734,6 +3975,9 @@ func get_stats() -> Dictionary:
 	snapshot["walt_machine"] = 1 if _legacy.is_running() else 0
 	snapshot["corner"] = scrappy.life.corner_stage if scrappy != null and scrappy.life != null else 0
 	snapshot["cat_pets"] = cat.pets if cat != null else 0
+	snapshot["quarry_visits"] = quarry.visits
+	snapshot["quarry_parts"] = quarry.salvaged
+	snapshot["weekly_done"] = weekly.done_count
 	_fill_master_counts(snapshot)
 	stats.fill(snapshot)
 	snapshot["best_profit"] = maxi(int(snapshot["best_profit"]), day_ledger.record_profit)
@@ -3773,7 +4017,9 @@ func get_stats_pages() -> Array:
 		[tr("stats.places"), "%d / %d" % [data["places"], Region.PLACES.size()]],
 		[tr("stats.projects"), "%d / %d" % [data["projects"], RegionProjects.PROJECTS.size()]],
 		[tr("stats.outposts"), "%d / %d" % [outposts.owned_count(), Outposts.OUTPOSTS.size()]],
-		_stat_row("wagons", data["wagons"]), _stat_row("rail_bales", data["rail_bales"])]
+		_stat_row("wagons", data["wagons"]), _stat_row("rail_bales", data["rail_bales"]),
+		_stat_row("quarry_visits", data["quarry_visits"]), _stat_row("quarry_parts", data["quarry_parts"]),
+		_stat_row("weekly_done", data["weekly_done"])]
 	var record_rows: Array = []
 	for key: String in YardStats.RECORDS:
 		var value: int = int(data[key])
@@ -3852,6 +4098,7 @@ func _setup_main_goal() -> void:
 		story_director.extra_notes_provider = func() -> PackedStringArray:
 			var lines: PackedStringArray = before.call() if before.is_valid() else PackedStringArray()
 			lines.append_array(get_goal_notes())
+			lines.append_array(get_weekly_notes())
 			return lines
 
 
@@ -4037,6 +4284,68 @@ func _master_rows(data: Dictionary) -> Array:
 	rows.append([tr("stats.master.overall"), tr("stats.master." + MainGoal.MEDALS[overall]) if overall > 0 \
 		else tr("stats.master.open"), overall == 0])
 	return rows
+
+
+# --- Weekly tasks after the main goal (docs/weekly-challenges.md, Phase 6 T7) ------
+
+var weekly := WeeklyChallenges.new()
+
+
+## Morning: a week ends, a new task comes once the main goal is reached.
+func _weekly_morning() -> void:
+	var outcome: String = weekly.morning(clock.day, main_goal.done, _weekly_has(), get_stats())
+	if outcome.begins_with("missed"):
+		feedback_toast.show_message(tr("ui.weekly.missed"))
+	if outcome.ends_with("started"):
+		feedback_toast.show_message(tr("ui.weekly.started").format({"task": get_weekly_task_text()}), true)
+		_sound("bell", -6.0)
+		if story_director != null:
+			story_director.refresh_notes()
+
+
+func _weekly_has() -> Dictionary:
+	return {"pickup": owns_pickup(), "rail": _upgrades != null and _upgrades.is_owned("rail_siding"),
+		"quarry": owns_pickup() and region.is_known("quarry")}
+
+
+## Checks the task against the statistics (with the awards, and after pit work).
+func _check_weekly(snapshot: Dictionary = {}) -> void:
+	if not weekly.is_running() or weekly.done:
+		return
+	var data: Dictionary = snapshot if not snapshot.is_empty() else get_stats()
+	if not weekly.check(data):
+		if story_director != null and snapshot.is_empty():
+			story_director.refresh_notes()
+		return
+	_wallet.credit(weekly.reward, _wallet.next_transaction_id("weekly"), "ui.ledger.weekly")
+	feedback_toast.show_message(tr("ui.weekly.done").format({"credits": weekly.reward}), true)
+	_sound("kaching", -4.0)
+	if sound_fx != null:
+		sound_fx.play_burst("pop", 4, 0.12, -8.0)
+	if story_director != null:
+		story_director.say_event("weekly_done")
+		story_director.refresh_notes()
+
+
+## "60 Ballen pressen" style text of this week's task.
+func get_weekly_task_text() -> String:
+	if not weekly.is_running():
+		return ""
+	return tr("weekly.task." + weekly.task).format({"target": NumberFormat.integer(weekly.target)})
+
+
+func get_weekly_notes() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if not weekly.is_running():
+		return lines
+	if weekly.done:
+		lines.append(tr("ui.weekly.note_done").format({"days": weekly.get_days_left(clock.day)}))
+		return lines
+	var data: Dictionary = get_stats()
+	lines.append(tr("ui.weekly.note").format({"task": get_weekly_task_text(),
+		"current": NumberFormat.integer(weekly.get_progress(data)), "target": NumberFormat.integer(weekly.target),
+		"days": weekly.get_days_left(clock.day), "credits": NumberFormat.integer(weekly.reward)}))
+	return lines
 
 
 # --- Scrappy's days (docs/scrappy-work.md, Etappe 3) -----------------------------
@@ -4511,6 +4820,7 @@ func _scrappy_part_condition(condition: String) -> bool:
 func _process(delta: float) -> void:
 	_update_day(delta)
 	_update_region(delta)
+	_update_quarry()
 	_update_rail(delta)
 	_update_stats(delta)
 	_update_scrappy_days(delta)
@@ -5962,6 +6272,9 @@ func _setup_build_mode() -> void:
 
 func enter_build_mode() -> void:
 	if build_mode == null or build_mode.is_active():
+		return
+	if quarry.inside:
+		feedback_toast.show_message(tr("ui.quarry.no_building"))
 		return
 	_set_gameplay_input(false)
 	player.velocity = Vector3.ZERO

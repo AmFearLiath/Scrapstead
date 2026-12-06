@@ -33,6 +33,8 @@ Er ist eine langfristige Anlage, kein Muss.
    „Außenstandorte“, eine Meldung nennt die Summe.
 4. **Abholen:** Eine Fahrt zum Ort bringt die normale Ladung und das ganze
    Lager mit; die Rückkehrmeldung sagt, wie viele Teile aus dem Lager kamen.
+   Beim Kieswerk geht es auch selbst: In der begehbaren Kiesgrube steht Kalle
+   vor der Waagehütte und gibt sein Lager heraus ([Kiesgrube](quarry.md)).
 5. **Stufe 3:** Jeden zweiten Morgen (gerader Tag) liefert die Betreuung das
    Lager selbst auf die Lieferpalette.
 

@@ -1,7 +1,10 @@
 # Was bisher erreicht ist
 
-**Stand:** 29.11.2026 · Godot 4.7.2 (GDScript, Forward+) · Branch `main`
-**Prüfung:** 170 automatische Tests und die Neustart-Abnahme (zwei Prozesse:
+**Stand:** 06.12.2026 · Godot 4.7.2 (GDScript, Forward+) · Branch `main`
+**Neuere Etappen (Phase 5 und 6):** [Fahrplan](fahrplan.md); für Spielende:
+[Spielanleitung](../spielanleitung.md). Die Abschnitte unten beschreiben den
+Stand vom 29.11.
+**Prüfung (06.12.):** 380 automatische Tests laufen grün. Am 29.11.: 170 automatische Tests und die Neustart-Abnahme (zwei Prozesse:
 spielen, beenden, fortsetzen) laufen grün, ebenso die CI auf GitHub
 (`.github/workflows/tests.yml`). Spielstand-Version 7.
 

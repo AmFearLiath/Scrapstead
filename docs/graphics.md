@@ -193,6 +193,19 @@ einer RTX 3060 Laptop-GPU am 05.12.2026:
 
 Auf schwächerer Hardware (integrierte Grafik) ist noch nicht gemessen.
 
+**Kiesgrube (T8, 06.12.2026):** `--place=quarry` misst in der Grube. Bei
+dieser Messung lief ein anderes Spiel auf derselben Grafikkarte, die
+absoluten Werte taugen daher nicht für die Tabelle oben. Unter gleichen
+Bedingungen direkt nacheinander gemessen:
+
+| Stufe | Hof Ø fps | Grube Ø fps | Grube: Draw Calls / Dreiecke |
+|---|---|---|---|
+| Hoch | 66–68 | 80–81 | 314 / 0,27 Mio. (Hof 606 / 1,7 Mio.) |
+| Mittel | 97 | 120 | 313 / 0,27 Mio. |
+
+Die Grube ist also nicht teurer als der Hof. Eine Wiederholung mit freier
+Grafikkarte steht aus.
+
 ## Prüfen
 
 - Tests: `tests/integration/test_landscape.gd` (Kulisse, Bahndamm frei für

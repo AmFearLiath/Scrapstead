@@ -119,6 +119,7 @@ docs/          Konzept, Spezifikationen, Decision Log, Abnahme
 
 ## Dokumentationsübersicht
 
+- [Spielanleitung](docs/spielanleitung.md): Steuerung, die erste Stunde und alles Weitere für Spielende
 - [Projektstand: was erreicht ist](docs/status/erreicht.md) und [Aufgaben für weitere Agenten](docs/status/agenten-aufgaben.md)
 - [Spieldesign-Dokument](docs/gdd.md)
 - [Produktionsumfang und Entwicklungsfahrplan](docs/production-scope-and-roadmap.md)

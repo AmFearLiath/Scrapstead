@@ -83,6 +83,19 @@ func advance(delta: float) -> void:
 			clock_event.emit("morning", {"day": day})
 
 
+## Lets `minutes` of game time pass at once (a drive); evening and morning
+## are still announced if they fall into it.
+func skip(minutes: float) -> void:
+	var left: float = maxf(minutes, 0.0)
+	var saved_speed: float = speed
+	speed = 1.0
+	while left > 0.0:
+		var step: float = minf(left, 10.0)
+		left -= step
+		advance(step / get_rate())
+	speed = saved_speed
+
+
 ## Jumps to a time (tests, captures); emits nothing.
 func set_time(hour: float, on_day: int = -1) -> void:
 	minute = clampf(hour * 60.0, 0.0, 1439.9)
