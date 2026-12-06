@@ -1,6 +1,6 @@
 # Fahrplan der Hauptentwicklung
 
-**Stand:** 05.12.2026 · Bezug: [Produktionsfahrplan Phase 4](../production-scope-and-roadmap.md),
+**Stand:** 06.12.2026 · Bezug: [Produktionsfahrplan Phase 4](../production-scope-and-roadmap.md),
 [erreicht.md](erreicht.md), [agenten-aufgaben.md](agenten-aufgaben.md)
 
 Phase 4 („Der vollständige eigene Betrieb“) ist weit: Maschinen, Bausystem,
@@ -31,8 +31,8 @@ Spezialstandort.
 |---|---|---|---|
 | T1 | **Talkarte** | Walts Karte wird eine gezeichnete, zoombare Karte des Tals (in Blender gerendert): Stadt, Industriehalle, Güterbahnhof, Brinkmann-Hof, neu der Grüngürtel und die Kiesgrube. Unbekanntes liegt im Nebel, Fahrten fahren sichtbar über die Straßen, fertige Gemeinschaftsprojekte sind auf der Karte zu sehen, Ebenen lassen sich ein- und ausblenden. | fertig |
 | T2 | **Außenstandorte** | Auf der Karte kaufbar, jeweils mit klarer Aufgabe und drei Ausbaustufen: Sammelstelle in der Stadt (Nachbarn geben Schrott ab), Werkstatt in der Industriehalle (repariert kaputte Geräte), Kiesgrube (Stahl und große Bergungen). Jeder Standort hat eine Betreuerin oder einen Betreuer vor Ort; abgeholt wird mit den Fahrten. Ausgebaute Standorte erscheinen als kleine Dioramen auf der Karte. | fertig |
-| T3 | **Wetter und Jahreszeiten** | Regen, Morgennebel, Gewitterabend; Jahreszeiten im Wochenwechsel mit Laub und Schnee. Leichte, nie strafende Wirkungen auf Preise, Fundstücke und Besuche. Jacken für die Angestellten. | offen |
-| T4 | **Lebendigkeit** | Partikel an Maschinen, fliegende Münzen, Vögel und eine Hofkatze, Leerlauf-Gesten der Angestellten, Laternen und Fensterlicht am Abend, neue Musikstücke für Morgen, Abend, Regen und Fest. | offen |
+| T3 | **Wetter und Jahreszeiten** | Regen, Morgennebel, Gewitterabend; Jahreszeiten im Wochenwechsel mit Laub und Schnee. Leichte, nie strafende Wirkungen auf Preise, Fundstücke und Besuche. Jacken für die Angestellten. | fertig ([weather](../weather.md)): nasser Boden mit Pfützen und Regenringen, Herbstlaub im Boden, Schnee auf Boden und Dächern, Nebelschicht |
+| T4 | **Lebendigkeit** | Partikel an Maschinen, fliegende Münzen, Vögel und eine Hofkatze, Leerlauf-Gesten der Angestellten, Laternen und Fensterlicht am Abend, neue Musikstücke für Morgen, Abend, Regen und Fest. | fertig ([yard-life](../yard-life.md)): Kater Rost, Spatzen, Münzflug, Funken, Dampf und Schnipsel an arbeitenden Maschinen, Gesten, sechs Laternen, Fensterlicht, Musik nach Tageszeit, Wetter und Fest |
 | T5 | **Fotomodus und Hofgestaltung** | Fotomodus (HUD aus, freie Kamera, Filter, Bild speichern, ins Album). Mehr Deko, bemalbare Container, baubare Zäune. | offen |
 | T6 | **Restaurieren, Nachbarn, Komfort** | Seltene Funde an der Werkbank herrichten. Benno, Frau Pohl und Lotte im neuen Figurenstil. Vitrine zeigt, was fehlt und wo es zu finden ist; Tagespreise im Betriebsfenster; Einstellungen und mehrere Spielstände prüfen. | offen |
 | T7 | **Kiesgrube begehbar, Spiel nach dem Ende** | Die Kiesgrube als begehbarer Spezialstandort. Nach dem Hauptziel wöchentliche Herausforderungen. | offen |

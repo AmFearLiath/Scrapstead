@@ -1833,6 +1833,18 @@ func _look_shots(scene: Node, player: Node3D, perspective: bool = false) -> void
 		["look_11_gate_night", Vector3(4, 0.1, -1), 15.0, 22.6],
 		["look_12_pond_night", Vector3(2, 0.1, -24), 15.0, 23.4],
 		["look_13_gate_fire_night", Vector3(2, 0.1, -1), 9.0, 22.8],
+		# Weather and seasons (docs/weather.md): [.., {day, weather, wetness}].
+		["look_14_spring", Vector3(15, 0.1, -14), 13.0, 10.0, {"day": 5, "weather": "clear"}],
+		["look_15_rain", Vector3(15, 0.1, -14), 13.0, 11.0, {"day": 10, "weather": "rain"}],
+		["look_16_after_rain", Vector3(15, 0.1, -14), 13.0, 17.5, {"day": 10, "weather": "clear", "wetness": 0.9}],
+		["look_17_fog", Vector3(15, 0.1, -14), 13.0, 7.5, {"day": 16, "weather": "fog"}],
+		["look_18_autumn", Vector3(15, 0.1, -14), 13.0, 15.0, {"day": 20, "weather": "clear"}],
+		["look_19_autumn_outside", Vector3(40, 0.1, -33), 17.0, 15.0, {"day": 20, "weather": "clear"}],
+		["look_20_snow", Vector3(15, 0.1, -14), 13.0, 12.0, {"day": 26, "weather": "snow"}],
+		["look_21_winter_evening", Vector3(8, 0.1, -2), 14.0, 19.8, {"day": 27, "weather": "clear"}],
+		# Life on the yard (docs/yard-life.md): lanterns and windows, Rusty and the sparrows.
+		["look_22_lanterns", Vector3(12, 0.1, -9), 15.0, 21.2, {"day": 3, "weather": "clear"}],
+		["look_23_yard_life", Vector3(13, 0.1, -12), 7.5, 10.5, {"day": 3, "weather": "clear", "life": true}],
 	]
 	if perspective:
 		views = [
@@ -1850,11 +1862,16 @@ func _look_shots(scene: Node, player: Node3D, perspective: bool = false) -> void
 			var setting: Array = view[4]
 			_perspective_view(scene, setting[0], setting[1], setting[2], setting[3])
 		camera._target_zoom = float(view[2])
-		clock.set_time(float(view[3]))
+		var weather_setting: Dictionary = view[4] if view.size() > 4 and view[4] is Dictionary else {}
+		if weather_setting.is_empty():
+			clock.set_time(float(view[3]))
+		else:
+			_set_weather(scene, float(view[3]), weather_setting)
 		if hud != null:
 			hud.visible = false
 		await _wait_for(func() -> bool: return false, 2.0)
 		await _shot(str(view[0]))
+	_set_weather(scene, 11.0, {"day": 1, "weather": "clear"})
 	if hud != null:
 		hud.visible = true
 	if not _view.is_empty():
@@ -1864,6 +1881,43 @@ func _look_shots(scene: Node, player: Node3D, perspective: bool = false) -> void
 	clock.set_time(11.0)
 	await _wait_for(func() -> bool: return false, 2.0)
 	await _shot("look_09_with_hud")
+
+
+## Day (and so the season), weather and wet ground for a look view. Rain and
+## snow fall from an hour before `hour`, fog lies until two hours after it.
+func _set_weather(scene: Node, hour: float, setting: Dictionary) -> void:
+	var day: int = int(setting.get("day", scene.clock.day))
+	scene.clock.set_time(hour, day)
+	var weather: YardWeather = scene.weather
+	var kind: String = str(setting.get("weather", "clear"))
+	weather.force(kind, day)
+	if kind in ["rain", "snow"]:
+		weather.start = hour * 60.0 - 60.0
+		weather.end = hour * 60.0 + 240.0
+	elif kind == "fog":
+		weather.end = maxf(YardWeather.FOG_UNTIL, hour * 60.0 + 120.0)
+	scene._wetness = float(setting.get("wetness", 0.0))
+	scene._update_weather(0.0, true)
+	scene._update_life(0.0, true)
+	scene.birds.watch = scene.player
+	if bool(setting.get("life", false)):
+		_show_life(scene)
+
+
+## Rusty next to the player and a flock of sparrows that has just landed (the
+## player stands closer than birds allow, so they do not watch for this shot).
+func _show_life(scene: Node) -> void:
+	scene._life_morning()
+	var cat: YardCat = scene.cat
+	cat.visible = true
+	cat.global_position = Vector3(14.6, 0.0, -10.9)
+	cat._enter(YardCat.State.SIT)
+	var birds: YardBirds = scene.birds
+	birds.watch = null
+	birds.call_flock(Vector3(10.4, 0.0, -12.4))
+	for bird: Dictionary in birds._birds:
+		(bird["node"] as Node3D).global_position = bird["land"]
+		bird["state"] = "sit"
 
 
 func _wait_for(condition: Callable, seconds: float) -> void:

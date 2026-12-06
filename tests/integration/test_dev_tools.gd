@@ -101,3 +101,33 @@ func test_dev_tools_reach_the_endgame() -> void:
 	tools.set_speed(5.0)
 	check_eq(scene.clock.speed, 5.0, "clock speed")
 	scene.clock.speed = 0.0
+
+
+func test_dev_tools_set_the_weather() -> void:
+	var scene: Node = await _new_game()
+	var tools: DevTools = scene.dev_tools
+	tools.set_weather("rain")
+	check(scene.is_raining(), "rain at once")
+	check_eq(float(scene.market.category_bonus.get(YardWeather.RAIN_CATEGORY, 1.0)), YardWeather.RAIN_BONUS,
+		"rain bonus at once")
+	tools.set_weather("snow")
+	check(scene.is_snowing() and not scene.is_raining(), "snow instead of rain")
+	tools.set_weather("fog")
+	check(scene.day_lighting.fog > 0.5, "fog at once")
+	check(not scene.is_snowing(), "no more snow")
+	tools.set_weather("clear")
+	check(scene.day_lighting.fog < 0.01 and not scene.is_raining(), "clear again")
+	var season: String = YardWeather.season_of(scene.clock.day)
+	tools.next_season()
+	check(YardWeather.season_of(scene.clock.day) != season, "next season")
+	check(YardWeather.is_season_start(scene.clock.day), "on its first day")
+
+
+func test_dev_tools_call_yard_life() -> void:
+	var scene: Node = await _new_game()
+	var tools: DevTools = scene.dev_tools
+	tools.call_cat()
+	check(scene.cat.visible, "Rusty comes on the first day too")
+	check(scene.cat.global_position.distance_to(scene.player.global_position) < 3.0, "next to the player")
+	tools.call_sparrows()
+	check(scene.birds.bird_count() >= YardBirds.FLOCK_MIN, "a flock comes in")

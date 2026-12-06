@@ -19,6 +19,9 @@ Beschriftungen sind absichtlich nicht übersetzt.
 | Hauptziel | Ausschreibung starten / erfüllen, Meisterwertung Gold | Gold braucht auch gebaute Maschinen und Gebäude; das meldet der Knopf |
 | Zeit | +1 Stunde, Nächster Morgen, +7 Tage | die Uhr läuft wirklich durch, Abend- und Morgenereignisse passieren |
 | | Tempo 1x / 5x / 20x | |
+| Wetter | Regen, Nebel, Schnee, Klar | ab sofort: Regen und Schnee vier Stunden lang, Nebel zwei Stunden; Preisboni des Wetters gelten gleich (bis zum nächsten Morgen) ([weather](weather.md)) |
+| | Nächste Jahreszeit | lässt die Tage bis zum ersten Morgen der nächsten Jahreszeit laufen |
+| Hofleben | Kater holen, Spatzen rufen | Rost setzt sich neben die Spielfigur (auch vor Tag 3); ein Schwarm landet ein paar Schritte entfernt, nachts und bei Regen fliegt er gleich wieder ([yard-life](yard-life.md)) |
 | Spielstand | Speichern | |
 
 Technik: `scripts/debug/DevTools.gd`. Jede Aktion ist eine eigene Methode, die

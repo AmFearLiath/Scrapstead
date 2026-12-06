@@ -31,33 +31,37 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/pop_2.wav" id="29"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/pry_0.wav" id="30"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/pry_1.wav" id="31"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/rain_0.wav" id="32"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/rummage_0.wav" id="33"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/scrappy_chirp_0.wav" id="34"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/scrappy_chirp_1.wav" id="35"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/scrappy_chirp_2.wav" id="36"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/scrappy_chirp_3.wav" id="37"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/scrappy_wake_0.wav" id="38"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/screw_0.wav" id="39"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/shutter_0.wav" id="40"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/spark_0.wav" id="41"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/spark_1.wav" id="42"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_0.wav" id="43"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_1.wav" id="44"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_2.wav" id="45"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_3.wav" id="46"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/switch_0.wav" id="47"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/thud_0.wav" id="48"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/thud_1.wav" id="49"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/thunder_0.wav" id="50"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/thunder_1.wav" id="51"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/tin_0.wav" id="52"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/tin_1.wav" id="53"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/van_horn_0.wav" id="54"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/wire_0.wav" id="55"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/wire_1.wav" id="56"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/wood_0.wav" id="57"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/wood_1.wav" id="58"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/purr_0.wav" id="32"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/rain_0.wav" id="33"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/rummage_0.wav" id="34"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scrappy_chirp_0.wav" id="35"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scrappy_chirp_1.wav" id="36"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scrappy_chirp_2.wav" id="37"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scrappy_chirp_3.wav" id="38"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scrappy_wake_0.wav" id="39"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/screw_0.wav" id="40"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shutter_0.wav" id="41"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/spark_0.wav" id="42"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/spark_1.wav" id="43"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sparrow_0.wav" id="44"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sparrow_1.wav" id="45"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sparrow_2.wav" id="46"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_0.wav" id="47"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_1.wav" id="48"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_2.wav" id="49"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/step_3.wav" id="50"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/switch_0.wav" id="51"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/thud_0.wav" id="52"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/thud_1.wav" id="53"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/thunder_0.wav" id="54"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/thunder_1.wav" id="55"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tin_0.wav" id="56"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tin_1.wav" id="57"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/van_horn_0.wav" id="58"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wire_0.wav" id="59"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wire_1.wav" id="60"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wood_0.wav" id="61"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wood_1.wav" id="62"]
 
 [resource]
 script = ExtResource("1")
@@ -82,20 +86,22 @@ sounds = {
 "phone": [ExtResource("26")],
 "pop": [ExtResource("27"), ExtResource("28"), ExtResource("29")],
 "pry": [ExtResource("30"), ExtResource("31")],
-"rain": [ExtResource("32")],
-"rummage": [ExtResource("33")],
-"scrappy_chirp": [ExtResource("34"), ExtResource("35"), ExtResource("36"), ExtResource("37")],
-"scrappy_wake": [ExtResource("38")],
-"screw": [ExtResource("39")],
-"shutter": [ExtResource("40")],
-"spark": [ExtResource("41"), ExtResource("42")],
-"step": [ExtResource("43"), ExtResource("44"), ExtResource("45"), ExtResource("46")],
-"switch": [ExtResource("47")],
-"thud": [ExtResource("48"), ExtResource("49")],
-"thunder": [ExtResource("50"), ExtResource("51")],
-"tin": [ExtResource("52"), ExtResource("53")],
-"van_horn": [ExtResource("54")],
-"wire": [ExtResource("55"), ExtResource("56")],
-"wood": [ExtResource("57"), ExtResource("58")]
+"purr": [ExtResource("32")],
+"rain": [ExtResource("33")],
+"rummage": [ExtResource("34")],
+"scrappy_chirp": [ExtResource("35"), ExtResource("36"), ExtResource("37"), ExtResource("38")],
+"scrappy_wake": [ExtResource("39")],
+"screw": [ExtResource("40")],
+"shutter": [ExtResource("41")],
+"spark": [ExtResource("42"), ExtResource("43")],
+"sparrow": [ExtResource("44"), ExtResource("45"), ExtResource("46")],
+"step": [ExtResource("47"), ExtResource("48"), ExtResource("49"), ExtResource("50")],
+"switch": [ExtResource("51")],
+"thud": [ExtResource("52"), ExtResource("53")],
+"thunder": [ExtResource("54"), ExtResource("55")],
+"tin": [ExtResource("56"), ExtResource("57")],
+"van_horn": [ExtResource("58")],
+"wire": [ExtResource("59"), ExtResource("60")],
+"wood": [ExtResource("61"), ExtResource("62")]
 }
 loops = PackedStringArray("hoist", "magnet_hum", "rain", "rummage", "screw")

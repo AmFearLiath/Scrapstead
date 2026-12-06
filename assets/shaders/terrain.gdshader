@@ -10,8 +10,10 @@
 // The masks (tools/make_scenery.py) cover world_rect: terrain_mask R dirt,
 // G grass, B wet (puddles > 0.8, banks, water), A flowers; terrain_extra
 // R height, G ruts, B forest floor. With `displace` the mesh follows the
-// height (the valley terrain); flat ground pieces leave it off. Puddles
-// grow with `wetness` (weather).
+// height (the valley terrain); flat ground pieces leave it off.
+// Weather (docs/weather.md): `wetness` darkens the ground and grows puddles,
+// `raining` rings them, `leaves` strews fallen autumn leaves, `snow` covers
+// the ground (less on the paths, which are walked clear).
 shader_type spatial;
 render_mode cull_back;
 
@@ -31,6 +33,10 @@ uniform float bump_strength : hint_range(0.0, 4.0) = 1.0;
 // Seasonal tint of grass (rgb, a = amount): dry summer, autumn, snow.
 uniform vec4 season : source_color = vec4(0.72, 0.62, 0.32, 0.0);
 uniform float snow : hint_range(0.0, 1.0) = 0.0;
+// Fallen leaves (autumn), 0 = none.
+uniform float leaves : hint_range(0.0, 1.0) = 0.0;
+// Rain falling right now: rings on the puddles.
+uniform float raining : hint_range(0.0, 1.0) = 0.0;
 // Colour of the sky, mirrored by puddles (set by DayLighting every frame).
 uniform vec3 sky_tint = vec3(0.5, 0.62, 0.8);
 uniform float reflection : hint_range(0.0, 1.0) = 0.28;
@@ -104,6 +110,66 @@ vec4 pebbles(vec2 p, float size, float density, vec2 toward, float pixel) {
 	// Stones smaller than about two pixels would only flicker.
 	float fade = smoothstep(0.7, 1.6, 1.0 / aa);
 	return vec4(cover * fade, shade, best_tone, halo * fade);
+}
+
+vec3 leaf_colour(float pick) {
+	if (pick < 0.32) return vec3(0.8, 0.26, 0.04);
+	if (pick < 0.52) return vec3(0.52, 0.11, 0.03);
+	if (pick < 0.78) return vec3(0.86, 0.5, 0.06);
+	return vec3(0.32, 0.15, 0.05);
+}
+
+// Fallen leaves on a grid of `size` metres; `density` = share of cells with
+// a leaf, each one turned and coloured at random, with a darker midrib.
+// Returns x = cover (anti-aliased), yzw = colour.
+vec4 fallen_leaves(vec2 p, float size, float density, float pixel) {
+	vec2 q = p / size;
+	vec2 cell = floor(q);
+	vec2 f = q - cell;
+	vec4 best = vec4(0.0);
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			vec2 o = vec2(float(i), float(j));
+			vec3 h = hash3(cell + o + vec2(13.0, 71.0));
+			if (h.z > density) {
+				continue;
+			}
+			vec2 d = (f - (o + 0.2 + h.xy * 0.6)) * size;
+			float angle = (h.x + h.y) * 6.2832;
+			vec2 axis = vec2(cos(angle), sin(angle));
+			vec2 l = vec2(dot(d, axis), dot(d, vec2(-axis.y, axis.x)));
+			float half_length = 0.06 + 0.05 * fract(h.z * 23.1);
+			float x = clamp(l.x / half_length, -1.0, 1.0);
+			float half_width = half_length * 0.48 * (1.0 - x * x);
+			float outside = max(abs(l.y) - half_width, abs(l.x) - half_length);
+			float cover = smoothstep(pixel * 0.7, -pixel * 0.7, outside);
+			if (cover > best.x) {
+				float tone = 0.8 + 0.35 * fract(h.y * 9.7);
+				float rib = smoothstep(pixel, 0.0, abs(l.y)) * 0.25;
+				best = vec4(cover, leaf_colour(fract(h.x * 5.3 + h.y * 2.9)) * tone * (1.0 - rib));
+			}
+		}
+	}
+	return best;
+}
+
+// Rain drops hitting a puddle: rings widening and fading, one per cell of
+// half a metre at a random phase.
+float rain_rings(vec2 p, float pixel, float time) {
+	vec2 q = p / 0.5;
+	vec2 cell = floor(q);
+	float ring = 0.0;
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			vec2 o = vec2(float(i), float(j));
+			vec3 h = hash3(cell + o + vec2(41.0, 7.0));
+			float t = fract(time * 0.9 + h.z);
+			float r = length(q - cell - o - 0.2 - h.xy * 0.6) * 0.5;
+			float width = 0.016 + pixel * 0.7;
+			ring += smoothstep(width, 0.0, abs(r - t * 0.3)) * (1.0 - t) * (1.0 - t);
+		}
+	}
+	return min(ring, 1.0);
 }
 
 float terrain_height(vec2 uv) {
@@ -193,6 +259,8 @@ void fragment() {
 	float roughness = 0.95;
 	float bump = d2 * 0.35 + grain * 0.12 + clods * 0.6 + d1 * 0.3;
 	float stones = 0.0;
+	// Where people walk (the yard's trodden earth): snow turns to slush there.
+	float trodden = 0.0;
 
 	if (surface == 1) {
 		vec3 grass = meadow_colour(p, n1, n2, d1, d2, mask, extra);
@@ -240,6 +308,7 @@ void fragment() {
 		// Trodden, darker earth.
 		float pressed = smoothstep(0.58, 0.8, texture(noise_large, p * 0.045 + vec2(0.7, 0.1)).r);
 		colour = mix(colour, colour * 0.86, pressed * (0.5 + 0.5 * (1.0 - dry)));
+		trodden = pressed;
 		// Rust run off from old scrap.
 		float rusty = smoothstep(0.74, 0.86, texture(noise_large, p * 0.11 + vec2(0.82, 0.37)).r)
 			* smoothstep(0.35, 0.65, clods);
@@ -296,24 +365,58 @@ void fragment() {
 		roughness = 0.88;
 	}
 
-	// Puddles: smooth dark water films; more of them after rain.
+	// Fallen leaves in drifts, two layers; fewer on the paths.
+	if (leaves > 0.0) {
+		float drift = smoothstep(0.35, 0.7, n2 * 0.55 + d1 * 0.45);
+		float density = leaves * (mix(0.12, 1.0, drift) * (surface >= 2 ? 0.55 : 1.0) + extra.b * 0.4);
+		vec4 under = fallen_leaves(p + vec2(0.07, 0.11), 0.21, density * 0.8, pixel);
+		vec4 leaf = fallen_leaves(p, 0.16, density, pixel);
+		colour = mix(colour, under.yzw * 0.78, under.x);
+		colour = mix(colour, leaf.yzw, leaf.x);
+		float covered = max(leaf.x, under.x);
+		roughness = mix(roughness, 0.8, covered);
+		bump += covered * 0.25;
+	}
+
+	// Wet ground after rain: darker and glossier everywhere; puddles in the
+	// hollows (mask) and, once soaked, in the dents of the yard and the roads.
+	float wet = smoothstep(0.35, 1.0, wetness);
+	float soil = surface == 1 ? smoothstep(0.4, 0.6, mask.r) : (surface == 3 ? 0.4 : 1.0);
+	colour *= 1.0 - 0.32 * wet * mix(0.5, 1.0, soil);
+	// A soft sheen only: glossy stones would mirror the sky as bright chips.
+	roughness = mix(roughness, 0.62, wet * 0.7);
+	bump *= 1.0 - 0.45 * wet;
 	float level = mix(0.9, 0.74, wetness);
 	float puddle = smoothstep(level - 0.03, level + 0.07, mask.b + (d2 - 0.5) * 0.16 + (grain - 0.5) * 0.06);
-	if (surface == 1) {
-		puddle *= smoothstep(0.4, 0.6, mask.r);
-	}
+	// Dents of one to three metres (about 8 % of the ground when soaked).
+	float dent = (1.0 - n1) * 0.6 + (1.0 - n2) * 0.3 + (d1 - 0.5) * 0.08;
+	float threshold = mix(0.9, 0.57, wet);
+	puddle = max(puddle, smoothstep(threshold, threshold + 0.025, dent));
+	puddle *= soil;
 	colour = mix(colour, colour * 0.3, puddle * 0.9);
 	roughness = mix(roughness, 0.03, puddle);
 	bump *= 1.0 - puddle;
+	float rings = 0.0;
+	if (raining > 0.0 && puddle > 0.01) {
+		rings = rain_rings(p, pixel, TIME) * puddle * raining;
+		bump += rings * 0.8;
+	}
 	if (snow > 0.0) {
-		float cover = smoothstep(0.3, 0.6, snow + (d1 - 0.5) * 0.5) * (1.0 - puddle);
-		colour = mix(colour, vec3(0.92, 0.94, 0.98) * (0.95 + 0.05 * d2), cover);
+		float lying = snow * (surface == 2 ? 0.6 : (surface == 3 ? 0.75 : 1.0)) * (1.0 - trodden * 0.4);
+		float cover = smoothstep(0.3, 0.6, lying + (d1 - 0.5) * 0.5) * (1.0 - puddle);
+		// Snow is a soft blue-white with drifts, not paper white.
+		vec3 snow_colour = mix(vec3(0.66, 0.71, 0.8), vec3(0.82, 0.85, 0.9), smoothstep(0.3, 0.7, n2 * 0.5 + d1 * 0.5));
+		snow_colour *= 0.96 + 0.06 * d2;
+		// Thin snow shows the ground through: grey slush at the edges.
+		float thin = smoothstep(0.75, 0.35, lying + (d1 - 0.5) * 0.5);
+		snow_colour = mix(snow_colour, mix(colour, snow_colour, 0.55), thin * 0.6);
+		colour = mix(colour, snow_colour, cover);
 		roughness = mix(roughness, 0.7, cover);
 	}
 
 	ALBEDO = colour * brightness;
 	// Puddles mirror the sky (stylised: real water seen from this high reflects little).
-	EMISSION = sky_tint * puddle * reflection * (0.75 + 0.5 * d2);
+	EMISSION = sky_tint * (puddle * reflection * (0.75 + 0.5 * d2) + rings * 0.3);
 	ROUGHNESS = roughness;
 	SPECULAR = mix(0.25, 0.6, puddle);
 	// Bump from the procedural height (screen-space derivatives).

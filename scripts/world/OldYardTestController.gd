@@ -125,6 +125,8 @@ func _ready() -> void:
 		market.apply_save_state(saved_market)
 	var saved_week: Variant = state.get("week", {})
 	week.apply_save_state(saved_week if typeof(saved_week) == TYPE_DICTIONARY else {})
+	var saved_weather: Variant = state.get("weather", {})
+	weather.apply_save_state(saved_weather if typeof(saved_weather) == TYPE_DICTIONARY else {})
 	var saved_stats: Variant = state.get("stats", {})
 	stats.apply_save_state(saved_stats if typeof(saved_stats) == TYPE_DICTIONARY else {})
 	var saved_goal: Variant = state.get("main_goal", {})
@@ -175,6 +177,7 @@ func _ready() -> void:
 	# Step 9: HUD and diagnostics.
 	economy_hud.setup(_wallet, _inventory, _upgrades)
 	_setup_day()
+	_setup_life(state.get("life", {}))
 	if economy_hud.has_signal("tasks_requested") and task_list_panel != null:
 		economy_hud.tasks_requested.connect(_on_hud_tasks_requested)
 	if economy_hud.has_signal("letter_requested") and letter_panel != null:
@@ -312,6 +315,8 @@ func create_snapshot() -> Dictionary:
 		"day": day_ledger.get_save_state(),
 		"market": market.get_save_state(),
 		"week": week.get_save_state(),
+		"weather": weather.get_save_state(),
+		"life": get_life_save_state(),
 		"album": album.get_save_state(),
 		"neighbors": neighbors.get_save_state(),
 		"region": region.get_save_state(),
@@ -1277,9 +1282,7 @@ func _setup_day() -> void:
 	day_lighting.clock = clock
 	add_child(day_lighting)
 	day_lighting.apply()
-	var ambience := YardAmbience.new()
-	ambience.day_lighting = day_lighting
-	add_child(ambience)
+	_get_ambience().day_lighting = day_lighting
 	clock.clock_event.connect(_on_clock_event)
 	_wallet.balance_changed.connect(func(_balance: int, delta: int, reason: String) -> void:
 		day_ledger.note_booking(delta, reason))
@@ -1290,12 +1293,15 @@ func _setup_day() -> void:
 	_setup_stats()
 	_setup_main_goal()
 	_setup_dev_tools()
+	_update_weather(0.0, true)
 	_refresh_clock_hud()
 
 
 func _update_day(delta: float) -> void:
 	clock.advance(delta)
 	_update_storm(delta)
+	_update_weather(delta)
+	_update_life(delta)
 	_update_neighbors()
 	if scrappy != null:
 		if scrappy.days != null:
@@ -1354,6 +1360,7 @@ func _setup_week() -> void:
 			var line: String = get_event_note()
 			if not line.is_empty():
 				lines.insert(0, line)
+			lines.insert(1 if not line.is_empty() else 0, get_weather_note())
 			return lines
 
 
@@ -1363,6 +1370,7 @@ func _start_day_events() -> void:
 	var event: String = week.plan_day(clock.get_weekday(), clock.day)
 	if event == "trader":
 		week.add_curiosity_offer(_roll_curiosity("trader"))
+	weather.plan_day(clock.day, event == "storm")
 	neighbors.plan_day(clock.day, 0.0, _neighbor_guests())
 	_story_mornings()
 	_project_suppliers()
@@ -1377,6 +1385,8 @@ func _start_day_events() -> void:
 		feedback_toast.show_message(tr("events.%s.announce" % event), true)
 		if event == "trader":
 			_sound("van_horn", -6.0)
+	_announce_weather()
+	_life_morning()
 	var hint: Dictionary = market.get_hint()
 	if not hint.is_empty() and randf() < 0.5:
 		feedback_toast.show_message(tr("events.hint." + ("up" if hint["up"] else "down")).format(
@@ -1400,6 +1410,13 @@ func _apply_week_event() -> void:
 		(trader_van.get_node("Solid") as CollisionObject3D).collision_layer = 1 if here else 0
 	if week.today == "bulky" and not week.bulky_done:
 		_drop_bulky_pile()
+	if weather.day == clock.day:
+		var bonus: Dictionary = weather.get_price_bonus()
+		for group: String in bonus["groups"]:
+			market.bonus[group] = maxf(float(market.bonus.get(group, 1.0)), float(bonus["groups"][group]))
+		for category: String in bonus["categories"]:
+			market.category_bonus[category] = maxf(float(market.category_bonus.get(category, 1.0)),
+				float(bonus["categories"][category]))
 
 
 func _drop_bulky_pile() -> void:
@@ -2866,11 +2883,11 @@ func _update_storm(delta: float) -> void:
 	if day_lighting == null:
 		return
 	var storming: bool = week.is_storming(clock.minute)
-	day_lighting.overcast = move_toward(day_lighting.overcast, 1.0 if storming else 0.0, delta * 0.25)
+	day_lighting.overcast = move_toward(day_lighting.overcast, _sky_overcast(), delta * 0.25)
 	if storming and not week.storm_done:
 		week.storm_done = true
 		_storm_begins()
-	_set_rain(day_lighting.overcast > 0.3)
+	_set_rain((storming and day_lighting.overcast > 0.3) or _weather_raining())
 	if storming:
 		_thunder_timer -= delta
 		if _thunder_timer <= 0.0:
@@ -2897,6 +2914,10 @@ func _set_rain(on: bool) -> void:
 	if on and _rain == null:
 		_rain = _make_rain()
 		player.add_child(_rain)
+		# Splashes on the ground, as a child of the rain (they go with it).
+		var splashes: GPUParticles3D = WeatherFx.make_rain_splashes()
+		splashes.position = Vector3(0.0, 0.03 - _rain.position.y, 0.0)
+		_rain.add_child(splashes)
 		if sound_fx != null:
 			_rain_loop = sound_fx.start_loop("rain", -10.0)
 	elif not on and _rain != null:
@@ -2914,7 +2935,7 @@ func is_raining() -> bool:
 static func _make_rain() -> GPUParticles3D:
 	var rain := GPUParticles3D.new()
 	rain.name = "Rain"
-	rain.amount = 900
+	rain.amount = 1400
 	rain.lifetime = 0.9
 	rain.position = Vector3(0, 9, 0)
 	rain.visibility_aabb = AABB(Vector3(-16, -12, -16), Vector3(32, 16, 32))
@@ -2928,15 +2949,163 @@ static func _make_rain() -> GPUParticles3D:
 	process.gravity = Vector3(0, -9.8, 0)
 	rain.process_material = process
 	var streak := QuadMesh.new()
-	streak.size = Vector2(0.025, 0.45)
+	streak.size = Vector2(0.018, 0.55)
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(0.78, 0.84, 0.95, 0.45)
+	material.albedo_color = Color(0.72, 0.78, 0.88, 0.3)
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	streak.material = material
 	rain.draw_pass_1 = streak
 	return rain
+
+
+# --- Weather and seasons (docs/weather.md, Phase 6 T3) --------------------------
+
+var weather := YardWeather.new()
+var _snow: GPUParticles3D
+var _drift: GPUParticles3D
+var _drift_season: String = ""
+var _ground_cover: Decal
+var _ground_cover_key: String = ""
+var _weather_timer: float = 0.0
+## How wet the ground is (0 dry .. 1 soaked); dries slowly after the rain.
+var _wetness: float = 0.0
+var _landscape: Landscape
+
+
+## How grey the sky is: the thunderstorm or the day's weather.
+func _sky_overcast() -> float:
+	var storm: float = 1.0 if week.is_storming(clock.minute) else 0.0
+	return maxf(storm, weather.get_overcast(clock.minute) if weather.day == clock.day else 0.0)
+
+
+func _weather_raining() -> bool:
+	return weather.day == clock.day and weather.is_raining(clock.minute)
+
+
+func is_snowing() -> bool:
+	return _snow != null
+
+
+## Rain, snow, fog, wet ground, the season's colours and the rain jackets.
+## `force` applies everything at once (start, loading, tests, dev tools).
+func _update_weather(delta: float, force: bool = false) -> void:
+	if day_lighting == null:
+		return
+	var today: bool = weather.day == clock.day
+	if force:
+		day_lighting.overcast = _sky_overcast()
+		_set_rain((week.is_storming(clock.minute) and day_lighting.overcast > 0.3) or _weather_raining())
+	var fog_target: float = weather.get_fog(clock.minute) if today else 0.0
+	day_lighting.fog = fog_target if force else move_toward(day_lighting.fog, fog_target, delta * 0.1)
+	_set_snow(today and weather.is_snowing(clock.minute))
+	var raining: bool = is_raining()
+	_wetness = 1.0 if force and raining else move_toward(_wetness, 1.0 if raining else 0.0,
+		delta * (0.04 if raining else 0.003))
+	_weather_timer -= delta
+	if not force and _weather_timer > 0.0:
+		return
+	_weather_timer = 1.0
+	var season: String = YardWeather.season_of(clock.day)
+	_dress_people(raining or is_snowing() or season == "winter")
+	_set_drift(season if not raining else "")
+	var progress: float = float((maxi(clock.day, 1) - 1) % YardWeather.SEASON_DAYS) / float(YardWeather.SEASON_DAYS - 1)
+	var look: Dictionary = WeatherFx.season_look(season, progress)
+	var snow: float = float(look["snow"]) + (0.15 if is_snowing() else 0.0)
+	if _landscape == null or not is_instance_valid(_landscape):
+		_landscape = get_tree().get_first_node_in_group(Landscape.GROUP) as Landscape
+	if _landscape != null:
+		_landscape.set_season(look["meadow"], look["leaves"], clampf(snow, 0.0, 1.0), float(look["fallen"]))
+		_landscape.set_wetness(_wetness, raining)
+		var wind: float = 1.0
+		if week.is_storming(clock.minute):
+			wind = 2.0
+		elif raining or is_snowing():
+			wind = 1.4
+		elif day_lighting.fog > 0.3:
+			wind = 0.4
+		_landscape.set_wind(wind)
+	_set_ground_cover(season, float(look["fallen"]) if season == "autumn" else float(look["roofs"]))
+
+
+func _set_snow(on: bool) -> void:
+	if on and _snow == null:
+		_snow = WeatherFx.make_snow()
+		player.add_child(_snow)
+	elif not on and _snow != null:
+		_snow.queue_free()
+		_snow = null
+
+
+## Blossom in spring, leaves in autumn, drifting around the player.
+func _set_drift(season: String) -> void:
+	if season == _drift_season:
+		return
+	_drift_season = season
+	if _drift != null:
+		_drift.queue_free()
+		_drift = null
+	_drift = WeatherFx.make_drift(season)
+	if _drift != null:
+		player.add_child(_drift)
+
+
+## Fallen leaves (autumn, drawn by the terrain) or snow (winter: the terrain
+## on the ground, a decal on the roofs of the yard).
+func _set_ground_cover(season: String, amount: float) -> void:
+	var owned: bool = expansion != null and expansion.is_owned()
+	var key: String = "%s_%d_%s" % [season, roundi(amount * 10.0), owned] if amount > 0.0 else ""
+	if key == _ground_cover_key:
+		return
+	_ground_cover_key = key
+	if _ground_cover != null:
+		_ground_cover.queue_free()
+		_ground_cover = null
+	if season != "winter" or key.is_empty():
+		return
+	var area: Rect2 = Rect2(0.0, -36.0, 72.0 if owned else 48.0, 36.0)
+	_ground_cover = WeatherFx.make_roof_snow(amount, area.get_center(), area.size + Vector2(4.0, 4.0))
+	if _ground_cover != null:
+		add_child(_ground_cover)
+
+
+## "autumn" or "winter" while leaves or snow lie on the yard, else "".
+func get_ground_cover() -> String:
+	return _ground_cover_key.get_slice("_", 0)
+
+
+func _dress_people(on: bool) -> void:
+	for person: Node in [player, worker, worker2, worker3, worker4]:
+		if person != null:
+			WeatherFx.dress(person, on)
+
+
+## Morning messages: a new season, and the day's weather.
+func _announce_weather() -> void:
+	if YardWeather.is_season_start(clock.day):
+		feedback_toast.show_message(tr("weather.season_start." + YardWeather.season_of(clock.day)), true)
+	match weather.kind:
+		"rain", "snow":
+			feedback_toast.show_message(tr("weather.today." + weather.kind).format({"hour": int(weather.start / 60.0)}))
+		"fog":
+			feedback_toast.show_message(tr("weather.today.fog"))
+	_update_weather(0.0, true)
+
+
+## The season starting today ("" on other days), for the morning notes.
+func get_weather_season_start() -> String:
+	return YardWeather.season_of(clock.day) if YardWeather.is_season_start(clock.day) else ""
+
+
+## Season and weather of today for the pinned notes.
+func get_weather_note() -> String:
+	var kind: String = weather.kind if weather.day == clock.day else "clear"
+	var text: String = tr("weather.kind." + kind)
+	if kind in ["rain", "snow"] and clock.minute < weather.start:
+		text = tr("weather.note_from").format({"weather": text, "hour": int(weather.start / 60.0)})
+	return tr("weather.note").format({"season": tr("weather.season." + YardWeather.season_of(clock.day)),
+		"weather": text})
 
 
 ## 22:00: the day report card and a word from Scrappy; the next day counts afresh.
@@ -2959,6 +3128,205 @@ func _close_day(day: int) -> Dictionary:
 	economy_hud.show_day_report(report, tr("day.weekday_long." + YardClock.WEEKDAYS[(day - 1) % 7]), line)
 	_sound("paper", -6.0)
 	return report
+
+
+# --- Life on the yard (docs/yard-life.md, Phase 6 T4) ------------------------------
+
+## Rusty's favourite spots (the nearest free cell if something stands there).
+const CAT_SPOTS: Array[Vector3] = [Vector3(4.0, 0.0, -3.5), Vector3(12.5, 0.0, -9.0), Vector3(21.0, 0.0, -15.5),
+	Vector3(30.0, 0.0, -19.5), Vector3(8.0, 0.0, -27.0), Vector3(17.0, 0.0, -31.0), Vector3(40.0, 0.0, -12.0)]
+## Where sparrows land: open ground in the yard ...
+const BIRD_GROUND: Array[Vector2] = [Vector2(6.0, -6.0), Vector2(14.0, -12.5), Vector2(26.0, -17.0),
+	Vector2(37.0, -28.0), Vector2(12.0, -30.0), Vector2(42.0, -6.0)]
+## ... and the tops of the fences (heights from a ray, see _refresh_perches).
+const BIRD_FENCE: Array[Vector2] = [Vector2(10.0, -36.0), Vector2(23.0, -36.0), Vector2(36.0, -36.0),
+	Vector2(0.0, -14.0), Vector2(0.0, -27.0), Vector2(48.0, -20.0)]
+## Lanterns along the gravel paths (movable yard fixtures): the gate path, the
+## main path east, the side path to the storage and the one to Walt's machine.
+const LANTERN_SPOTS: Array[Vector3] = [Vector3(9.75, 0.0, -2.25), Vector3(6.25, 0.0, -11.25),
+	Vector3(16.25, 0.0, -9.75), Vector3(29.25, 0.0, -9.75), Vector3(20.75, 0.0, -20.25), Vector3(24.25, 0.0, -25.75)]
+## Income that sends coins flying into the credits display.
+const COIN_REASONS: PackedStringArray = ["ui.ledger.sale", "ui.ledger.order", "ui.ledger.neighbor_tip"]
+const MUSIC := "res://assets/audio/music/%s.wav"
+
+var ambience: YardAmbience
+var cat: YardCat
+var birds: YardBirds
+var machine_fx: MachineFx
+var _coin_bursts: int = 0
+var _life_timer: float = 0.0
+var _perch_timer: float = 0.0
+var _chirp_timer: float = 3.0
+
+
+func _get_ambience() -> YardAmbience:
+	if ambience == null:
+		ambience = YardAmbience.new()
+		add_child(ambience)
+	return ambience
+
+
+func _setup_life(saved: Variant) -> void:
+	var state: Dictionary = saved if typeof(saved) == TYPE_DICTIONARY else {}
+	cat = YardCat.new()
+	cat.name = "YardCat"
+	add_child(cat)
+	cat.global_position = CAT_SPOTS[0]
+	cat.spots = CAT_SPOTS
+	cat.watch = player
+	cat.navigation = placed.navigation if placed != null else null
+	cat.petted.connect(func() -> void: _sound("purr", -6.0))
+	var saved_cat: Variant = state.get("cat", {})
+	cat.apply_save_state(saved_cat if typeof(saved_cat) == TYPE_DICTIONARY else {})
+	cat.visible = clock.day >= YardCat.FIRST_DAY
+	birds = YardBirds.new()
+	birds.name = "YardBirds"
+	add_child(birds)
+	birds.watch = player
+	for spot: Vector2 in BIRD_GROUND:
+		birds.perches.append(Vector3(spot.x, 0.0, spot.y))
+	machine_fx = MachineFx.new()
+	machine_fx.name = "MachineFx"
+	machine_fx.fx = fx
+	machine_fx.placed = placed
+	add_child(machine_fx)
+	_wallet.balance_changed.connect(func(_balance: int, delta: int, reason: String) -> void:
+		if delta > 0 and reason in COIN_REASONS:
+			_coin_burst(delta))
+	_update_life(0.0, true)
+
+
+func get_life_save_state() -> Dictionary:
+	return {"cat": cat.get_save_state()} if cat != null else {}
+
+
+## Morning: Rusty turns up on his first day and stays.
+func _life_morning() -> void:
+	if cat == null or cat.visible or clock.day < YardCat.FIRST_DAY:
+		return
+	cat.visible = true
+	feedback_toast.show_message(tr("cat.arrived"), true)
+
+
+## Once a second (at once with `force`): sparrows only by day and in dry
+## weather, the evening lights, glowing windows on new containers, the music
+## of the hour.
+func _update_life(delta: float, force: bool = false) -> void:
+	if day_lighting == null:
+		return
+	_life_timer -= delta
+	if not force and _life_timer > 0.0:
+		return
+	_life_timer = 1.0
+	var wet: bool = is_raining() or is_snowing() or week.is_storming(clock.minute)
+	if birds != null:
+		birds.allowed = day_lighting.get_night() < 0.5 and not wet
+		_perch_timer -= 1.0
+		if _perch_timer <= 0.0 or force:
+			_perch_timer = 20.0
+			_refresh_perches()
+		_chirp(1.0)
+	if ambience != null:
+		if placed != null:
+			for placeable_id: String in YardAmbience.WINDOWS:
+				for building: Node3D in placed.get_nodes_of(placeable_id):
+					ambience.dress_windows(building, placeable_id)
+		ambience.update_glow()
+	var music: MusicPlayer = get_node_or_null("Music") as MusicPlayer
+	if music != null:
+		music.play_mood(load(MUSIC % get_music_mood()) as AudioStream, 1.0 if force else 6.0)
+
+
+## Fence tops where a ray from above finds them (physics is ready after the
+## first frames), open ground where nothing has been built.
+func _refresh_perches() -> void:
+	if birds == null or not is_inside_tree():
+		return
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var perches: Array[Vector3] = []
+	for spot: Vector2 in BIRD_FENCE:
+		var query := PhysicsRayQueryParameters3D.create(Vector3(spot.x, 6.0, spot.y), Vector3(spot.x, -1.0, spot.y), 1)
+		var hit: Dictionary = space.intersect_ray(query)
+		if not hit.is_empty() and float((hit["position"] as Vector3).y) > 0.6:
+			perches.append(hit["position"])
+	for spot: Vector2 in BIRD_GROUND:
+		var at := Vector3(spot.x, 0.0, spot.y)
+		if placed != null and placed.navigation != null and placed.navigation.is_ready() \
+				and placed.navigation.is_solid(BuildGrid.world_to_cell(at)):
+			continue
+		perches.append(at)
+	if perches.size() >= 2:
+		birds.perches = perches
+
+
+## Sparrows chirp now and then while the player is near them.
+func _chirp(delta: float) -> void:
+	_chirp_timer -= delta
+	if _chirp_timer > 0.0 or birds == null or not birds.has_flock():
+		return
+	_chirp_timer = randf_range(2.0, 6.0)
+	if birds.distance_to_nearest(player.global_position) < 14.0:
+		_sound("sparrow", -14.0)
+
+
+## A handful of coins from the player to the credits display.
+func _coin_burst(credits: int) -> void:
+	_coin_bursts += 1
+	if economy_hud == null or not economy_hud.has_method("get_credits_anchor") or camera_rig == null:
+		return
+	var camera: Camera3D = camera_rig.get_camera()
+	if camera == null or not camera.is_inside_tree():
+		return
+	var burst := CoinBurst.new()
+	economy_hud.add_child(burst)
+	var from: Vector2 = camera.unproject_position(player.global_position + Vector3(0.0, 1.3, 0.0)) \
+		- economy_hud.get_global_rect().position
+	burst.launch(from, economy_hud.get_credits_anchor(), credits)
+
+
+func get_coin_bursts() -> int:
+	return _coin_bursts
+
+
+func get_lanterns() -> Array[Node3D]:
+	return ambience.get_lanterns() if ambience != null else []
+
+
+func get_window_glow() -> float:
+	return ambience.get_window_glow() if ambience != null else 0.0
+
+
+## The piece for this moment: the fest after the main goal (its day, then
+## Saturday evenings), rain and snow, morning, evening and night, the day.
+func get_music_mood() -> String:
+	var hour: float = clock.minute / 60.0
+	if main_goal.done and (clock.day == main_goal.done_day or (clock.get_weekday() == "sat" and hour >= 17.0)):
+		return "yard_party"
+	var today: bool = weather.day == clock.day
+	if week.is_storming(clock.minute) or (today and weather.is_falling(clock.minute)):
+		return "rain_on_tin"
+	if hour >= 6.0 and hour < 10.0:
+		return "morning_coffee"
+	if hour >= 19.0 or hour < 6.0:
+		return "evening_lanterns"
+	return "old_yard_shuffle"
+
+
+## Lanterns along the paths as movable yard fixtures. In an older save a spot
+## that something was built on stays empty (unless the lantern was moved).
+func _add_lanterns() -> void:
+	for index: int in LANTERN_SPOTS.size():
+		var uid: String = "yard_lantern_%d" % (index + 1)
+		if placed.is_adopted(uid):
+			continue
+		var spot: Vector3 = LANTERN_SPOTS[index]
+		if not _saved_yard.has(uid) and not placed.get_uid_at(BuildGrid.world_to_cell(spot)).is_empty():
+			continue
+		var lantern: Node3D = _get_ambience().make_lantern(index + 1)
+		add_child(lantern)
+		lantern.global_position = spot
+		placed.adopt(lantern, uid, "yard.lantern", true, Vector2i(1, 1))
+		_fixtures[uid] = lantern
 
 
 # --- Walt's ledger book: statistics and awards (docs/stats-and-awards.md) --------
@@ -3060,6 +3428,7 @@ func get_stats() -> Dictionary:
 	snapshot["cabinet_sets"] = curiosities.get_done_sets().size()
 	snapshot["walt_machine"] = 1 if _legacy.is_running() else 0
 	snapshot["corner"] = scrappy.life.corner_stage if scrappy != null and scrappy.life != null else 0
+	snapshot["cat_pets"] = cat.pets if cat != null else 0
 	_fill_master_counts(snapshot)
 	stats.fill(snapshot)
 	snapshot["best_profit"] = maxi(int(snapshot["best_profit"]), day_ledger.record_profit)
@@ -3087,7 +3456,8 @@ func get_stats_pages() -> Array:
 		[tr("stats.level"), tr(business.progress.get_name_key()) if business != null and business.progress != null \
 			else str(data["level"])],
 		_stat_row("earned", data["earned"]), _stat_row("spent", data["spent"]), _stat_row("balance", data["balance"]),
-		_stat_row("staff", data["staff"]), _stat_row("photos", data["photos"]), _stat_row("stories", data["stories"])]
+		_stat_row("staff", data["staff"]), _stat_row("photos", data["photos"]), _stat_row("stories", data["stories"]),
+		_stat_row("cat_pets", data["cat_pets"])]
 	var recycling_rows: Array = [_stat_row("sold", data["sold"]), _stat_row("bales", data["bales"])]
 	for key: String in YardStats.BALE_KEYS.values():
 		recycling_rows.append(_stat_row(key, data[key]))
@@ -4301,9 +4671,9 @@ func _setup_placed(saved: Dictionary) -> void:
 	_restoring = true
 	for note: String in placed.apply_save_state(saved):
 		_note(note)
-	_adopt_yard()
 	var yard: Variant = saved.get("yard", {})
 	_saved_yard = (yard as Dictionary).duplicate() if typeof(yard) == TYPE_DICTIONARY else {}
+	_adopt_yard()
 	# Fixtures adopted later (Walt's cabinet) take their saved spot themselves.
 	var early: Dictionary = _saved_yard.duplicate()
 	early.erase(CABINET_UID)
@@ -4467,6 +4837,7 @@ func _adopt_yard() -> void:
 		var size: Vector2i = fixture[3] if fixture.size() > 3 else Vector2i.ZERO
 		placed.adopt(node, uid, str(fixture[1]), bool(fixture[2]), size)
 		_fixtures[uid] = node
+	_add_lanterns()
 	_adopt_expansion()
 	if worker == null:
 		return

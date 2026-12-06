@@ -691,6 +691,31 @@ def sfx_shutter(_variant):
     return finish(out, peak_db=-8)
 
 
+def sfx_purr(_variant):
+    """Rusty purrs (Phase 6, T4): breathing in and out, a low rattling hum."""
+    seconds = 1.8
+    t = t_axis(seconds)
+    rattle = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 26 * t)) * 0.6 + 0.2 * np.sin(2 * np.pi * 26 * t)
+    breath = 0.55 + 0.45 * np.sin(2 * np.pi * t / seconds * 2 - np.pi / 2) ** 2
+    body = lowpass(noise(seconds), 380) * rattle * breath
+    hum = np.sin(2 * np.pi * 52 * t) * 0.25 * rattle * breath
+    env = np.minimum(1, t / 0.15) * np.minimum(1, (seconds - t) / 0.3)
+    return finish((body + hum) * env, peak_db=-9)
+
+
+def sfx_sparrow(variant):
+    """A sparrow's chirp: two or three short, bright glides."""
+    out = np.zeros(int(0.5 * SR))
+    notes = [(3600, 4300, 0.05), (4200, 3500, 0.06), (3900, 4600, 0.045)]
+    for index in range(2 + variant % 2):
+        start_hz, end_hz, length = notes[(index + variant) % len(notes)]
+        t = t_axis(length)
+        freq = np.linspace(start_hz, end_hz, len(t))
+        tone = np.sin(2 * np.pi * np.cumsum(freq) / SR) * np.sin(np.pi * t / length)
+        mix_into(out, tone, index * 0.09 + variant * 0.01, 0.8)
+    return finish(out, peak_db=-12)
+
+
 SFX = {
     "step": (sfx_footstep, 4), "clink": (sfx_clink, 3), "tin": (sfx_tin, 2), "wire": (sfx_wire, 2),
     "wood": (sfx_wood, 2), "brass": (sfx_brass, 1), "box": (sfx_box, 2), "basket": (sfx_basket, 2),
@@ -702,6 +727,7 @@ SFX = {
     "spark": (sfx_spark, 2), "head_beep": (sfx_head_beep, 2),
     "van_horn": (sfx_van_horn, 1), "magnet_hum": (sfx_magnet_hum, 1), "pry": (sfx_pry, 2),
     "thunder": (sfx_thunder, 2), "rain": (sfx_rain, 1), "shutter": (sfx_shutter, 1),
+    "purr": (sfx_purr, 1), "sparrow": (sfx_sparrow, 3),
 }
 LOOPS = {"rummage", "hoist", "screw", "magnet_hum", "rain"}
 
@@ -732,6 +758,226 @@ def write_library(entries):
         handle.write("\n".join(lines) + "\n")
 
 
+# --- Phase 6, T4: music for the times of day, rain and the party ----------------
+
+CHORDS.update({
+    "G": ["G3", "B3", "D4"], "Em": ["E3", "G3", "B3"], "D": ["D3", "F#3", "A3"], "Cmaj7": ["C3", "E3", "G3", "B3"],
+    "Eb": ["Eb3", "G3", "Bb3"], "Ab": ["Ab2", "C3", "Eb3"], "Cm": ["C3", "Eb3", "G3"], "Bb7": ["Bb2", "D3", "Ab3"],
+    "Fm": ["F3", "Ab3", "C4"], "A7": ["A2", "C#3", "G3"], "Gm7": ["G2", "Bb2", "D3", "F3"], "G7": ["G2", "B2", "F3"],
+})
+ROOTS.update({"G": "G1", "Em": "E2", "D": "D2", "Cmaj7": "C2", "Eb": "Eb2", "Ab": "Ab1", "Cm": "C2", "Bb7": "Bb1",
+              "Fm": "F1", "A7": "A1", "Gm7": "G1", "G7": "G1"})
+FIFTHS.update({"G": "D2", "Em": "B2", "D": "A2", "Cmaj7": "G2", "Eb": "Bb2", "Ab": "Eb2", "Cm": "G2", "Bb7": "F2",
+               "Fm": "C2", "A7": "E2", "Gm7": "D2", "G7": "D2"})
+
+
+def morning_coffee():
+    """Morning (6-10 o'clock): 84 BPM in G, a fingerpicked ukulele, music box
+    and a few birds of marimba. Waking up, a cup of coffee at the gate."""
+    bpm = 84
+    progression = ["G", "Em", "Cmaj7", "D", "G", "Em", "C", "D",
+                   "Em", "C", "G", "D", "Cmaj7", "G", "Am", "D"]
+    melody = [
+        [(0, "B5", 1), (1, "D6", 1), (2, "G6", 1.5)],
+        [(0, "E6", 1), (1, "D6", 0.5), (1.5, "B5", 1.5), (3, "G5", 1)],
+        [(0, "E5", 1), (1, "G5", 1), (2, "B5", 1), (3, "C6", 1)],
+        [(0, "A5", 2), (2, "F#5", 1), (3, "D5", 1)],
+        [(0, "B5", 1), (1, "D6", 1), (2, "G6", 1), (3, "A6", 1)],
+        [(0, "G6", 1.5), (2, "E6", 1), (3, "B5", 1)],
+        [(0, "C6", 1), (1, "E6", 1), (2, "G6", 1), (3, "E6", 1)],
+        [(0, "D6", 3), (3, "F#5", 1)],
+        [(0, "G5", 1), (1, "B5", 1), (2, "E6", 2)],
+        [(0, "E6", 1), (1, "C6", 1), (2, "G5", 2)],
+        [(0, "D6", 1), (1, "B5", 1), (2, "D6", 1), (3, "G6", 1)],
+        [(0, "F#6", 2), (2, "E6", 1), (3, "D6", 1)],
+        [(0, "E6", 1), (1, "B5", 1), (2, "G5", 1), (3, "B5", 1)],
+        [(0, "D6", 2), (2, "B5", 2)],
+        [(0, "C6", 1), (1, "E6", 1), (2, "A5", 1), (3, "C6", 1)],
+        [(0, "A5", 2), (2, "D6", 1), (3, "C6", 0.5), (3.5, "A5", 0.5)],
+    ]
+
+    def render_bar(buffer, bar, start, beat):
+        chord = progression[bar % 16]
+        notes = CHORDS[chord]
+        mix_into(buffer, upright_bass(midi_hz(n(ROOTS[chord]) + 12), 0.9), start, 0.45)
+        mix_into(buffer, upright_bass(midi_hz(n(FIFTHS[chord])), 0.7), start + 2 * beat, 0.35)
+        # Fingerpicking: root-third-fifth-third in eighths.
+        pattern = [0, 1, 2, 1, len(notes) - 1, 1, 2, 1]
+        for index, pick in enumerate(pattern):
+            mix_into(buffer, pluck(midi_hz(n(notes[pick]) + 12), 0.7, brightness=0.45),
+                     start + index * 0.5 * beat, 0.24 if index % 2 == 0 else 0.17)
+        for beat_offset, note, _length in melody[bar % 16]:
+            mix_into(buffer, music_box(midi_hz(n(note)), 1.6), start + beat_offset * beat, 0.3)
+        mix_into(buffer, shaker(velocity=0.3), start + 1 * beat, 0.35)
+        mix_into(buffer, shaker(velocity=0.3), start + 3 * beat, 0.35)
+        if bar % 4 == 2:
+            # A bird on the fence: two quick high marimba notes.
+            mix_into(buffer, marimba(midi_hz(n("D7")), 0.25), start + 3.5 * beat, 0.08)
+            mix_into(buffer, marimba(midi_hz(n("B6")), 0.25), start + 3.62 * beat, 0.07)
+        if bar >= 8:
+            mix_into(buffer, pad([midi_hz(n(note) + 12) for note in notes], 4 * beat + 0.4), start, 0.1)
+
+    loop = render_loop(32, 4, bpm, 3.0, lambda b, bar, s, beat: render_bar(b, bar, s, beat))
+    return finish(reverb_loop(loop, 1.4, 0.22, 3200), peak_db=-3.0, fade_out=0, fade_in=0)
+
+
+def evening_lanterns():
+    """Evening (from 19 o'clock): 66 BPM in Eb, slow upright bass walking home,
+    low marimba chords and a warm pad. The lanterns come on."""
+    bpm = 66
+    progression = ["Eb", "Cm", "Ab", "Bb7", "Eb", "Gm7", "Ab", "Bb7",
+                   "Cm", "Ab", "Eb", "Bb7", "Ab", "Eb", "Fm", "Bb7"]
+    melody = [
+        [(0, "G5", 2), (2, "Bb5", 1), (3, "Eb6", 1)],
+        [(0, "D6", 1.5), (1.5, "C6", 0.5), (2, "G5", 2)],
+        [(0, "Ab5", 1), (1, "C6", 1), (2, "Eb6", 1), (3, "D6", 1)],
+        [(0, "C6", 2), (2, "Bb5", 2)],
+        [(0, "G5", 1), (1, "Bb5", 1), (2, "Eb6", 1.5), (3.5, "F6", 0.5)],
+        [(0, "G6", 2), (2, "F6", 1), (3, "D6", 1)],
+        [(0, "Eb6", 1), (1, "C6", 1), (2, "Ab5", 2)],
+        [(0, "Bb5", 3), (3, "D5", 1)],
+        [(0, "Eb5", 1), (1, "G5", 1), (2, "C6", 2)],
+        [(0, "C6", 1), (1, "Eb6", 1), (2, "Ab5", 2)],
+        [(0, "G5", 1), (1, "Bb5", 1), (2, "Eb6", 1), (3, "G6", 1)],
+        [(0, "F6", 2), (2, "D6", 2)],
+        [(0, "Eb6", 1.5), (1.5, "C6", 0.5), (2, "Ab5", 2)],
+        [(0, "G5", 2), (2, "Bb5", 2)],
+        [(0, "Ab5", 1), (1, "C6", 1), (2, "F5", 2)],
+        [(0, "Bb5", 2), (2, "Ab5", 1), (3, "F5", 1)],
+    ]
+
+    def render_bar(buffer, bar, start, beat):
+        chord = progression[bar % 16]
+        notes = CHORDS[chord]
+        root = n(ROOTS[chord])
+        # Walking bass: root, fifth, octave, a step towards the next chord.
+        next_root = n(ROOTS[progression[(bar + 1) % 16]])
+        for index, note in enumerate([root, n(FIFTHS[chord]), root + 12, next_root + (1 if next_root < root else -1)]):
+            mix_into(buffer, upright_bass(midi_hz(note), 0.8, 0.9), start + index * beat, 0.42)
+        mix_into(buffer, pad([midi_hz(n(note)) for note in notes], 4 * beat + 0.8), start, 0.24)
+        for index, note in enumerate(notes):
+            mix_into(buffer, marimba(midi_hz(n(note) + 12), 0.9, 0.7), start + 1.5 * beat + index * 0.02, 0.12)
+        for beat_offset, note, length in melody[bar % 16]:
+            mix_into(buffer, marimba(midi_hz(n(note)), seconds=max(0.6, length * beat + 0.3)),
+                     start + beat_offset * beat, 0.3)
+        for eighth in range(4):
+            mix_into(buffer, shaker(velocity=0.25), start + eighth * beat + 0.66 * beat, 0.4)
+        if bar % 8 == 7:
+            mix_into(buffer, music_box(midi_hz(n("Eb7")), 2.0), start + 3.5 * beat, 0.07)
+
+    loop = render_loop(32, 4, bpm, 3.5, lambda b, bar, s, beat: render_bar(b, bar, s, beat))
+    return finish(reverb_loop(loop, 1.9, 0.28, 2600), peak_db=-3.0, fade_out=0, fade_in=0)
+
+
+def rain_on_tin():
+    """Rainy days: 70 BPM in D minor/F, soft plucked arpeggios like drops on a
+    tin roof, a music-box line and a low pad. Cosy, not sad."""
+    bpm = 70
+    progression = ["Dm", "Bb", "F", "C", "Dm", "Gm", "A7", "Dm",
+                   "Bb", "F", "Gm", "C", "Dm", "Bb", "Gm", "A7"]
+    melody = [
+        [(0, "A5", 2), (2, "F5", 1), (3, "D5", 1)],
+        [(0, "D5", 1), (1, "F5", 1), (2, "Bb5", 2)],
+        [(0, "A5", 1.5), (1.5, "G5", 0.5), (2, "F5", 2)],
+        [(0, "E5", 2), (2, "G5", 2)],
+        [(0, "F5", 1), (1, "A5", 1), (2, "D6", 2)],
+        [(0, "D6", 1), (1, "Bb5", 1), (2, "G5", 2)],
+        [(0, "E5", 1), (1, "G5", 1), (2, "C#6", 1), (3, "E6", 1)],
+        [(0, "D6", 4)],
+        [(0, "F5", 1), (1, "D5", 1), (2, "Bb4", 2)],
+        [(0, "C5", 1), (1, "F5", 1), (2, "A5", 2)],
+        [(0, "Bb5", 1.5), (1.5, "A5", 0.5), (2, "G5", 2)],
+        [(0, "E5", 1), (1, "G5", 1), (2, "C6", 2)],
+        [(0, "A5", 2), (2, "D6", 2)],
+        [(0, "F6", 1), (1, "D6", 1), (2, "Bb5", 2)],
+        [(0, "G5", 1), (1, "Bb5", 1), (2, "D6", 1), (3, "C6", 1)],
+        [(0, "C#6", 2), (2, "E5", 2)],
+    ]
+
+    def render_bar(buffer, bar, start, beat):
+        chord = progression[bar % 16]
+        notes = CHORDS[chord]
+        mix_into(buffer, pluck(midi_hz(n(ROOTS[chord]) + 12), 1.8, brightness=0.2, decay=0.998), start, 0.45)
+        mix_into(buffer, pad([midi_hz(n(note)) for note in notes], 4 * beat + 0.8), start, 0.2)
+        # Drops: a rising and falling arpeggio in sixteenth-ish steps, a little uneven.
+        order = [0, 1, 2, 1] * 2 + [2, 1, 0, 1] * 2
+        for index, pick in enumerate(order):
+            offset = index * 0.25 * beat + (0.02 * beat if index % 3 == 1 else 0.0)
+            mix_into(buffer, pluck(midi_hz(n(notes[pick % len(notes)]) + 24), 0.5, brightness=0.6),
+                     start + offset, 0.1 if index % 4 else 0.15)
+        for beat_offset, note, _length in melody[bar % 16]:
+            mix_into(buffer, music_box(midi_hz(n(note)), 2.0), start + beat_offset * beat, 0.3)
+        if bar % 2 == 0:
+            mix_into(buffer, metal_clank(1320, 0.4, 0.5), start + 2.75 * beat, 0.03)  # a drop on the tin
+
+    loop = render_loop(32, 4, bpm, 3.5, lambda b, bar, s, beat: render_bar(b, bar, s, beat))
+    return finish(reverb_loop(loop, 2.0, 0.3, 2400), peak_db=-3.5, fade_out=0, fade_in=0)
+
+
+def yard_party():
+    """The party at the gate: 126 BPM polka-swing in C, ukulele chops,
+    oom-pah bass, woodblocks, a marimba tune and scrapyard clanks as cymbals."""
+    bpm = 126
+    progression = ["C", "C", "G7", "G7", "G7", "G7", "C", "C",
+                   "F", "F", "C", "Am", "D", "G7", "C", "G7"]
+    melody = [
+        [(0, "E5", 0.5), (0.5, "G5", 0.5), (1, "C6", 1), (2, "G5", 1), (3, "E5", 1)],
+        [(0, "F5", 0.5), (0.5, "E5", 0.5), (1, "D5", 1), (2, "C5", 2)],
+        [(0, "D5", 0.5), (0.5, "F5", 0.5), (1, "B5", 1), (2, "G5", 1), (3, "F5", 1)],
+        [(0, "E5", 0.5), (0.5, "D5", 0.5), (1, "C5", 1), (2, "B4", 2)],
+        [(0, "B4", 0.5), (0.5, "D5", 0.5), (1, "G5", 1), (2, "F5", 1), (3, "D5", 1)],
+        [(0, "F5", 1), (1, "G5", 1), (2, "A5", 1), (3, "B5", 1)],
+        [(0, "C6", 1.5), (1.5, "G5", 0.5), (2, "E5", 1), (3, "G5", 1)],
+        [(0, "C6", 2), (2, "C5", 1), (3, "E5", 1)],
+        [(0, "F5", 0.5), (0.5, "A5", 0.5), (1, "C6", 1), (2, "A5", 1), (3, "F5", 1)],
+        [(0, "G5", 0.5), (0.5, "F5", 0.5), (1, "E5", 1), (2, "F5", 2)],
+        [(0, "E5", 0.5), (0.5, "G5", 0.5), (1, "C6", 1), (2, "E6", 1), (3, "C6", 1)],
+        [(0, "A5", 1), (1, "E5", 1), (2, "A5", 1), (3, "C6", 1)],
+        [(0, "D6", 1), (1, "C6", 0.5), (1.5, "A5", 0.5), (2, "F#5", 1), (3, "A5", 1)],
+        [(0, "G5", 1), (1, "B5", 1), (2, "D6", 1), (3, "F6", 1)],
+        [(0, "E6", 1), (1, "D6", 0.5), (1.5, "B5", 0.5), (2, "C6", 2)],
+        [(0, "G5", 0.5), (0.5, "A5", 0.5), (1, "B5", 0.5), (1.5, "C6", 0.5), (2, "D6", 2)],
+    ]
+
+    def render_bar(buffer, bar, start, beat):
+        chord = progression[bar % 16]
+        notes = CHORDS.get(chord, CHORDS["C"])
+        swing = 0.62 * beat
+        # Oom-pah: bass on 1 and 3, chord chops on 2 and 4.
+        mix_into(buffer, upright_bass(midi_hz(n(ROOTS.get(chord, "C2")) + 12), 0.4), start, 0.5)
+        mix_into(buffer, upright_bass(midi_hz(n(FIFTHS.get(chord, "G2"))), 0.4), start + 2 * beat, 0.45)
+        for chop in (1, 3):
+            for index, note in enumerate(notes):
+                mix_into(buffer, pluck(midi_hz(n(note) + 12), 0.25, brightness=0.7),
+                         start + chop * beat + index * 0.008, 0.26)
+        mix_into(buffer, soft_kick(), start, 0.5)
+        mix_into(buffer, soft_kick(0.7), start + 2 * beat, 0.4)
+        for quarter in range(4):
+            mix_into(buffer, shaker(velocity=0.6), start + quarter * beat, 0.45)
+            mix_into(buffer, shaker(velocity=0.4), start + quarter * beat + swing, 0.45)
+        mix_into(buffer, woodblock(1250), start + 1 * beat, 0.16)
+        mix_into(buffer, woodblock(1050), start + 3 * beat, 0.16)
+        if bar % 4 == 3:
+            mix_into(buffer, metal_clank(620, 0.7), start + 3 * beat + swing, 0.14)
+        for beat_offset, note, length in melody[bar % 16]:
+            mix_into(buffer, marimba(midi_hz(n(note)), seconds=max(0.35, length * beat + 0.15)),
+                     start + beat_offset * beat, 0.4)
+        if bar >= 16:
+            for beat_offset, note, _length in melody[bar % 16][:2]:
+                mix_into(buffer, music_box(midi_hz(n(note) + 12), 0.8), start + beat_offset * beat, 0.12)
+
+    loop = render_loop(32, 4, bpm, 2.0, lambda b, bar, s, beat: render_bar(b, bar, s, beat))
+    return finish(reverb_loop(loop, 0.9, 0.14), peak_db=-2.0, fade_out=0, fade_in=0)
+
+
+MOODS = {
+    "morning_coffee": morning_coffee,
+    "evening_lanterns": evening_lanterns,
+    "rain_on_tin": rain_on_tin,
+    "yard_party": yard_party,
+}
+
+
 def main():
     only = sys.argv[1] if len(sys.argv) > 1 else ""
     entries = {}
@@ -747,6 +993,10 @@ def main():
         write(os.path.join(ROOT, "assets/audio/music/old_yard_shuffle.wav"), old_yard_shuffle())
         write(os.path.join(ROOT, "assets/audio/music/every_scrap_has_a_story.wav"), every_scrap_has_a_story())
         write(os.path.join(ROOT, "assets/audio/ambience/yard_ambience.wav"), yard_ambience())
+    if not only or only in ("music", "moods") or only in MOODS:
+        for name, builder in MOODS.items():
+            if only in ("", "music", "moods", name):
+                write(os.path.join(ROOT, f"assets/audio/music/{name}.wav"), builder())
     print("SYNTH_DONE")
 
 

@@ -1,15 +1,22 @@
 extends Node3D
 ## Presentation-only world effects (docs/world-art-assets.md): dust puffs,
-## items flying into the basket, coins popping from the counter. Effects are
+## items flying into the basket, coins popping from the counter, sparks, steam
+## and flecks of insulation at working machines (MachineFx). Effects are
 ## short-lived nodes driven by tweens; they never touch gameplay state.
 
 const DUST_COLOR: Color = Color("c8b38c")
 const COIN_COLOR: Color = Color("e0a93b")
 const SPARK_COLOR: Color = Color("ffd36b")
+const STEAM_COLOR: Color = Color(0.93, 0.93, 0.95, 0.5)
+## Cable insulation: red, blue, black, grey.
+const FLECK_COLORS: Array[Color] = [Color("b8432f"), Color("3d6fb0"), Color("2a2a2c"), Color("8d8f93")]
 
 var _dust_material: StandardMaterial3D
 var _coin_material: StandardMaterial3D
 var _spark_material: StandardMaterial3D
+var _steam_material: StandardMaterial3D
+var _fleck_materials: Array[StandardMaterial3D] = []
+var _fleck_mesh: BoxMesh
 var _dust_mesh: SphereMesh
 var _coin_mesh: CylinderMesh
 var _rng := RandomNumberGenerator.new()
@@ -26,6 +33,17 @@ func _ready() -> void:
 	_spark_material = StandardMaterial3D.new()
 	_spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_spark_material.albedo_color = SPARK_COLOR
+	_steam_material = StandardMaterial3D.new()
+	_steam_material.albedo_color = STEAM_COLOR
+	_steam_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_steam_material.roughness = 1.0
+	for colour: Color in FLECK_COLORS:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = colour
+		material.roughness = 0.7
+		_fleck_materials.append(material)
+	_fleck_mesh = BoxMesh.new()
+	_fleck_mesh.size = Vector3(0.05, 0.012, 0.025)
 	_dust_mesh = SphereMesh.new()
 	_dust_mesh.radius = 0.5
 	_dust_mesh.height = 1.0
@@ -129,3 +147,56 @@ func _spark_step(t: float, spark: Node3D, start: Vector3, direction: Vector3) ->
 		return
 	spark.global_position = start + direction * t + Vector3(0, -1.6 * t * t, 0)
 	spark.scale = spark.scale.lerp(Vector3.ONE * 0.005, 0.08)
+
+
+## A few puffs of steam rising from a machine's hydraulics.
+func steam(world_position: Vector3, amount: int = 3) -> void:
+	for index: int in amount:
+		var puff := MeshInstance3D.new()
+		puff.mesh = _dust_mesh
+		puff.material_override = _steam_material
+		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(puff)
+		puff.global_position = world_position + Vector3(_rng.randf_range(-0.12, 0.12), 0.0, _rng.randf_range(-0.12, 0.12))
+		puff.scale = Vector3.ONE * 0.05
+		var drift := Vector3(_rng.randf_range(-0.25, 0.25), _rng.randf_range(0.6, 1.0), _rng.randf_range(-0.25, 0.25))
+		var size: float = _rng.randf_range(0.18, 0.3)
+		var delay: float = index * 0.12
+		var rise: Tween = puff.create_tween()
+		rise.tween_interval(delay)
+		rise.tween_property(puff, "global_position", puff.global_position + drift, 1.4) \
+			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		var grow: Tween = puff.create_tween()
+		grow.tween_interval(delay)
+		grow.tween_property(puff, "scale", Vector3.ONE * size, 0.6).set_ease(Tween.EASE_OUT)
+		grow.tween_property(puff, "scale", Vector3.ONE * 0.01, 0.8).set_ease(Tween.EASE_IN)
+		grow.tween_callback(puff.queue_free)
+
+
+## Little flecks of cable insulation hopping out and falling to the ground.
+func flecks(world_position: Vector3, count: int = 5) -> void:
+	for index: int in count:
+		var fleck := MeshInstance3D.new()
+		fleck.mesh = _fleck_mesh
+		fleck.material_override = _fleck_materials[_rng.randi_range(0, _fleck_materials.size() - 1)]
+		fleck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(fleck)
+		fleck.global_position = world_position
+		fleck.rotation = Vector3(_rng.randf() * TAU, _rng.randf() * TAU, 0.0)
+		var angle: float = _rng.randf() * TAU
+		var direction := Vector3(cos(angle) * _rng.randf_range(0.25, 0.55), _rng.randf_range(0.5, 0.9),
+			sin(angle) * _rng.randf_range(0.25, 0.55))
+		var fall: float = maxf(world_position.y, 0.05)
+		var tween: Tween = fleck.create_tween()
+		tween.tween_method(_fleck_step.bind(fleck, world_position, direction, fall), 0.0, 1.0, _rng.randf_range(0.55, 0.8))
+		tween.tween_interval(0.4)
+		tween.tween_property(fleck, "scale", Vector3.ONE * 0.01, 0.25)
+		tween.tween_callback(fleck.queue_free)
+
+
+func _fleck_step(t: float, fleck: Node3D, start: Vector3, direction: Vector3, fall: float) -> void:
+	if not is_instance_valid(fleck):
+		return
+	var height: float = start.y + direction.y * t - (direction.y + fall) * t * t
+	fleck.global_position = Vector3(start.x + direction.x * t, maxf(height, 0.01), start.z + direction.z * t)
+	fleck.rotation.x += 0.3

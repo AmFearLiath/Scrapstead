@@ -346,6 +346,11 @@ func _on_balance_changed(balance: int, delta: int, _reason_key: String) -> void:
 	_count_tween.tween_method(_set_displayed_credits, _displayed_credits, balance, 0.6)
 
 
+## Centre of the credits display in this control's space: coins fly there.
+func get_credits_anchor() -> Vector2:
+	return _credits_value.get_global_rect().get_center() - get_global_rect().position
+
+
 func _set_displayed_credits(value: int) -> void:
 	_displayed_credits = value
 	_credits_value.text = _format_credits(value)

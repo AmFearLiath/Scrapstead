@@ -6,6 +6,9 @@ extends Node3D
 ## the water after dark. Created by the yard scene next to its DayLighting;
 ## purely visual, nothing to interact with, no collisions. Without a display
 ## (headless tests) only the nodes are built, no particles are drawn.
+## Evening light (docs/yard-life.md): the lanterns along the paths (built here,
+## placed and made movable by the scene) and the windows of the office and
+## break containers glow warm from dusk to dawn.
 
 const FLOODLIGHT_MODEL := "res://assets/models/floodlight.glb"
 const DRUM_MODEL := "res://assets/models/source_rusted_drum.glb"
@@ -18,6 +21,20 @@ const GATE_LAMPS: Array[Vector3] = [Vector3(-1.3, 0.0, 1.2), Vector3(16.7, 0.0, 
 ## walking line, and not hidden behind the lamp post.
 const FIRE_BARREL := Vector3(-2.6, 0.0, 1.0)
 ## Firefly swarms: centre and half size of the box they wander in.
+const LANTERN_MODEL := "res://assets/models/yard_lantern.glb"
+## The lantern's glass in its model (tools/blender/props_life.py, Godot space).
+const LANTERN_GLASS := Vector3(0.0, 1.9, 0.3)
+const WARM_LIGHT := Color(1.0, 0.76, 0.46)
+## Lanterns burn a little more amber than the windows.
+const LANTERN_LIGHT := Color(1.0, 0.66, 0.34)
+const LANTERN_ENERGY := 2.4
+const WINDOW_LIGHT_ENERGY := 0.7
+## Window panes that glow at night: placeable id -> [[centre, size], ...] in the
+## building's space (the container models face +Z).
+const WINDOWS: Dictionary = {
+	"break_container": [[Vector3(-0.6, 1.45, 1.292), Vector2(1.3, 0.75)]],
+	"office_container": [[Vector3(-0.4, 1.45, 1.292), Vector2(1.0, 0.8)], [Vector3(1.2, 1.45, 1.292), Vector2(1.0, 0.8)]],
+}
 const FIREFLY_AREAS: Array[AABB] = [AABB(Vector3(-13.0, 0.3, -29.0), Vector3(9.0, 1.2, 9.0)),
 	AABB(Vector3(-8.0, 0.3, -20.0), Vector3(6.0, 1.0, 18.0)), AABB(Vector3(18.0, 0.3, 3.0), Vector3(28.0, 1.0, 7.0)),
 	AABB(Vector3(4.0, 0.2, -46.0), Vector3(30.0, 1.0, 4.0))]
@@ -28,6 +45,15 @@ var _fire: Array[GPUParticles3D] = []
 var _fireflies: Array[GPUParticles3D] = []
 var _smoke_materials: Array[StandardMaterial3D] = []
 var _time: float = 0.0
+var _lanterns: Array[Node3D] = []
+## Lantern and window lights (own energy, dark by day).
+var _evening_lights: Array[OmniLight3D] = []
+## Glowing glass that only shows in the dark.
+var _glowing: Array[Node3D] = []
+var _lamp_glass: StandardMaterial3D
+var _window_glass: StandardMaterial3D
+## 0 by day .. 1 at night: how much the evening lights are on.
+var _glow: float = 0.0
 
 
 func _ready() -> void:
@@ -50,6 +76,7 @@ func get_fire_light() -> OmniLight3D:
 func _process(delta: float) -> void:
 	_time += delta
 	var night: float = day_lighting.get_night() if day_lighting != null else 0.0
+	update_glow()
 	for swarm: GPUParticles3D in _fireflies:
 		swarm.emitting = night > 0.6
 	# Smoke is hard to see against the night sky; it fades back after dusk.
@@ -68,6 +95,146 @@ func _process(delta: float) -> void:
 
 func is_fire_burning() -> bool:
 	return day_lighting != null and day_lighting.get_night() > 0.05
+
+
+# --- Evening light: lanterns and windows -------------------------------------------
+
+## A lantern on its post with a light in the glass and a solid foot (it blocks
+## its cell like any yard fixture). The caller adds and places it.
+func make_lantern(index: int) -> Node3D:
+	var lantern := Node3D.new()
+	lantern.name = "Lantern%d" % index
+	var model: PackedScene = load(LANTERN_MODEL) as PackedScene
+	if model != null:
+		lantern.add_child(model.instantiate())
+	var glass := MeshInstance3D.new()
+	glass.name = "GlowingGlass"
+	var cylinder := CylinderMesh.new()
+	cylinder.top_radius = 0.083
+	cylinder.bottom_radius = 0.083
+	cylinder.height = 0.19
+	cylinder.radial_segments = 12
+	cylinder.material = _get_lamp_glass()
+	glass.mesh = cylinder
+	glass.position = LANTERN_GLASS
+	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lantern.add_child(glass)
+	_glowing.append(glass)
+	var light := OmniLight3D.new()
+	light.name = "Light"
+	light.set_meta("own_energy", true)
+	light.light_color = LANTERN_LIGHT
+	light.omni_range = 5.5
+	light.omni_attenuation = 0.9
+	light.position = LANTERN_GLASS + Vector3(0.0, -0.08, 0.0)
+	lantern.add_child(light)
+	_evening_lights.append(light)
+	var solid := StaticBody3D.new()
+	solid.name = "Solid"
+	solid.collision_layer = 1
+	solid.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var post := CylinderShape3D.new()
+	post.radius = 0.14
+	post.height = 2.0
+	shape.shape = post
+	shape.position = Vector3(0.0, 1.0, 0.0)
+	solid.add_child(shape)
+	lantern.add_child(solid)
+	_lanterns.append(lantern)
+	return lantern
+
+
+func get_lanterns() -> Array[Node3D]:
+	var alive: Array[Node3D] = []
+	for lantern: Node3D in _lanterns:
+		if is_instance_valid(lantern):
+			alive.append(lantern)
+	return alive
+
+
+## Glowing window panes (and a little light falling out) for a building of
+## WINDOWS; does nothing if it has them already or has no windows.
+func dress_windows(building: Node3D, placeable_id: String) -> void:
+	if building == null or not WINDOWS.has(placeable_id) or building.has_node("WindowGlow"):
+		return
+	var group := Node3D.new()
+	group.name = "WindowGlow"
+	building.add_child(group)
+	var centre := Vector3.ZERO
+	for pane: Array in WINDOWS[placeable_id]:
+		var quad := MeshInstance3D.new()
+		var mesh := QuadMesh.new()
+		mesh.size = pane[1]
+		mesh.material = _get_window_glass()
+		quad.mesh = mesh
+		quad.position = pane[0] + Vector3(0.0, 0.0, 0.012)
+		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		group.add_child(quad)
+		_glowing.append(quad)
+		centre += pane[0]
+	centre /= float((WINDOWS[placeable_id] as Array).size())
+	var light := OmniLight3D.new()
+	light.name = "Light"
+	light.set_meta("own_energy", true)
+	light.light_color = WARM_LIGHT
+	light.omni_range = 3.4
+	light.omni_attenuation = 1.6
+	light.position = centre + Vector3(0.0, -0.2, 0.7)
+	group.add_child(light)
+	_evening_lights.append(light)
+	update_glow()
+
+
+## Brightness of the window panes (emission energy): over 1 at night, 0 by day.
+func get_window_glow() -> float:
+	return _get_window_glass().emission_energy_multiplier
+
+
+## Sets the evening lights from the time of day (every frame, and at once when
+## the scene jumps in time).
+func update_glow() -> void:
+	var night: float = day_lighting.get_night() if day_lighting != null else 0.0
+	_glow = smoothstep(0.05, 0.45, night)
+	_get_lamp_glass().emission_energy_multiplier = 2.6 * _glow
+	var window: StandardMaterial3D = _get_window_glass()
+	window.emission_energy_multiplier = 2.4 * _glow
+	window.albedo_color.a = 0.92 * _glow
+	var lit: bool = _glow > 0.02
+	for index: int in range(_glowing.size() - 1, -1, -1):
+		if not is_instance_valid(_glowing[index]):
+			_glowing.remove_at(index)
+		else:
+			_glowing[index].visible = lit
+	for index: int in range(_evening_lights.size() - 1, -1, -1):
+		var light: OmniLight3D = _evening_lights[index]
+		if not is_instance_valid(light):
+			_evening_lights.remove_at(index)
+			continue
+		light.visible = lit
+		var energy: float = WINDOW_LIGHT_ENERGY if light.get_parent().name == "WindowGlow" else LANTERN_ENERGY
+		light.light_energy = energy * _glow
+
+
+func _get_lamp_glass() -> StandardMaterial3D:
+	if _lamp_glass == null:
+		_lamp_glass = StandardMaterial3D.new()
+		_lamp_glass.albedo_color = Color(1.0, 0.8, 0.5)
+		_lamp_glass.emission_enabled = true
+		_lamp_glass.emission = Color(1.0, 0.6, 0.26)
+		_lamp_glass.roughness = 0.3
+	return _lamp_glass
+
+
+func _get_window_glass() -> StandardMaterial3D:
+	if _window_glass == null:
+		_window_glass = StandardMaterial3D.new()
+		_window_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_window_glass.albedo_color = Color(0.98, 0.74, 0.42, 0.0)
+		_window_glass.emission_enabled = true
+		_window_glass.emission = Color(1.0, 0.7, 0.38)
+		_window_glass.roughness = 0.2
+	return _window_glass
 
 
 # --- Gate lamps ------------------------------------------------------------------

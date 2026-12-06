@@ -27,6 +27,12 @@ const GATE_X := Vector2(1.2, 15.2)
 const MASK_PATH := "res://assets/environment/terrain_mask.png"
 const EXTRA_PATH := "res://assets/environment/terrain_extra.png"
 const GRASS_MATERIAL := "res://assets/materials/grass.tres"
+const WATER_MATERIAL := "res://assets/materials/water.tres"
+## Leaf materials of the nature kit that change colour with the season.
+const LEAF_MATERIALS: PackedStringArray = ["leaves_tree", "leaves_twisted", "leaves_copper", "leaves_pine",
+	"leaves_plants"]
+## Puddles of the terrain shader on a dry day (its `wetness`).
+const DRY_WETNESS := 0.35
 const NATURE := "res://assets/nature/meshes/"
 const FLOWER_COLOURS: Array[Color] = [Color(0.96, 0.94, 0.88), Color(0.98, 0.82, 0.24), Color(0.67, 0.5, 0.92),
 	Color(0.96, 0.56, 0.64), Color(0.56, 0.7, 0.98), Color(0.98, 0.62, 0.3)]
@@ -47,6 +53,8 @@ var _built: bool = false
 var _grass_material: Material
 var _instances: int = 0
 var _grow_msec: int = 0
+## Nature kit materials by name (null if the kit is missing).
+var _nature: Dictionary = {}
 
 
 func _ready() -> void:
@@ -120,23 +128,70 @@ func set_wind(strength: float) -> void:
 		(material as ShaderMaterial).set_shader_parameter("wind_strength", strength)
 
 
-## Seasonal colour shift (a = amount) and snow cover (0..1) of the plants.
-func set_season(tint: Color, snow: float) -> void:
-	var grass := _grass_material as ShaderMaterial
+## The season's look (docs/weather.md): `meadow` shifts the colour of grass
+## and meadows, `leaves` that of the leaves (a = amount; pines only take it
+## together with snow), `snow` (0..1) covers the ground and weighs the grass
+## down, `fallen` (0..1) strews fallen leaves on the ground.
+func set_season(meadow: Color, leaves: Color, snow: float, fallen: float = 0.0) -> void:
+	var grass := load(GRASS_MATERIAL) as ShaderMaterial
 	if grass != null:
-		grass.set_shader_parameter("season", tint)
+		grass.set_shader_parameter("season", meadow)
 		grass.set_shader_parameter("snow", snow)
+	var strips: ShaderMaterial = _nature_material("grass_strips")
+	if strips != null:
+		strips.set_shader_parameter("season", meadow)
+	for leaf_name: String in LEAF_MATERIALS:
+		var material: ShaderMaterial = _nature_material(leaf_name)
+		if material != null:
+			var amount: float = leaves.a if leaf_name != "leaves_pine" or snow > 0.0 else 0.0
+			material.set_shader_parameter("season", Color(leaves.r, leaves.g, leaves.b, amount))
+	for path: String in GraphicsQuality.GROUND_MATERIALS:
+		var ground := load(path) as ShaderMaterial
+		if ground != null:
+			ground.set_shader_parameter("season", meadow)
+			ground.set_shader_parameter("snow", snow)
+			ground.set_shader_parameter("leaves", fallen)
+
+
+## Wet ground after rain (0 dry .. 1 soaked: darker ground, more and bigger
+## puddles) and, while it rains, rings on the puddles, the creek and the pond.
+func set_wetness(wetness: float, raining: bool) -> void:
+	for path: String in GraphicsQuality.GROUND_MATERIALS:
+		var ground := load(path) as ShaderMaterial
+		if ground != null:
+			ground.set_shader_parameter("wetness", lerpf(DRY_WETNESS, 1.0, clampf(wetness, 0.0, 1.0)))
+			ground.set_shader_parameter("raining", 1.0 if raining else 0.0)
+	var water := load(WATER_MATERIAL) as ShaderMaterial
+	if water != null:
+		water.set_shader_parameter("rain", 1.0 if raining else 0.0)
+
+
+## Back to the look without weather: the materials are shared and outlive the
+## scene (the main menu shows the same valley).
+func reset_weather() -> void:
+	set_wind(1.0)
+	set_season(Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, 0.0), 0.0, 0.0)
+	set_wetness(0.0, false)
+
+
+func _exit_tree() -> void:
+	reset_weather()
+
+
+func _nature_material(material_name: String) -> ShaderMaterial:
+	if not _nature.has(material_name):
+		var path: String = "res://assets/nature/materials/%s.tres" % material_name
+		_nature[material_name] = load(path) as ShaderMaterial if ResourceLoader.exists(path) else null
+	return _nature[material_name]
 
 
 func _plant_materials() -> Array[Material]:
-	var materials: Array[Material] = []
-	if _grass_material != null:
-		materials.append(_grass_material)
-	for name: String in ["leaves_tree", "leaves_twisted", "leaves_copper", "leaves_pine", "leaves_plants", "flowers",
-			"grass_strips", "bark_tree", "bark_twisted", "bark_dead"]:
-		var path: String = "res://assets/nature/materials/%s.tres" % name
-		if ResourceLoader.exists(path):
-			materials.append(load(path))
+	var materials: Array[Material] = [load(GRASS_MATERIAL)]
+	for material_name: String in ["leaves_tree", "leaves_twisted", "leaves_copper", "leaves_pine", "leaves_plants",
+			"flowers", "grass_strips", "bark_tree", "bark_twisted", "bark_dead"]:
+		var material: ShaderMaterial = _nature_material(material_name)
+		if material != null:
+			materials.append(material)
 	return materials
 
 

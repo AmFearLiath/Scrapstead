@@ -86,6 +86,12 @@ func _build_actions() -> void:
 	_section("Zeit")
 	_row([["+1 Stunde", skip_hours.bind(1.0)], ["Nächster Morgen", next_morning], ["+7 Tage", skip_days.bind(7)]])
 	_row([["Tempo 1x", set_speed.bind(1.0)], ["5x", set_speed.bind(5.0)], ["20x", set_speed.bind(20.0)]])
+	_section("Wetter")
+	_row([["Regen", set_weather.bind("rain")], ["Nebel", set_weather.bind("fog")], ["Schnee", set_weather.bind("snow")],
+		["Klar", set_weather.bind("clear")]])
+	_row([["Nächste Jahreszeit", next_season]])
+	_section("Hofleben")
+	_row([["Kater holen", call_cat], ["Spatzen rufen", call_sparrows]])
 	_section("Spielstand")
 	_row([["Speichern", save], ["Schließen", close]])
 
@@ -359,6 +365,58 @@ func _run_clock(day: int, minute: float) -> String:
 	clock.speed = speed
 	scene._refresh_clock_hud()
 	return clock.get_label()
+
+
+## Today's weather by hand (docs/weather.md): rain and snow start now and fall
+## for four hours, fog lies for two hours and then lifts. Price bonuses of the
+## weather apply at once (and stay until the next morning).
+func set_weather(kind: String) -> String:
+	var weather: YardWeather = scene.weather
+	var now: float = scene.clock.minute
+	weather.force(kind, scene.clock.day)
+	if kind in ["rain", "snow"]:
+		weather.start = now
+		weather.end = now + 240.0
+	elif kind == "fog":
+		weather.start = 0.0
+		weather.end = maxf(YardWeather.FOG_UNTIL, now + 120.0)
+	scene._apply_week_event()
+	scene._update_weather(0.0, true)
+	if scene.story_director != null:
+		scene.story_director.refresh_notes()
+	return "%s (%s)" % [weather.kind, YardWeather.season_of(scene.clock.day)]
+
+
+## Lets the days run up to the first morning of the next season.
+func next_season() -> String:
+	var season: String = YardWeather.season_of(scene.clock.day)
+	var guard: int = 0
+	while YardWeather.season_of(scene.clock.day) == season and guard <= YardWeather.SEASON_DAYS:
+		next_morning()
+		guard += 1
+	return "%s, Tag %d" % [YardWeather.season_of(scene.clock.day), scene.clock.day]
+
+
+## Rusty sits down next to the player (also before his first day).
+func call_cat() -> String:
+	var cat: YardCat = scene.cat
+	if cat == null:
+		return "kein Kater"
+	cat.visible = true
+	cat.global_position = scene.player.global_position + Vector3(1.2, 0.0, 1.2)
+	cat._path.clear()
+	cat._enter(YardCat.State.SIT)
+	return "Rost ist da"
+
+
+## A flock lands a few steps from the player (at night and in the rain they
+## fly off again at once).
+func call_sparrows() -> String:
+	var birds: YardBirds = scene.birds
+	if birds == null:
+		return "keine Spatzen"
+	var count: int = birds.call_flock(scene.player.global_position + Vector3(3.5, 0.0, -1.5))
+	return "%d Spatzen" % count if birds.allowed else "%d Spatzen (fliegen gleich wieder)" % count
 
 
 func set_speed(speed: float) -> String:

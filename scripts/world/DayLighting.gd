@@ -32,6 +32,7 @@ const SKY_HORIZON := [Color(0.82, 0.86, 0.88), Color(1.0, 0.7, 0.5), Color(0.12,
 const FOG_DAY := Color(0.78, 0.82, 0.86)
 const FOG_LOW := Color(0.88, 0.78, 0.7)
 const FOG_NIGHT := Color(0.16, 0.2, 0.34)
+const OVERCAST_SKY := Color(0.55, 0.59, 0.65)
 const EXPOSURE_DAY := 0.95
 const EXPOSURE_NIGHT := 1.0
 ## Lamps: share of their full energy by day (at night 1.0).
@@ -53,6 +54,9 @@ const CLOUD_SHADOW := 0.45
 var clock: YardClock
 ## 0 = clear, 1 = a thunderstorm overhead (dimmer, greyer light).
 var overcast: float = 0.0
+## Morning fog of the weather (docs/weather.md): 0 = none, 1 = thick. It lies
+## as a deep mist layer over the yard and the valley.
+var fog: float = 0.0
 ## A lightning flash, decays by itself.
 var flash: float = 0.0
 var _sun_basis: Basis
@@ -104,6 +108,8 @@ func apply() -> void:
 		var turn: float = arc * SUN_SWING * sqrt(daylight)
 		var tilt: float = low * SUN_SINK * daylight
 		sun.global_basis = Basis(Vector3.UP, turn) * _sun_basis * Basis(Vector3.RIGHT, tilt)
+		# Under a grey sky the light is diffuse: shadows fade.
+		sun.shadow_opacity = lerpf(1.0, 0.3, overcast)
 	var environment: Environment = world_environment.environment if world_environment != null else null
 	if environment == null:
 		return
@@ -118,6 +124,10 @@ func apply() -> void:
 		if environment.sky != null else null
 	var top: Color = _three(SKY_TOP, daylight, low)
 	var horizon: Color = _three(SKY_HORIZON, daylight, low)
+	# Rain clouds: a grey sky (and grey reflections in the puddles).
+	var grey: Color = OVERCAST_SKY.lerp(SKY_TOP[2], 1.0 - daylight)
+	top = top.lerp(grey, overcast * 0.8)
+	horizon = horizon.lerp(grey.lightened(0.1), overcast * 0.65)
 	if sky != null:
 		sky.sky_top_color = top
 		sky.sky_horizon_color = horizon
@@ -136,12 +146,15 @@ func _apply_atmosphere(daylight: float, environment: Environment) -> void:
 	_atmosphere.set_shader_parameter("cloud_cover", lerpf(CLOUD_COVER, 0.95, overcast))
 	_atmosphere.set_shader_parameter("cloud_shadow", lerpf(CLOUD_SHADOW, 0.1, overcast) * daylight)
 	_atmosphere.set_shader_parameter("mist", get_mist())
+	# Fog days lift the mist layer from the ground up to head height.
+	_atmosphere.set_shader_parameter("mist_height", lerpf(0.35, 1.4, fog))
+	_atmosphere.set_shader_parameter("mist_density", lerpf(0.45, 0.55, fog))
 	var lit: Color = sun.light_color * sun.light_energy * 0.14 \
 		+ environment.ambient_light_color * environment.ambient_light_energy * 0.5
 	_atmosphere.set_shader_parameter("mist_colour", Vector3(lit.r, lit.g, lit.b))
 
 
-## How thick the ground mist is (0..1): dawn, dusk and grey weather.
+## How thick the ground mist is (0..1): dawn, dusk, grey weather and fog.
 func get_mist() -> float:
 	if clock == null:
 		return 0.0
@@ -149,7 +162,7 @@ func get_mist() -> float:
 	var amount: float = smoothstep(19.5, 22.5, hour) * 0.3
 	if hour < 12.0:
 		amount = lerpf(0.3, 0.6, smoothstep(2.0, 5.5, hour)) * (1.0 - smoothstep(6.5, 9.5, hour))
-	return clampf(maxf(amount, overcast * 0.35), 0.0, 1.0)
+	return clampf(maxf(maxf(amount, overcast * 0.35), fog * 0.8), 0.0, 1.0)
 
 
 ## Where the sun is on its way: -1 at sunrise (6:00), 0 at the yard's noon

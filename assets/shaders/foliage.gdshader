@@ -66,7 +66,8 @@ void fragment() {
 	colour *= tint.rgb * instance_tint.rgb * v_custom;
 	if (season.a > 0.0) {
 		float luma = dot(colour, vec3(0.3, 0.59, 0.11));
-		colour = mix(colour, season.rgb * luma * 2.2, season.a);
+		// Keep dark leaves bright enough to read as autumn colour, not as dead brown.
+		colour = mix(colour, season.rgb * (0.5 + luma * 1.3), season.a);
 	}
 	if (bottom_shade > 0.0) {
 		colour *= mix(1.0 - bottom_shade, 1.0, smoothstep(0.0, bottom_shade_height, v_height));
